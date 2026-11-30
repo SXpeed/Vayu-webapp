@@ -60,10 +60,13 @@ export class SegmentRecorder {
 
     private next(): void {
         // 32 kbps speech: a 3-minute part is under 1 MB.
-        const r = new MediaRecorder(this.stream, { ...(this.mimeType ? { mimeType: this.mimeType } : {}), audioBitsPerSecond: 32_000 });
+        // A copy of the mic per part: Safari records nothing (a 5-byte file) when a second MediaRecorder reuses a stream the first one stopped on.
+        const source = this.stream.clone();
+        const r = new MediaRecorder(source, { ...(this.mimeType ? { mimeType: this.mimeType } : {}), audioBitsPerSecond: 32_000 });
         this.chunks = [];
         r.ondataavailable = e => { if (e.data.size) this.chunks.push(e.data); };
         r.onstop = () => {
+            source.getTracks().forEach(t => t.stop());
             const blob = new Blob(this.chunks, { type: r.mimeType || this.mimeType || 'audio/webm' });
             if (blob.size) this.onPart({ blob, sec: this.partSec });
             this.partSec = 0;

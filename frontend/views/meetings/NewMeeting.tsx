@@ -61,6 +61,7 @@ export const NewMeeting: React.FC<{ ai: MeetingList['ai']; team: Member[]; onCan
     const recorder = useRef<SegmentRecorder | null>(null);
     const queue = useRef<PartQueue | null>(null);
     const meetingId = useRef('');
+    const starting = useRef(false);
     const wakeLock = useRef<WakeLock | null>(null);
 
     // Leaving mid-recording (another tab, say) still saves what was recorded.
@@ -100,6 +101,11 @@ export const NewMeeting: React.FC<{ ai: MeetingList['ai']; team: Member[]; onCan
     };
 
     const start = async () => {
+        if (starting.current) return; // a double tap made two meetings, one left recording forever
+        starting.current = true;
+        try { await startOnce(); } finally { starting.current = false; }
+    };
+    const startOnce = async () => {
         setProblem('');
         const input = details();
         if (!input) return;
@@ -113,7 +119,11 @@ export const NewMeeting: React.FC<{ ai: MeetingList['ai']; team: Member[]; onCan
         }
         try {
             const q = await begin(input);
-            const r = new SegmentRecorder(stream, PART_SECONDS, part => q.add(part), sec => {
+            const r = new SegmentRecorder(stream, PART_SECONDS, part => {
+                // Say so at once rather than after the meeting: a part this small for this long has no sound in it.
+                if (part.sec >= 10 && part.blob.size < 1024) setProblem('The microphone stopped giving sound. Stop and start a new recording.');
+                q.add(part);
+            }, sec => {
                 setElapsed(sec);
                 if (sec >= MAX_RECORD_MINUTES * 60) { toast(`Stopped at ${MAX_RECORD_MINUTES / 60} hours`); void stop(); }
             });

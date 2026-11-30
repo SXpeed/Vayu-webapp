@@ -118,7 +118,7 @@ test('lookups follow the role, and the answer uses what they found', async () =>
     const all = await api(owner, '/assistant/ask', { method: 'POST', body: { question: 'Raza?' } });
     assert.equal(all.status, 200, all.text);
     assert.equal(chats[0].tools.length, 17);
-    assert.match(all.body.answer, /\| \[\]$/);
+    assert.match(all.body.answer, /\| \{"artworks":\[\]\}$/);
 });
 
 test('a service that ignores streaming still answers', async () => {

@@ -23,6 +23,7 @@ type Row = Record<string, unknown>;
 
 const MAX_ROUNDS = 4;
 const MAX_ROWS = 15;
+const MAX_ARTWORKS = 200; // "list all the inventory" must fit a whole gallery; ~10k tokens at most
 const MAX_VOICE_BYTES = 5 * 1024 * 1024; // ~20 minutes of speech; a question is seconds
 const AI_TIMEOUT_MS = 60_000;
 
@@ -126,11 +127,15 @@ const TOOLS: Record<string, Tool> = {
             const at = term ? settings.locations.filter(l => l.name.toLowerCase().includes(term)).map(l => `"${l.id}"`) : [];
             // * : a workspace that hasn't saved an artwork since stock locations came has no stock column yet.
             const atSql = at.map(() => ' OR instr(stock, ?) > 0').join('');
-            return (await rows(db, `SELECT * FROM artworks
-                WHERE (title LIKE ? OR artist LIKE ? OR custom_id LIKE ? OR medium LIKE ?${atSql}) AND (? = '' OR status = ?) ORDER BY created_at DESC LIMIT ${MAX_ROWS}`,
-                q, q, q, q, ...at, str(a.status), str(a.status)))
-                .map(r => ({ code: r.custom_id, title: r.title, artist: r.artist, year: r.artwork_year, medium: r.medium, size: r.dimensions, status: r.status,
-                    location: r.stock == null ? r.location : stockLabel(storedStock(r.stock), settings), priceRupees: r.price, plusGst: !!r.plus_gst, inStock: r.quantity }));
+            const found = await rows(db, `SELECT * FROM artworks
+                WHERE (title LIKE ? OR artist LIKE ? OR custom_id LIKE ? OR medium LIKE ?${atSql}) AND (? = '' OR status = ?) ORDER BY created_at DESC LIMIT ${MAX_ARTWORKS + 1}`,
+                q, q, q, q, ...at, str(a.status), str(a.status));
+            return {
+                // Tells the AI the list is cut, so it doesn't present it as the whole inventory.
+                more: found.length > MAX_ARTWORKS ? `Only the newest ${MAX_ARTWORKS} are listed; more match.` : undefined,
+                artworks: found.slice(0, MAX_ARTWORKS).map(r => ({ code: r.custom_id, title: r.title, artist: r.artist, year: r.artwork_year, medium: r.medium, size: r.dimensions, status: r.status,
+                    location: r.stock == null ? r.location : stockLabel(storedStock(r.stock), settings), priceRupees: r.price, plusGst: !!r.plus_gst, inStock: r.quantity })),
+            };
         },
     },
     find_bills: {
