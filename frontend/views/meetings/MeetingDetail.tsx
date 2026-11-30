@@ -2,7 +2,7 @@
 // Translation / Ask, the AI tools, and sharing it on.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { CheckSquare, Copy, FileDown, Languages, Loader2, Mail, MessageCircle, Mic, Pencil, Play, Share2, Sparkles, Square, Trash2, UserRound } from 'lucide-react';
+import { CheckSquare, Copy, FileDown, Languages, Loader2, Mail, MessageCircle, Mic, Pause, Pencil, Play, Share2, Sparkles, Square, Trash2, UserRound } from 'lucide-react';
 import { useBackClose } from '../../hooks/useBackClose';
 import { PageRoot, PageHeader, PageBody, Button, Field, Input, Textarea, Select, Pill } from '../../components/ui';
 import {
@@ -188,8 +188,35 @@ const PartsPlayer: React.FC<{ m: Meeting }> = ({ m }) => {
     }
     return (
         <div className="neu-card p-4 space-y-1">
-            <audio controls autoPlay src={src} className="w-full" onEnded={() => { void play(index + 1); }}><track kind="captions" /></audio>
+            <AudioBar src={src} onEnded={() => { void play(index + 1); }} />
             {m.parts.length > 1 && <p className="text-[11.5px] text-[var(--neu-text-dim)]">Part {index + 1} of {m.parts.length}. The next one plays on its own.</p>}
+        </div>
+    );
+};
+
+/** Our own play / pause, seek bar and time, instead of the browser's player. */
+const AudioBar: React.FC<{ src: string; onEnded: () => void }> = ({ src, onEnded }) => {
+    const ref = useRef<HTMLAudioElement>(null);
+    const [playing, setPlaying] = useState(false);
+    const [time, setTime] = useState(0);
+    const [length, setLength] = useState(0);
+    const onMeta = () => {
+        const a = ref.current;
+        if (!a) return;
+        // Recorder WebM files report no duration until the browser has seeked to the end once.
+        if (Number.isFinite(a.duration)) { setLength(a.duration); return; }
+        a.addEventListener('timeupdate', () => { setLength(a.duration); a.currentTime = 0; void a.play().catch(() => {}); }, { once: true });
+        a.currentTime = 1e9;
+    };
+    const toggle = () => { const a = ref.current; if (a) { if (a.paused) void a.play().catch(() => {}); else a.pause(); } };
+    return (
+        <div className="flex items-center gap-3">
+            <audio ref={ref} autoPlay src={src} onLoadedMetadata={onMeta} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+                onTimeUpdate={e => setTime(e.currentTarget.currentTime)} onEnded={onEnded}><track kind="captions" /></audio>
+            <Button icon={playing ? <Pause size={15} /> : <Play size={15} />} onClick={toggle} aria-label={playing ? 'Pause' : 'Play'} />
+            <input type="range" min={0} max={length || 0} step={0.1} value={Math.min(time, length || 0)} aria-label="Position in recording"
+                className="flex-1 accent-[var(--neu-gold)]" onChange={e => { if (ref.current) ref.current.currentTime = Number(e.target.value); }} />
+            <span className="text-[12px] tabular-nums text-[var(--neu-text-dim)] whitespace-nowrap">{clock(Math.floor(time))} / {clock(Math.floor(length))}</span>
         </div>
     );
 };
