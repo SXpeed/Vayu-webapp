@@ -167,7 +167,7 @@ export function saleFieldErrors(s: SaleInput): string[] {
  * are several. `stockProblems[i]` is item i's stock problem, '' for none.
  */
 export function cartErrors(inputs: SaleInput[], names: string[], stockProblems: string[]): string[] {
-    if (!inputs.length) return ['Add the item sold: pick a piece, or tap “Item not in the list”.'];
+    if (!inputs.length) return ['Add the item sold: type it under Custom, or pick a piece under Inventory.'];
     // Each check with the other half made valid, so nothing is reported twice.
     const shared = saleFieldErrors({ ...inputs[0], artworkId: 'x', qty: 1, amount: 1, itemPrice: 0, photoUrls: [] });
     const own = inputs.flatMap((s, i) => [...saleFieldErrors({ ...s, buyerName: 'x', saleDate: todayIso(), paymentMode: 'Cash' }), stockProblems[i]]

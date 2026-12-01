@@ -38,7 +38,7 @@ test('photo links must be our own uploads', () => {
 
 test('several items: shared problems once, each item’s own named', () => {
     const base = { artworkId: null, itemTitle: 'Print', itemPrice: 0, qty: 1, contactId: null, buyerName: '', buyerPhone: '', saleDate: r.todayIso(), amount: 100, paymentMode: 'Cash', referenceNo: '', notes: '', tags: [], photoUrls: [] };
-    assert.deepEqual(r.cartErrors([], [], []), ['Add the item sold: pick a piece, or tap “Item not in the list”.']);
+    assert.deepEqual(r.cartErrors([], [], []), ['Add the item sold: type it under Custom, or pick a piece under Inventory.']);
     assert.deepEqual(r.cartErrors([base, { ...base, amount: 0 }], ['Print', 'Card'], ['', 'Only 1 in stock.']), [
         'Enter the buyer’s name.',
         'Card: Enter the amount received.',
