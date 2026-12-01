@@ -98,10 +98,10 @@ const PendingSection: React.FC<{ pending: PendingSale[]; artworks: Artwork[]; ca
 
 /** Week / Month / Custom. */
 const RangeTabs: React.FC<{ kind: RangeKind; onKind: (k: RangeKind) => void }> = ({ kind, onKind }) => (
-    <div className="flex gap-0.5 p-1 rounded-full neu-inset shrink-0" role="tablist" aria-label="Dates">
+    <div className="flex gap-0.5 p-1 rounded-full neu-inset shrink-0 max-sm:order-2 max-sm:w-full" role="tablist" aria-label="Dates">
         {RANGE_TABS.map(([k, label]) => (
             <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => onKind(k)}
-                className={`rounded-full px-3 py-1.5 text-[12px] font-semibold ${kind === k ? 'neu-raised-sm text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>
+                className={`rounded-full px-3 py-1.5 text-[12px] font-semibold max-sm:flex-1 ${kind === k ? 'neu-raised-sm text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>
                 {label}
             </button>
         ))}
@@ -110,7 +110,7 @@ const RangeTabs: React.FC<{ kind: RangeKind; onKind: (k: RangeKind) => void }> =
 
 /** The two custom dates. */
 const CustomDates: React.FC<{ today: string; draft: { from: string; to: string }; onCustom: (from: string, to: string) => void }> = ({ today, draft, onCustom }) => (
-    <div className="flex items-center gap-1.5 max-sm:w-full sm:flex-none">
+    <div className="flex items-center gap-1.5 max-sm:order-1 max-sm:w-full sm:flex-none">
         <label className="sr-only" htmlFor="sales-from">From</label>
         <Input id="sales-from" type="date" value={draft.from} max={today} onChange={e => onCustom(e.target.value, draft.to)} className="!h-10 !py-0 !text-[13px] flex-1 min-w-0 sm:w-40" />
         <span className="text-[var(--neu-text-dim)]" aria-hidden="true">–</span>
@@ -123,7 +123,7 @@ const CustomDates: React.FC<{ today: string; draft: { from: string; to: string }
 const RangeStepper: React.FC<{ range: Range; today: string; current: boolean; phone: boolean; onMove: (by: number) => void; onReset: () => void }> = ({ range, today, current, phone, onMove, onReset }) => {
     const unit = range.kind === 'week' ? 'week' : 'month';
     return (
-        <div className="flex items-center gap-1 min-w-0 flex-1 sm:flex-none">
+        <div className="flex items-center gap-1 min-w-0 max-sm:order-1 max-sm:w-full sm:flex-none">
             <button type="button" onClick={() => onMove(-1)} aria-label={`Previous ${unit}`} className="neu-icon-btn-sm active-scale"><ChevronLeft size={15} /></button>
             <span className="min-w-0 flex-1 sm:flex-none sm:w-[11.5rem] truncate text-center text-[13px] font-semibold text-[var(--neu-text)]" aria-live="polite">{rangeLabel(range, phone)}</span>
             <button type="button" onClick={() => onMove(1)} disabled={range.to >= today} aria-label={`Next ${unit}`} className="neu-icon-btn-sm active-scale disabled:opacity-40"><ChevronRight size={15} /></button>
@@ -138,7 +138,7 @@ const RangeStepper: React.FC<{ range: Range; today: string; current: boolean; ph
 
 /**
  * The header's tools: the dates, then the payment mode and search. One row on
- * wide screens; on phones the dates take the first row and search the second.
+ * wide screens; on phones the dates, Week/Month/Custom, then mode and search.
  */
 const SalesTools: React.FC<{
     range: Range; today: string; current: boolean; phone: boolean; draft: { from: string; to: string }; problem: string | null;
@@ -152,13 +152,13 @@ const SalesTools: React.FC<{
             {range.kind === 'custom'
                 ? <CustomDates today={today} draft={draft} onCustom={onCustom} />
                 : <RangeStepper range={range} today={today} current={current} phone={phone} onMove={onMove} onReset={onReset} />}
-            <div className="flex items-center gap-2 w-full lg:w-auto lg:flex-1 lg:justify-end min-w-0">
+            <div className="flex items-center gap-2 w-full max-sm:order-3 xl:w-auto xl:flex-1 xl:justify-end min-w-0">
                 <label className="sr-only" htmlFor="sales-mode">Payment mode</label>
                 <Select id="sales-mode" value={mode} onChange={e => onMode(e.target.value as 'all' | PaymentMode)} className="!w-auto !h-10 !py-0 !pr-8 !rounded-full !text-[13px] shrink-0">
                     <option value="all">All modes</option>
                     {PAYMENT_MODES.map(m => <option key={m} value={m}>{m}</option>)}
                 </Select>
-                <SearchBar value={query} onChange={onQuery} placeholder="Search buyer, item, tag or reference" className="flex-1 min-w-0 lg:max-w-sm" />
+                <SearchBar value={query} onChange={onQuery} placeholder={phone ? 'Search sales' : 'Search buyer, item or tag'} className="flex-1 min-w-0 xl:max-w-sm" />
             </div>
         </div>
         {range.kind === 'custom' && problem && <p className="text-[12px] sr-bad-text" role="alert">{problem}</p>}
