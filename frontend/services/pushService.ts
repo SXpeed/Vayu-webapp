@@ -21,6 +21,17 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
     return output;
 }
 
+/**
+ * Whether a subscription was made with this server key. Each workspace with
+ * its own storage signs with its own key, and the push service rejects pushes
+ * signed with any other, so a mismatched subscription must be replaced.
+ */
+export function sameServerKey(subscriptionKey: ArrayBuffer | null, serverKey: Uint8Array): boolean {
+    if (!subscriptionKey) return false;
+    const a = new Uint8Array(subscriptionKey);
+    return a.length === serverKey.length && a.every((b, i) => b === serverKey[i]);
+}
+
 async function getRegistration(): Promise<ServiceWorkerRegistration | undefined> {
     if (!('serviceWorker' in navigator)) return undefined;
     return await navigator.serviceWorker.getRegistration() ?? undefined;
@@ -44,13 +55,19 @@ const TURNED_OFF_KEY = 'vayu.push.off';
 const IDENTITY_CACHE = 'push-identity';
 const IDENTITY_URL = '/__push-identity';
 
+/**
+ * This browser's subscription for the current workspace's server key. One
+ * made with another key (another workspace, or before a data move) can't
+ * receive this workspace's pushes, and blocks subscribing, so it is replaced.
+ */
 async function subscribeBrowser(): Promise<PushSubscription> {
     const reg = await navigator.serviceWorker.ready;
     const { publicKey } = await apiCall<{ publicKey: string }>('/push/public-key');
-    return reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(publicKey) as BufferSource,
-    });
+    const key = urlBase64ToUint8Array(publicKey);
+    const existing = await reg.pushManager.getSubscription();
+    if (existing && sameServerKey(existing.options.applicationServerKey, key)) return existing;
+    await existing?.unsubscribe();
+    return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key as BufferSource });
 }
 
 export const pushService = {
@@ -107,9 +124,9 @@ export const pushService = {
         try {
             if (!this.isSupported() || Notification.permission !== 'granted') return;
             const reg = await getRegistration();
-            let sub = await reg?.pushManager.getSubscription();
-            if (!sub && localStorage.getItem(TURNED_OFF_KEY) !== '1') sub = await subscribeBrowser();
-            if (sub) await registerOnServer(sub);
+            const had = await reg?.pushManager.getSubscription();
+            if (!had && localStorage.getItem(TURNED_OFF_KEY) === '1') return;
+            await registerOnServer(await subscribeBrowser());
         } catch { /* non-fatal */ }
     },
 
