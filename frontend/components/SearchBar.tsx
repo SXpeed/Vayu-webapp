@@ -33,7 +33,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({ value, onChange, placehold
 
     return (
         <div className={`relative search-group ${className}`}>
-            <div className="search-chip absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full neu-inset flex items-center justify-center pointer-events-none">
+            {/* z-[1]: the input is position:relative and would otherwise paint over the chip. */}
+            <div className="search-chip absolute z-[1] left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full neu-inset flex items-center justify-center pointer-events-none">
                 <Search size={14} className="text-gold-700 dark:text-gold-300" />
             </div>
             <input
