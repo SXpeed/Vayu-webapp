@@ -110,12 +110,12 @@ const RangeTabs: React.FC<{ kind: RangeKind; onKind: (k: RangeKind) => void }> =
 
 /** The two custom dates. */
 const CustomDates: React.FC<{ today: string; draft: { from: string; to: string }; onCustom: (from: string, to: string) => void }> = ({ today, draft, onCustom }) => (
-    <div className="flex items-center gap-1.5 max-sm:order-1 max-sm:w-full sm:flex-none">
+    <div className="flex items-center gap-1.5 h-10 max-sm:order-1 max-sm:w-full sm:w-[22rem] sm:flex-none">
         <label className="sr-only" htmlFor="sales-from">From</label>
-        <Input id="sales-from" type="date" value={draft.from} max={today} onChange={e => onCustom(e.target.value, draft.to)} className="!h-10 !py-0 !text-[13px] flex-1 min-w-0 sm:w-40" />
+        <Input id="sales-from" type="date" value={draft.from} max={today} onChange={e => onCustom(e.target.value, draft.to)} className="!h-10 !py-0 !text-[13px] flex-1 min-w-0" />
         <span className="text-[var(--neu-text-dim)]" aria-hidden="true">–</span>
         <label className="sr-only" htmlFor="sales-to">To</label>
-        <Input id="sales-to" type="date" value={draft.to} max={today} onChange={e => onCustom(draft.from, e.target.value)} className="!h-10 !py-0 !text-[13px] flex-1 min-w-0 sm:w-40" />
+        <Input id="sales-to" type="date" value={draft.to} max={today} onChange={e => onCustom(draft.from, e.target.value)} className="!h-10 !py-0 !text-[13px] flex-1 min-w-0" />
     </div>
 );
 
@@ -123,9 +123,9 @@ const CustomDates: React.FC<{ today: string; draft: { from: string; to: string }
 const RangeStepper: React.FC<{ range: Range; today: string; current: boolean; phone: boolean; onMove: (by: number) => void; onReset: () => void }> = ({ range, today, current, phone, onMove, onReset }) => {
     const unit = range.kind === 'week' ? 'week' : 'month';
     return (
-        <div className="flex items-center gap-1 min-w-0 max-sm:order-1 max-sm:w-full sm:flex-none">
+        <div className="flex items-center gap-1 h-10 min-w-0 max-sm:order-1 max-sm:w-full sm:w-[22rem] sm:flex-none">
             <button type="button" onClick={() => onMove(-1)} aria-label={`Previous ${unit}`} className="neu-icon-btn-sm active-scale"><ChevronLeft size={15} /></button>
-            <span className="min-w-0 flex-1 sm:flex-none sm:w-[11.5rem] truncate text-center text-[13px] font-semibold text-[var(--neu-text)]" aria-live="polite">{rangeLabel(range, phone)}</span>
+            <span className="min-w-0 flex-1 truncate text-center text-[13px] font-semibold text-[var(--neu-text)]" aria-live="polite">{rangeLabel(range, phone)}</span>
             <button type="button" onClick={() => onMove(1)} disabled={range.to >= today} aria-label={`Next ${unit}`} className="neu-icon-btn-sm active-scale disabled:opacity-40"><ChevronRight size={15} /></button>
             {!current && (
                 <button type="button" onClick={onReset} aria-label={`This ${unit}`} title={`This ${unit}`} className="neu-pill shrink-0 ml-1">
@@ -392,7 +392,13 @@ export const SalesView: React.FC<SalesViewProps> = ({ artworks, contacts }) => {
         }
     }, [from, to]);
 
-    useEffect(() => { setData(null); void load(); }, [load]);
+    // Custom starts from the dates on screen (cut at today), so their sales stay up while it reloads.
+    const keepShown = useRef(false);
+    useEffect(() => {
+        if (!keepShown.current) setData(null);
+        keepShown.current = false;
+        void load();
+    }, [load]);
     useEffect(() => {
         const unsubscribe = realtimeService.subscribe(event => {
             if (event.type === 'invalidate' && event.events.some(e => e.entity === 'sales') && document.visibilityState === 'visible') void load();
@@ -433,6 +439,7 @@ export const SalesView: React.FC<SalesViewProps> = ({ artworks, contacts }) => {
             // Custom starts from the dates on screen, to adjust from there.
             const next: Range = { kind, from: range.from, to: range.to > today ? today : range.to }; // NOSONAR: ISO date strings; Math.min doesn't apply
             setCustomDraft({ from: next.from, to: next.to });
+            keepShown.current = next.to !== range.to;
             setRange(next);
             return;
         }
@@ -713,46 +720,73 @@ const RecordedNote: React.FC<{ sale: Sale }> = ({ sale }) => (
     </p>
 );
 
-/** The items of a new sale, a total when there are several, and the inventory to add more from. */
+/** A typed-in item nothing has been entered for yet: left out when the sale is recorded. */
+const isBlank = (l: Line): boolean => !l.artworkId && !l.itemTitle.trim() && !l.amountText.trim() && !l.photoUrls.length;
+
+type CartTab = 'custom' | 'inventory' | 'selected';
+
+/**
+ * The items of a new sale: Custom (typed in, the default), Inventory (pieces to
+ * pick) and Selected (everything chosen so far), with the total.
+ */
 const Cart: React.FC<{
     lines: Line[]; artworks: Artwork[]; available: Artwork[]; settings: InventorySettings;
     onChange: (key: string, patch: Partial<Line> | ((l: Line) => Partial<Line>)) => void; onRemove: (key: string) => void;
     onTogglePiece: (id: string) => void; onAddFree: (title: string) => void; onUploading: (key: string, busy: boolean) => void;
 }> = ({ lines, artworks, available, settings, onChange, onRemove, onTogglePiece, onAddFree, onUploading }) => {
-    const total = lines.reduce((sum, l) => sum + (Number(l.amountText) || 0), 0);
-    const notListed = (q: string) => (
-        <button type="button" onClick={() => onAddFree(q)} className="neu-pill w-full justify-center !py-2 text-[12.5px] font-semibold text-gold-700 dark:text-gold-300">
-            <Plus size={13} aria-hidden="true" />
-            <span className="truncate">{q ? `Add “${q}”: not in the list` : 'Item not in the list'}</span>
-        </button>
-    );
+    const [tab, setTab] = useState<CartTab>('custom');
+    const chosen = lines.filter(l => !isBlank(l));
+    const total = chosen.reduce((sum, l) => sum + (Number(l.amountText) || 0), 0);
+    const addFree = (title: string) => { onAddFree(title); setTab('custom'); };
+    let shown = chosen;
+    if (tab === 'custom') shown = lines.filter(l => !l.artworkId);
+    if (tab === 'inventory') shown = lines.filter(l => l.artworkId);
+    const tabs: [CartTab, string][] = [['custom', 'Custom'], ['inventory', 'Inventory'], ['selected', `Selected · ${chosen.length}`]];
     return (
         <section aria-label="Items sold" className="space-y-2.5">
             <h3 className="neu-label flex items-baseline justify-between gap-3">
-                <span>Items sold{lines.length > 1 ? ` · ${lines.length}` : ''}</span>
-                {lines.length > 1 && <span className="tabular-nums normal-case tracking-normal text-[var(--neu-text)]">Total {rupees(total)}</span>}
+                <span>Items sold</span>
+                {chosen.length > 1 && <span className="tabular-nums normal-case tracking-normal text-[var(--neu-text)]">Total {rupees(total)}</span>}
             </h3>
-            {lines.length > 0 && (
+            <div className="flex gap-0.5 p-1 rounded-full neu-inset" role="tablist" aria-label="Items">
+                {tabs.map(([k, label]) => (
+                    <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+                        className={`flex-1 rounded-full px-3 py-1.5 text-[12px] font-semibold whitespace-nowrap ${tab === k ? 'neu-raised-sm text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>
+                        {label}
+                    </button>
+                ))}
+            </div>
+            {shown.length > 0 && (
                 <ul className="space-y-2">
-                    {lines.map(l => {
+                    {shown.map(l => {
                         const art = artworks.find(a => a.id === l.artworkId) ?? null;
                         return <CartLine key={l.key} line={l} art={art} source={saleSource(art, settings, l.locationId, l.qty)}
                             onChange={patch => onChange(l.key, patch)} onRemove={() => onRemove(l.key)} onUploading={busy => onUploading(l.key, busy)} />;
                     })}
                 </ul>
             )}
-            {available.length > 0 ? (
+            {tab === 'custom' && (
+                <button type="button" onClick={() => addFree('')} className="neu-pill w-full justify-center !py-2 text-[12.5px] font-semibold text-gold-700 dark:text-gold-300">
+                    <Plus size={13} aria-hidden="true" /> {shown.length ? 'Add another item' : 'Add an item'}
+                </button>
+            )}
+            {tab === 'inventory' && (available.length > 0 ? (
                 <ArtworkPicker
                     artworks={available}
                     selected={new Set(lines.map(l => l.artworkId).filter((id): id is string => !!id))}
                     onToggle={onTogglePiece}
-                    statusFilters={false}
+                    filters={false}
                     scroll
                     detail={a => [a.customId, rupees(a.price), `${stockOf(a)} in stock`].filter(Boolean).join(' · ')}
-                    searchPlaceholder={lines.length ? 'Add another piece…' : 'Search available pieces…'}
-                    belowSearch={notListed}
+                    searchPlaceholder="Search available pieces…"
+                    belowSearch={q => q && (
+                        <button type="button" onClick={() => addFree(q)} className="neu-pill w-full justify-center !py-2 text-[12.5px] font-semibold text-gold-700 dark:text-gold-300">
+                            <Plus size={13} aria-hidden="true" /><span className="truncate">Add “{q}” as a custom item</span>
+                        </button>
+                    )}
                 />
-            ) : notListed('')}
+            ) : <p className="neu-inset rounded-2xl p-4 text-center text-[12.5px] text-[var(--neu-text-dim)]">Nothing in stock to pick. Use Custom for items not in the inventory.</p>)}
+            {tab === 'selected' && !shown.length && <p className="neu-inset rounded-2xl p-4 text-center text-[12.5px] text-[var(--neu-text-dim)]">Nothing chosen yet.</p>}
         </section>
     );
 };
@@ -774,8 +808,9 @@ const SaleEditor: React.FC<{
     const [carriedTags] = useState(() => (sale ? [] : lastTags()));
     const [s, setS] = useState<SaleInput>(() => firstDraft(sale, carriedTags));
     const available = useMemo(() => artworks.filter(a => a.status === 'Available' && stockOf(a) > 0 && !reserved.has(a.id)), [artworks, reserved]);
-    // A new sale's items; with nothing in stock to pick, it starts with one to type in.
-    const [lines, setLines] = useState<Line[]>(() => (sale || available.length ? [] : [newLine(null)]));
+    // A new sale's items; it opens on Custom with one to type in.
+    const [lines, setLines] = useState<Line[]>(() => (sale ? [] : [newLine(null)]));
+    const chosen = lines.filter(l => !isBlank(l));
     // Items (or 'edit') with photos still uploading.
     const [uploading, setUploading] = useState<ReadonlySet<string>>(new Set());
     const [amountText, setAmountText] = useState(numberText(sale?.amount ?? 0));
@@ -789,10 +824,10 @@ const SaleEditor: React.FC<{
 
     const set = (patch: Partial<SaleInput>) => setS(prev => ({ ...prev, ...patch }));
     const artOf = (l: Line) => artworks.find(a => a.id === l.artworkId) ?? null;
-    const inputs = sale ? [buildInput(s, priceText, amountText)] : lines.map(l => lineInput(s, l));
+    const inputs = sale ? [buildInput(s, priceText, amountText)] : chosen.map(l => lineInput(s, l));
     const errors = sale
         ? saleFieldErrors(inputs[0])
-        : cartErrors(inputs, lines.map(l => artOf(l)?.title || l.itemTitle), lines.map(l => saleSource(artOf(l), settings, l.locationId, l.qty).short));
+        : cartErrors(inputs, chosen.map(l => artOf(l)?.title || l.itemTitle), chosen.map(l => saleSource(artOf(l), settings, l.locationId, l.qty).short));
 
     const markUploading = (key: string, on: boolean) => setUploading(prev => {
         const next = new Set(prev);
@@ -834,7 +869,7 @@ const SaleEditor: React.FC<{
         }
     };
     const record = async () => {
-        const { numbers, waiting, left, error } = await recordAll(lines, inputs);
+        const { numbers, waiting, left, error } = await recordAll(chosen, inputs);
         if (numbers.length || waiting) { rememberTags(s.tags); setRecordedSome(true); }
         const done = recordedMessage(numbers, waiting);
         if (!error) {
@@ -874,7 +909,7 @@ const SaleEditor: React.FC<{
         <Drawer
             title={sale ? `Sale ${sale.saleNumber}` : 'Record sale'}
             onClose={recordedSome ? onSaved : onClose}
-            footer={<EditorFooter isNew={isNew} count={lines.length} busy={busy} uploading={uploading.size > 0} onDelete={() => setConfirmDelete(true)} onSave={() => { void save(); }} />}
+            footer={<EditorFooter isNew={isNew} count={chosen.length} busy={busy} uploading={uploading.size > 0} onDelete={() => setConfirmDelete(true)} onSave={() => { void save(); }} />}
         >
             {sale ? (
                 <section aria-label="Item" className="space-y-2">

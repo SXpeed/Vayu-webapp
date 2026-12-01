@@ -21,6 +21,8 @@ interface ArtworkPickerProps {
     detail?: (art: Artwork) => string;
     /** Offer the Available / Reserved / Sold filters (off where only one status is listed). */
     statusFilters?: boolean;
+    /** Show the All / Selected / status row at all (off where the page has its own tabs). */
+    filters?: boolean;
     /** Scroll inside a tall box instead of growing the page (forms with more below). */
     scroll?: boolean;
     searchPlaceholder?: string;
@@ -41,7 +43,7 @@ const matches = (art: Artwork, q: string) =>
  * under it. Tapping a tile adds or removes it.
  */
 export const ArtworkPicker: React.FC<ArtworkPickerProps> = ({
-    artworks, selected, onToggle, onAddMany, onInfo, detail, statusFilters = true,
+    artworks, selected, onToggle, onAddMany, onInfo, detail, statusFilters = true, filters = true,
     scroll = false, searchPlaceholder = 'Search by title, ID or artist…', belowSearch, className = '',
 }) => {
     const settings = useInventorySettings();
@@ -61,7 +63,7 @@ export const ArtworkPicker: React.FC<ArtworkPickerProps> = ({
         <div className={`space-y-3 ${className}`}>
             <SearchBar value={query} onChange={setQuery} placeholder={searchPlaceholder} />
             {belowSearch?.(query.trim())}
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 py-1">
+            <div className={`${filters ? 'flex' : 'hidden'} items-center gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 py-1`}>
                 <Pill active={filter === 'All'} onClick={() => setFilter('All')} className="shrink-0">All</Pill>
                 <Pill active={filter === 'Selected'} onClick={() => setFilter('Selected')} className="shrink-0">Selected · {selected.size}</Pill>
                 {statusFilters && STATUSES.map(s => (
