@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.ateliersupport.app",
+    "sha256_cert_fingerprints": ["FD:AB:38:47:3F:45:88:F3:18:75:41:A4:70:A7:FE:BB:4E:BA:3D:A3:5B:49:0F:21:1B:66:77:DA:CA:79:F3:20"]
+  }
+}]
