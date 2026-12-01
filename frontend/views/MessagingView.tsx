@@ -112,17 +112,22 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
         return c.participantIds.some((_, i) => participantName(c, i).toLowerCase().includes(q)) || c.lastMessage.toLowerCase().includes(q);
     };
 
+    // Admins also sync other people's 1-on-1 chats; those aren't theirs to list (they'd show under the wrong name).
+    const directChats = useMemo(
+        () => conversations.filter(c => !c.isGroup && c.participantIds.includes(currentUserId)),
+        [conversations, currentUserId]
+    );
     const pinnedConversations = useMemo(
-        () => conversations.filter(c => !c.isGroup && !c.isArchived && c.isPinned && matchesSearch(c)),
-        [conversations, searchQuery]
+        () => directChats.filter(c => !c.isArchived && c.isPinned && matchesSearch(c)),
+        [directChats, searchQuery]
     );
     const filteredConversations = useMemo(
-        () => conversations.filter(c => !c.isGroup && !c.isArchived && !c.isPinned && matchesSearch(c)),
-        [conversations, searchQuery]
+        () => directChats.filter(c => !c.isArchived && !c.isPinned && matchesSearch(c)),
+        [directChats, searchQuery]
     );
     const archivedConversations = useMemo(
-        () => conversations.filter(c => !c.isGroup && c.isArchived),
-        [conversations]
+        () => directChats.filter(c => c.isArchived),
+        [directChats]
     );
 
     const getOtherParticipant = (conv: Conversation) => {
