@@ -162,6 +162,21 @@ export function saleFieldErrors(s: SaleInput): string[] {
 }
 
 /**
+ * Problems with several items sold together (one sale each, sharing the buyer,
+ * day and mode): the shared ones once, then each item's own, named when there
+ * are several. `stockProblems[i]` is item i's stock problem, '' for none.
+ */
+export function cartErrors(inputs: SaleInput[], names: string[], stockProblems: string[]): string[] {
+    if (!inputs.length) return ['Add the item sold: pick a piece, or tap “Item not in the list”.'];
+    // Each check with the other half made valid, so nothing is reported twice.
+    const shared = saleFieldErrors({ ...inputs[0], artworkId: 'x', qty: 1, amount: 1, itemPrice: 0, photoUrls: [] });
+    const own = inputs.flatMap((s, i) => [...saleFieldErrors({ ...s, buyerName: 'x', saleDate: todayIso(), paymentMode: 'Cash' }), stockProblems[i]]
+        .filter(Boolean)
+        .map(e => (inputs.length > 1 ? `${names[i] || 'Item ' + (i + 1)}: ${e}` : e)));
+    return [...shared, ...own];
+}
+
+/**
  * Today as YYYY-MM-DD in local time, give or take some days. The server runs
  * in UTC, so it allows a day of slack for a sale recorded just after midnight
  * in India.

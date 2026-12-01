@@ -24,6 +24,8 @@ interface ArtworkPickerProps {
     /** Scroll inside a tall box instead of growing the page (forms with more below). */
     scroll?: boolean;
     searchPlaceholder?: string;
+    /** Shown right under the search, given what is typed (e.g. "Item not in the list"). */
+    belowSearch?: (query: string) => React.ReactNode;
     className?: string;
 }
 
@@ -40,7 +42,7 @@ const matches = (art: Artwork, q: string) =>
  */
 export const ArtworkPicker: React.FC<ArtworkPickerProps> = ({
     artworks, selected, onToggle, onAddMany, onInfo, detail, statusFilters = true,
-    scroll = false, searchPlaceholder = 'Search by title, ID or artist…', className = '',
+    scroll = false, searchPlaceholder = 'Search by title, ID or artist…', belowSearch, className = '',
 }) => {
     const settings = useInventorySettings();
     const [query, setQuery] = useState('');
@@ -58,6 +60,7 @@ export const ArtworkPicker: React.FC<ArtworkPickerProps> = ({
     return (
         <div className={`space-y-3 ${className}`}>
             <SearchBar value={query} onChange={setQuery} placeholder={searchPlaceholder} />
+            {belowSearch?.(query.trim())}
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 py-1">
                 <Pill active={filter === 'All'} onClick={() => setFilter('All')} className="shrink-0">All</Pill>
                 <Pill active={filter === 'Selected'} onClick={() => setFilter('Selected')} className="shrink-0">Selected · {selected.size}</Pill>

@@ -13,7 +13,7 @@ import { realtimeService } from '../services/realtimeService';
 import { db } from '../services/db';
 import { salesService, type PendingSale, type SalesData } from '../services/salesService';
 import {
-    MAX_PHOTOS, MAX_TAG_LENGTH, MAX_TAGS, PAYMENT_MODES, cleanTags, monthRange, saleFieldErrors, shiftMonth, summarize, summarizeByTag, todayIso,
+    MAX_PHOTOS, MAX_TAG_LENGTH, MAX_TAGS, PAYMENT_MODES, cartErrors, cleanTags, monthRange, saleFieldErrors, shiftMonth, summarize, summarizeByTag, todayIso,
     type PaymentMode, type Sale, type SaleInput, type SalesSummary,
 } from '../salesRules';
 import { addDays, mondayOf } from '../staffRosterRules';
@@ -189,8 +189,8 @@ const LinkedItem: React.FC<{ sale: Sale }> = ({ sale }) => (
 const FreeTextItem: React.FC<{
     title: string; priceText: string; photoUrls: string[];
     onTitle: (v: string) => void; onPrice: (v: string) => void; onAddPhotos: (urls: string[]) => void; onRemovePhoto: (url: string) => void;
-    onUploading: (busy: boolean) => void; onChoose?: () => void;
-}> = ({ title, priceText, photoUrls, onTitle, onPrice, onAddPhotos, onRemovePhoto, onUploading, onChoose }) => (
+    onUploading: (busy: boolean) => void;
+}> = ({ title, priceText, photoUrls, onTitle, onPrice, onAddPhotos, onRemovePhoto, onUploading }) => (
     <div className="space-y-3">
         <Field label="What was sold" htmlFor="sale-item">
             <Input id="sale-item" value={title} onChange={e => onTitle(e.target.value)} placeholder="e.g. Framed print, gift card" maxLength={200} data-autofocus />
@@ -198,60 +198,104 @@ const FreeTextItem: React.FC<{
         <Field label="Its price (optional)" htmlFor="sale-item-price">
             <Input id="sale-item-price" type="number" inputMode="decimal" min={0} step="0.01" value={priceText} onChange={e => onPrice(e.target.value)} />
         </Field>
-        <div>
-            <span className="neu-label">Photos (optional)</span>
-            <PhotoAttachments
-                urls={photoUrls}
-                onAdd={onAddPhotos}
-                onRemove={onRemovePhoto}
-                onUploadingChange={onUploading}
-            />
-            <p className="mt-1 text-[11px] text-[var(--neu-text-dim)]">Up to {MAX_PHOTOS}. Photos need a connection to upload.</p>
-        </div>
-        {onChoose && (
-            <button type="button" onClick={onChoose} className="text-[12px] font-semibold text-gold-700 dark:text-gold-300 underline underline-offset-2">Choose from the inventory instead</button>
-        )}
+        <ItemPhotos urls={photoUrls} onAdd={onAddPhotos} onRemove={onRemovePhoto} onUploading={onUploading} />
     </div>
 );
 
-/** Choosing the piece sold among the available ones. */
-/** How many: typed on a new sale (capped at the stock of a chosen piece), shown on a saved one. */
-const Quantity: React.FC<{ isNew: boolean; qty: number; inStock: number | null; linked: boolean; onQty: (text: string) => void }> = ({ isNew, qty, inStock, linked, onQty }) => (
-    <>
-        {isNew && (
-            <Field label="Quantity" htmlFor="sale-qty" hint={inStock === null ? undefined : `${inStock} in stock`}>
-                <Input id="sale-qty" type="number" inputMode="numeric" min={1} max={inStock ?? undefined} step={1} value={qty || ''} onChange={e => onQty(e.target.value)} />
-            </Field>
-        )}
-        {!isNew && qty > 1 && <p className="text-[12.5px]">Quantity: <strong className="font-medium">{qty}</strong></p>}
-        {linked && <p className="text-[11.5px] text-[var(--neu-text-dim)]">To change the piece, delete this sale (the piece goes back on sale) and record it again.</p>}
-    </>
-);
-
-/** A sale not tied to a listed piece yet: typed in by hand, or a piece being chosen. */
-const UnlinkedItem: React.FC<{
-    freeText: boolean; s: SaleInput; priceText: string; available: Artwork[]; picked: Artwork | null;
-    onTitle: (v: string) => void; onPrice: (v: string) => void; onAddPhotos: (urls: string[]) => void; onRemovePhoto: (url: string) => void;
-    onUploading: (busy: boolean) => void; onChoose?: () => void; onPick: (id: string) => void; onNotListed: () => void;
-}> = ({ freeText, s, priceText, available, picked, onTitle, onPrice, onAddPhotos, onRemovePhoto, onUploading, onChoose, onPick, onNotListed }) => (freeText
-    ? <FreeTextItem title={s.itemTitle} priceText={priceText} photoUrls={s.photoUrls} onTitle={onTitle} onPrice={onPrice} onAddPhotos={onAddPhotos} onRemovePhoto={onRemovePhoto} onUploading={onUploading} onChoose={onChoose} />
-    : <PieceChooser available={available} picked={picked} pickedId={s.artworkId} onPick={onPick} onNotListed={onNotListed} />);
-
-const PieceChooser: React.FC<{ available: Artwork[]; picked: Artwork | null; pickedId: string | null; onPick: (id: string) => void; onNotListed: () => void }> = ({ available, picked, pickedId, onPick, onNotListed }) => (
-    <div className="space-y-2">
-        {picked && <p className="text-[12.5px]">Selected: <strong className="font-medium">{picked.title}</strong> · listed at {rupees(picked.price)}</p>}
-        <ArtworkPicker
-            artworks={available}
-            selected={new Set(pickedId ? [pickedId] : [])}
-            onToggle={onPick}
-            statusFilters={false}
-            scroll
-            detail={a => [a.customId, rupees(a.price), `${stockOf(a)} in stock`].filter(Boolean).join(' · ')}
-            searchPlaceholder="Search available pieces…"
-        />
-        <button type="button" onClick={onNotListed} className="text-[12px] font-semibold text-gold-700 dark:text-gold-300 underline underline-offset-2">Item not in the list?</button>
+const ItemPhotos: React.FC<{ urls: string[]; onAdd: (urls: string[]) => void; onRemove: (url: string) => void; onUploading: (busy: boolean) => void }> = ({ urls, onAdd, onRemove, onUploading }) => (
+    <div>
+        <span className="neu-label">Photos (optional)</span>
+        <PhotoAttachments urls={urls} onAdd={onAdd} onRemove={onRemove} onUploadingChange={onUploading} />
+        <p className="mt-1 text-[11px] text-[var(--neu-text-dim)]">Up to {MAX_PHOTOS}. Photos need a connection to upload.</p>
     </div>
 );
+
+/** One item of a new sale: an inventory piece or something typed in, how many, and what was paid for it. */
+interface Line {
+    key: string;
+    artworkId: string | null;
+    itemTitle: string;
+    itemPrice: number;
+    qty: number;
+    amountText: string;
+    /** The amount was typed, so a new quantity leaves it alone. */
+    touched: boolean;
+    locationId: string | null;
+    photoUrls: string[];
+}
+
+const newLine = (art: Artwork | null, title = ''): Line => ({
+    key: crypto.randomUUID(), artworkId: art?.id ?? null, itemTitle: art ? '' : title, itemPrice: art?.price ?? 0,
+    qty: 1, amountText: numberText(art?.price ?? 0), touched: false, locationId: null, photoUrls: [],
+});
+
+/** The sale recorded for one item: the shared buyer, day and payment, and the item's own fields. */
+function lineInput(s: SaleInput, l: Line): SaleInput {
+    const amount = l.amountText.trim() ? Number(l.amountText) : 0;
+    const piece = !!l.artworkId;
+    return {
+        ...s, artworkId: l.artworkId, locationId: piece ? l.locationId : null, qty: l.qty, amount,
+        itemTitle: piece ? '' : l.itemTitle,
+        // A typed-in item's price is the price each, from what was paid.
+        itemPrice: piece ? l.itemPrice : Math.round((amount / Math.max(1, l.qty || 1)) * 100) / 100,
+        photoUrls: piece ? [] : l.photoUrls,
+    };
+}
+
+type Source = ReturnType<typeof saleSource>;
+
+/** One item in a new sale: what it is, how many, the amount, and where a piece is taken from. */
+const CartLine: React.FC<{
+    line: Line; art: Artwork | null; source: Source;
+    /** A change, or one worked out from the line as it is then (photos finish uploading one by one). */
+    onChange: (patch: Partial<Line> | ((l: Line) => Partial<Line>)) => void; onRemove: () => void; onUploading: (busy: boolean) => void;
+}> = ({ line, art, source, onChange, onRemove, onUploading }) => {
+    const id = line.key;
+    const split = source.holding.length > 1;
+    return (
+        <li className="neu-inset rounded-2xl p-2.5 space-y-2.5">
+            <div className="flex items-center gap-2.5">
+                <ItemThumb sale={{ artworkId: line.artworkId, inInventory: true, imageUrl: art?.imageUrls[0] ?? line.photoUrls[0] ?? null }} size="w-10 h-10" />
+                <span className="min-w-0 flex-1">
+                    {art ? (
+                        <>
+                            <span className="block truncate font-medium text-[13.5px] text-[var(--neu-text)]">{art.title}</span>
+                            <span className="block truncate text-[11.5px] text-[var(--neu-text-dim)]">{rupees(art.price)} each · {source.inStock} {split ? 'there' : 'in stock'}</span>
+                        </>
+                    ) : (
+                        // Added by a tap, so the title is the next thing to type.
+                        <Input aria-label="What was sold" value={line.itemTitle} onChange={e => onChange({ itemTitle: e.target.value })} autoFocus={!line.itemTitle}
+                            placeholder="What was sold, e.g. Framed print" maxLength={200} className="!h-10 !py-0 !text-[13.5px]" />
+                    )}
+                </span>
+                <button type="button" onClick={onRemove} aria-label={`Remove ${art?.title || line.itemTitle || 'this item'}`} className="neu-icon-btn-sm active-scale shrink-0"><X size={14} /></button>
+            </div>
+            <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2">
+                <Field label="Quantity" htmlFor={`sale-qty-${id}`}>
+                    <Input id={`sale-qty-${id}`} type="number" inputMode="numeric" min={1} max={art ? source.inStock : undefined} step={1} value={line.qty || ''} onChange={e => onChange({ qty: Number(e.target.value) })} />
+                </Field>
+                <Field label="Amount received" htmlFor={`sale-amount-${id}`}>
+                    <Input id={`sale-amount-${id}`} type="number" inputMode="decimal" min={0} step="0.01" value={line.amountText} onChange={e => onChange({ amountText: e.target.value, touched: true })} />
+                </Field>
+            </div>
+            {split && (
+                <Field label="Take from" htmlFor={`sale-location-${id}`}>
+                    <Select id={`sale-location-${id}`} value={source.from ?? ''} onChange={e => onChange({ locationId: e.target.value })}>
+                        {source.holding.map(l => <option key={l.id} value={l.id}>{l.name} ({source.stock[l.id]})</option>)}
+                    </Select>
+                </Field>
+            )}
+            {!art && (
+                <ItemPhotos urls={line.photoUrls} onUploading={onUploading}
+                    onAdd={urls => onChange(l => {
+                        if (l.photoUrls.length + urls.length > MAX_PHOTOS) toast.error(`Up to ${MAX_PHOTOS} photos: the extra ones weren’t added.`);
+                        return { photoUrls: [...l.photoUrls, ...urls].slice(0, MAX_PHOTOS) };
+                    })}
+                    onRemove={url => onChange(l => ({ photoUrls: l.photoUrls.filter(u => u !== url) }))} />
+            )}
+        </li>
+    );
+};
 
 /** A sale against the payment-mode filter and the search words. */
 function matchesFilters(s: Sale, mode: 'all' | PaymentMode, q: string): boolean {
@@ -545,12 +589,12 @@ function firstDraft(sale: Sale | null, carriedTags: string[]): SaleInput {
     return sale ? inputOf(sale) : { ...EMPTY, saleDate: todayIso(), tags: carriedTags };
 }
 
-/** What is sent: the typed numbers read, and only the fields that belong to the kind of item. */
-function buildInput(s: SaleInput, freeText: boolean, priceText: string, amountText: string): SaleInput {
+/** What an edited sale sends: the typed numbers read, and only the fields that belong to the kind of item. */
+function buildInput(s: SaleInput, priceText: string, amountText: string): SaleInput {
+    const freeText = !s.artworkId;
     return {
         ...s,
-        artworkId: freeText ? null : s.artworkId,
-        locationId: freeText ? null : s.locationId ?? null,
+        locationId: null,
         itemTitle: freeText ? s.itemTitle : '',
         itemPrice: freeText ? (Number(priceText) || 0) : s.itemPrice,
         amount: amountText.trim() ? Number(amountText) : 0,
@@ -576,16 +620,32 @@ function withBuyer(s: SaleInput, name: string, contacts: Map<string, Contact>): 
     return { buyerName: name, contactId: contact.id, buyerPhone: s.buyerPhone || contact.phone || '' };
 }
 
-/** Saves the sale and says how it went: recorded, saved, or kept on the device until back online. */
-async function saveSale(sale: Sale | null, input: SaleInput): Promise<{ message: string; long?: boolean }> {
-    if (sale) {
-        await salesService.update(sale.id, input);
-        return { message: 'Sale saved' };
+/**
+ * Records each item as its own sale, in order. A failure stops there and hands back the
+ * items not recorded yet, so trying again can't record one twice.
+ */
+async function recordAll(lines: Line[], inputs: SaleInput[]): Promise<{ numbers: string[]; waiting: number; left: Line[]; error?: string }> {
+    const numbers: string[] = [];
+    let waiting = 0;
+    for (const [i, input] of inputs.entries()) {
+        try {
+            const result = await salesService.record(input);
+            if ('pending' in result) waiting++;
+            else numbers.push(result.sale.saleNumber);
+        } catch (e) {
+            return { numbers, waiting, left: lines.slice(i), error: (e as Error).message || 'Could not save the sale' };
+        }
     }
-    const result = await salesService.record(input);
-    rememberTags(input.tags);
-    if ('pending' in result) return { message: 'Saved on this device. It uploads, and gets its number, when you’re back online.', long: true };
-    return { message: `Sale ${result.sale.saleNumber} recorded` };
+    return { numbers, waiting, left: [] };
+}
+
+/** "Sales S-12–S-14 recorded.", and what waits on this device. */
+function recordedMessage(numbers: string[], waiting: number): string {
+    const parts: string[] = [];
+    if (numbers.length) parts.push(numbers.length === 1 ? `Sale ${numbers[0]} recorded.` : `Sales ${numbers[0]}–${numbers.at(-1)} recorded.`);
+    if (waiting === 1) parts.push('Saved on this device. It uploads, and gets its number, when you’re back online.');
+    if (waiting > 1) parts.push(`${waiting} sales saved on this device. They upload, and get their numbers, when you’re back online.`);
+    return parts.join(' ');
 }
 
 const piecesBack = (sale: Sale | null): boolean => !!sale?.artworkId && sale.inInventory;
@@ -606,15 +666,18 @@ const BuyerFields: React.FC<{ s: SaleInput; contacts: readonly Contact[]; onBuye
     </>
 );
 
-const PaymentFields: React.FC<{ s: SaleInput; amountText: string; onAmount: (v: string) => void; set: (patch: Partial<SaleInput>) => void }> = ({ s, amountText, onAmount, set }) => (
+/** The day, the amount (a saved sale's; a new sale has one per item), how it was paid and the reference. */
+const PaymentFields: React.FC<{ s: SaleInput; amountText?: string; onAmount: (v: string) => void; set: (patch: Partial<SaleInput>) => void }> = ({ s, amountText, onAmount, set }) => (
     <>
         <div className="grid grid-cols-2 gap-3">
             <Field label="Day of sale" htmlFor="sale-date">
                 <Input id="sale-date" type="date" max={todayIso()} value={s.saleDate} onChange={e => set({ saleDate: e.target.value })} />
             </Field>
-            <Field label="Amount received" htmlFor="sale-amount">
-                <Input id="sale-amount" type="number" inputMode="decimal" min={0} step="0.01" value={amountText} onChange={e => onAmount(e.target.value)} />
-            </Field>
+            {amountText !== undefined && (
+                <Field label="Amount received" htmlFor="sale-amount">
+                    <Input id="sale-amount" type="number" inputMode="decimal" min={0} step="0.01" value={amountText} onChange={e => onAmount(e.target.value)} />
+                </Field>
+            )}
         </div>
         <div>
             <span className="neu-label" id="sale-mode-label">Paid by</span>
@@ -628,8 +691,9 @@ const PaymentFields: React.FC<{ s: SaleInput; amountText: string; onAmount: (v: 
     </>
 );
 
-const EditorFooter: React.FC<{ isNew: boolean; busy: boolean; uploading: boolean; onDelete: () => void; onSave: () => void }> = ({ isNew, busy, uploading, onDelete, onSave }) => {
+const EditorFooter: React.FC<{ isNew: boolean; count: number; busy: boolean; uploading: boolean; onDelete: () => void; onSave: () => void }> = ({ isNew, count, busy, uploading, onDelete, onSave }) => {
     let label = isNew ? 'Record sale' : 'Save';
+    if (isNew && count > 1) label = `Record ${count} sales`;
     if (uploading) label = 'Uploading photos…';
     const waiting = busy || uploading;
     return (
@@ -649,7 +713,51 @@ const RecordedNote: React.FC<{ sale: Sale }> = ({ sale }) => (
     </p>
 );
 
-/** Record a sale, or change one. Recording needs "Record"; the server checks again. */
+/** The items of a new sale, a total when there are several, and the inventory to add more from. */
+const Cart: React.FC<{
+    lines: Line[]; artworks: Artwork[]; available: Artwork[]; settings: InventorySettings;
+    onChange: (key: string, patch: Partial<Line> | ((l: Line) => Partial<Line>)) => void; onRemove: (key: string) => void;
+    onTogglePiece: (id: string) => void; onAddFree: (title: string) => void; onUploading: (key: string, busy: boolean) => void;
+}> = ({ lines, artworks, available, settings, onChange, onRemove, onTogglePiece, onAddFree, onUploading }) => {
+    const total = lines.reduce((sum, l) => sum + (Number(l.amountText) || 0), 0);
+    const notListed = (q: string) => (
+        <button type="button" onClick={() => onAddFree(q)} className="neu-pill w-full justify-center !py-2 text-[12.5px] font-semibold text-gold-700 dark:text-gold-300">
+            <Plus size={13} aria-hidden="true" />
+            <span className="truncate">{q ? `Add “${q}”: not in the list` : 'Item not in the list'}</span>
+        </button>
+    );
+    return (
+        <section aria-label="Items sold" className="space-y-2.5">
+            <h3 className="neu-label flex items-baseline justify-between gap-3">
+                <span>Items sold{lines.length > 1 ? ` · ${lines.length}` : ''}</span>
+                {lines.length > 1 && <span className="tabular-nums normal-case tracking-normal text-[var(--neu-text)]">Total {rupees(total)}</span>}
+            </h3>
+            {lines.length > 0 && (
+                <ul className="space-y-2">
+                    {lines.map(l => {
+                        const art = artworks.find(a => a.id === l.artworkId) ?? null;
+                        return <CartLine key={l.key} line={l} art={art} source={saleSource(art, settings, l.locationId, l.qty)}
+                            onChange={patch => onChange(l.key, patch)} onRemove={() => onRemove(l.key)} onUploading={busy => onUploading(l.key, busy)} />;
+                    })}
+                </ul>
+            )}
+            {available.length > 0 ? (
+                <ArtworkPicker
+                    artworks={available}
+                    selected={new Set(lines.map(l => l.artworkId).filter((id): id is string => !!id))}
+                    onToggle={onTogglePiece}
+                    statusFilters={false}
+                    scroll
+                    detail={a => [a.customId, rupees(a.price), `${stockOf(a)} in stock`].filter(Boolean).join(' · ')}
+                    searchPlaceholder={lines.length ? 'Add another piece…' : 'Search available pieces…'}
+                    belowSearch={notListed}
+                />
+            ) : notListed('')}
+        </section>
+    );
+};
+
+/** Record a sale (one item or several), or change one. Recording needs "Record"; the server checks again. */
 const SaleEditor: React.FC<{
     sale: Sale | null;
     artworks: Artwork[];
@@ -662,35 +770,51 @@ const SaleEditor: React.FC<{
     onSaved: () => void;
 }> = ({ sale, artworks, contacts, allTags, reserved, onClose, onSaved }) => {
     const isNew = !sale;
+    const settings = useInventorySettings();
     const [carriedTags] = useState(() => (sale ? [] : lastTags()));
     const [s, setS] = useState<SaleInput>(() => firstDraft(sale, carriedTags));
-    const [uploading, setUploading] = useState(false);
+    const available = useMemo(() => artworks.filter(a => a.status === 'Available' && stockOf(a) > 0 && !reserved.has(a.id)), [artworks, reserved]);
+    // A new sale's items; with nothing in stock to pick, it starts with one to type in.
+    const [lines, setLines] = useState<Line[]>(() => (sale || available.length ? [] : [newLine(null)]));
+    // Items (or 'edit') with photos still uploading.
+    const [uploading, setUploading] = useState<ReadonlySet<string>>(new Set());
     const [amountText, setAmountText] = useState(numberText(sale?.amount ?? 0));
     const [priceText, setPriceText] = useState(numberText(sale && !sale.artworkId ? sale.itemPrice : 0));
-    const available = useMemo(() => artworks.filter(a => a.status === 'Available' && stockOf(a) > 0 && !reserved.has(a.id)), [artworks, reserved]);
-    const [freeText, setFreeText] = useState(() => (sale ? !sale.artworkId : available.length === 0));
     const [tried, setTried] = useState(false);
     const [busy, setBusy] = useState(false);
     const [confirmDelete, setConfirmDelete] = useState(false);
-    const amountTouched = useRef(!!sale);
+    // Some items were recorded before one failed: closing must still refresh the list.
+    const [recordedSome, setRecordedSome] = useState(false);
     const contactsByName = useMemo(() => contactIndex(contacts), [contacts]);
 
     const set = (patch: Partial<SaleInput>) => setS(prev => ({ ...prev, ...patch }));
-    const picked = artworks.find(a => a.id === s.artworkId) ?? null;
-    const input = buildInput(s, freeText, priceText, amountText);
-    const { stock: pieceStock, holding, from, inStock, short } = saleSource(picked, useInventorySettings(), s.locationId, input.qty);
-    const errors = [...saleFieldErrors(input), ...(isNew && short ? [short] : [])];
+    const artOf = (l: Line) => artworks.find(a => a.id === l.artworkId) ?? null;
+    const inputs = sale ? [buildInput(s, priceText, amountText)] : lines.map(l => lineInput(s, l));
+    const errors = sale
+        ? saleFieldErrors(inputs[0])
+        : cartErrors(inputs, lines.map(l => artOf(l)?.title || l.itemTitle), lines.map(l => saleSource(artOf(l), settings, l.locationId, l.qty).short));
 
-    const pick = (id: string) => {
-        if (s.artworkId === id) { set({ artworkId: null, locationId: null }); return; }
-        const art = artworks.find(a => a.id === id);
-        set({ artworkId: id, locationId: null, itemTitle: '', itemPrice: art?.price ?? 0 });
-        if (art && !amountTouched.current) setAmountText(numberText(art.price * s.qty));
+    const markUploading = (key: string, on: boolean) => setUploading(prev => {
+        const next = new Set(prev);
+        if (on) next.add(key); else next.delete(key);
+        return next;
+    });
+    const changeLine = (key: string, patch: Partial<Line> | ((l: Line) => Partial<Line>)) => setLines(prev => prev.map(l => {
+        if (l.key !== key) return l;
+        const next = { ...l, ...(typeof patch === 'function' ? patch(l) : patch) };
+        // A piece's amount follows its quantity until it is typed.
+        if (next.artworkId && !next.touched && next.qty !== l.qty) next.amountText = numberText(next.itemPrice * next.qty);
+        return next;
+    }));
+    const removeLine = (key: string) => {
+        setLines(prev => prev.filter(l => l.key !== key));
+        markUploading(key, false);
     };
-    const setQty = (text: string) => {
-        const qty = Number(text);
-        set({ qty });
-        if (picked && !amountTouched.current) setAmountText(numberText(picked.price * qty));
+    const togglePiece = (id: string) => {
+        const line = lines.find(l => l.artworkId === id);
+        if (line) { removeLine(line.key); return; }
+        const art = artworks.find(a => a.id === id);
+        if (art) setLines(prev => [...prev, newLine(art)]);
     };
     const addPhotos = (urls: string[]) => setS(prev => {
         const next = [...prev.photoUrls, ...urls];
@@ -699,19 +823,35 @@ const SaleEditor: React.FC<{
     });
     const removePhoto = (url: string) => setS(prev => ({ ...prev, photoUrls: prev.photoUrls.filter(u => u !== url) }));
 
-    const save = async () => {
-        setTried(true);
-        if (errors.length || busy) return;
-        if (uploading) { toast.error('Wait for the photos to finish uploading.'); return; }
-        setBusy(true);
+    const update = async (current: Sale) => {
         try {
-            const { message, long } = await saveSale(sale, input);
-            toast.success(message, long ? { duration: 5000 } : undefined);
+            await salesService.update(current.id, inputs[0]);
+            toast.success('Sale saved');
             onSaved();
         } catch (e) {
             toast.error((e as Error).message || 'Could not save the sale');
             setBusy(false);
         }
+    };
+    const record = async () => {
+        const { numbers, waiting, left, error } = await recordAll(lines, inputs);
+        if (numbers.length || waiting) { rememberTags(s.tags); setRecordedSome(true); }
+        const done = recordedMessage(numbers, waiting);
+        if (!error) {
+            toast.success(done, waiting ? { duration: 5000 } : undefined);
+            onSaved();
+            return;
+        }
+        setLines(left);
+        toast.error(`${done ? done + ' ' : ''}Not recorded: ${error}`, { duration: 6000 });
+        setBusy(false);
+    };
+    const save = async () => {
+        setTried(true);
+        if (errors.length || busy) return;
+        if (uploading.size) { toast.error('Wait for the photos to finish uploading.'); return; }
+        setBusy(true);
+        await (sale ? update(sale) : record());
     };
 
     const remove = async () => {
@@ -728,36 +868,33 @@ const SaleEditor: React.FC<{
         }
     };
 
-    const item = sale?.artworkId ? <LinkedItem sale={sale} /> : (
-        <UnlinkedItem freeText={freeText} s={s} priceText={priceText} available={available} picked={picked}
-            onTitle={v => set({ itemTitle: v })} onPrice={setPriceText} onAddPhotos={addPhotos} onRemovePhoto={removePhoto} onUploading={setUploading}
-            onChoose={isNew && available.length > 0 ? () => setFreeText(false) : undefined}
-            onPick={pick} onNotListed={() => { setFreeText(true); set({ artworkId: null }); }} />
-    );
     const carried = isNew && carriedTags.length > 0 && carriedTags.every(t => s.tags.includes(t));
 
     return (
         <Drawer
             title={sale ? `Sale ${sale.saleNumber}` : 'Record sale'}
-            onClose={onClose}
-            footer={<EditorFooter isNew={isNew} busy={busy} uploading={uploading} onDelete={() => setConfirmDelete(true)} onSave={() => { void save(); }} />}
+            onClose={recordedSome ? onSaved : onClose}
+            footer={<EditorFooter isNew={isNew} count={lines.length} busy={busy} uploading={uploading.size > 0} onDelete={() => setConfirmDelete(true)} onSave={() => { void save(); }} />}
         >
-            <section aria-label="Item" className="space-y-2">
-                <h3 className="neu-label">Item sold</h3>
-                {item}
-                <Quantity isNew={isNew} qty={s.qty} inStock={picked ? inStock : null} linked={!!sale?.artworkId} onQty={setQty} />
-                {isNew && !freeText && holding.length > 1 && (
-                    <Field label="Take from" htmlFor="sale-location">
-                        <Select id="sale-location" value={from ?? ''} onChange={e => set({ locationId: e.target.value })}>
-                            {holding.map(l => <option key={l.id} value={l.id}>{l.name} ({pieceStock[l.id]})</option>)}
-                        </Select>
-                    </Field>
-                )}
-            </section>
+            {sale ? (
+                <section aria-label="Item" className="space-y-2">
+                    <h3 className="neu-label">Item sold</h3>
+                    {sale.artworkId ? <LinkedItem sale={sale} /> : (
+                        <FreeTextItem title={s.itemTitle} priceText={priceText} photoUrls={s.photoUrls}
+                            onTitle={v => set({ itemTitle: v })} onPrice={setPriceText} onAddPhotos={addPhotos} onRemovePhoto={removePhoto} onUploading={on => markUploading('edit', on)} />
+                    )}
+                    {sale.qty > 1 && <p className="text-[12.5px]">Quantity: <strong className="font-medium">{sale.qty}</strong></p>}
+                    {sale.artworkId && <p className="text-[11.5px] text-[var(--neu-text-dim)]">To change the piece, delete this sale (the piece goes back on sale) and record it again.</p>}
+                </section>
+            ) : (
+                <Cart lines={lines} artworks={artworks} available={available} settings={settings}
+                    onChange={changeLine} onRemove={removeLine} onTogglePiece={togglePiece}
+                    onAddFree={title => setLines(prev => [...prev, newLine(null, title)])} onUploading={markUploading} />
+            )}
 
             <BuyerFields s={s} contacts={contacts} onBuyer={name => set(withBuyer(s, name, contactsByName))} onPhone={buyerPhone => set({ buyerPhone })}
                 onPick={c => set({ buyerName: c.name, buyerPhone: c.phone || s.buyerPhone, contactId: c.id })} />
-            <PaymentFields s={s} amountText={amountText} onAmount={v => { amountTouched.current = true; setAmountText(v); }} set={set} />
+            <PaymentFields s={s} amountText={sale ? amountText : undefined} onAmount={setAmountText} set={set} />
             <TagEditor tags={s.tags} allTags={allTags} onChange={tags => set({ tags })} carried={carried} />
 
             <Field label="Notes (optional)" htmlFor="sale-notes">
