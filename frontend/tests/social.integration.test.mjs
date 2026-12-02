@@ -179,6 +179,14 @@ test('the rules: templates, names, what MSG91 is sent and what its reports mean'
         recipients: [{ id: 'r', phone: '919811111111', name: 'Anjali Mehta' }],
     }).payload.template.to_and_components[0].components;
     assert.deepEqual([numbered.body_1.value, numbered.body_2.value], ['Dear Anjali', '#1072']);
+    // Named fields (MSG91 panel, parameter_format NAMED) go by name.
+    const named = rules.sendPayload({
+        number: '1', template: { name: 'vip', language: 'en', body: 'Hi {{name}}', header: 'none', headerText: '', buttons: [], named: true }, namespace: '', values: {}, imageUrl: '',
+        recipients: [{ id: 'r', phone: '919811111111', name: 'Anjali Mehta' }],
+    }).payload.template.to_and_components[0].components;
+    assert.deepEqual(named, { body_name: { type: 'text', value: 'Anjali', parameter_name: 'name' } });
+    const [imported] = rules.accountTemplates({ data: [{ name: 'vip', category: 'MARKETING', languages: [{ language: 'en', status: 'APPROVED', parameter_format: 'NAMED', variables: ['body_name'], code: [{ type: 'BODY', text: 'Hi {{name}}' }] }] }] });
+    assert.deepEqual([imported.sendable, imported.named], [true, true]);
     assert.equal(rules.filledBody('Order {{2}} for {{1}}.', { 1: '{{name}}', name: 'Anjali' }), 'Order {{2}} for Anjali.');
     assert.equal(rules.inviteProblem({ ...template, body: 'Order {{2}} for {{1}}.', buttons: [] }, { 1: '{{name}}' }, ''), 'Fill in "field 2".');
     assert.ok('problem' in rules.parseTemplate({ ...template, body: 'Hello {{1}}, do come to the show.' })); // numbers are MSG91's, not typed here
