@@ -18,6 +18,10 @@ const time = (ms: number) => (Date.now() - ms < 86_400_000
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
 const tick = (s?: string) => ({ read: '✓✓ Read', delivered: '✓✓', failed: 'Failed' } as Record<string, string>)[s ?? ''] ?? (s ? '✓' : '');
 
+// WhatsApp hands businesses no content for some messages (view-once, polls, edits, new features); say so plainly.
+const UNSUPPORTED = 'Message WhatsApp doesn’t pass on to businesses (e.g. view-once, poll or edited). Ask them to resend it as a normal message.';
+const shown = (body: string) => (body === '[unsupported]' ? UNSUPPORTED : body);
+
 type Show = 'all' | 'unread' | 'waiting';
 
 /** After their message: whether a free reply is still allowed (WhatsApp's 24 hours). */
@@ -38,7 +42,7 @@ const ThreadRows: React.FC<{ threads: ReplyThread[]; onOpen: (phone: string) => 
                                 <span className={`text-[14px] truncate text-gray-900 dark:text-white ${t.unread ? 'font-semibold' : ''}`}>{t.name || `+${t.phone}`}</span>
                                 {t.rsvp && <Badge className={`hidden sm:inline-flex ${t.rsvp === 'yes' ? TONE.approved : ''}`}>{t.rsvp === 'yes' ? 'Coming' : 'Not coming'}</Badge>}
                             </span>
-                            <span className={`block text-[12.5px] truncate ${t.unread ? 'text-gray-900 dark:text-white' : 'text-[var(--neu-text-dim)]'}`}>{t.lastDir === 'out' ? 'You: ' : ''}{t.lastText}</span>
+                            <span className={`block text-[12.5px] truncate ${t.unread ? 'text-gray-900 dark:text-white' : 'text-[var(--neu-text-dim)]'}`}>{t.lastDir === 'out' ? 'You: ' : ''}{shown(t.lastText)}</span>
                             <span className="block text-[11px] text-[var(--neu-text-dim)] truncate">
                                 {t.inviteName}{windowNote(t)}
                             </span>
@@ -173,7 +177,7 @@ const Media: React.FC<{ media: NonNullable<ReplyMessage['media']>; caption: stri
 const Bubble: React.FC<{ m: ReplyMessage }> = ({ m }) => {
     const ours = m.dir !== 'in';
     // "[image]" only stood in for a photo with no words; the photo itself shows now.
-    const words = m.media && /^\[\w+\]$/.test(m.body) ? '' : m.body;
+    const words = m.media && /^\[\w+\]$/.test(m.body) ? '' : shown(m.body);
     return (
         <li className={`flex ${ours ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[85%] sm:max-w-[70%] rounded-2xl px-3 py-2 text-[13.5px] ${ours ? 'bg-gold-500/15 rounded-br-sm text-gray-900 dark:text-white' : 'neu-card rounded-bl-sm'}`}>
