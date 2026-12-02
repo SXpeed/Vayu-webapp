@@ -69,6 +69,8 @@ export interface TemplateInput {
     samples: FieldValues;
     /** Email only: how it looks; baked into the HTML MSG91 keeps. */
     style?: EmailStyle;
+    /** WhatsApp, made in MSG91's panel with named fields ({{name}}): Meta takes their values by name, not number. */
+    named?: boolean;
 }
 /** `preheader`: the grey line after the subject in an inbox list. `logoUrl`: an uploaded picture, '' for none. */
 export interface EmailStyle { preheader: string; accent: string; logoUrl: string; footer: string }
@@ -377,7 +379,7 @@ function headerParam(t: Pick<TemplateInput, 'header' | 'headerText'>, values: Fi
 
 /** One bulk request to MSG91: each person has their own entry, so each gets their own name. */
 export function sendPayload(opts: {
-    number: string; template: Pick<TemplateInput, 'name' | 'language' | 'body' | 'header' | 'headerText' | 'buttons'>; namespace: string;
+    number: string; template: Pick<TemplateInput, 'name' | 'language' | 'body' | 'header' | 'headerText' | 'buttons' | 'named'>; namespace: string;
     values: FieldValues; imageUrl: string; recipients: { id: string; phone: string; name: string }[];
 }): Record<string, unknown> {
     const { template: t, values } = opts;
@@ -386,7 +388,10 @@ export function sendPayload(opts: {
         const header = headerParam(t, values, opts.imageUrl, name);
         return {
             ...(header ? { header_1: header } : {}),
-            ...Object.fromEntries(fields.map(f => [`body_${position(fields, f)}`, { type: 'text', value: valueFor(f, values, name).slice(0, 200) }])),
+            ...Object.fromEntries(fields.map(f => {
+                const value = { type: 'text', value: valueFor(f, values, name).slice(0, 200) };
+                return t.named ? [`body_${f}`, { ...value, parameter_name: f }] : [`body_${position(fields, f)}`, value];
+            })),
             ...Object.fromEntries(t.buttons.flatMap((b, i) => (dynamicButton(b)
                 ? [[`button_${i + 1}`, { subtype: b.kind === 'copy_code' ? 'COPY_CODE' : 'url', type: b.kind === 'copy_code' ? 'coupon_code' : 'text', value: values[`button_${i + 1}`] ?? '' }]]
                 : []))),
@@ -652,15 +657,17 @@ function accountTemplate(t: Json, l: Json, name: string): AccountTemplate {
     const body = pick(part('BODY'), 'text');
     const buttons = accountButtons(parts);
     const variables = Array.isArray(l.variables) ? l.variables.map(String) : [];
-    // Named parameters ({{customer_name}}) are sent differently; carousels and one-time passwords aren't invites.
+    // Named body fields are sent by name; a named field in a text header isn't handled. Carousels and one-time passwords aren't invites.
     const named = pick(l, 'parameter_format').toUpperCase() === 'NAMED' && variables.some(v => v.startsWith('body_'));
+    const namedHeader = named && header === 'text' && templateFields(pick(headerPart, 'text')).length > 0;
     const category = pick(t, 'category').toUpperCase();
     const special = parts.some(c => /CAROUSEL|LIMITED_TIME_OFFER/.test(pick(c, 'type').toUpperCase()));
     return {
         channel: 'whatsapp', name, language: pick(l, 'language', 'language_code') || 'en', category: category === 'UTILITY' ? 'UTILITY' : 'MARKETING',
         header, headerText: header === 'text' ? pick(headerPart, 'text') : '', body, footer: pick(part('FOOTER'), 'text'), buttons: buttons ?? [], samples: {},
         status: reviewStatus(l), reason: /^none$/i.test(reason) ? '' : reason.slice(0, 300), namespace: pick(t, 'namespace') || pick(l, 'namespace'),
-        sendable: !!body && !!buttons && !named && !special && category !== 'AUTHENTICATION',
+        ...(named ? { named } : {}),
+        sendable: !!body && !!buttons && !namedHeader && !special && category !== 'AUTHENTICATION',
     };
 }
 

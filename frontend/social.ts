@@ -311,14 +311,14 @@ const connectionDelete: Handler = async (ctx) => {
 
 // ── Templates ───────────────────────────────────────────────────────────────
 
-interface Spec { header: HeaderKind; headerText: string; buttons: TemplateButton[]; samples: FieldValues; style?: EmailStyle }
+interface Spec { header: HeaderKind; headerText: string; buttons: TemplateButton[]; samples: FieldValues; style?: EmailStyle; named?: boolean }
 
 export const parseJson = <T>(raw: unknown, fallback: T): T => { try { return JSON.parse(text(raw)) as T; } catch { return fallback; } };
 
 /** The stored parts; templates saved before `spec` existed had only a picture and RSVP switch. */
 function specOf(r: Row): Spec {
     const spec = parseJson<Partial<Spec> | null>(r.spec, null);
-    if (spec?.header) return { header: spec.header, headerText: spec.headerText ?? '', buttons: spec.buttons ?? [], samples: spec.samples ?? {}, ...(spec.style ? { style: spec.style } : {}) };
+    if (spec?.header) return { header: spec.header, headerText: spec.headerText ?? '', buttons: spec.buttons ?? [], samples: spec.samples ?? {}, ...(spec.style ? { style: spec.style } : {}), ...(spec.named ? { named: true } : {}) };
     return { header: r.image ? 'image' : 'none', headerText: '', buttons: r.rsvp ? RSVP_BUTTONS : [], samples: {} };
 }
 
@@ -328,8 +328,8 @@ export const rowToTemplate = (r: Row): SocialTemplate => ({
     status: text(r.status) as SocialTemplate['status'], reason: text(r.reason), createdAt: Number(r.created_at),
 });
 
-const specJson = (t: Pick<TemplateInput, 'header' | 'headerText' | 'buttons' | 'samples' | 'style'>) =>
-    JSON.stringify({ header: t.header, headerText: t.headerText, buttons: t.buttons, samples: t.samples, style: t.style } satisfies Spec);
+const specJson = (t: Pick<TemplateInput, 'header' | 'headerText' | 'buttons' | 'samples' | 'style' | 'named'>) =>
+    JSON.stringify({ header: t.header, headerText: t.headerText, buttons: t.buttons, samples: t.samples, style: t.style, named: t.named } satisfies Spec);
 
 const insertTemplate = (db: D1Database, id: string, t: TemplateInput, status: string, reason: string, namespace: string) =>
     db.prepare(`INSERT OR IGNORE INTO social_templates (id, channel, name, language, category, body, footer, image, rsvp, spec, status, reason, namespace, created_at)
