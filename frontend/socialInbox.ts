@@ -203,18 +203,27 @@ const threadsList: Handler = async (ctx) => {
     const session = await caller(ctx);
     if (session instanceof Response) return session;
     const db = ctx.env.VAYU_DB;
-    const [{ results }, conn] = await Promise.all([
+    const [{ results }, { results: sent }, conn] = await Promise.all([
         db.prepare(`SELECT m.phone, m.body, m.dir, m.at, t.unread, t.last_in FROM social_messages m JOIN (
             SELECT phone, MAX(rowid) AS last_row, SUM(dir = 'in' AND seen = 0) AS unread, MAX(CASE WHEN dir = 'in' THEN at ELSE 0 END) AS last_in
             FROM social_messages GROUP BY phone) t ON m.rowid = t.last_row ORDER BY m.at DESC LIMIT 300`).all<Row>(),
+        // Each number's latest WhatsApp invite (SQLite gives the name from the MAX row): a chat starts when it's sent, like WhatsApp.
+        db.prepare(`SELECT r.phone, i.name, MAX(i.created_at) AS at FROM social_recipients r JOIN social_invites i ON i.id = r.invite_id
+            WHERE i.channel = 'whatsapp' AND i.status != 'scheduled' GROUP BY r.phone ORDER BY at DESC LIMIT 300`).all<Row>(),
         db.prepare("SELECT value FROM social_settings WHERE key = 'whatsapp'").first<{ value: string }>(),
     ]);
-    const who = await peopleByPhone(db, results.map(r => text(r.phone)));
-    const threads: ReplyThread[] = results.map(r => {
+    const byPhone = new Map(results.map(r => [text(r.phone), r]));
+    for (const s of sent) {
+        const m = byPhone.get(text(s.phone));
+        if (!m || Number(s.at) > Number(m.at)) byPhone.set(text(s.phone), { ...m, phone: s.phone, body: `Invite · ${text(s.name)}`, dir: 'out', at: s.at });
+    }
+    const latest = [...byPhone.values()].sort((a, b) => Number(b.at) - Number(a.at)).slice(0, 300);
+    const who = await peopleByPhone(db, latest.map(r => text(r.phone)));
+    const threads: ReplyThread[] = latest.map(r => {
         const p = who.get(text(r.phone));
         return {
             phone: text(r.phone), name: p?.name ?? '', inviteName: p?.invite ?? '', rsvp: (p?.rsvp ?? '') as Rsvp,
-            lastText: text(r.body), lastDir: r.dir === 'in' ? 'in' : 'out', lastAt: Number(r.at), lastInAt: Number(r.last_in), unread: Number(r.unread),
+            lastText: text(r.body), lastDir: r.dir === 'in' ? 'in' : 'out', lastAt: Number(r.at), lastInAt: Number(r.last_in ?? 0), unread: Number(r.unread ?? 0),
         };
     });
     const email = parseJson<{ email?: { replyTo?: string; from?: string } }>(conn?.value, {}).email;
