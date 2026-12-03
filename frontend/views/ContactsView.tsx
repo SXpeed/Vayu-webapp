@@ -162,6 +162,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
     const [open, setOpen] = useState<Contact | 'new' | null>(null);
     const [selecting, setSelecting] = useState(false);
     const [selected, setSelected] = useState<Set<string>>(new Set());
+    const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
     const [showTags, setShowTags] = useState(false);
     const [isImporting, setIsImporting] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -342,8 +343,28 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                             </>
                         )}
                         {tags.length === 0 && <button type="button" onClick={() => setShowTags(true)} className="text-gold-700 dark:text-gold-300">Create a tag first</button>}
+                        {selected.size > 0 && (
+                            <button type="button" onClick={() => setConfirmBulkDelete(true)} className="ml-auto flex items-center gap-1 text-red-600 dark:text-red-400">
+                                <Trash2 size={14} aria-hidden /> Delete {selected.size}
+                            </button>
+                        )}
                     </div>
                 )}
+                <TypeDeleteDialog
+                    isOpen={confirmBulkDelete}
+                    title="Delete contacts"
+                    itemName={`${selected.size} contact${selected.size === 1 ? '' : 's'}`}
+                    message="they will be archived for admin review; their inquiries stay"
+                    onClose={() => setConfirmBulkDelete(false)}
+                    onConfirm={() => {
+                        // shortcut: one request per contact, fine for hundreds; add a bulk endpoint if thousands get deleted at once.
+                        for (const id of selected) onDeleteContact(id);
+                        toast.success(`Deleted ${selected.size} contact${selected.size === 1 ? '' : 's'}`);
+                        setConfirmBulkDelete(false);
+                        setSelected(new Set());
+                        setSelecting(false);
+                    }}
+                />
 
                 <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
                     {filtered.slice(0, shown).map(contact => {
