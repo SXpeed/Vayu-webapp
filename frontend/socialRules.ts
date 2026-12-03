@@ -551,12 +551,13 @@ const pick = (o: Record<string, unknown>, ...keys: string[]): string => {
 };
 const digits = (v: string) => v.replaceAll(/\D/g, '');
 
-/** A quick-reply button's words: an object, or the same as a JSON string. */
-function buttonText(raw: unknown): string {
+/** A field inside an object MSG91 may also send as a JSON string (a quick-reply button, a reaction). */
+function nested(raw: unknown, ...keys: string[]): string {
     let b = raw;
     if (typeof b === 'string') { try { b = JSON.parse(b); } catch { return b as string; } }
-    return b && typeof b === 'object' ? pick(b as Record<string, unknown>, 'text', 'payload', 'title') : '';
+    return b && typeof b === 'object' ? pick(b as Record<string, unknown>, ...keys) : '';
 }
+const buttonText = (raw: unknown) => nested(raw, 'text', 'payload', 'title');
 
 const EMAIL_EVENTS: Record<string, RecipientStatus> = { queued: 'sent', accepted: 'sent', sent: 'sent', delivered: 'delivered', opened: 'read', clicked: 'read', failed: 'failed', bounced: 'failed', rejected: 'failed' };
 
@@ -573,7 +574,9 @@ function parseEmailReport(o: Record<string, unknown>, email: string): WebhookEve
 /** A message someone sent us. A photo, voice note or file with no words still belongs in the conversation. */
 function parseInboundReply(o: Record<string, unknown>, phone: string): WebhookEvent | null {
     const kind = pick(o, 'contentType', 'content_type', 'messageType', 'type').toLowerCase();
-    const text = buttonText(o.button) || pick(o, 'text', 'message', 'caption') || (kind && kind !== 'text' ? `[${kind}]` : '');
+    // A reaction is only an emoji (Meta: reaction.emoji); shortcut: field names guessed from Meta's shape, check a real MSG91 payload if it still shows "[reaction]".
+    const emoji = kind === 'reaction' ? nested(o.reaction, 'emoji') || pick(o, 'emoji') : '';
+    const text = buttonText(o.button) || (emoji && `Reacted ${emoji}`) || pick(o, 'text', 'message', 'caption') || (kind && kind !== 'text' ? `[${kind}]` : '');
     if (!text) return null;
     const url = pick(o, 'url');
     const lat = pick(o, 'latitude');

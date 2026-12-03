@@ -20,7 +20,7 @@ const tick = (s?: string) => ({ read: '✓✓ Read', delivered: '✓✓', failed
 
 // WhatsApp hands businesses no content for some messages (view-once, polls, edits, new features); say so plainly.
 const UNSUPPORTED = 'Message WhatsApp doesn’t pass on to businesses (e.g. view-once, poll or edited). Ask them to resend it as a normal message.';
-const shown = (body: string) => (body === '[unsupported]' ? UNSUPPORTED : body);
+const shown = (body: string) => ({ '[unsupported]': UNSUPPORTED, '[reaction]': 'Reacted to a message' } as Record<string, string>)[body] ?? body;
 
 type Show = 'all' | 'unread' | 'waiting';
 

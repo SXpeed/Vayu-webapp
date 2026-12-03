@@ -515,6 +515,9 @@ test('the rules: who got it, resend settings, the reply window', () => {
     assert.deepEqual(rules.parseWebhook({ direction: 'inbound', customerNumber: '91982', contentType: 'document', url: 'https://x.test/a', filename: 'plan.pdf' }).media,
         { kind: 'document', url: 'https://x.test/a', name: 'plan.pdf' });
     assert.equal(rules.parseWebhook({ direction: 'inbound', customerNumber: '91982', contentType: 'image', url: 'http://x.test/a' }).media, undefined); // https only
+    // A reaction: its emoji, as an object or a JSON string.
+    assert.equal(rules.parseWebhook({ direction: 'inbound', customerNumber: '91982', contentType: 'reaction', reaction: { emoji: '❤️', message_id: 'w' } }).text, 'Reacted ❤️');
+    assert.equal(rules.parseWebhook({ direction: 'inbound', customerNumber: '91982', contentType: 'reaction', reaction: '{"emoji":"👍"}' }).text, 'Reacted 👍');
     assert.deepEqual(rules.parseWebhook({ direction: 'inbound', customerNumber: '91982', contentType: 'location', latitude: '28.6', longitude: '77.2' }).media,
         { kind: 'location', url: 'https://maps.google.com/?q=28.6,77.2', name: '' });
 });
