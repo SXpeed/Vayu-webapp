@@ -608,6 +608,9 @@ test('automatic resend: after the chosen time, once, only where reports show it 
     const detail = () => ownerA.call(app(orgA, `/social/invites/${made.body.id}`));
     const sent = await until(async () => { const d = await detail(); return d.body.invite.status === 'sent' && d; }, 'the invite to be sent');
     const [asha, bina, chitra] = sent.body.recipients;
+    // Invited, no reply yet: still in Replies, the invite as the last message.
+    const listed = (await ownerA.call(app(orgA, '/social/replies'))).body.threads.find(t => t.phone === asha.phone);
+    assert.deepEqual([listed?.lastText, listed?.lastDir, listed?.unread], ['Invite · Preview', 'out', 0]);
     await report(hookUrl, { eventName: 'delivered', customerNumber: asha.phone, crqid: asha.id }); // Asha got it
     await report(hookUrl, { eventName: 'failed', customerNumber: bina.phone, crqid: bina.id, reason: 'not on WhatsApp' }); // Bina failed; Chitra: no report
     await new Promise(r => setTimeout(r, 120)); // past "an hour"
