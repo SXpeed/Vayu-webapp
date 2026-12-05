@@ -101,7 +101,8 @@ export const SummaryStrip: React.FC<{ summary: PaymentSummary }> = ({ summary })
                 label="This month"
                 cols="grid-cols-3"
                 stats={[
-                    { label: 'Collected', value: formatRupees(live.collectedPaise), sub: `${live.paidCount} paid this month` },
+                    // The month is in the label: links below paid in earlier months don't count here.
+                    { label: `Collected in ${new Date().toLocaleDateString('en-IN', { month: 'long' })}`, value: formatRupees(live.collectedPaise), sub: `${live.paidCount} paid this month` },
                     { label: 'Refunded', value: formatRupees(live.refundedPaise), sub: pending },
                     { label: 'Net', value: formatRupees(live.netPaise) },
                 ]}

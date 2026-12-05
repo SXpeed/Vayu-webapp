@@ -18,6 +18,9 @@ import { ExportPanel, OpenShiftsPanel, PublishDialog, ShiftEditor, rosterCsv, ty
 import { derive, hoursText, inWeek, matchesPerson, matchesStore, rangeLabel, todayIso, type Derived, type Filters } from './staffRoster/shared';
 
 type View = 'week' | 'month' | 'store' | 'requests';
+/** A tab: the views, with the week's one-day layout as its own "Day" tab. */
+type Tab = View | 'day';
+const tabOf = (view: View, layout: 'grid' | 'day'): Tab => (view === 'week' && layout === 'day' ? 'day' : view);
 type Overlay =
     | { kind: 'edit'; state: EditorState }
     | { kind: 'open' } | { kind: 'publish' } | { kind: 'export' } | { kind: 'copy' } | { kind: 'import' } | null;
@@ -82,12 +85,12 @@ function shiftMonthOfWeek(weekStart: string, by: number): string {
 }
 
 /** The view tabs, and moving through weeks (or months). */
-const RosterNav: React.FC<{ view: View; tabs: [View, string][]; weekStart: string; onView: (v: View) => void; onMove: (by: number) => void; onToday: () => void }> = ({ view, tabs: TABS, weekStart, onView, onMove, onToday }) => (
+const RosterNav: React.FC<{ view: View; layout: 'grid' | 'day'; tabs: [Tab, string][]; weekStart: string; onView: (v: Tab) => void; onMove: (by: number) => void; onToday: () => void }> = ({ view, layout, tabs: TABS, weekStart, onView, onMove, onToday }) => (
     <div className="flex flex-wrap items-center gap-2">
         <div className="flex gap-1 p-1 rounded-full neu-inset overflow-x-auto no-scrollbar max-w-full" role="tablist" aria-label="View">
             {TABS.map(([k, label]) => (
-                <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => onView(k)}
-                    className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-semibold whitespace-nowrap ${view === k ? 'neu-raised-sm text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>
+                <button key={k} type="button" role="tab" aria-selected={tabOf(view, layout) === k} onClick={() => onView(k)}
+                    className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-semibold whitespace-nowrap ${tabOf(view, layout) === k ? 'neu-raised-sm text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>
                     {label}
                 </button>
             ))}
@@ -103,12 +106,6 @@ const RosterNav: React.FC<{ view: View; tabs: [View, string][]; weekStart: strin
     </div>
 );
 
-/** "Add shift": labelled where there's room, the round + on phones (as Sales' "Record sale"). */
-const AddShiftButton: React.FC<{ phone: boolean; onClick: () => void }> = ({ phone, onClick }) => (
-    phone
-        ? <PrimaryIconButton onClick={onClick} label="Add shift" icon={<Plus size={16} />} />
-        : <Button variant="primary" onClick={onClick} icon={<Plus size={15} />}>Add shift</Button>
-);
 
 /** A header action: labelled where there's room, an icon on phones. */
 const HeaderAction: React.FC<{ phone: boolean; label: string; short: string; icon: React.ReactNode; onClick: () => void }> = ({ phone, label, short, icon, onClick }) => (
@@ -122,11 +119,11 @@ const RosterStats: React.FC<{ stats: Stat[] }> = ({ stats }) => <StatStrip label
 
 const FILTER_SELECT = '!w-auto !h-10 !py-0 !pr-8 !rounded-full !text-[13px]';
 
-/** Store, role and name filters, and (on the week) the week / day layout. */
+/** Store, role and name filters. */
 const RosterFilters: React.FC<{
-    view: View; filters: Filters; stores: { id: string; name: string }[]; titles: string[]; layout: 'grid' | 'day';
-    onFilters: (patch: Partial<Filters>) => void; onLayout: (l: 'grid' | 'day') => void;
-}> = ({ view, filters, stores, titles, layout, onFilters, onLayout }) => (
+    filters: Filters; stores: { id: string; name: string }[]; titles: string[];
+    onFilters: (patch: Partial<Filters>) => void;
+}> = ({ filters, stores, titles, onFilters }) => (
     <div className="flex flex-wrap items-center gap-2">
         <label className="sr-only" htmlFor="sr-store">Store</label>
         <Select id="sr-store" value={filters.storeId} onChange={e => onFilters({ storeId: e.target.value })} className={`${FILTER_SELECT} flex-1 sm:flex-none min-w-0 sm:min-w-[9rem]`}>
@@ -138,19 +135,9 @@ const RosterFilters: React.FC<{
             <option value="all">All roles</option>
             {titles.map(t => <option key={t} value={t}>{t}</option>)}
         </Select>
-        {/* Phones: the two lists share a row, search and the layout the next. */}
+        {/* Phones: the two lists share a row, search the next. */}
         <div className="basis-full h-0 sm:hidden" aria-hidden="true" />
         <SearchBar value={filters.q} onChange={q => onFilters({ q })} placeholder="Search people" className="flex-[1_1_12rem] sm:max-w-xs" />
-        {view === 'week' && (
-            <fieldset className="flex gap-0.5 p-1 rounded-full neu-inset ml-auto shrink-0" aria-label="Week layout">
-                {(['grid', 'day'] as const).map(k => (
-                    <button key={k} type="button" aria-pressed={layout === k} onClick={() => onLayout(k)}
-                        className={`rounded-full px-3 py-1.5 text-[12px] font-semibold ${layout === k ? 'neu-raised-sm text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>
-                        {k === 'grid' ? 'Week' : 'Day'}
-                    </button>
-                ))}
-            </fieldset>
-        )}
     </div>
 );
 
@@ -230,8 +217,8 @@ function rangeFor(view: View, weekStart: string): [string, string] {
  * shifts and days off, decide on leave and publish each week; everyone else
  * sees the published weeks and can ask for leave.
  */
-const rosterTabs = (pending: number): [View, string][] => [
-    ['week', 'Week'], ['month', 'Month'], ['store', 'By store'], ['requests', pending ? `Requests (${pending})` : 'Requests'],
+const rosterTabs = (pending: number): [Tab, string][] => [
+    ['week', 'Week'], ['day', 'Day'], ['month', 'Month'], ['store', 'By store'], ['requests', pending ? `Requests (${pending})` : 'Requests'],
 ];
 
 /** What the week views get: managers edit and add, and on a desktop also drag shifts about. */
@@ -427,11 +414,12 @@ export const StaffRosterView: React.FC<{ initialView?: View; onBack?: () => void
                         <HeaderAction phone={isPhone} label="Import roster" short="Import" onClick={() => setOverlay({ kind: 'import' })} icon={<FileUp size={15} className="text-brand-900 dark:text-gold-400" />} />
                         <HeaderAction phone={isPhone} label="Export this week" short="Export" onClick={() => setOverlay({ kind: 'export' })} icon={<Download size={15} className="text-brand-900 dark:text-gold-400" />} />
                         <GhostIconButton onClick={() => setOverlay({ kind: 'publish' })} label="Publish roster" icon={<Send size={15} className="text-brand-900 dark:text-gold-400" />} />
-                        <AddShiftButton phone={isPhone} onClick={addAnywhere} />
+                        <PrimaryIconButton onClick={addAnywhere} label="Add shift" icon={<Plus size={16} />} />
                     </>
                 ) : undefined}
             >
-                <RosterNav view={view} tabs={TABS} weekStart={weekStart} onView={setView} onMove={moveWeek} onToday={goToday} />
+                <RosterNav view={view} layout={layout} tabs={TABS} weekStart={weekStart} onMove={moveWeek} onToday={goToday}
+                    onView={t => { setView(t === 'day' ? 'week' : t); if (t === 'day' || t === 'week') setLayout(t === 'day' ? 'day' : 'grid'); }} />
             </PageHeader>
 
             <PageBody space="md" className="text-[var(--neu-text)]">
@@ -450,8 +438,8 @@ export const StaffRosterView: React.FC<{ initialView?: View; onBack?: () => void
                 )}
 
                 {view !== 'requests' && view !== 'month' && (
-                    <RosterFilters view={view} filters={filters} stores={data?.stores ?? []} titles={titles} layout={layout}
-                        onFilters={patch => setFilters(f => ({ ...f, ...patch }))} onLayout={setLayout} />
+                    <RosterFilters filters={filters} stores={data?.stores ?? []} titles={titles}
+                        onFilters={patch => setFilters(f => ({ ...f, ...patch }))} />
                 )}
 
                 {body}

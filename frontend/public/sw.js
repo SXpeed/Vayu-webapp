@@ -71,8 +71,11 @@ globalThis.addEventListener('fetch', (event) => {
       if (response?.ok && event.request.url.startsWith('http')) void keepCopy(event.request, response.clone());
       return response;
     } catch {
-      // Network failed, try cache
-      return caches.match(event.request);
+      // Network failed, try cache. A page address (/inventory…) is the same app
+      // shell, so offline it falls back to the saved index.html.
+      const cached = await caches.match(event.request);
+      if (cached || event.request.mode !== 'navigate') return cached;
+      return (await caches.match('./index.html')) ?? caches.match('./');
     }
   })());
 });

@@ -10,7 +10,7 @@ import { dayKeyOf } from './tasks/taskModel';
 
 interface CalendarViewProps {
     events: CalendarEvent[];
-    onBack: () => void;
+    onBack?: () => void;
     /** Tasks are ticked, added and edited here too (they are saved with their event). */
     onUpdateEvent?: (ev: CalendarEvent) => void;
     teamMembers?: UserProfile[];

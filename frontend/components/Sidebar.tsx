@@ -1,54 +1,12 @@
 import React, { useState } from 'react';
-import {
-    Home, Image, Library, BookOpen, MessageCircle, Search, Users,
-    CalendarDays, Clock, FileText, CreditCard, User, ShieldCheck, Wind,
-    ChevronLeft, ChevronRight, CalendarClock, HandCoins, Bell, Mic, Sparkles,
-} from 'lucide-react';
+import { User, ShieldCheck, Wind, ChevronLeft, ChevronRight, Bell } from 'lucide-react';
 import { ViewState } from '../types';
 import { CanFn, canOpenView } from '../access';
 import { useBranding } from '../useBranding';
 import { toBodyPx } from '../uiSize';
 import { CountBadge, useInbox } from '../hooks/useInbox';
 import { NotificationSheet } from './NotificationBell';
-
-interface NavItem {
-    id: ViewState;
-    label: string;
-    icon: React.ElementType;
-}
-
-const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
-    {
-        title: 'Studio',
-        items: [
-            { id: 'home', label: 'Home', icon: Home },
-            { id: 'artworks', label: 'Inventory', icon: Image },
-            { id: 'collections', label: 'Collections', icon: Library },
-            { id: 'catalogs', label: 'Catalogs', icon: BookOpen },
-        ],
-    },
-    {
-        title: 'Clients',
-        items: [
-            { id: 'contacts', label: 'Contacts', icon: Users },
-            { id: 'calendar', label: 'Calendar', icon: CalendarDays },
-            { id: 'attendance', label: 'Attendance', icon: Clock },
-            { id: 'schedule', label: 'Staff roster', icon: CalendarClock },
-            { id: 'meetings', label: 'Meetings', icon: Mic },
-            { id: 'assistant', label: 'Ask AI', icon: Sparkles },
-        ],
-    },
-    {
-        title: 'Commerce',
-        items: [
-            { id: 'invoice', label: 'Billing', icon: FileText },
-            { id: 'payments', label: 'Payments', icon: CreditCard },
-            { id: 'sales', label: 'Sales', icon: HandCoins },
-            { id: 'inquiry', label: 'Inquiry', icon: Search },
-            { id: 'messaging', label: 'Messages', icon: MessageCircle },
-        ],
-    },
-];
+import { NAV_GROUPS } from './navConfig';
 
 interface SidebarProps {
     currentView: ViewState;

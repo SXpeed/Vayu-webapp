@@ -191,7 +191,7 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
 
             <PageBody space="md">
                 {/* Filter Buttons */}
-                <div className="flex gap-2 lg:w-fit overflow-x-auto no-scrollbar -mx-1 px-1 py-1 animate-fade-in-up" style={{ animationDelay: '50ms' }}>
+                <div className="flex gap-2 lg:w-fit overflow-x-auto no-scrollbar neu-scroll-x-fade -mx-1 px-1 py-1 animate-fade-in-up" style={{ animationDelay: '50ms' }}>
                     {TAB_KEYS.map(t => (
                         <button
                             key={t}
@@ -247,7 +247,7 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
                                                 {inquiry.customerName}
                                             </h3>
                                             <p className="text-[11px] text-gray-700 dark:text-gray-300 uppercase tracking-wider mt-0.5">
-                                                {inquiry.inquiryNumber} • {new Date(inquiry.date).toLocaleDateString()}
+                                                {inquiry.inquiryNumber} • {new Date(inquiry.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                                             </p>
                                             {addedBy(inquiry) && (
                                                 <p className="text-[11px] text-gray-700 dark:text-gray-300 mt-0.5">
@@ -781,7 +781,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                         </div>
                         <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
                             <Clock size={14} className="text-gold-500" />
-                            <span>{new Date(inquiry.date).toLocaleDateString()} at {new Date(inquiry.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                            <span>{new Date(inquiry.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} at {new Date(inquiry.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                         </div>
                         {addedBy && (
                             <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">

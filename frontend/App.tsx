@@ -32,6 +32,7 @@ import { PlanBlockedView } from './views/PlanBlockedView';
 import { PageRoot, PageHeader, PageBody, EmptyState, Button } from './components/ui';
 import { APP_NAME } from './brand';
 import { useBranding } from './useBranding';
+import { labelOfView, pathOfView, viewOfPath } from './components/navConfig';
 import { authClient, currentWorkspace, refreshCurrentWorkspace } from './services/workspace';
 import { emailChangeLanding } from './services/emailChange';
 
@@ -298,8 +299,9 @@ const App: React.FC = () => {
                 void takeStoredPushTarget();
                 setPushTarget(launch);
             }
-            setCurrentView(launch?.view || 'home');
-            globalThis.history.pushState({ view: launch?.view || 'home' }, '');
+            const view = launch?.view || viewOfPath(globalThis.location.pathname) || 'home';
+            setCurrentView(view);
+            globalThis.history.pushState({ view }, '', pathOfView(view));
         };
 
         /** Notifications, the workspace's logo, then everything brought up to date. */
@@ -438,7 +440,8 @@ const App: React.FC = () => {
         const launch = launchTargetRef.current;
         launchTargetRef.current = null;
         if (launch) setPushTarget(launch);
-        navigateTo(launch?.view ?? 'home');
+        // Signing in on a page's address (a bookmark, a shared link) lands on that page.
+        navigateTo(launch?.view ?? viewOfPath(globalThis.location.pathname) ?? 'home');
         void pushService.syncSubscription();
         const migrated = await migrateLocalToD1();
         await loadTeamMembers();
@@ -454,6 +457,10 @@ const App: React.FC = () => {
     // Hooks must run before the loading early-return below.
     const can = useMemo(() => makeCan(permissionsOf(authUser)), [authUser]);
     const branding = useBranding();
+    // The tab names the page, so tabs and history entries tell screens apart.
+    useEffect(() => {
+        document.title = `${labelOfView(currentView)} · ${currentWorkspace()?.name ?? (branding.appName || APP_NAME)}`;
+    }, [currentView, branding.appName]);
 
     if (isLoading) {
         // On the page colour of the current theme, with the workspace's own
@@ -535,9 +542,9 @@ const App: React.FC = () => {
                     />
                 );
             case 'calendar':
-                return <CalendarView events={events} onBack={() => navigateTo('home')} onUpdateEvent={handlers.handleUpdateEvent} teamMembers={teamMembers} canEdit={can('calendar', 'edit')} />;
+                return <CalendarView events={events} onUpdateEvent={handlers.handleUpdateEvent} teamMembers={teamMembers} canEdit={can('calendar', 'edit')} />;
             case 'attendance':
-                return authUser ? <AttendanceView authUser={authUser} canManage={can('attendance', 'edit')} onBack={() => navigateTo('home')} /> : null;
+                return authUser ? <AttendanceView authUser={authUser} canManage={can('attendance', 'edit')} /> : null;
             case 'invoice':
                 return <BillingScreen docs={invoices} artworks={artworks} contacts={contacts} handlers={handlers} onArtworkClick={handleArtworkClick} onCollectPayment={() => navigateTo('payments')} sell={sellArtwork} onSellStarted={() => setSellArtwork(null)} />;
             case 'inquiry':
@@ -599,7 +606,7 @@ const App: React.FC = () => {
                     <MeetingsView canEdit={can('meetings', 'edit')} team={teamMembers} onAddTasks={addMeetingTasks} />
                 );
             case 'assistant':
-                return <AssistantView onBack={() => navigateTo('home')} />;
+                return <AssistantView />;
             case 'profile':
                 return userProfile ? (
                     <ProfileView

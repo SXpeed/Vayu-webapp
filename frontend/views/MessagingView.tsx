@@ -158,7 +158,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
         if (diff < 60000) return 'Just now';
         if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
         if (diff < 86400000) return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        return new Date(timestamp).toLocaleDateString();
+        return new Date(timestamp).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
     };
 
     const renderConversationRow = (conv: Conversation, index: number) => {

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { ViewState, Artwork } from '../types';
 import { artworkThumb, withSharedElement, withViewTransition } from '../appStyle';
+import { pathOfView, viewOfPath } from '../components/navConfig';
 
 /**
  * Manages navigation state: current view, selected artwork overlay,
@@ -16,7 +17,7 @@ export function useNavigation() {
         // Re-tapping the open tab must not add a Back step that goes nowhere.
         if (view === currentView) return;
         withViewTransition(() => setCurrentView(view));
-        globalThis.history.pushState({ view }, '');
+        globalThis.history.pushState({ view }, '', pathOfView(view));
     };
 
     const handleArtworkClick = (artwork: Artwork) => {
@@ -35,10 +36,13 @@ export function useNavigation() {
             let nextView: ViewState | null = null;
             if (state?.view) {
                 nextView = state.view;
-            } else if (!state && currentView !== 'home' && currentView !== 'login') {
-                // Fallback for initial load state if no view is set
-                nextView = 'home';
+            } else if (!state && currentView !== 'login') {
+                // The app's first step: the screen its address names (a bookmark), else Home.
+                const first = viewOfPath(globalThis.location.pathname) ?? 'home';
+                if (first !== currentView) nextView = first;
             }
+            // The first step has no state: give it one, with its address.
+            if (!state && nextView) globalThis.history.replaceState({ view: nextView }, '', pathOfView(nextView));
             const closingArtwork = !!selectedArtwork && state?.modal !== 'artwork';
 
             const update = () => {

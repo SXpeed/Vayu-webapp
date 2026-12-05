@@ -343,12 +343,6 @@ const SalesBody: React.FC<{
     return <>{children}</>;
 };
 
-/** "Record sale": labelled where there's room, the round + on phones. */
-const RecordButton: React.FC<{ phone: boolean; onClick: () => void }> = ({ phone, onClick }) => (
-    phone
-        ? <PrimaryIconButton onClick={onClick} label="Record sale" icon={<Plus size={16} />} />
-        : <Button variant="primary" onClick={onClick} icon={<Plus size={15} />}>Record sale</Button>
-);
 
 type Editor = { sale: Sale | null } | null;
 
@@ -471,7 +465,7 @@ export const SalesView: React.FC<SalesViewProps> = ({ artworks, contacts }) => {
             <PageHeader
                 title="Sales"
                 subtitle={subtitle}
-                actions={canRecord ? <RecordButton phone={isPhone} onClick={() => setEditor({ sale: null })} /> : undefined}
+                actions={canRecord ? <PrimaryIconButton onClick={() => setEditor({ sale: null })} label="Record sale" icon={<Plus size={16} />} /> : undefined}
             >
                 <SalesTools range={range} today={today} current={current} phone={isPhone} draft={customDraft} problem={customProblem}
                     mode={mode} query={query} onKind={pickKind} onMove={move} onCustom={setCustom} onReset={resetRange} onMode={setMode} onQuery={setQuery} />

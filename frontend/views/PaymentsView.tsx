@@ -336,7 +336,7 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
     return (
         <PageRoot width="wide">
             <PageHeader
-                title="Payment Links"
+                title="Payment links"
                 subtitle={links.length > 0 ? linkCount : undefined}
                 actions={
                     <GhostIconButton

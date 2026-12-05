@@ -10,6 +10,7 @@ export async function load(relativeToFrontend) {
         bundle: true,
         format: 'esm',
         platform: 'neutral',
+        mainFields: ['module', 'main'], // neutral resolves no package fields by default (lucide-react)
         target: 'es2022',
         write: false,
         logLevel: 'silent',

@@ -291,6 +291,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentUserId, onClose, 
     const toMenu = () => setPicked(null);
 
     useBackClose(true, onClose);
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) onClose(); };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [onClose]);
     // Back from an open section returns to the menu (phone) or leaves Leave requests (it covers the menu).
     useBackClose(!!picked && (!isDesktop || picked === 'leave'), toMenu);
 

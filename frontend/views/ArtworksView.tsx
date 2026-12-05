@@ -34,11 +34,11 @@ interface PendingImport {
 }
 
 const SORTS = {
-    newest: { label: 'Newest first', by: (a: Artwork, b: Artwork) => b.createdAt - a.createdAt },
-    oldest: { label: 'Oldest first', by: (a: Artwork, b: Artwork) => a.createdAt - b.createdAt },
-    priceHigh: { label: 'Price: high to low', by: (a: Artwork, b: Artwork) => b.price - a.price },
-    priceLow: { label: 'Price: low to high', by: (a: Artwork, b: Artwork) => a.price - b.price },
-    stock: { label: 'Most in stock', by: (a: Artwork, b: Artwork) => stockOf(b) - stockOf(a) },
+    newest: { label: 'Newest', by: (a: Artwork, b: Artwork) => b.createdAt - a.createdAt },
+    oldest: { label: 'Oldest', by: (a: Artwork, b: Artwork) => a.createdAt - b.createdAt },
+    priceHigh: { label: 'Price, high', by: (a: Artwork, b: Artwork) => b.price - a.price },
+    priceLow: { label: 'Price, low', by: (a: Artwork, b: Artwork) => a.price - b.price },
+    stock: { label: 'Most stock', by: (a: Artwork, b: Artwork) => stockOf(b) - stockOf(a) },
     title: { label: 'Title A–Z', by: (a: Artwork, b: Artwork) => a.title.localeCompare(b.title) },
 } as const;
 type SortKey = keyof typeof SORTS;
@@ -206,7 +206,8 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
         <PageRoot>
             <PageHeader
                 title="Inventory"
-                subtitle={`${unitsShown} in stock · ${filteredArtworks.length} ${filteredArtworks.length === 1 ? 'piece' : 'pieces'}`}
+                // Pieces first: on a phone the four header buttons leave room for about one figure.
+                subtitle={`${filteredArtworks.length} ${filteredArtworks.length === 1 ? 'piece' : 'pieces'} · ${unitsShown} units`}
                 actions={<>
                     <GhostIconButton onClick={handleExport} label="Export these artworks as CSV" icon={<Download size={16} />} disabled={filteredArtworks.length === 0} />
                     <IfCan section="inventory">
@@ -217,15 +218,15 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
                     </IfCan>
                 </>}
             >
-                <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Search title, artist, code, medium, location..." />
+                <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Search title, artist, code…" />
                 <div className="flex items-center gap-2">
-                    <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} aria-label="Filter by status" className="flex-1 min-w-0 !text-[13px] !py-2">
-                        <option value="All">All statuses</option>
+                    <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} aria-label="Filter by status" className="flex-1 min-w-0 sm:flex-none sm:!w-44 !text-[13px] !py-2">
+                        <option value="All">Any status</option>
                         {settings.statuses.filter(s => !s.archived).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                     </Select>
                     {activeLocations.length > 1 && (
-                        <Select value={locationFilter} onChange={e => setLocationFilter(e.target.value)} aria-label="Filter by location" className="flex-1 min-w-0 !text-[13px] !py-2">
-                            <option value="All">All locations</option>
+                        <Select value={locationFilter} onChange={e => setLocationFilter(e.target.value)} aria-label="Filter by location" className="flex-1 min-w-0 sm:flex-none sm:!w-44 !text-[13px] !py-2">
+                            <option value="All">Any place</option>
                             {activeLocations.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
                         </Select>
                     )}

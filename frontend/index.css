@@ -1300,6 +1300,17 @@ select.neu-field option {
     mask-image: linear-gradient(to bottom, transparent 0, #000 14px);
 }
 
+/* A row of tabs that scrolls sideways: its right edge fades, so a tab cut
+ * off by the screen reads as "more this way" rather than a broken label.
+ * shortcut: fades even when scrolled to the end; use a scroll-driven mask if that bothers anyone. */
+@media (max-width: 1023.98px) {
+    .neu-scroll-x-fade {
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+        mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+        padding-right: 24px;
+    }
+}
+
 /* ── Gallery tiles (Inventory / Collections / Catalogs) ─────────────────────
  * A raised card holding a recessed picture well — the same frame-and-well
  * language as the artwork detail page, at thumbnail scale. */

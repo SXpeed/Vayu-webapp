@@ -899,7 +899,7 @@ const TITLES: Record<Page, string> = {
     audience: 'Audience', settings: 'Setup and keys',
 };
 
-export const SocialSpace: React.FC<{ onBack: () => void; onContacts: () => void }> = ({ onBack, onContacts }) => {
+export const SocialSpace: React.FC<{ onBack?: () => void; onContacts: () => void }> = ({ onBack, onContacts }) => {
     const { can, isAdmin } = useAppChrome();
     const canSend = can('social', 'edit');
     const [page, setPage] = useState<Page>(savedPage);

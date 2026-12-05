@@ -15,7 +15,7 @@ interface AttendanceViewProps {
     authUser: AuthUser;
     /** Attendance "Manage" access: team day, all records and store setup. */
     canManage: boolean;
-    onBack: () => void;
+    onBack?: () => void;
 }
 
 type Tab = 'day' | 'month' | 'mine' | 'stores';

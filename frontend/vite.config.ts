@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import basicSsl from '@vitejs/plugin-basic-ssl';
@@ -22,6 +22,22 @@ const SITES: Record<string, string[]> = {
 };
 const pick = (names: string[]) =>
     Object.fromEntries(names.map(n => [n, path.resolve(__dirname, PAGES[n])]));
+
+/** Dev only: a page address the app owns (/sales, /inventory…) loads the app,
+ *  not the root-level source file of the same name (sales.ts). Production
+ *  serves only built files, so it never had this clash. */
+const appPages: Plugin = {
+    name: 'app-page-addresses',
+    configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+            const accept = req.headers.accept ?? '';
+            const name = /^\/([a-z-]+)\/?(\?.*)?$/.exec(req.url ?? '')?.[1];
+            // The other pages (/admin, /welcome…) keep their own HTML.
+            if (req.method === 'GET' && accept.includes('text/html') && name && !(name in PAGES)) req.url = '/index.html';
+            next();
+        });
+    },
+};
 
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), '');
@@ -66,7 +82,7 @@ export default defineConfig(({ mode }) => {
       // Static files (sw.js, icon.png, PWA screenshots) live in public/ and are
       // copied to the dist root as-is. Do NOT strip .wasm files from
       // dist/assets: @imgly/background-removal needs the ONNX Runtime WASM.
-      plugins: [react(), tailwindcss(), ...(useHttps ? [basicSsl()] : [])],
+      plugins: [react(), tailwindcss(), appPages, ...(useHttps ? [basicSsl()] : [])],
       resolve: {
         alias: {
           '@': path.resolve(__dirname, '.'),

@@ -82,7 +82,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, onUpdateProfi
         <PageRoot width="narrow">
             <PageHeader
                 title="Profile"
-                subtitle={profile.email}
                 actions={isEditing ? (
                     <>
                         <Button onClick={() => setIsEditing(false)} icon={<X size={14} />}>Cancel</Button>

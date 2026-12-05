@@ -29,7 +29,8 @@ const STATUS: Record<DayStatus, { label: string; cls: string; order: number }> =
     forgot: { label: 'Not checked out', cls: 'text-red-600 dark:text-red-400', order: 2 },
     leave: { label: 'On leave', cls: 'text-violet-700 dark:text-violet-400', order: 3 },
     off: { label: 'Day off', cls: 'text-[var(--neu-text-dim)]', order: 4 },
-    absent: { label: 'Absent', cls: 'text-[var(--neu-text-dim)]', order: 5 },
+    // "Not in", not "Absent": without a roster shift the app can't tell a missed day from a day off.
+    absent: { label: 'Not in', cls: 'text-[var(--neu-text-dim)]', order: 5 },
 };
 
 interface Row {
@@ -201,7 +202,7 @@ export const DayView: React.FC<DayViewProps> = ({ team: everyone, stores, scope,
                 {!isToday && counts.forgot > 0 && <span><b className={STATUS.forgot.cls}>{counts.forgot}</b> not checked out</span>}
                 {counts.leave > 0 && <span><b className={STATUS.leave.cls}>{counts.leave}</b> on leave</span>}
                 {counts.off > 0 && <span><b className="text-[var(--neu-text)]">{counts.off}</b> day off</span>}
-                <span><b className="text-[var(--neu-text)]">{counts.absent}</b> absent</span>
+                <span><b className="text-[var(--neu-text)]">{counts.absent}</b> not in</span>
             </p>
 
             {/* Forgotten check-outs */}

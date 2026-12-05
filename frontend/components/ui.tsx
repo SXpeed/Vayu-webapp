@@ -13,10 +13,11 @@ import { useMediaQuery } from '../hooks/useMediaQuery';
 
 export type PageWidth = 'narrow' | 'default' | 'wide' | 'full';
 
-/** Reading-width caps. `narrow` is for forms, `wide` for dashboards. */
+/** Reading-width caps. `narrow` is for forms; every list and dashboard page
+ *  shares one cap (`default` = `wide`), so moving between pages never jumps. */
 const WIDTH_CLS: Record<PageWidth, string> = {
     narrow: 'w-full max-w-3xl mx-auto',
-    default: 'w-full max-w-6xl mx-auto',
+    default: 'w-full max-w-[1600px] mx-auto',
     wide: 'w-full max-w-[1600px] mx-auto',
     full: 'w-full',
 };
@@ -420,7 +421,7 @@ const COLS_CLS: Record<number | 'gallery', string> = {
     3: 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 items-start',
     4: 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 items-start',
     // Picture tiles: two up even on phones, stretched so a row lines up.
-    gallery: 'grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 items-stretch',
+    gallery: 'grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 items-stretch',
 };
 
 interface PageBodyProps {
@@ -471,17 +472,18 @@ interface IconButtonProps {
     disabled?: boolean;
 }
 
-/** Gold-gradient primary action (the header "+"). Same 36px as
- *  GhostIconButton, so header actions line up; pass a 16px icon. */
+/** Gold-gradient primary action (the header "+"). The round 36px + on phones,
+ *  "+ Add artwork" where there's room, on every page alike; pass a 16px icon. */
 export const PrimaryIconButton: React.FC<IconButtonProps> = ({ onClick, label, icon, disabled = false }) => (
     <button
         onClick={onClick}
         aria-label={label}
         title={label}
         disabled={disabled}
-        className={`w-9 h-9 shrink-0 neu-accent neu-btn rounded-full flex items-center justify-center active-scale ring-1 ring-gold-600/20 disabled:opacity-50 disabled:pointer-events-none`}
+        className={`w-9 md:w-auto h-9 md:pl-3.5 md:pr-4 md:gap-1.5 shrink-0 neu-accent neu-btn rounded-full flex items-center justify-center active-scale ring-1 ring-gold-600/20 disabled:opacity-50 disabled:pointer-events-none`}
     >
         {icon}
+        <span aria-hidden className="hidden md:inline text-[13px] font-medium whitespace-nowrap">{label}</span>
     </button>
 );
 

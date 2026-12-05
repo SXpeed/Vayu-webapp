@@ -107,6 +107,8 @@ const Layout: React.FC<{
   );
 
   const isLogin = currentView === 'login';
+  // Going to another screen (sidebar, notification) leaves Admin, instead of opening the screen behind it.
+  useEffect(() => { setShowAdmin(false); }, [currentView]);
 
   return (
     <AppChromeContext.Provider value={chrome}>

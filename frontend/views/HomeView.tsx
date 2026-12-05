@@ -5,7 +5,6 @@ import { Clock, Receipt, HandCoins, Eye, EyeOff, ChevronLeft, Palette, IndianRup
 import { PageRoot, PageHeader, PageBody, GhostIconButton } from '../components/ui';
 import { BellButton } from '../components/NotificationBell';
 import { useAppChrome } from '../components/Layout';
-import { useBranding } from '../useBranding';
 import type { AccessLevel, SectionId } from '../permissions';
 import { HIDDEN_AMOUNT, currentMonth, itemsText, rupees, useMonthSales, type MonthSales } from '../components/SalesSummary';
 import { shiftMonth } from '../salesRules';
@@ -13,15 +12,18 @@ import { TaskBoard } from './tasks/TaskList';
 import { CountUp } from '../components/CountUp';
 
 /** One dashboard metric — raised tile, gold glyph, serif figure. */
-const StatTile: React.FC<{ icon: React.ReactNode; label: string; children?: React.ReactNode }> = ({ icon, label, children }) => (
-    <div className="neu-card p-3 lg:p-4">
+const StatTile: React.FC<{ icon: React.ReactNode; label: string; onOpen?: () => void; children?: React.ReactNode }> = ({ icon, label, onOpen, children }) => {
+    const Tag = onOpen ? 'button' : 'div';
+    return (
+    <Tag type={onOpen ? 'button' : undefined} onClick={onOpen} className={`neu-card p-3 lg:p-4 w-full text-left ${onOpen ? 'active-scale hover:border-gold-500 transition-colors' : ''}`}>
         <div className="flex items-center gap-2 mb-1.5">
             {icon}
             <span className="text-[11px] font-medium uppercase tracking-widest text-gray-700 dark:text-gray-300 truncate">{label}</span>
         </div>
         <p className="text-xl lg:text-2xl font-serif text-gray-900 dark:text-white">{children}</p>
-    </div>
-);
+    </Tag>
+    );
+};
 
 /**
  * Sales for one month from the sales ledger, with the month switcher. The
@@ -79,15 +81,14 @@ interface HomeViewProps {
 
 /** No section: open to everyone (My Space is the person's own). */
 const QUICK_ACTIONS: { section?: SectionId; level?: AccessLevel; view: ViewState; label: string; Icon: React.ElementType }[] = [
-    { section: 'payments', view: 'payments', label: 'Payments', Icon: IndianRupee },
-    { section: 'contacts', view: 'contacts', label: 'Contacts', Icon: Users },
+    { section: 'sales', view: 'sales', label: 'Sales', Icon: HandCoins },
     { section: 'invoices', view: 'invoice', label: 'Billing', Icon: Receipt },
-    { section: 'attendance', view: 'attendance', label: 'Attendance', Icon: Clock },
+    { section: 'payments', view: 'payments', label: 'Payment links', Icon: IndianRupee },
+    { section: 'contacts', view: 'contacts', label: 'Contacts', Icon: Users },
     { section: 'calendar', view: 'calendar', label: 'Calendar', Icon: CalendarDays },
+    { section: 'attendance', view: 'attendance', label: 'Attendance', Icon: Clock },
     { section: 'schedule', view: 'schedule', label: 'Staff roster', Icon: CalendarClock },
-    { view: 'myspace', label: 'My Space', Icon: UserRound },
     { section: 'social', view: 'social', label: 'Social', Icon: Megaphone },
-    { section: 'meetings', view: 'meetings', label: 'Meetings', Icon: Mic },
     { section: 'meetings', view: 'assistant', label: 'Ask AI', Icon: Sparkles },
 ];
 
@@ -160,11 +161,18 @@ const EventDetails: React.FC<{ ev: CalendarEvent }> = ({ ev }) => {
     );
 };
 
+/** "Good morning, Asha": the first name, by the time of day. */
+const greeting = (name: string | undefined): string => {
+    const h = new Date().getHours();
+    const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    const first = (name ?? '').trim().split(/\s+/)[0];
+    return first ? `${part}, ${first}` : part;
+};
+
 export const HomeView: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, userProfile, onNavigate, onUpdateEvent }) => {
     // Admin entry + role come from the shell; on desktop the sidebar shows them
     // instead, so the header only renders these buttons on phones.
     const { isAdmin, openAdmin, can } = useAppChrome();
-    const branding = useBranding();
     // Everything on Home follows the person's role: tiles, shortcuts and sections
     // for sections they can't see are left out, and editing needs edit access.
     const canEditEvents = can('calendar', 'edit');
@@ -198,7 +206,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ artworks, events, teamMember
             {/* The sidebar carries the brand on desktop, so the admin and profile
                 buttons here are phone-only — on lg+ they'd repeat the rail. */}
             <PageHeader
-                title={branding.appName}
+                title={greeting(userProfile.name)}
+                subtitle={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
                 actions={
                     <div className="flex items-center gap-2 lg:hidden">
                         <BellButton />
@@ -226,16 +235,16 @@ export const HomeView: React.FC<HomeViewProps> = ({ artworks, events, teamMember
                             hidden={amountsHidden} onToggleHidden={() => setAmountsHidden(h => !h)} onOpen={() => onNavigate('sales')} />
                     )}
                     {can('inventory') && (
-                        <StatTile icon={<Palette size={14} className="text-gold-500" />} label="Available">
+                        <StatTile icon={<Palette size={14} className="text-gold-500" />} label="Available" onOpen={() => onNavigate('artworks')}>
                             <CountUp value={availableArtworks} /> <span className="text-xs font-sans text-gray-500 dark:text-gray-400">/ {artworks.length}</span>
                         </StatTile>
                     )}
                 </div>
 
-            <div className="mt-6 lg:mt-8 space-y-8 w-full lg:grid lg:grid-cols-2 2xl:grid-cols-3 lg:gap-x-6 lg:gap-y-8 lg:space-y-0 lg:items-start">
+            <div className="mt-6 lg:mt-8 space-y-8 w-full lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-8 lg:space-y-0 lg:items-start">
                 {/* Quick Actions */}
-                <section className="animate-fade-in-up space-y-3" style={{ animationDelay: '150ms' }}>
-                    <h2 className="text-xs font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest px-3">Quick Actions</h2>
+                <section className="lg:hidden animate-fade-in-up space-y-3" style={{ animationDelay: '150ms' }}>
+                    <h2 className="text-xs font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest px-3">Shortcuts</h2>
                     {/* Compact tiles, icon over the label: three a row (an even 3×3 for
                         nine; more wouldn't fit their labels on phones), all nine across when there is room. */}
                     <div className="@container">
@@ -249,7 +258,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ artworks, events, teamMember
                             <div className="shrink-0 text-brand-900 dark:text-gold-400">
                                 <Icon size={18} strokeWidth={1.5} />
                             </div>
-                            <span className="min-w-0 max-w-full text-[10px] @[40rem]:text-[11px] font-medium text-gray-600 dark:text-gray-300 uppercase tracking-normal @[40rem]:tracking-wider text-center leading-tight [overflow-wrap:anywhere]">{label}</span>
+                            <span className="min-w-0 max-w-full text-[11px] font-medium text-gray-600 dark:text-gray-300 text-center leading-tight [overflow-wrap:anywhere]">{label}</span>
                         </button>
                         ))}
                     </div>
@@ -266,9 +275,9 @@ export const HomeView: React.FC<HomeViewProps> = ({ artworks, events, teamMember
                                 onClick={() => onNavigate('calendar')}
                                 aria-label="Open full calendar"
                                 title="Open full calendar"
-                                className="p-1 text-gray-700 dark:text-gray-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors active-scale"
+                                className="text-[11px] font-medium uppercase tracking-wider flex items-center gap-1 px-1 text-gray-700 dark:text-gray-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors active-scale"
                             >
-                                <CalendarDays size={14} />
+                                <CalendarDays size={12} /> Calendar
                             </button>
                             {canEditEvents && (
                                 <button onClick={() => openAdmin('events')} className="text-[11px] font-medium text-gold-700 dark:text-gold-300 uppercase tracking-wider flex items-center gap-1 active-scale">

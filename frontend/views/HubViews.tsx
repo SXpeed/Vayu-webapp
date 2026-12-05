@@ -33,19 +33,16 @@ const HubRow: React.FC<Item> = ({ title, line, Icon, onOpen }) => (
     </li>
 );
 
-const Hub: React.FC<{ title: string; subtitle: string; items: (Item | false)[] }> = ({ title, subtitle, items }) => {
-    const { navigate } = useAppChrome();
-    return (
+const Hub: React.FC<{ title: string; subtitle: string; items: (Item | false)[] }> = ({ title, subtitle, items }) => (
     <PageRoot>
-        <PageHeader title={title} subtitle={subtitle} onBack={() => navigate('home')} />
+        <PageHeader title={title} subtitle={subtitle} />
         <PageBody>
             <ul className="neu-card px-2 py-1">
                 {items.filter((i): i is Item => !!i).map(i => <HubRow key={i.title} {...i} />)}
             </ul>
         </PageBody>
     </PageRoot>
-    );
-};
+);
 
 export const MySpaceView: React.FC<{
     events: CalendarEvent[]; teamMembers: UserProfile[]; currentUserId: string; userName: string; onUpdateEvent: (ev: CalendarEvent) => void;
@@ -84,5 +81,5 @@ export const MySpaceView: React.FC<{
 /** Social: WhatsApp and email invites in one place (SocialInvitesView). */
 export const SocialView: React.FC = () => {
     const { navigate } = useAppChrome();
-    return <SocialSpace onBack={() => navigate('home')} onContacts={() => navigate('contacts')} />;
+    return <SocialSpace onContacts={() => navigate('contacts')} />;
 };

@@ -109,7 +109,7 @@ const Question: React.FC<{ q: string; canEdit: boolean; onAsk: (q: string) => vo
     );
 };
 
-export const AssistantView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
     const [chats, setChats] = useState<ChatSummary[]>([]);
     const [chatId, setChatId] = useState<string | null>(null);
     const [turnsState, setTurnsState] = useState<Turn[]>([]);

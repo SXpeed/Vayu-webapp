@@ -149,7 +149,7 @@ export function BillingView({ onCollectPayment, sell, onSellStarted }: { readonl
                     )}
                 </>}
             >
-                <fieldset className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 py-0.5 border-0 min-w-0">
+                <fieldset className="flex gap-2 overflow-x-auto no-scrollbar neu-scroll-x-fade -mx-1 px-1 py-0.5 border-0 min-w-0">
                     <legend className="sr-only">Billing documents</legend>
                     {(['proforma', 'tax', 'challan', 'notes', 'reports'] as Tab[]).map(t => {
                         const Icon = TAB_ICON[t];
