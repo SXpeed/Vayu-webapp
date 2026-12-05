@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { Artwork, CalendarEvent, ViewState, UserProfile } from '../types';
 import { eventColor, eventTimeLabel } from '../services/eventService';
-import { Clock, Receipt, HandCoins, Eye, EyeOff, ChevronLeft, Palette, IndianRupee, CalendarDays, Users, Check, ChevronDown, ChevronRight, ShieldCheck, User, CalendarClock, UserRound, Megaphone, Mic, Sparkles, MapPin, Settings2, Plus } from 'lucide-react';
+import { HandCoins, Eye, EyeOff, ChevronLeft, Palette, CalendarDays, Check, ChevronDown, ChevronRight, ShieldCheck, User, MapPin, Settings2, Plus } from 'lucide-react';
 import { PageRoot, PageHeader, PageBody, GhostIconButton } from '../components/ui';
 import { BellButton, PushNudge } from '../components/NotificationBell';
 import { useAppChrome } from '../components/Layout';
-import type { AccessLevel, SectionId } from '../permissions';
+import { NAV_GROUPS } from '../components/navConfig';
+import { canOpenView } from '../access';
 import { HIDDEN_AMOUNT, currentMonth, itemsText, rupees, useMonthSales, type MonthSales } from '../components/SalesSummary';
 import { shiftMonth } from '../salesRules';
 import { TaskBoard } from './tasks/TaskList';
@@ -81,17 +82,9 @@ interface HomeViewProps {
 }
 
 /** No section: open to everyone (My Space is the person's own). */
-const QUICK_ACTIONS: { section?: SectionId; level?: AccessLevel; view: ViewState; label: string; Icon: React.ElementType }[] = [
-    { section: 'sales', view: 'sales', label: 'Sales', Icon: HandCoins },
-    { section: 'invoices', view: 'invoice', label: 'Billing', Icon: Receipt },
-    { section: 'payments', view: 'payments', label: 'Payment links', Icon: IndianRupee },
-    { section: 'contacts', view: 'contacts', label: 'Contacts', Icon: Users },
-    { section: 'calendar', view: 'calendar', label: 'Calendar', Icon: CalendarDays },
-    { section: 'attendance', view: 'attendance', label: 'Attendance', Icon: Clock },
-    { section: 'schedule', view: 'schedule', label: 'Staff roster', Icon: CalendarClock },
-    { section: 'social', view: 'social', label: 'Social', Icon: Megaphone },
-    { section: 'meetings', view: 'assistant', label: 'Ask AI', Icon: Sparkles },
-];
+/** Quick access: every section except Home and the four screens on the phone dock (BottomNav). */
+const DOCKED = new Set<ViewState>(['home', 'artworks', 'collections', 'messaging', 'inquiry']);
+const QUICK_ACCESS = NAV_GROUPS.flatMap(g => g.items).filter(i => !DOCKED.has(i.id));
 
 const MONTHS_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
@@ -251,27 +244,20 @@ export const HomeView: React.FC<HomeViewProps> = ({ artworks, events, teamMember
             <PushNudge className="mt-4" />
 
             <div className="mt-6 lg:mt-8 space-y-8 w-full lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-8 lg:space-y-0 lg:items-start">
-                {/* Quick Actions */}
+                {/* Quick access: every screen the dock doesn't hold, all in one view (phones; the desktop sidebar lists them). */}
                 <section className="lg:hidden animate-fade-in-up space-y-3" style={{ animationDelay: '150ms' }}>
-                    <h2 className="text-xs font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest px-3">Shortcuts</h2>
-                    {/* Compact tiles, icon over the label: three a row (an even 3×3 for
-                        nine; more wouldn't fit their labels on phones), all nine across when there is room. */}
-                    {/* One row that scrolls sideways: three rows of tiles pushed Tasks off the first screen. */}
-                    <div className="overflow-x-auto no-scrollbar neu-scroll-x-fade snap-x -my-2 py-2">
-                    <div className="flex gap-2.5 w-max pb-1">
-                        {QUICK_ACTIONS.filter(a => !a.section || can(a.section, a.level)).map(({ view, label, Icon }) => (
+                    <h2 className="text-xs font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest px-3">Quick access</h2>
+                    <div className="grid grid-cols-4 gap-2">
+                        {QUICK_ACCESS.filter(i => canOpenView(can, i.id)).map(({ id, label, icon: Icon }) => (
                         <button
-                            key={view}
-                            onClick={() => onNavigate(view)}
-                            className="neu-card snap-start w-[84px] h-[72px] shrink-0 px-1 flex flex-col items-center justify-center gap-1.5 hover:border-gold-500 dark:hover:border-gold-500 transition-colors active-scale"
+                            key={id}
+                            onClick={() => onNavigate(id)}
+                            className="neu-card min-w-0 h-[68px] px-1 flex flex-col items-center justify-center gap-1.5 hover:border-gold-500 dark:hover:border-gold-500 transition-colors active-scale"
                         >
-                            <div className="shrink-0 text-brand-900 dark:text-gold-400">
-                                <Icon size={18} strokeWidth={1.5} />
-                            </div>
-                            <span className="min-w-0 max-w-full text-[11px] font-medium text-gray-600 dark:text-gray-300 text-center leading-tight [overflow-wrap:anywhere]">{label}</span>
+                            <span className="shrink-0 text-brand-900 dark:text-gold-400"><Icon size={18} strokeWidth={1.5} /></span>
+                            <span className="min-w-0 max-w-full text-[10.5px] font-medium text-gray-600 dark:text-gray-300 text-center leading-tight line-clamp-2">{label}</span>
                         </button>
                         ))}
-                    </div>
                     </div>
                 </section>
 

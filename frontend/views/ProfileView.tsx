@@ -273,12 +273,12 @@ const AppStyleRow: React.FC = () => {
 };
 
 const UI_SIZES: { value: UiSize; label: string }[] = [
-    { value: 'small', label: 'Small' },
-    { value: 'default', label: 'Default' },
-    { value: 'large', label: 'Large' },
+    { value: 'small', label: 'Small · 85%' },
+    { value: 'default', label: 'Default · 90%' },
+    { value: 'large', label: 'Large · 95%' },
 ];
 
-/** Small (90%), Default (95%) or Large (100%) — this device only, like the theme. */
+/** Small (85%), Default (90%) or Large (95%) — this device only, like the theme. */
 const UiSizeRow: React.FC = () => {
     const [size, setSize] = useState<UiSize>(getUiSize);
     const choose = (next: UiSize) => {

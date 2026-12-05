@@ -43,6 +43,13 @@ interface MessagingViewProps {
     onDeleteConversation?: (conversationId: string) => void;
 }
 
+/** "Stock group" → SG, "inquiry" → IN: a group's avatar, so the list doesn't repeat one icon. */
+const groupInitials = (name: string): string => {
+    const words = name.trim().split(/\s+/).filter(Boolean);
+    if (words.length === 0) return 'G';
+    return (words.length > 1 ? words[0].charAt(0) + words[1].charAt(0) : words[0].slice(0, 2)).toUpperCase();
+};
+
 export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, messages, teamMembers, currentUserId, isAdmin = false, onSendMessage, onRetryMessage, onReactToMessage, onMarkMessagesRead, openConversationId, onOpenedConversation, onCreateConversation, onCreateGroup, onUpdateConversationDetails, onUpdateGroup, onTogglePinConversation, onToggleArchiveConversation, onDeleteConversation }) => {
     // Desktop shows the thread inline beside the list; phones open it as a
     // full-screen overlay. That's a choice of component, not just of styling.
@@ -275,68 +282,77 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
 
             <PageBody space="md" scrollClassName="lg:px-5">
                 {/* Group Chats */}
+                {/* Groups: one card, hairline rows (the gold-bordered tiles read as a stack of warnings). */}
                 {groupConversations.length > 0 && (
                     <div className="animate-fade-in-up">
                     <h2 className="text-[11px] font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest mb-3 px-1">Groups</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-2 md:space-y-0">
-                        {groupConversations.map((group) => (
-                            <div key={group.id} className="relative">
-                                <div
-                                    className="relative w-full neu-raised rounded-2xl p-3 flex items-center gap-3 border border-gold-300 dark:border-gold-700 text-left cursor-pointer"
-                                >
+                    <ul className="neu-card px-1.5 py-1">
+                        {groupConversations.map((group) => {
+                            const name = group.groupName || 'Group';
+                            const unread = unreadChats.get(group.id) ?? 0;
+                            const isSelected = isDesktop && selectedConv?.id === group.id;
+                            return (
+                            <li key={group.id} className={`relative border-b border-[var(--neu-line)] last:border-b-0 ${isSelected ? 'neu-inset rounded-xl' : ''}`}>
+                                <div className="relative w-full px-2 py-2.5 flex items-center gap-3 text-left cursor-pointer">
                                     {/* Row tap target; inner action buttons sit above it (z-[2]). */}
                                     <button
                                         type="button"
                                         onClick={() => { setOpenMenuId(null); handleConvClick(group); }}
-                                        aria-label={`Open ${group.isPrivate ? 'private room' : 'group'} ${group.groupName || 'Group'}`}
-                                        className="absolute inset-0 z-[1] w-full h-full rounded-lg cursor-pointer"
+                                        aria-label={`Open ${group.isPrivate ? 'private room' : 'group'} ${name}${unread ? `, ${unread} unread` : ''}`}
+                                        className="absolute inset-0 z-[1] w-full h-full rounded-xl cursor-pointer"
                                     />
-                                    <div className="w-11 h-11 rounded-full bg-gold-500/10 dark:bg-gold-900/20 flex items-center justify-center text-gold-700 dark:text-gold-300 shrink-0">
-                                        {group.isPrivate ? <Lock size={18} strokeWidth={1.7} /> : <Users size={20} strokeWidth={1.5} />}
-                                    </div>
-                                    <div className="flex-1 min-w-0">
+                                    <span className="relative w-11 h-11 shrink-0 rounded-full neu-inset flex items-center justify-center font-serif text-[15px] text-[var(--neu-text)]">
+                                        {groupInitials(name)}
                                         {group.isPrivate && (
-                                            <p className="text-[10px] font-bold text-gold-700 dark:text-gold-300 uppercase tracking-widest">Private room</p>
+                                            <span className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[var(--neu-bg-hi)] ring-1 ring-[var(--neu-line)] flex items-center justify-center text-[var(--neu-text-dim)]" aria-label="Private room">
+                                                <Lock size={10} strokeWidth={2} />
+                                            </span>
                                         )}
-                                        <h3 className="font-serif text-gray-900 dark:text-gray-100 text-sm">{group.groupName || 'Group'}</h3>
-                                        <p className="text-[11px] text-gray-700 dark:text-gray-300 mt-0.5 line-clamp-1 font-light">
-                                            {group.participantIds.length} members • {group.lastMessage || 'No messages yet'}
+                                    </span>
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex justify-between items-baseline gap-2">
+                                            <h3 className={`font-serif text-gray-900 dark:text-gray-100 text-sm truncate ${unread ? 'font-semibold' : ''}`}>{name}</h3>
+                                            {group.lastMessageTime ? <span className="text-[11px] text-gray-600 dark:text-gray-300 shrink-0">{formatTime(group.lastMessageTime)}</span> : null}
+                                        </div>
+                                        <p className="text-[11.5px] text-gray-600 dark:text-gray-400 mt-0.5 line-clamp-1">
+                                            <span className="inline-flex items-center gap-1 mr-1.5 text-[var(--neu-text-dim)]"><Users size={11} aria-hidden />{group.participantIds.length}</span>
+                                            {group.lastMessage || 'No messages yet'}
                                         </p>
                                     </div>
-                                    {/* Unread, as on the one-to-one rows below. */}
-                                    <CountBadge count={unreadChats.get(group.id) ?? 0} className="shrink-0" />
+                                    <CountBadge count={unread} className="shrink-0" />
                                     {canManage(group) && (
                                         <button type="button" aria-label={group.isPrivate ? 'Private room options' : 'Group options'}
                                             onClick={(e) => { e.stopPropagation(); setOpenMenuId(openMenuId === group.id ? null : group.id); }}
-                                            className="relative z-[2] neu-icon-btn-sm text-gray-600 dark:text-gray-300 active-scale"
+                                            className="relative z-[2] -mr-1 w-9 h-9 rounded-full flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white active-scale"
                                         >
                                             <MoreVertical size={16} />
                                         </button>
                                     )}
                                 </div>
                                 {openMenuId === group.id && canManage(group) && (
-                                    <div className="absolute right-10 top-1/2 -translate-y-1/2 z-20 neu-raised-sm overflow-hidden animate-scale-in flex flex-col min-w-[110px]">
+                                    <div className="absolute right-10 top-1/2 -translate-y-1/2 z-20 neu-raised-sm overflow-hidden animate-scale-in flex flex-col min-w-[120px]">
                                         {onUpdateGroup && (
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); setOpenMenuId(null); setEditingGroup(group); }}
-                                                className="w-full flex items-center gap-2 px-2 py-1.5 text-[11px] text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors whitespace-nowrap"
+                                                className="w-full flex items-center gap-2 px-3 py-2.5 text-[12px] text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors whitespace-nowrap"
                                             >
-                                                <Edit2 size={12} /> {group.isPrivate ? 'Edit Room' : 'Edit Group'}
+                                                <Edit2 size={13} /> {group.isPrivate ? 'Edit room' : 'Edit group'}
                                             </button>
                                         )}
                                         {onDeleteConversation && (
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); setDeleteConvId(group.id); setOpenMenuId(null); }}
-                                                className="w-full flex items-center gap-2 px-2 py-1.5 text-[11px] text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors whitespace-nowrap"
+                                                className="w-full flex items-center gap-2 px-3 py-2.5 text-[12px] text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors whitespace-nowrap"
                                             >
-                                                <Trash2 size={12} /> Delete
+                                                <Trash2 size={13} /> Delete
                                             </button>
                                         )}
                                     </div>
                                 )}
-                            </div>
-                        ))}
-                    </div>
+                            </li>
+                            );
+                        })}
+                    </ul>
                     </div>
                 )}
 
