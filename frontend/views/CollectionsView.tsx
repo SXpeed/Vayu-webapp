@@ -117,7 +117,7 @@ export const CollectionsView: React.FC<CollectionsViewProps> = ({ collections, a
                             </div>
 
                             <div className="flex-1 flex flex-col px-1.5 pt-3 pb-1 min-w-0">
-                                <h3 className="font-serif text-[15px] leading-snug text-[var(--neu-text)] line-clamp-2">{collection.name}</h3>
+                                <h3 className="font-serif text-[15px] leading-snug text-[var(--neu-text)] line-clamp-2 min-h-[2.75em]">{collection.name}</h3>
                                 {collection.description && (
                                     <p className="mt-1 text-[11px] text-[var(--neu-text-dim)] line-clamp-2">{collection.description}</p>
                                 )}

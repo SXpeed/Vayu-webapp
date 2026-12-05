@@ -50,14 +50,30 @@ html[data-skin='atelier'] :is(.neu-inset, .neu-field, .neu-search, .neu-toggle, 
     background: var(--at-well);
 }
 
-/* The phone dock's sliding well becomes an ink pill. */
+/* The well colour above is a background shorthand, which also wiped the
+   dropdown chevron index.css draws on select.neu-field — every Atelier dropdown
+   looked like a plain box. Put the chevron back over the well. The :not() only
+   adds weight: the well rule's :is() counts as its heaviest entry (0,2,0). */
+html[data-skin='atelier'] select.neu-field:not(.tile-backdrop) {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f5f66' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.8rem center;
+    background-size: 12px auto;
+}
+
+html.dark[data-skin='atelier'] select.neu-field:not(.tile-backdrop) {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a19b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+}
+
+/* The phone dock's sliding well becomes a soft gold pill: the ink pill was the
+   loudest thing on every screen, louder than the page it pointed at. */
 html[data-skin='atelier'] .neu-dock-well {
-    background: var(--at-ink);
-    box-shadow: none;
+    background: color-mix(in srgb, var(--neu-gold) 15%, var(--neu-bg-hi));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--neu-gold) 28%, transparent);
 }
 
 html[data-skin='atelier'] .neu-dock-item[aria-current='page'] {
-    color: var(--at-on-ink);
+    color: color-mix(in srgb, var(--neu-gold) 82%, var(--neu-text));
 }
 
 /* Hover lift on cards and tiles that open something (transform: no layout). */

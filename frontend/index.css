@@ -245,6 +245,12 @@ html.page-scroll #root {
             hsl(360, 45%, 82%));
 }
 
+/* Its outline: none above would hide the keyboard ring (the base-layer focus rule loses to it). */
+.hue-slider:focus-visible {
+    outline: 1.5px solid var(--ink-focus);
+    outline-offset: 2px;
+}
+
 .hue-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
@@ -394,19 +400,25 @@ html.dark {
     --dur-panel: 220ms;
 }
 
-:where(button, [role='button'], a, summary, [tabindex], input[type='checkbox'], input[type='radio'], input[type='range']):focus-visible {
-    outline: 1.5px solid var(--ink-focus);
-    outline-offset: 2px;
-}
+/* In the base layer, so a field that draws its own focus (a rounded composer
+   with `focus-visible:outline-none`) can switch the outline off. Unlayered,
+   these beat every utility: a click into the Ask AI box drew a 1px square
+   inside its pill. */
+@layer base {
+    :where(button, [role='button'], a, summary, [tabindex], input[type='checkbox'], input[type='radio'], input[type='range']):focus-visible {
+        outline: 1.5px solid var(--ink-focus);
+        outline-offset: 2px;
+    }
 
-:where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='button'], [type='submit'], [type='reset']), textarea, select):focus {
-    outline: none;
-}
+    :where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='button'], [type='submit'], [type='reset']), textarea, select):focus {
+        outline: none;
+    }
 
-/* (.neu-field and .neu-search draw their own focus — no second line.) */
-:where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='button'], [type='submit'], [type='reset']), textarea, select):not(.neu-field, .neu-search):focus-visible {
-    outline: 1px solid var(--ink-focus);
-    outline-offset: 0;
+    /* (.neu-field and .neu-search draw their own focus — no second line.) */
+    :where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='button'], [type='submit'], [type='reset']), textarea, select):not(.neu-field, .neu-search):focus-visible {
+        outline: 1px solid var(--ink-focus);
+        outline-offset: 0;
+    }
 }
 
 /* Pinch-zoom stays available (no maximum-scale); double-tap zoom on the
@@ -1063,9 +1075,10 @@ html.dark { /* NOSONAR: this section's own tokens, kept beside it */
         cursor: pointer;
     }
 
+    /* 40px: the same as the header buttons, and close to the 44pt touch minimum. */
     .neu-icon-btn {
-        width: 2.25rem;
-        height: 2.25rem;
+        width: 2.5rem;
+        height: 2.5rem;
     }
 
     .neu-icon-btn-sm {

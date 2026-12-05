@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Home, Image, MessageCircle, Inbox, LayoutGrid, X } from 'lucide-react';
+import { Home, Image, MessageCircle, Inbox, LayoutGrid, X, Bell, User, ShieldCheck } from 'lucide-react';
 import { ViewState } from '../types';
 import { CanFn, canOpenView } from '../access';
 import { CountBadge, useInbox } from '../hooks/useInbox';
 import { useBackClose } from '../hooks/useBackClose';
 import { FullScreenPortal } from './FullScreenPortal';
 import { NAV_GROUPS } from './navConfig';
+import { NotificationSheet } from './NotificationBell';
+import { useAppChrome } from './Layout';
 
 interface BottomNavProps {
     currentView: ViewState;
@@ -28,8 +30,17 @@ const NAV_ITEMS: { id: DockId; label: string; icon: React.ElementType }[] = [
 ];
 
 /** Every screen the dock doesn't hold, grouped as in the desktop sidebar. */
-const MoreSheet: React.FC<{ currentView: ViewState; can: CanFn; docked: Set<DockId>; onPick: (v: ViewState) => void; onClose: () => void }> = ({ currentView, can, docked, onPick, onClose }) => {
+const MoreSheet: React.FC<{ currentView: ViewState; can: CanFn; docked: Set<DockId>; onPick: (v: ViewState) => void; onClose: () => void; onBell: () => void }> = ({ currentView, can, docked, onPick, onClose, onBell }) => {
     useBackClose(true, onClose);
+    const { isAdmin, openAdmin } = useAppChrome();
+    const { unreadCount } = useInbox();
+    // You: what the phone otherwise only reaches from Home's header.
+    const you: { key: string; label: string; icon: React.ElementType; count?: number; active?: boolean; onClick: () => void }[] = [
+        { key: 'bell', label: 'Notifications', icon: Bell, count: unreadCount, onClick: onBell },
+        { key: 'profile', label: 'Profile', icon: User, active: currentView === 'profile', onClick: () => onPick('profile') },
+        ...(isAdmin || can('schedule', 'edit') || can('calendar', 'edit')
+            ? [{ key: 'admin', label: 'Admin', icon: ShieldCheck, onClick: () => { onClose(); openAdmin(); } }] : []),
+    ];
     const closeRef = useRef<HTMLButtonElement>(null);
     useEffect(() => {
         closeRef.current?.focus();
@@ -51,6 +62,21 @@ const MoreSheet: React.FC<{ currentView: ViewState; can: CanFn; docked: Set<Dock
                     </button>
                 </div>
                 <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-[calc(1.5rem+var(--safe-bottom-ui,0px))] space-y-5">
+                    <section>
+                        <h3 className="px-1 mb-2 text-[11px] font-medium tracking-[0.12em] uppercase text-gray-500 dark:text-gray-400">You</h3>
+                        <div className="grid grid-cols-3 gap-2.5">
+                            {you.map(({ key, label, icon: Icon, count = 0, active, onClick }) => (
+                                <button key={key} onClick={onClick} aria-current={active ? 'page' : undefined}
+                                    className={`neu-card active-scale relative flex flex-col items-center justify-center gap-1.5 h-[76px] px-1 text-center ${active ? 'neu-inset text-gold-700 dark:text-gold-300' : 'text-gray-700 dark:text-gray-200'}`}>
+                                    <span className="relative">
+                                        <Icon size={20} strokeWidth={active ? 2.1 : 1.7} />
+                                        <CountBadge count={count} className="absolute -top-2 left-3" />
+                                    </span>
+                                    <span className="text-xs leading-tight">{label}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </section>
                     {groups.map(g => (
                         <section key={g.title}>
                             <h3 className="px-1 mb-2 text-[11px] font-medium tracking-[0.12em] uppercase text-gray-500 dark:text-gray-400">{g.title}</h3>
@@ -89,9 +115,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentView, onChangeView,
     // A screen off the dock lights up More, so there's always a "you are here".
     const activeId: DockId = docked.has(currentView) ? currentView : MORE;
     const activeIndex = items.findIndex((item) => item.id === activeId);
-    const { unreadInquiryIds, unreadChatTotal } = useInbox();
-    const unreadOf: Partial<Record<DockId, number>> = { inquiry: unreadInquiryIds.size, messaging: unreadChatTotal };
+    const { unreadInquiryIds, unreadChatTotal, unreadCount } = useInbox();
+    // More carries the bell's count: on phones it's the one door to notifications from every page.
+    const unreadOf: Partial<Record<DockId, number>> = { inquiry: unreadInquiryIds.size, messaging: unreadChatTotal, more: unreadCount };
     const [moreOpen, setMoreOpen] = useState(false);
+    const [bellOpen, setBellOpen] = useState(false);
 
     return (
         <nav
@@ -132,8 +160,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentView, onChangeView,
                     docked={docked}
                     onClose={() => setMoreOpen(false)}
                     onPick={(v) => { setMoreOpen(false); onChangeView(v); }}
+                    onBell={() => { setMoreOpen(false); setBellOpen(true); }}
                 />
             )}
+            {bellOpen && <NotificationSheet onClose={() => setBellOpen(false)} />}
         </nav>
     );
 };

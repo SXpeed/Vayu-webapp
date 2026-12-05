@@ -3,7 +3,7 @@ import { Artwork, CalendarEvent, ViewState, UserProfile } from '../types';
 import { eventColor, eventTimeLabel } from '../services/eventService';
 import { Clock, Receipt, HandCoins, Eye, EyeOff, ChevronLeft, Palette, IndianRupee, CalendarDays, Users, Check, ChevronDown, ChevronRight, ShieldCheck, User, CalendarClock, UserRound, Megaphone, Mic, Sparkles, MapPin, Settings2, Plus } from 'lucide-react';
 import { PageRoot, PageHeader, PageBody, GhostIconButton } from '../components/ui';
-import { BellButton } from '../components/NotificationBell';
+import { BellButton, PushNudge } from '../components/NotificationBell';
 import { useAppChrome } from '../components/Layout';
 import type { AccessLevel, SectionId } from '../permissions';
 import { HIDDEN_AMOUNT, currentMonth, itemsText, rupees, useMonthSales, type MonthSales } from '../components/SalesSummary';
@@ -12,15 +12,16 @@ import { TaskBoard } from './tasks/TaskList';
 import { CountUp } from '../components/CountUp';
 
 /** One dashboard metric — raised tile, gold glyph, serif figure. */
-const StatTile: React.FC<{ icon: React.ReactNode; label: string; onOpen?: () => void; children?: React.ReactNode }> = ({ icon, label, onOpen, children }) => {
+const StatTile: React.FC<{ icon: React.ReactNode; label: string; onOpen?: () => void; footer?: React.ReactNode; children?: React.ReactNode }> = ({ icon, label, onOpen, footer, children }) => {
     const Tag = onOpen ? 'button' : 'div';
     return (
-    <Tag type={onOpen ? 'button' : undefined} onClick={onOpen} className={`neu-card p-3 lg:p-4 w-full text-left ${onOpen ? 'active-scale hover:border-gold-500 transition-colors' : ''}`}>
+    <Tag type={onOpen ? 'button' : undefined} onClick={onOpen} className={`neu-card p-3 lg:p-4 w-full h-full text-left flex flex-col justify-start ${onOpen ? 'active-scale hover:border-gold-500 transition-colors' : ''}`}>
         <div className="flex items-center gap-2 mb-1.5">
             {icon}
             <span className="text-[11px] font-medium uppercase tracking-widest text-gray-700 dark:text-gray-300 truncate">{label}</span>
         </div>
         <p className="text-xl lg:text-2xl font-serif text-gray-900 dark:text-white">{children}</p>
+        {footer && <div className="mt-auto pt-1.5 w-full">{footer}</div>}
     </Tag>
     );
 };
@@ -40,7 +41,7 @@ const SalesTile: React.FC<{
     else if (summary && hidden) figure = <span className="tracking-wider" aria-label="Amount hidden">{HIDDEN_AMOUNT}</span>;
     else if (summary) figure = <span title={itemsText(summary.count)}><CountUp value={summary.totalAmount} format={rupees} /></span>;
     // The tile's own controls sit above the tap target that opens Sales.
-    const arrow = 'relative z-[2] w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-gold-700 dark:text-gold-300 hover:neu-raised-sm active-scale disabled:opacity-30 disabled:pointer-events-none';
+    const arrow = 'relative z-[2] w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-gold-700 dark:text-gold-300 hover:neu-raised-sm active-scale disabled:opacity-30 disabled:pointer-events-none';
 
     return (
         <div className="neu-card relative p-3 lg:p-4 flex flex-col">
@@ -50,12 +51,12 @@ const SalesTile: React.FC<{
                 <span className="text-[11px] font-medium uppercase tracking-widest text-gray-700 dark:text-gray-300 truncate">Sales</span>
                 <button type="button" onClick={onToggleHidden} aria-pressed={!hidden}
                     aria-label={hidden ? 'Show sales amounts' : 'Hide sales amounts'} title={hidden ? 'Show amounts' : 'Hide amounts'}
-                    className="relative z-[2] ml-auto -my-1 -mr-1 w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-gold-700 dark:hover:text-gold-300 active-scale">
+                    className="relative z-[2] ml-auto -my-1.5 -mr-1.5 w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-gold-700 dark:hover:text-gold-300 active-scale">
                     {hidden ? <Eye size={15} /> : <EyeOff size={15} />}
                 </button>
             </div>
             <p className="text-xl lg:text-2xl font-serif tabular-nums text-gray-900 dark:text-white truncate">{figure}</p>
-            <div className="mt-auto pt-1.5 flex items-center gap-1 -ml-1">
+            <div className="mt-auto pt-1 flex items-center gap-1 -mx-1.5 -mb-1.5">
                 <button type="button" onClick={() => onMonth(shiftMonth(month, -1))} aria-label="Previous month" className={arrow}>
                     <ChevronLeft size={14} />
                 </button>
@@ -235,11 +236,19 @@ export const HomeView: React.FC<HomeViewProps> = ({ artworks, events, teamMember
                             hidden={amountsHidden} onToggleHidden={() => setAmountsHidden(h => !h)} onOpen={() => onNavigate('sales')} />
                     )}
                     {can('inventory') && (
-                        <StatTile icon={<Palette size={14} className="text-gold-500" />} label="Available" onOpen={() => onNavigate('artworks')}>
-                            <CountUp value={availableArtworks} /> <span className="text-xs font-sans text-gray-500 dark:text-gray-400">/ {artworks.length}</span>
+                        <StatTile icon={<Palette size={14} className="text-gold-500" />} label="Available" onOpen={() => onNavigate('artworks')}
+                            footer={<>
+                                <span className="block h-1.5 rounded-full neu-inset overflow-hidden" aria-hidden>
+                                    <span className="block h-full rounded-full bg-gold-500" style={{ width: `${artworks.length ? Math.round((availableArtworks / artworks.length) * 100) : 0}%` }} />
+                                </span>
+                                <span className="mt-1.5 block text-[11px] text-gray-600 dark:text-gray-400 truncate">of {artworks.length} pieces</span>
+                            </>}>
+                            <CountUp value={availableArtworks} />
                         </StatTile>
                     )}
                 </div>
+
+            <PushNudge className="mt-4" />
 
             <div className="mt-6 lg:mt-8 space-y-8 w-full lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-8 lg:space-y-0 lg:items-start">
                 {/* Quick Actions */}
@@ -247,13 +256,14 @@ export const HomeView: React.FC<HomeViewProps> = ({ artworks, events, teamMember
                     <h2 className="text-xs font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest px-3">Shortcuts</h2>
                     {/* Compact tiles, icon over the label: three a row (an even 3×3 for
                         nine; more wouldn't fit their labels on phones), all nine across when there is room. */}
-                    <div className="@container">
-                    <div className="grid grid-cols-3 @[56rem]:grid-cols-9 gap-2.5">
+                    {/* One row that scrolls sideways: three rows of tiles pushed Tasks off the first screen. */}
+                    <div className="overflow-x-auto no-scrollbar neu-scroll-x-fade snap-x -my-2 py-2">
+                    <div className="flex gap-2.5 w-max pb-1">
                         {QUICK_ACTIONS.filter(a => !a.section || can(a.section, a.level)).map(({ view, label, Icon }) => (
                         <button
                             key={view}
                             onClick={() => onNavigate(view)}
-                            className="neu-card min-w-0 px-1 py-2.5 flex flex-col items-center justify-center gap-1.5 hover:border-gold-500 dark:hover:border-gold-500 transition-colors active-scale"
+                            className="neu-card snap-start w-[84px] h-[72px] shrink-0 px-1 flex flex-col items-center justify-center gap-1.5 hover:border-gold-500 dark:hover:border-gold-500 transition-colors active-scale"
                         >
                             <div className="shrink-0 text-brand-900 dark:text-gold-400">
                                 <Icon size={18} strokeWidth={1.5} />

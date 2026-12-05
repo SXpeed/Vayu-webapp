@@ -9,6 +9,8 @@
 // so one organisation's counts never carry into another's.
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
+import { Bell } from 'lucide-react';
 import { apiCall } from '../services/apiClient';
 import { realtimeService } from '../services/realtimeService';
 import type { Conversation, Message } from '../types';
@@ -34,8 +36,9 @@ export interface BellNotification {
 
 interface InboxState {
     notifications: BellNotification[];
-    /** The bell's count: notifications not seen in the bell yet. */
-    unseenCount: number;
+    /** The bell's count: things still waiting (not opened or dismissed), from the last 30 days.
+     *  Opening the bell no longer clears it — handling each one does. */
+    unreadCount: number;
     unreadInquiryIds: ReadonlySet<string>;
     /** Unread chat messages, per conversation. */
     unreadChats: ReadonlyMap<string, number>;
@@ -49,12 +52,18 @@ interface InboxState {
 }
 
 const EMPTY: InboxState = {
-    notifications: [], unseenCount: 0, unreadInquiryIds: new Set(), unreadChats: new Map(), unreadChatTotal: 0,
+    notifications: [], unreadCount: 0, unreadInquiryIds: new Set(), unreadChats: new Map(), unreadChatTotal: 0,
     setNotificationsState: () => { }, setInquiryRead: () => { }, openLink: () => { },
 };
 
 export const InboxContext = createContext<InboxState>(EMPTY);
 export const useInbox = () => useContext(InboxContext);
+
+/** The bell keeps a month: older notifications drop out of the list and the count. */
+export const RECENT_MS = 30 * 24 * 60 * 60 * 1000;
+
+/** One row per source (one chat, one inquiry): the count counts rows, not pings. */
+export const countRows = (list: BellNotification[]): number => new Set(list.map(n => n.groupKey || n.id)).size;
 
 /** Events that can change this person's inbox. */
 const INBOX_ENTITIES = new Set(['inbox', 'inquiry']);
@@ -81,6 +90,20 @@ export function chatNotificationRead(tag: string, data: { messageId?: unknown } 
     return !!msg && !!(msg.readBy?.[me] || msg.status === 'read');
 }
 
+/** A banner for what arrived while the app is open; tapping it goes there. */
+function announce(fresh: BellNotification[], open: (link: Record<string, unknown>) => void): void {
+    const first = fresh[0];
+    const more = countRows(fresh) - 1;
+    toast(t => (
+        <button type="button" className="text-left min-w-0" onClick={() => { toast.dismiss(t.id); open(first.link); }}>
+            <span className="block text-[13px] font-medium text-[var(--neu-text)] truncate max-w-[16rem]">{first.title}</span>
+            <span className="block text-[12px] text-[var(--neu-text-dim)] truncate max-w-[16rem]">
+                {more > 0 ? `${first.body} · and ${more} more` : first.body}
+            </span>
+        </button>
+    ), { id: 'inbox-arrival', icon: <Bell size={16} className="shrink-0 text-gold-600 dark:text-gold-300" />, duration: 5000 });
+}
+
 export function useInboxState(
     userId: string | undefined, conversations: Conversation[], messages: Message[], openLink: InboxState['openLink'],
 ): InboxState {
@@ -88,6 +111,10 @@ export function useInboxState(
     const [unreadInquiryIds, setUnreadInquiryIds] = useState<ReadonlySet<string>>(new Set());
     // Only the newest answer counts: a slow, older reply never overwrites a newer one.
     const generation = useRef(0);
+    // Ids already shown, so a refresh only announces what's new; null until the first load.
+    const known = useRef<Set<string> | null>(null);
+    const openRef = useRef(openLink);
+    openRef.current = openLink;
 
     const refresh = useCallback(async () => {
         if (!userId) return;
@@ -95,6 +122,9 @@ export function useInboxState(
         try {
             const box = await apiCall<{ notifications: BellNotification[]; unreadInquiryIds: string[] }>('/inbox');
             if (mine !== generation.current) return;
+            const fresh = known.current ? box.notifications.filter(n => !known.current!.has(n.id) && !n.seen) : [];
+            known.current = new Set(box.notifications.map(n => n.id));
+            if (fresh.length && document.visibilityState === 'visible') announce(fresh, link => openRef.current(link));
             setNotifications(box.notifications);
             setUnreadInquiryIds(new Set(box.unreadInquiryIds));
         } catch {
@@ -103,6 +133,7 @@ export function useInboxState(
     }, [userId]);
 
     useEffect(() => {
+        known.current = null;
         if (!userId) {
             setNotifications([]);
             setUnreadInquiryIds(new Set());
@@ -150,7 +181,12 @@ export function useInboxState(
 
     const unreadChats = useMemo(() => (userId ? countUnreadChats(conversations, messages, userId) : new Map<string, number>()), [conversations, messages, userId]);
     const unreadChatTotal = useMemo(() => [...unreadChats.values()].reduce((a, b) => a + b, 0), [unreadChats]);
-    const unseenCount = useMemo(() => notifications.filter(n => !n.seen).length, [notifications]);
+    // A month of notifications: older ones stay on the server but leave the bell.
+    const recent = useMemo(() => {
+        const since = Date.now() - RECENT_MS;
+        return notifications.filter(n => n.createdAt >= since);
+    }, [notifications]);
+    const unreadCount = useMemo(() => countRows(recent), [recent]);
 
     // A chat's notification goes when its message is read, here or (once synced) elsewhere.
     useEffect(() => {
@@ -158,8 +194,8 @@ export function useInboxState(
     }, [userId, messages]);
 
     return useMemo(() => ({
-        notifications, unseenCount, unreadInquiryIds, unreadChats, unreadChatTotal, setNotificationsState, setInquiryRead, openLink,
-    }), [notifications, unseenCount, unreadInquiryIds, unreadChats, unreadChatTotal, setNotificationsState, setInquiryRead, openLink]);
+        notifications: recent, unreadCount, unreadInquiryIds, unreadChats, unreadChatTotal, setNotificationsState, setInquiryRead, openLink,
+    }), [recent, unreadCount, unreadInquiryIds, unreadChats, unreadChatTotal, setNotificationsState, setInquiryRead, openLink]);
 }
 
 /** 0 hides; above 99 reads 99+. */

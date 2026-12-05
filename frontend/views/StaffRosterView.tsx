@@ -115,7 +115,18 @@ const HeaderAction: React.FC<{ phone: boolean; label: string; short: string; ico
 );
 
 /** The week's figures in one strip: two to a row on phones, four across on wide screens. */
-const RosterStats: React.FC<{ stats: Stat[] }> = ({ stats }) => <StatStrip label="This week" stats={stats} />;
+/** The week in figures: four boxes on a desktop, one line of chips on a phone (the boxes pushed the roster half a screen down). */
+const RosterStats: React.FC<{ stats: Stat[]; phone: boolean }> = ({ stats, phone }) => (phone
+    ? (
+        <ul aria-label="This week" className="flex gap-2 overflow-x-auto no-scrollbar neu-scroll-x-fade -mx-1 px-1">
+            {stats.map(s => (
+                <li key={s.label} className={`shrink-0 h-8 px-3 rounded-full neu-raised-sm flex items-center gap-1.5 text-[12px] ${s.alert ? 'sr-bad-text' : 'text-[var(--neu-text-dim)]'}`}>
+                    <b className="font-semibold tabular-nums text-[var(--neu-text)]">{s.value}</b>{s.label.toLowerCase()}
+                </li>
+            ))}
+        </ul>
+    )
+    : <StatStrip label="This week" stats={stats} />);
 
 const FILTER_SELECT = '!w-auto !h-10 !py-0 !pr-8 !rounded-full !text-[13px]';
 
@@ -123,7 +134,9 @@ const FILTER_SELECT = '!w-auto !h-10 !py-0 !pr-8 !rounded-full !text-[13px]';
 const RosterFilters: React.FC<{
     filters: Filters; stores: { id: string; name: string }[]; titles: string[];
     onFilters: (patch: Partial<Filters>) => void;
-}> = ({ filters, stores, titles, onFilters }) => (
+    /** Phones: "Copy last week" rides on this row instead of a row of its own. */
+    onCopy?: () => void;
+}> = ({ filters, stores, titles, onFilters, onCopy }) => (
     <div className="flex flex-wrap items-center gap-2">
         <label className="sr-only" htmlFor="sr-store">Store</label>
         <Select id="sr-store" value={filters.storeId} onChange={e => onFilters({ storeId: e.target.value })} className={`${FILTER_SELECT} flex-1 sm:flex-none min-w-0 sm:min-w-[9rem]`}>
@@ -135,6 +148,7 @@ const RosterFilters: React.FC<{
             <option value="all">All roles</option>
             {titles.map(t => <option key={t} value={t}>{t}</option>)}
         </Select>
+        {onCopy && <GhostIconButton onClick={onCopy} label="Copy last week" icon={<CopyPlus size={15} />} />}
         {/* Phones: the two lists share a row, search the next. */}
         <div className="basis-full h-0 sm:hidden" aria-hidden="true" />
         <SearchBar value={filters.q} onChange={q => onFilters({ q })} placeholder="Search people" className="flex-[1_1_12rem] sm:max-w-xs" />
@@ -431,15 +445,16 @@ export const StaffRosterView: React.FC<{ initialView?: View; onBack?: () => void
                     </div>
                 )}
 
-                {view !== 'requests' && <RosterStats stats={stats} />}
+                {view !== 'requests' && <RosterStats stats={stats} phone={isPhone} />}
 
-                {manage && data && (view === 'week' || view === 'store') && (
+                {!isPhone && manage && data && (view === 'week' || view === 'store') && (
                     <PlanToolbar onCopy={() => setOverlay({ kind: 'copy' })} />
                 )}
 
                 {view !== 'requests' && view !== 'month' && (
                     <RosterFilters filters={filters} stores={data?.stores ?? []} titles={titles}
-                        onFilters={patch => setFilters(f => ({ ...f, ...patch }))} />
+                        onFilters={patch => setFilters(f => ({ ...f, ...patch }))}
+                        onCopy={isPhone && manage && data && (view === 'week' || view === 'store') ? () => setOverlay({ kind: 'copy' }) : undefined} />
                 )}
 
                 {body}

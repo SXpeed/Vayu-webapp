@@ -1,8 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useBackClose } from '../hooks/useBackClose';
 import { createPortal } from 'react-dom';
 import { TypeDeleteDialog } from '../components/TypeDeleteDialog';
-import { Plus, X, Edit2, Trash2, Download, Loader2, Upload, FileText, FileDown, BookOpen, Lock } from 'lucide-react';
+import { Plus, X, Edit2, Trash2, Download, Loader2, Upload, FileText, FileDown, BookOpen, Lock, MoreVertical } from 'lucide-react';
 import { OfflineToggle } from '../components/OfflineToggle';
 import { offlineAddresses } from '../services/photoStore';
 import { SearchBar } from '../components/SearchBar';
@@ -41,6 +41,40 @@ export const THEME_INFO: { id: CatalogTheme; name: string; desc: string; bg: str
     { id: 5, name: 'Studio Cutout', desc: 'Studio backdrop, products cut out with a shadow', bg: '#e8e8e6', fg: '#1c1c1e', accent: '#806446' },
 ];
 
+
+/** A ⋮ button opening a small list of actions, above the card's own tap target. */
+const CardMenu: React.FC<{ name: string; items: { label: string; icon: React.ReactNode; danger?: boolean; onClick: () => void }[] }> = ({ name, items }) => {
+    const [open, setOpen] = useState(false);
+    useEffect(() => {
+        if (!open) return;
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [open]);
+    return (
+        <div className="relative z-[3] ml-auto">
+            <button type="button" onClick={e => { e.stopPropagation(); setOpen(o => !o); }} aria-haspopup="menu" aria-expanded={open}
+                aria-label={`More for ${name}`} title="More" className="neu-icon-btn neu-btn active-scale">
+                <MoreVertical size={15} />
+            </button>
+            {open && (
+                <>
+                    <button type="button" aria-label="Close menu" tabIndex={-1} className="fixed inset-0 z-[4] cursor-default" onClick={e => { e.stopPropagation(); setOpen(false); }} />
+                    <ul role="menu" className="absolute right-0 bottom-full mb-2 z-[5] min-w-[10rem] neu-card p-1.5 animate-fade-in">
+                        {items.map(it => (
+                            <li key={it.label} role="none">
+                                <button type="button" role="menuitem" onClick={e => { e.stopPropagation(); setOpen(false); it.onClick(); }}
+                                    className={`w-full h-10 px-3 rounded-xl flex items-center gap-2.5 text-[13px] text-left hover:neu-inset ${it.danger ? 'text-red-600 dark:text-red-400' : 'text-[var(--neu-text)]'}`}>
+                                    {it.icon}{it.label}
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
+        </div>
+    );
+};
 
 export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, onAddCatalog, onUpdateCatalog, onDeleteCatalog }) => {
     const isDesktop = useIsDesktop();
@@ -293,7 +327,7 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                                 )}
                             </div>
                             <div className="flex-1 flex flex-col px-1.5 pt-3 pb-1 min-w-0">
-                                <h3 className="font-serif text-[15px] leading-snug text-[var(--neu-text)] line-clamp-2">{catalog.name}</h3>
+                                <h3 className="font-serif text-[15px] leading-snug text-[var(--neu-text)] line-clamp-2 min-h-[2.75em]">{catalog.name}</h3>
                                 <p className="mt-1 text-[10.5px] uppercase tracking-wider text-[var(--neu-text-dim)]">
                                     {catalog.artworkIds.length} {catalog.artworkIds.length === 1 ? 'artwork' : 'artworks'}
                                 </p>
@@ -344,7 +378,7 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                             </span>
                         </div>
                         <div className="flex-1 flex flex-col px-1.5 pt-3 pb-1 min-w-0">
-                            <h3 className="font-serif text-[15px] leading-snug text-[var(--neu-text)] line-clamp-2">{catalog.name}</h3>
+                            <h3 className="font-serif text-[15px] leading-snug text-[var(--neu-text)] line-clamp-2 min-h-[2.75em]">{catalog.name}</h3>
                             <p className="mt-1 text-[10.5px] uppercase tracking-wider text-[var(--neu-text-dim)]">
                                 {catalog.source === 'uploaded' ? 'Uploaded' : artworkCount(catalog.artworkIds.length)}
                             </p>
@@ -352,15 +386,6 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                                 <p className="mt-1 text-[11px] text-[var(--neu-text-dim)] line-clamp-2">{catalog.description}</p>
                             )}
                             <div className="mt-auto pt-3 flex items-center gap-2">
-                                <button
-                                    type="button"
-                                    onClick={(e) => { e.stopPropagation(); setRenameTarget(catalog); setRenameValue(catalog.name); }}
-                                    aria-label={`Rename ${catalog.name}`}
-                                    title="Rename"
-                                    className="neu-icon-btn neu-btn active-scale relative z-[2]"
-                                >
-                                    <Edit2 size={14} />
-                                </button>
                                 <button
                                     type="button"
                                     onClick={(e) => { e.stopPropagation(); void handleDownloadPdf(catalog); }}
@@ -375,15 +400,11 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                                     name={catalog.name}
                                     addresses={() => offlineAddresses(catalog.artworkIds, artworks, [catalog.pdfUrl, catalog.coverImageUrl])}
                                 />
-                                <button
-                                    type="button"
-                                    onClick={(e) => { e.stopPropagation(); setDeletePdfTarget(catalog); }}
-                                    aria-label={`Delete ${catalog.name}`}
-                                    title="Delete PDF"
-                                    className="neu-icon-btn neu-btn active-scale relative z-[2] ml-auto text-red-600 dark:text-red-400"
-                                >
-                                    <Trash2 size={14} />
-                                </button>
+                                {/* Rename and delete behind ⋮: four buttons didn't fit a phone tile, and delete sat a thumb away from download. */}
+                                <CardMenu name={catalog.name} items={[
+                                    { label: 'Rename', icon: <Edit2 size={14} />, onClick: () => { setRenameTarget(catalog); setRenameValue(catalog.name); } },
+                                    { label: 'Delete PDF', icon: <Trash2 size={14} />, danger: true, onClick: () => setDeletePdfTarget(catalog) },
+                                ]} />
                             </div>
                         </div>
                     </div>

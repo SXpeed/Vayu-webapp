@@ -289,7 +289,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                             <button
                                 onClick={onBack}
                                 aria-label="Go back"
-                                className="w-9 h-9 shrink-0 neu-raised-sm neu-btn rounded-full flex items-center justify-center active-scale"
+                                className="w-10 h-10 shrink-0 neu-raised-sm neu-btn rounded-full flex items-center justify-center active-scale"
                             >
                                 <ArrowLeft size={17} className="text-brand-900 dark:text-gold-400" />
                             </button>
@@ -299,7 +299,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                                 {title}
                             </h2>
                             {subtitle && (
-                                <p className="mt-0.5 text-[11px] uppercase tracking-[0.14em] text-gray-600 dark:text-gray-400 font-light truncate">
+                                <p className="mt-0.5 text-[11px] uppercase tracking-[0.14em] text-gray-600 dark:text-gray-400 font-light line-clamp-2 lg:line-clamp-1">
                                     {subtitle}
                                 </p>
                             )}
@@ -330,7 +330,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                                         onClick={revealSearch}
                                         aria-label="Search"
                                         tabIndex={collapsed ? undefined : -1}
-                                        className="w-9 h-9 rounded-full neu-raised-sm neu-btn text-brand-900 dark:text-gold-400 flex items-center justify-center active-scale"
+                                        className="w-10 h-10 rounded-full neu-raised-sm neu-btn text-brand-900 dark:text-gold-400 flex items-center justify-center active-scale"
                                     >
                                         <Search size={17} />
                                     </button>
@@ -480,7 +480,7 @@ export const PrimaryIconButton: React.FC<IconButtonProps> = ({ onClick, label, i
         aria-label={label}
         title={label}
         disabled={disabled}
-        className={`w-9 md:w-auto h-9 md:pl-3.5 md:pr-4 md:gap-1.5 shrink-0 neu-accent neu-btn rounded-full flex items-center justify-center active-scale ring-1 ring-gold-600/20 disabled:opacity-50 disabled:pointer-events-none`}
+        className={`w-10 md:w-auto h-10 md:pl-3.5 md:pr-4 md:gap-1.5 shrink-0 neu-accent neu-btn rounded-full flex items-center justify-center active-scale ring-1 ring-gold-600/20 disabled:opacity-50 disabled:pointer-events-none`}
     >
         {icon}
         <span aria-hidden className="hidden md:inline text-[13px] font-medium whitespace-nowrap">{label}</span>
@@ -494,7 +494,7 @@ export const GhostIconButton: React.FC<IconButtonProps> = ({ onClick, label, ico
         aria-label={label}
         title={label}
         disabled={disabled}
-        className="w-9 h-9 shrink-0 neu-raised-sm neu-btn rounded-full flex items-center justify-center text-brand-900 dark:text-gold-400 active-scale disabled:opacity-40 disabled:pointer-events-none"
+        className="w-10 h-10 shrink-0 neu-raised-sm neu-btn rounded-full flex items-center justify-center text-brand-900 dark:text-gold-400 active-scale disabled:opacity-40 disabled:pointer-events-none"
     >
         {icon}
     </button>

@@ -11,6 +11,7 @@ import {
     Button, GhostIconButton, Badge, EmptyState, ToggleRow,
 } from '../components/ui';
 import { IfCan, useAppChrome } from '../components/Layout';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { AccountNotice, InvoiceField, OverrideFields, RefundNote, SummaryStrip, TestBadge, rupeesToPaise } from './payments/NewLinkParts';
 import { DetailRow, PaymentAttemptCard, dateTime, formatRupees, sortPayments } from '../components/PaymentAttempts';
 
@@ -135,6 +136,10 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
     /** One key per request: reused when retrying it, so a retry never makes a second link. */
     const requestKey = useRef<string | null>(null);
     const [amount, setAmount] = useState('');
+    // Phones fold the form behind one button, so the links themselves are on the first screen.
+    const isPhone = useMediaQuery('(max-width: 1023px)');
+    const [formOpen, setFormOpen] = useState(false);
+    const showForm = !isPhone || formOpen;
     const [customerName, setCustomerName] = useState('');
     const [customerPhone, setCustomerPhone] = useState('');
     const [customerEmail, setCustomerEmail] = useState('');
@@ -355,8 +360,22 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
 
                     {/* ── Create form ─────────────────────────────────────── */}
                     <div className="space-y-4 lg:sticky lg:top-0">
+                        {!showForm && (
+                            <button type="button" onClick={() => setFormOpen(true)}
+                                className="w-full neu-card p-4 flex items-center gap-3 text-left active-scale animate-fade-in-up">
+                                <span className="w-10 h-10 shrink-0 rounded-full neu-accent flex items-center justify-center"><IndianRupee size={16} /></span>
+                                <span className="flex-1 min-w-0">
+                                    <span className="block text-[14px] font-medium text-[var(--neu-text)]">New payment link</span>
+                                    <span className="block text-[12px] text-[var(--neu-text-dim)]">Send a customer a link to pay by UPI or card</span>
+                                </span>
+                            </button>
+                        )}
+                        {showForm && (
                         <Card padding="lg" className="space-y-4 animate-fade-in-up">
-                            <SectionTitle>New Payment Link</SectionTitle>
+                            <div className="flex items-center justify-between">
+                                <SectionTitle>New Payment Link</SectionTitle>
+                                {isPhone && <button type="button" onClick={() => setFormOpen(false)} className="text-[12px] text-[var(--neu-text-dim)] px-2 py-1">Cancel</button>}
+                            </div>
 
                             <AccountNotice info={account} confirmTest={confirmTest} onConfirmTest={setConfirmTest} />
 
@@ -426,6 +445,7 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
                                 {isCreating ? 'Creating…' : 'Generate Payment Link'}
                             </Button>
                         </Card>
+                        )}
 
                         {/* Fresh link result */}
                         {createdLink && (
@@ -468,7 +488,7 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
                             <EmptyState
                                 icon={<LinkIcon size={20} />}
                                 title="No payment links yet"
-                                message="Create your first one with the form alongside."
+                                message={isPhone ? "Tap New payment link above to make one." : "Create your first one with the form alongside."}
                             />
                         ) : (
                             <div className="space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 2xl:grid-cols-3">

@@ -54,7 +54,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         setTip({ label, top: toBodyPx(r.top + r.height / 2), left: toBodyPx(r.right) + 12 });
     };
     const hideTip = () => setTip(null);
-    const { unseenCount, unreadInquiryIds, unreadChatTotal } = useInbox();
+    const { unreadCount, unreadInquiryIds, unreadChatTotal } = useInbox();
     const [bellOpen, setBellOpen] = useState(false);
     const unreadOf: Partial<Record<ViewState, number>> = { inquiry: unreadInquiryIds.size, messaging: unreadChatTotal };
 
@@ -186,7 +186,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     icon: Bell,
                     isActive: bellOpen,
                     onClick: () => setBellOpen(true),
-                    count: unseenCount,
+                    count: unreadCount,
                 })}
                 {(isAdmin || can('schedule', 'edit') || can('calendar', 'edit')) && onOpenAdmin && renderRow({
                     key: 'admin',

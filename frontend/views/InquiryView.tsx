@@ -104,6 +104,12 @@ const ARTWORK_STATUS_BADGE: Record<Artwork['status'], string> = {
     'Reserved': 'neu-status text-yellow-700 dark:text-yellow-400',
 };
 
+/** "29 Nov", or "29 Nov 2025" outside this year. */
+const shortDay = (ms: number): string => {
+    const d = new Date(ms);
+    return d.toLocaleDateString('en-IN', d.getFullYear() === new Date().getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
 export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, onAddInquiry, onUpdateInquiry, onDeleteInquiry, onArtworkClick, inquiryMessages, invoices, billingHandlers, teamMembers, currentUserId, onSendInquiryMessage, openInquiry, onOpenedInquiry, contacts, onReactToInquiryMessage }) => {
     const resolveName = useMemberNames(teamMembers);
     // Inquiries added before creator tracking have no creator recorded.
@@ -241,13 +247,14 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
                                                 <User size={18} strokeWidth={1.5} />
                                             </div>
                                         )}
-                                        <div>
+                                        <div className="min-w-0">
                                             <h3 className={`font-serif text-gray-900 dark:text-gray-100 text-sm flex items-center gap-1.5 ${unread ? 'font-semibold' : ''}`}>
                                                 {unread && <span aria-hidden="true" className="w-2 h-2 rounded-full bg-gold-600 dark:bg-gold-400 shrink-0" />}
                                                 {inquiry.customerName}
                                             </h3>
-                                            <p className="text-[11px] text-gray-700 dark:text-gray-300 uppercase tracking-wider mt-0.5">
-                                                {inquiry.inquiryNumber} • {new Date(inquiry.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                            {/* One line: the date drops its year within this year (it used to wrap onto a line of its own). */}
+                                            <p className="text-[11px] text-gray-700 dark:text-gray-300 tracking-wide mt-0.5 whitespace-nowrap">
+                                                {inquiry.inquiryNumber} · {shortDay(inquiry.date)}
                                             </p>
                                             {addedBy(inquiry) && (
                                                 <p className="text-[11px] text-gray-700 dark:text-gray-300 mt-0.5">
@@ -279,19 +286,19 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
                                             <span className="text-[11px] text-gray-700 dark:text-gray-300 flex items-center gap-1">
                                                 <a
                                                     href={telHref(inquiry.customerPhone)}
-                                                    className="pointer-events-auto flex items-center gap-1 hover:text-gold-600 dark:hover:text-gold-400 active-scale"
+                                                    className="pointer-events-auto flex items-center gap-1 -my-2 py-2 pr-1 hover:text-gold-600 dark:hover:text-gold-400 active-scale"
                                                     aria-label={`Call ${inquiry.customerPhone}`}
                                                 >
-                                                    <Phone size={10} /> {inquiry.customerPhone}
+                                                    <Phone size={11} /> {inquiry.customerPhone}
                                                 </a>
                                                 <a
                                                     href={waHref(inquiry.customerPhone)}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="pointer-events-auto text-green-600 dark:text-green-400 active-scale"
+                                                    className="pointer-events-auto -my-2.5 w-9 h-9 flex items-center justify-center text-green-600 dark:text-green-400 active-scale"
                                                     aria-label="Chat on WhatsApp"
                                                 >
-                                                    <WhatsAppIcon size={11} />
+                                                    <WhatsAppIcon size={14} />
                                                 </a>
                                             </span>
                                         )}

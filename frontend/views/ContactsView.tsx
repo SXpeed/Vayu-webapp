@@ -14,6 +14,7 @@ import { realtimeService } from '../services/realtimeService';
 import { currentWorkspace } from '../services/workspace';
 import { saveBlobNow } from '../services/saveFile';
 import { useBackClose } from '../hooks/useBackClose';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 
 interface ContactsViewProps {
     contacts: Contact[];
@@ -139,6 +140,17 @@ const TagChip: React.FC<{ tag: ContactTag; onRemove?: () => void }> = ({ tag, on
 const phonesOf = (c: Contact) => c.phones ?? [c.phone].filter(Boolean);
 const emailsOf = (c: Contact) => c.emails ?? [c.email ?? ''].filter(Boolean);
 const displayName = (c: Contact) => c.name || phonesOf(c)[0] || emailsOf(c)[0] || 'No name';
+/** The A–Z heading a contact files under: its first letter, or # for numbers and symbols. */
+const initialOf = (c: Contact): string => {
+    const ch = displayName(c).trim().charAt(0).toUpperCase();
+    return /[A-Z]/.test(ch) ? ch : '#';
+};
+/** Up to two initials ("Abhishek Basu" → AB), so the avatars down a lettered list differ. */
+const initialsOf = (c: Contact): string => {
+    const words = (c.name ?? '').trim().split(/\s+/).filter(Boolean);
+    if (words.length === 0) return initialOf(c);
+    return (words[0].charAt(0) + (words.length > 1 ? words[words.length - 1].charAt(0) : '')).toUpperCase();
+};
 const dateText = (at?: number) => (at ? new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 const copy = (text: string, what: string) => {
@@ -158,6 +170,8 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
     const [source, setSource] = useState<SourceFilter>('all');
     const [tagFilter, setTagFilter] = useState<Set<string>>(new Set());
     const [sort, setSort] = useState<SortOrder>('name');
+    // Phones: one grouped list (A–Z headings, hairlines) instead of a card each — about half again as many people per screen.
+    const isPhone = useMediaQuery('(max-width: 767px)');
     const [shown, setShown] = useState(PAGE);
     const [open, setOpen] = useState<Contact | 'new' | null>(null);
     const [selecting, setSelecting] = useState(false);
@@ -366,14 +380,20 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                     }}
                 />
 
-                <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
-                    {filtered.slice(0, shown).map(contact => {
+                <ul className={isPhone ? 'neu-card px-1 py-1' : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2'}>
+                    {filtered.slice(0, shown).map((contact, i, list) => {
                         const isSelected = selected.has(contact.id);
+                        const letter = initialOf(contact);
+                        const heading = isPhone && sort === 'name' && (i === 0 || initialOf(list[i - 1]) !== letter) ? letter : null;
                         const phone = phonesOf(contact)[0];
                         const email = emailsOf(contact)[0];
                         const selectWord = isSelected ? 'Unselect' : 'Select';
                         return (
-                            <li key={contact.id} className="neu-card relative p-3 flex items-center gap-3 min-h-[72px]">
+                            <React.Fragment key={contact.id}>
+                            {heading && <li aria-hidden className="px-3 pt-2.5 pb-1 text-[11px] font-semibold tracking-[0.14em] text-[var(--neu-gold)]">{heading}</li>}
+                            <li className={isPhone
+                                ? 'relative px-2.5 py-2 flex items-center gap-3 min-h-[60px] border-b border-[var(--neu-line)] last:border-b-0'
+                                : 'neu-card relative p-3 flex items-center gap-3 min-h-[72px]'}>
                                 <button
                                     type="button"
                                     onClick={() => (selecting ? setSelected(prev => toggle(prev, contact.id)) : setOpen(contact))}
@@ -382,7 +402,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                                 />
                                 {selecting
                                     ? <span className="w-10 h-10 flex items-center justify-center shrink-0 text-gold-600 dark:text-gold-400">{isSelected ? <CheckSquare size={18} /> : <Square size={18} />}</span>
-                                    : <span className="w-10 h-10 rounded-full neu-inset flex items-center justify-center font-serif text-base text-[var(--neu-gold)] shrink-0">{displayName(contact).charAt(0).toUpperCase()}</span>}
+                                    : <span className="w-10 h-10 rounded-full neu-inset flex items-center justify-center font-serif text-[14px] text-[var(--neu-gold)] shrink-0">{initialsOf(contact)}</span>}
                                 <div className="flex-1 min-w-0 pointer-events-none">
                                     <div className="flex items-baseline gap-2">
                                         <h3 className="flex-1 min-w-0 font-serif text-[14.5px] leading-snug text-[var(--neu-text)] truncate">{displayName(contact)}</h3>
@@ -402,7 +422,10 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                                         <Phone size={15} />
                                     </a>
                                 )}
+                                {/* Same right edge on every row, call button or not. */}
+                                {!selecting && !phone && <span aria-hidden className="neu-icon-btn invisible shrink-0" />}
                             </li>
+                            </React.Fragment>
                         );
                     })}
                 </ul>

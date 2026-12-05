@@ -167,32 +167,31 @@ export const DayView: React.FC<DayViewProps> = ({ team: everyone, stores, scope,
 
     return (
         <div className="space-y-4">
-            {/* Day picker + export */}
-            <section className="neu-card p-3 flex flex-wrap items-center gap-2">
+            {/* Day picker + export, one row: tapping the date opens the calendar picker
+                (the native date field lies invisibly over it), so the day isn't shown twice. */}
+            <section className="neu-card p-2 flex items-center gap-1.5">
                 <button type="button" onClick={() => go(-1)} aria-label="Previous day" className="neu-icon-btn neu-btn active-scale"><ChevronLeft size={16} /></button>
-                <div className="flex-1 min-w-[150px] text-center">
-                    <p className="font-serif text-lg text-[var(--neu-text)] leading-tight">
-                        {new Date(day).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}
-                    </p>
-                    <p className="text-[11px] text-[var(--neu-text-dim)]">{isToday ? 'Today' : new Date(day).getFullYear()}</p>
-                </div>
-                <button type="button" onClick={() => go(1)} disabled={isToday} aria-label="Next day" className="neu-icon-btn neu-btn active-scale disabled:opacity-30"><ChevronRight size={16} /></button>
-                <div className="w-full sm:w-auto flex items-center gap-2 sm:ml-2">
+                <label className="relative flex-1 min-w-0 text-center cursor-pointer rounded-xl py-1 hover:neu-inset">
+                    <span className="block font-serif text-[17px] text-[var(--neu-text)] leading-tight truncate">
+                        {new Date(day).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'long' })}
+                    </span>
+                    <span className="block text-[11px] text-[var(--neu-text-dim)]">{isToday ? 'Today' : new Date(day).getFullYear()} · tap to pick a day</span>
                     <input
                         type="date"
                         value={toDateInput(day)}
                         max={toDateInput(now)}
                         onChange={e => { if (e.target.value) onDayChange(startOfDay(new Date(`${e.target.value}T12:00:00`).getTime())); }}
                         aria-label="Pick a day"
-                        className="neu-field flex-1 sm:w-auto py-2 text-sm"
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                     />
-                    {!isToday && (
-                        <button type="button" onClick={() => onDayChange(today)} className="neu-raised-sm neu-btn rounded-full px-3.5 py-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--neu-gold)] active-scale">Today</button>
-                    )}
-                    <button type="button" onClick={exportDay} disabled={loading} className="neu-raised-sm neu-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--neu-gold)] active-scale disabled:opacity-40">
-                        <Download size={13} /> Export
-                    </button>
-                </div>
+                </label>
+                <button type="button" onClick={() => go(1)} disabled={isToday} aria-label="Next day" className="neu-icon-btn neu-btn active-scale disabled:opacity-30"><ChevronRight size={16} /></button>
+                {!isToday && (
+                    <button type="button" onClick={() => onDayChange(today)} className="neu-raised-sm neu-btn rounded-full h-10 px-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--neu-gold)] active-scale">Today</button>
+                )}
+                <button type="button" onClick={exportDay} disabled={loading} aria-label="Export this day" title="Export this day" className="neu-icon-btn neu-btn active-scale text-[var(--neu-gold)] disabled:opacity-40">
+                    <Download size={15} />
+                </button>
             </section>
 
             {/* One-line summary */}

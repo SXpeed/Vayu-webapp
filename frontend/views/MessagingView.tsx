@@ -276,7 +276,9 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
             <PageBody space="md" scrollClassName="lg:px-5">
                 {/* Group Chats */}
                 {groupConversations.length > 0 && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-2 md:space-y-0 animate-fade-in-up">
+                    <div className="animate-fade-in-up">
+                    <h2 className="text-[11px] font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest mb-3 px-1">Groups</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-2 md:space-y-0">
                         {groupConversations.map((group) => (
                             <div key={group.id} className="relative">
                                 <div
@@ -301,6 +303,8 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
                                             {group.participantIds.length} members • {group.lastMessage || 'No messages yet'}
                                         </p>
                                     </div>
+                                    {/* Unread, as on the one-to-one rows below. */}
+                                    <CountBadge count={unreadChats.get(group.id) ?? 0} className="shrink-0" />
                                     {canManage(group) && (
                                         <button type="button" aria-label={group.isPrivate ? 'Private room options' : 'Group options'}
                                             onClick={(e) => { e.stopPropagation(); setOpenMenuId(openMenuId === group.id ? null : group.id); }}
@@ -332,6 +336,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
                                 )}
                             </div>
                         ))}
+                    </div>
                     </div>
                 )}
 
