@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Plus, Image as ImageIcon, X, Trash2, Loader2, Camera, Folder, Download, Upload, CheckSquare, Check } from 'lucide-react';
 import { SearchBar } from '../components/SearchBar';
-import { PageRoot, PageHeader, PageBody, PrimaryIconButton, GhostIconButton, EmptyState, Button, Select } from '../components/ui';
+import { PageRoot, PageHeader, PageBody, PrimaryIconButton, GhostIconButton, EmptyState, Button, Select, Pill } from '../components/ui';
 import { Artwork, Collection, Edition, stockOf } from '../types';
 import toast from 'react-hot-toast';
 import storageService, { getThumbUrl } from '../services/storageService';
@@ -13,7 +13,7 @@ import { inventoryRows, planImport, readInventoryCsv, readInventoryTable, skippe
 import { readXlsx } from './inventoryXlsx';
 import { useBackClose } from '../hooks/useBackClose';
 import { useInventorySettings } from '../services/inventorySettingsService';
-import { defaultLocation, marginOf, statusOf, stockByLocation, stockLabel, totalOf, type StatusDef } from '../inventoryRules';
+import { defaultLocation, marginOf, syncCollections, statusOf, stockByLocation, stockLabel, totalOf, type StatusDef } from '../inventoryRules';
 import { AddToCollectionModal, BulkMoveModal, BulkPriceModal, BulkStatusModal, STATUS_TEXT } from './inventoryTools';
 
 
@@ -336,11 +336,10 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
                 <ArtworkFormModal
                     onClose={() => setIsAdding(false)}
                     collections={onUpdateCollection && can('collections', 'edit') ? collections : undefined}
-                    onSave={async (newArt, collectionId) => {
+                    onSave={async (newArt, collectionIds) => {
                         setIsAdding(false);
                         const saved = await onAddArtwork(newArt);
-                        const col = collections.find(c => c.id === collectionId);
-                        if (col) void onUpdateCollection?.({ ...col, artworkIds: [...col.artworkIds, saved.id] });
+                        if (onUpdateCollection && collectionIds) syncCollections(saved.id, collectionIds, collections, onUpdateCollection);
                     }}
                 />
             )}
@@ -411,15 +410,17 @@ const ImportPreview: React.FC<{ pending: PendingImport; onCancel: () => void; on
 export interface ArtworkFormModalProps {
     initialData?: Artwork;
     onClose: () => void;
-    onSave: (artwork: Omit<Artwork, 'id' | 'createdAt'>, collectionId?: string) => void;
+    /** collectionIds: the collections it should be in, when `collections` was given. */
+    onSave: (artwork: Omit<Artwork, 'id' | 'createdAt'>, collectionIds?: string[]) => void;
     onDelete?: () => void;
-    /** Given on a new piece: offers to put it straight into one of these. */
+    /** Offers to put the piece in any of these (or take it out). */
     collections?: Collection[];
 }
 
 export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData, onClose, onSave, onDelete, collections }) => {
     useBackClose(true, onClose);
-    const [collectionId, setCollectionId] = useState('');
+    const [collectionIds, setCollectionIds] = useState<string[]>(() =>
+        (initialData ? (collections ?? []).filter(c => c.artworkIds.includes(initialData.id)).map(c => c.id) : []));
     const [formData, setFormData] = useState({
         title: initialData?.title || '',
         artist: initialData?.artist || '',
@@ -480,7 +481,7 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
             costPrice: can('costs', 'edit') ? Math.max(0, Number(costText) || 0) : initialData?.costPrice,
             edition: isEdition ? edition : undefined,
             stockSeen,
-        }, collectionId || undefined);
+        }, collections ? collectionIds : undefined);
     };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -708,13 +709,20 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
                         </div>
 
                         {!!collections?.length && (
-                            <div>
-                                <label htmlFor="artwork-collection" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Collection</label>
-                                <select id="artwork-collection" value={collectionId} onChange={e => setCollectionId(e.target.value)} className="neu-field">
-                                    <option value="" className="dark:bg-gray-800">None</option>
-                                    {collections.map(c => <option key={c.id} value={c.id} className="dark:bg-gray-800">{c.name}</option>)}
-                                </select>
-                            </div>
+                            <fieldset>
+                                <legend className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wider">Collections</legend>
+                                <div className="flex flex-wrap gap-2">
+                                    {collections.map(c => {
+                                        const on = collectionIds.includes(c.id);
+                                        return (
+                                            <Pill key={c.id} active={on}
+                                                onClick={() => setCollectionIds(prev => (on ? prev.filter(id => id !== c.id) : [...prev, c.id]))}>
+                                                {on && <Check size={12} aria-hidden="true" />}{c.name}
+                                            </Pill>
+                                        );
+                                    })}
+                                </div>
+                            </fieldset>
                         )}
                         <div>
                             <label htmlFor="artwork-edition" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Edition</label>

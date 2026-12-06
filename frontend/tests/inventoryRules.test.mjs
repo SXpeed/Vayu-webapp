@@ -67,3 +67,15 @@ test('labels and margins', () => {
     assert.deepEqual(marginOf(50000, 30000), { amount: 20000, percent: 40 });
     assert.equal(marginOf(50000, 0), null);
 });
+
+test('syncCollections adds to the wanted collections, removes from the rest, and leaves the others alone', async () => {
+    const { syncCollections } = await load('inventoryRules.ts');
+    const saved = [];
+    syncCollections('a1', ['c2', 'c3'], [
+        { id: 'c1', artworkIds: ['a1', 'x'] }, // in it, not wanted: out
+        { id: 'c2', artworkIds: ['x'] },       // wanted, not in it: in
+        { id: 'c3', artworkIds: ['a1'] },      // already right: untouched
+        { id: 'c4', artworkIds: [] },          // nothing to do
+    ], c => saved.push(c));
+    assert.deepEqual(saved, [{ id: 'c1', artworkIds: ['x'] }, { id: 'c2', artworkIds: ['x', 'a1'] }]);
+});

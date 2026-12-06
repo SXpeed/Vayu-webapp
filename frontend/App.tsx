@@ -631,6 +631,7 @@ const App: React.FC = () => {
                 {renderView()}
                 {selectedArtwork && (
                     <ArtworkDetailView artwork={selectedArtwork} onClose={handleCloseArtwork} onUpdateArtwork={handlers.handleUpdateArtwork} onDeleteArtwork={handlers.handleDeleteArtwork}
+                        collections={collections} onUpdateCollection={handlers.handleUpdateCollection}
                         onSell={a => { setSellArtwork(a); setSelectedArtwork(null); navigateTo('invoice'); }} />
                 )}
             </Suspense>

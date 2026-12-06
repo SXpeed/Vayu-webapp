@@ -197,3 +197,12 @@ export function marginOf(price: number, cost: number | undefined): { amount: num
     if (!cost || cost <= 0 || !price || price <= 0) return null;
     return { amount: price - cost, percent: Math.round(((price - cost) / price) * 1000) / 10 };
 }
+
+/** Puts the piece in the wanted collections and takes it out of the rest. */
+export function syncCollections<C extends { id: string; artworkIds: string[] }>(artworkId: string, wanted: string[], collections: C[], update: (c: C) => unknown): void {
+    for (const c of collections) {
+        const has = c.artworkIds.includes(artworkId);
+        if (has === wanted.includes(c.id)) continue;
+        void update({ ...c, artworkIds: has ? c.artworkIds.filter(id => id !== artworkId) : [...c.artworkIds, artworkId] });
+    }
+}
