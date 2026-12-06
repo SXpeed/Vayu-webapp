@@ -102,7 +102,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
             {/* Unread: a count at the row's end, or a dot on the rail's icon. */}
             {count > 0 && (collapsed
-                ? <span aria-label={`${count} unread`} className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-gold-600 dark:bg-gold-400" />
+                ? <span aria-label={`${count} unread`} className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-500" />
                 : <CountBadge count={count} className="ml-auto shrink-0" />)}
         </button>
     );

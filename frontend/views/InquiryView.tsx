@@ -224,7 +224,7 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
                             <div
                                 key={inquiry.id}
                                 className={`relative w-full text-left neu-raised rounded-2xl p-3 border animate-fade-in-up active-scale ${inquiry.status === 'Closed' ? 'border-gray-200 dark:border-gray-800 opacity-70' : 'border-gray-100 dark:border-gray-800'
-                                    } ${unread ? 'ring-2 ring-gold-500/70 dark:ring-gold-400/70' : ''}`}
+                                    } ${unread ? 'ring-2 ring-emerald-500/70 dark:ring-emerald-400/70' : ''}`}
                                 style={{ animationDelay: `${250 + index * 50}ms` }}
                             >
                                 {/* Whole-card tap target behind the content. The content ignores
@@ -249,7 +249,7 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
                                         )}
                                         <div className="min-w-0">
                                             <h3 className={`font-serif text-gray-900 dark:text-gray-100 text-sm flex items-center gap-1.5 ${unread ? 'font-semibold' : ''}`}>
-                                                {unread && <span aria-hidden="true" className="w-2 h-2 rounded-full bg-gold-600 dark:bg-gold-400 shrink-0" />}
+                                                {unread && <span aria-hidden="true" className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-500 shrink-0" />}
                                                 {inquiry.customerName}
                                             </h3>
                                             {/* One line: the date drops its year within this year (it used to wrap onto a line of its own). */}

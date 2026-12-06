@@ -494,23 +494,24 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) {
+        const files = [...(e.target.files ?? [])];
+        if (!files.length) {
             e.target.value = '';
             return;
         }
         setIsUploading(true);
-        storageService.upload(file)
-            .then((result) => {
-                setFormData(prev => ({
-                    ...prev,
-                    imageUrls: [...prev.imageUrls, result.url]
-                }));
-            })
-            .catch((error) => {
-                console.error('Upload failed:', error);
-                toast.error('Failed to upload image. Please try again.');
-            })
+        // One at a time, so the photos keep the order they were picked in.
+        (async () => {
+            for (const file of files) {
+                try {
+                    const result = await storageService.upload(file);
+                    setFormData(prev => ({ ...prev, imageUrls: [...prev.imageUrls, result.url] }));
+                } catch (error) {
+                    console.error('Upload failed:', error);
+                    toast.error(`Couldn't upload ${file.name}. Please try again.`);
+                }
+            }
+        })()
             .finally(() => {
                 setIsUploading(false);
                 // Reset input value so the same file can be selected again if needed
@@ -804,8 +805,8 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
 
             {/* Hidden Inputs MOVED OUTSIDE THE CONDITIONAL RENDER */}
             <input type="file" accept="image/*" capture="environment" ref={cameraInputRef} className="hidden" onChange={handleFileChange} />
-            <input type="file" accept="image/*" ref={galleryInputRef} className="hidden" onChange={handleFileChange} />
-            <input type="file" accept="*" ref={fileInputRef} className="hidden" onChange={handleFileChange} />
+            <input type="file" accept="image/*" multiple ref={galleryInputRef} className="hidden" onChange={handleFileChange} />
+            <input type="file" accept="*" multiple ref={fileInputRef} className="hidden" onChange={handleFileChange} />
         </div>
     );
 };

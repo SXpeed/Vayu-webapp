@@ -1,6 +1,8 @@
-import React from 'react';
-import { HandCoins, Image as ImageIcon, IndianRupee, PackageX, ReceiptText, Tag, TrendingUp } from 'lucide-react';
-import { Pill } from '../../components/ui';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { HandCoins, Image as ImageIcon, IndianRupee, PackageX, Pencil, ReceiptText, Tag, TrendingUp, X } from 'lucide-react';
+import { Button, Pill } from '../../components/ui';
+import { useBackClose } from '../../hooks/useBackClose';
 import { StatStrip, type Stat } from '../../components/StatStrip';
 import { getThumbUrl } from '../../services/storageService';
 import type { PaymentMode, Sale, SalesSummary, TagTotal } from '../../salesRules';
@@ -93,10 +95,15 @@ const DayHeading: React.FC<{ group: DayGroup; today: string }> = ({ group, today
 );
 
 /** One sale on a phone: item, buyer and mode, and the amount. */
-const PhoneRow: React.FC<{ sale: Sale; canRecord: boolean; onOpen: (s: Sale) => void }> = ({ sale: s, canRecord, onOpen }) => (
-    <li>
-        <button type="button" disabled={!canRecord} onClick={() => onOpen(s)}
-            className="w-full px-3 py-2.5 flex items-center gap-3 text-left active-scale disabled:cursor-default">
+const EditButton: React.FC<{ sale: Sale; onEdit: (s: Sale) => void }> = ({ sale, onEdit }) => (
+    <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(sale); }} aria-label={`Edit ${sale.saleNumber}`} title="Edit"
+        className="neu-icon-btn-sm active-scale shrink-0"><Pencil size={13} /></button>
+);
+
+const PhoneRow: React.FC<{ sale: Sale; onOpen: (s: Sale) => void; onEdit?: (s: Sale) => void }> = ({ sale: s, onOpen, onEdit }) => (
+    <li className="flex items-center pr-3">
+        <button type="button" onClick={() => onOpen(s)}
+            className="min-w-0 flex-1 pl-3 pr-2 py-2.5 flex items-center gap-3 text-left active-scale">
             <ItemThumb sale={s} />
             <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium text-[14px] text-[var(--neu-text)]">{s.itemTitle}{s.qty > 1 ? ` × ${s.qty}` : ''}</span>
@@ -108,20 +115,18 @@ const PhoneRow: React.FC<{ sale: Sale; canRecord: boolean; onOpen: (s: Sale) => 
                 <span className="block text-[10.5px] tabular-nums text-[var(--neu-text-dim)]">{s.saleNumber}</span>
             </span>
         </button>
+        {onEdit && <EditButton sale={s} onEdit={onEdit} />}
     </li>
 );
 
 /** One sale in the table. The title is a button too, for the keyboard. */
-const TableRow: React.FC<{ sale: Sale; canRecord: boolean; onOpen: (s: Sale) => void }> = ({ sale: s, canRecord, onOpen }) => (
-    <tr onClick={canRecord ? () => onOpen(s) : undefined}
-        className={`border-t border-[var(--neu-line)] ${canRecord ? 'cursor-pointer hover:bg-black/[0.025] dark:hover:bg-white/[0.03]' : ''}`}>
+const TableRow: React.FC<{ sale: Sale; onOpen: (s: Sale) => void; onEdit?: (s: Sale) => void }> = ({ sale: s, onOpen, onEdit }) => (
+    <tr onClick={() => onOpen(s)} className="border-t border-[var(--neu-line)] cursor-pointer hover:bg-black/[0.025] dark:hover:bg-white/[0.03]">
         <td className="pl-4 pr-2 py-2.5">
             <span className="flex items-center gap-3 min-w-0">
                 <ItemThumb sale={s} size="w-10 h-10" />
                 <span className="min-w-0">
-                    {canRecord
-                        ? <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(s); }} className="block max-w-full truncate font-medium text-left hover:underline">{s.itemTitle}{s.qty > 1 ? ` × ${s.qty}` : ''}</button>
-                        : <span className="block truncate font-medium">{s.itemTitle}{s.qty > 1 ? ` × ${s.qty}` : ''}</span>}
+                    <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(s); }} className="block max-w-full truncate font-medium text-left hover:underline">{s.itemTitle}{s.qty > 1 ? ` × ${s.qty}` : ''}</button>
                     <MetaLine sale={s} />
                 </span>
             </span>
@@ -134,12 +139,13 @@ const TableRow: React.FC<{ sale: Sale; canRecord: boolean; onOpen: (s: Sale) => 
             <span className="block whitespace-nowrap">{s.paymentMode}</span>
             {s.referenceNo && <span className="block truncate text-[11.5px] text-[var(--neu-text-dim)]">{s.referenceNo}</span>}
         </td>
-        <td className="pl-2 pr-4 py-2.5 text-right font-semibold tabular-nums text-[var(--neu-gold)] whitespace-nowrap">{rupees(s.amount)}</td>
+        <td className="pl-2 pr-2 py-2.5 text-right font-semibold tabular-nums text-[var(--neu-gold)] whitespace-nowrap">{rupees(s.amount)}</td>
+        <td className="pr-3 py-2.5 text-right">{onEdit && <EditButton sale={s} onEdit={onEdit} />}</td>
     </tr>
 );
 
-/** The sales shown, a group per day: cards on a phone, a table elsewhere. Opening one needs "Record". */
-export const SalesList: React.FC<{ sales: Sale[]; phone: boolean; today: string; canRecord: boolean; onOpen: (s: Sale) => void }> = ({ sales, phone, today, canRecord, onOpen }) => {
+/** The sales shown, a group per day: cards on a phone, a table elsewhere. Opening one shows it; editing needs "Record". */
+export const SalesList: React.FC<{ sales: Sale[]; phone: boolean; today: string; onOpen: (s: Sale) => void; onEdit?: (s: Sale) => void }> = ({ sales, phone, today, onOpen, onEdit }) => {
     if (!sales.length) return null;
     const groups = groupByDay(sales);
     if (phone) {
@@ -149,7 +155,7 @@ export const SalesList: React.FC<{ sales: Sale[]; phone: boolean; today: string;
                     <section key={g.date} aria-label={groupLabel(g.date, today)}>
                         <h3 className="mb-1.5 px-1 flex items-baseline justify-between gap-3 text-[12px] font-semibold text-[var(--neu-text-dim)]"><DayHeading group={g} today={today} /></h3>
                         <ul className="neu-card overflow-hidden divide-y divide-[var(--neu-line)]">
-                            {g.sales.map(s => <PhoneRow key={s.id} sale={s} canRecord={canRecord} onOpen={onOpen} />)}
+                            {g.sales.map(s => <PhoneRow key={s.id} sale={s} onOpen={onOpen} onEdit={onEdit} />)}
                         </ul>
                     </section>
                 ))}
@@ -164,23 +170,25 @@ export const SalesList: React.FC<{ sales: Sale[]; phone: boolean; today: string;
                     <col className="w-[24%]" />
                     <col className="w-[18%]" />
                     <col className="w-[8.5rem]" />
+                    <col className="w-12" />
                 </colgroup>
                 <thead>
                     <tr className="text-left text-[10.5px] uppercase tracking-widest text-[var(--neu-text-dim)]">
                         <th scope="col" className="pl-4 pr-2 py-3 font-semibold">Item</th>
                         <th scope="col" className="px-2 py-3 font-semibold">Buyer</th>
                         <th scope="col" className="px-2 py-3 font-semibold">Payment</th>
-                        <th scope="col" className="pl-2 pr-4 py-3 font-semibold text-right">Amount</th>
+                        <th scope="col" className="pl-2 pr-2 py-3 font-semibold text-right">Amount</th>
+                        <th scope="col" className="pr-3 py-3"><span className="sr-only">Edit</span></th>
                     </tr>
                 </thead>
                 {groups.map(g => (
                     <tbody key={g.date}>
                         <tr className="border-t border-[var(--neu-line)] bg-black/[0.025] dark:bg-white/[0.035]">
-                            <th scope="rowgroup" colSpan={4} className="px-4 py-2 text-left text-[12px] font-semibold text-[var(--neu-text-dim)]">
+                            <th scope="rowgroup" colSpan={5} className="px-4 py-2 text-left text-[12px] font-semibold text-[var(--neu-text-dim)]">
                                 <span className="flex items-baseline justify-between gap-3"><DayHeading group={g} today={today} /></span>
                             </th>
                         </tr>
-                        {g.sales.map(s => <TableRow key={s.id} sale={s} canRecord={canRecord} onOpen={onOpen} />)}
+                        {g.sales.map(s => <TableRow key={s.id} sale={s} onOpen={onOpen} onEdit={onEdit} />)}
                     </tbody>
                 ))}
             </table>
@@ -275,3 +283,71 @@ export const TagFilterBar: React.FC<{ byTag: TagTotal[]; allCount: number; activ
         )}
     </fieldset>
 );
+
+const DetailRow: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+    <div className="flex justify-between gap-4 py-2 border-t border-[var(--neu-line)] first:border-t-0">
+        <dt className="text-[var(--neu-text-dim)] shrink-0">{label}</dt>
+        <dd className="text-right text-[var(--neu-text)] min-w-0 break-words">{children}</dd>
+    </div>
+);
+
+/** One sale in a popup: its photos large, and everything recorded about it. */
+export const SaleDetails: React.FC<{ sale: Sale; today: string; onClose: () => void; onEdit?: (s: Sale) => void }> = ({ sale: s, today, onClose, onEdit }) => {
+    useBackClose(true, onClose);
+    const photos = [...new Set([s.imageUrl, ...s.photoUrls].filter((u): u is string => !!u))];
+    const [shown, setShown] = useState(0);
+    useEffect(() => {
+        const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+        globalThis.addEventListener('keydown', esc);
+        return () => globalThis.removeEventListener('keydown', esc);
+    }, [onClose]);
+    return createPortal(
+        <div className="fixed inset-0 z-[90] flex items-end lg:items-center justify-center">
+            <button type="button" className="fixed inset-0 neu-scrim border-none p-0 cursor-default" onClick={onClose} aria-label="Close" />
+            <div role="dialog" aria-modal="true" aria-label={s.itemTitle}
+                className="relative z-10 w-full lg:w-[min(40rem,92vw)] max-h-[92dvh] overflow-y-auto neu-modal rounded-t-3xl lg:rounded-3xl sheet-in pb-[var(--safe-bottom-ui,0px)]">
+                <div className="relative tile-backdrop aspect-[4/3] max-h-[55dvh] w-full flex items-center justify-center text-[var(--neu-text-dim)]">
+                    {photos.length
+                        ? <img src={photos[shown]} alt={s.itemTitle} decoding="async" className="w-full h-full object-contain" />
+                        : <ItemThumb sale={s} size="w-20 h-20" />}
+                    <button type="button" onClick={onClose} aria-label="Close" className="absolute top-3 right-3 neu-icon-btn active-scale"><X size={18} /></button>
+                </div>
+                {photos.length > 1 && (
+                    <div className="flex gap-2 px-4 pt-3 overflow-x-auto">
+                        {photos.map((u, i) => (
+                            <button key={u} type="button" onClick={() => setShown(i)} aria-label={`Photo ${i + 1}`} aria-pressed={i === shown}
+                                className={`shrink-0 w-14 h-14 rounded-xl overflow-hidden neu-inset ${i === shown ? 'ring-2 ring-[var(--neu-gold)]' : 'opacity-70'}`}>
+                                <img src={getThumbUrl(u)} alt="" className="w-full h-full object-contain" />
+                            </button>
+                        ))}
+                    </div>
+                )}
+                <div className="p-4 sm:p-5">
+                    <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                            <h2 className="text-lg font-serif text-[var(--neu-text)] break-words">{s.itemTitle}{s.qty > 1 ? ` × ${s.qty}` : ''}</h2>
+                            <ItemNote sale={s} />
+                            <TagChips tags={s.tags} />
+                        </div>
+                        <span className="shrink-0 text-xl font-semibold tabular-nums text-[var(--neu-gold)]">{rupees(s.amount)}</span>
+                    </div>
+                    <dl className="mt-4 text-[13px]">
+                        <DetailRow label="Sale">{s.saleNumber}</DetailRow>
+                        <DetailRow label="Date">{groupLabel(s.saleDate, today)}</DetailRow>
+                        <DetailRow label="Buyer">{s.buyerName || '—'}</DetailRow>
+                        {s.buyerPhone && <DetailRow label="Phone"><a href={`tel:${s.buyerPhone}`} className="underline">{s.buyerPhone}</a></DetailRow>}
+                        <DetailRow label="Price">{rupees(s.itemPrice)}{s.qty > 1 ? ` × ${s.qty}` : ''}</DetailRow>
+                        <DetailRow label="Payment">{s.paymentMode}</DetailRow>
+                        {s.referenceNo && <DetailRow label="Reference">{s.referenceNo}</DetailRow>}
+                        {s.notes && <DetailRow label="Notes"><span className="whitespace-pre-wrap">{s.notes}</span></DetailRow>}
+                        {s.createdByName && <DetailRow label="Recorded by">{s.createdByName}</DetailRow>}
+                    </dl>
+                    {onEdit && (
+                        <Button variant="primary" onClick={() => onEdit(s)} icon={<Pencil size={14} />} className="mt-4 w-full justify-center">Edit sale</Button>
+                    )}
+                </div>
+            </div>
+        </div>,
+        document.body,
+    );
+};

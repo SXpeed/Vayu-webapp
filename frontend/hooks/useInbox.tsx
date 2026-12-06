@@ -192,6 +192,12 @@ export function useInboxState(
     useEffect(() => {
         if (userId) closeNotifications(n => chatNotificationRead(n.tag, n.data, messages, userId));
     }, [userId, messages]);
+    // The bell's row for that message goes too, on every device.
+    useEffect(() => {
+        if (!userId) return;
+        const read = notifications.filter(n => chatNotificationRead(n.groupKey, n.link, messages, userId)).map(n => n.id);
+        if (read.length) setNotificationsState(read, 'opened');
+    }, [userId, notifications, messages, setNotificationsState]);
 
     return useMemo(() => ({
         notifications: recent, unreadCount, unreadInquiryIds, unreadChats, unreadChatTotal, setNotificationsState, setInquiryRead, openLink,
@@ -211,7 +217,7 @@ export const CountBadge: React.FC<{ count: number; className?: string }> = ({ co
     return (
         <span
             aria-label={`${count} unread`}
-            className={`min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-gold-600 text-white dark:bg-gold-400 dark:text-gray-900 text-[10px] font-semibold leading-none tabular-nums flex items-center justify-center ${className}`}
+            className={`min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-white text-[10px] font-semibold leading-none tabular-nums flex items-center justify-center ${className}`}
         >
             {text}
         </span>

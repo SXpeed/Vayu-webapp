@@ -181,7 +181,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
         return (
             <div key={conv.id} className="relative">
                 <div
-                    className={`relative w-full text-left rounded-2xl p-3 flex items-center gap-2 animate-fade-in-up cursor-pointer active-scale ${isSelected ? 'neu-inset' : 'neu-raised'} ${unread && !isSelected ? 'ring-2 ring-gold-500/70 dark:ring-gold-400/70' : ''}`}
+                    className={`relative w-full text-left rounded-2xl p-3 flex items-center gap-2 animate-fade-in-up cursor-pointer active-scale ${isSelected ? 'neu-inset' : 'neu-raised'} ${unread && !isSelected ? 'ring-2 ring-emerald-500/70 dark:ring-emerald-400/70' : ''}`}
                     style={{ animationDelay: `${index * 45}ms` }}
                 >
                     {isSelected && (
@@ -828,8 +828,8 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
 
     return (
         <div className={inline
-            ? 'flex-1 min-w-0 h-full flex flex-col bg-[var(--neu-bg)]'
-            : 'neu-sheet z-50 animate-fade-in-up'}>
+            ? 'flex-1 min-w-0 h-full flex flex-col bg-[var(--neu-bg)] zoom-settle'
+            : 'neu-sheet z-50 zoom-settle'}>
             {/* Chat Header */}
             <div className={`flex items-center gap-3 p-3 z-10 ${inline ? 'lg:px-5 lg:pt-5' : 'pt-[calc(1.75rem+var(--safe-top))]'}`}>
                 {/* The list stays on screen beside this pane on desktop, so

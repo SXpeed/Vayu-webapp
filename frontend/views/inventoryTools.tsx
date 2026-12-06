@@ -226,7 +226,7 @@ export function StockPanel({ artwork, onUpdateArtwork }: Readonly<{ artwork: Art
     const rows = settings.locations.filter(l => stock[l.id]);
     const strays = Object.keys(stock).filter(id => !settings.locations.some(l => l.id === id));
     return (
-        <div className="mt-7 pt-6 border-t border-[var(--neu-line)] space-y-3">
+        <div className="neu-card p-4 lg:p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
                 <h2 className="text-[11px] uppercase tracking-[0.14em] text-[var(--neu-text-dim)]">Stock · {totalOf(stock)}</h2>
                 <IfCan section="inventory">

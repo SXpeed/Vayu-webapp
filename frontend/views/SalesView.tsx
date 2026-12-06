@@ -22,7 +22,7 @@ import { useInventorySettings } from '../services/inventorySettingsService';
 import { defaultLocation, pickLocation, stockByLocation, type InventorySettings, type Stock } from '../inventoryRules';
 import { Drawer, Msg } from './staffRoster/Panels';
 import { itemsText, rupees, saleDayLabel as dayLabel } from '../components/SalesSummary';
-import { ItemNote, ItemThumb, SalesFigures, SalesList, TagChips, TagFilterBar, sameTag } from './sales/SalesParts';
+import { ItemNote, ItemThumb, SaleDetails, SalesFigures, SalesList, TagChips, TagFilterBar, sameTag } from './sales/SalesParts';
 
 interface SalesViewProps {
     artworks: Artwork[];
@@ -363,6 +363,7 @@ export const SalesView: React.FC<SalesViewProps> = ({ artworks, contacts }) => {
     const [tagFilter, setTagFilter] = useState<TagFilter>({ kind: 'all' });
     const [query, setQuery] = useState('');
     const [editor, setEditor] = useState<Editor>(null);
+    const [viewing, setViewing] = useState<Sale | null>(null);
     const [customProblem, setCustomProblem] = useState<string | null>(null);
     // The custom dates as typed; the range changes only once they make sense.
     const [customDraft, setCustomDraft] = useState({ from: '', to: '' });
@@ -483,10 +484,14 @@ export const SalesView: React.FC<SalesViewProps> = ({ artworks, contacts }) => {
 
                 <SalesBody error={error} data={data} shown={shown} rangeText={rangeLabel(range)} canRecord={canRecord} onRetryLoad={() => { void load(); }} onShowAll={showAll}>
                     <PendingSection pending={data?.pending ?? []} artworks={artworks} canRecord={canRecord} onRetry={p => { void retry(p); }} onDiscard={discard} />
-                    <SalesList sales={shown} phone={isPhone} today={today} canRecord={canRecord} onOpen={s => setEditor({ sale: s })} />
+                    <SalesList sales={shown} phone={isPhone} today={today} onOpen={setViewing} onEdit={canRecord ? s => setEditor({ sale: s }) : undefined} />
                 </SalesBody>
             </PageBody>
 
+            {viewing && !editor && (
+                <SaleDetails sale={viewing} today={today} onClose={() => setViewing(null)}
+                    onEdit={canRecord ? s => { setViewing(null); setEditor({ sale: s }); } : undefined} />
+            )}
             {editor && (
                 <SaleEditor
                     key={editor.sale?.id ?? 'new'}

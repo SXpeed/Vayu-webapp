@@ -342,7 +342,7 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
         <PageRoot width="wide">
             <PageHeader
                 title="Payment links"
-                subtitle={links.length > 0 ? linkCount : undefined}
+                subtitle={isLoadingLinks && !links.length ? 'Loading…' : linkCount}
                 actions={
                     <GhostIconButton
                         onClick={() => void refreshFromRazorpay()}
@@ -482,8 +482,11 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
 
                     {/* ── History ─────────────────────────────────────────── */}
                     <section className="animate-fade-in-up">
-                        {summary && <SummaryStrip summary={summary} />}
+                        <SummaryStrip summary={summary} />
                         <SectionTitle className="px-1">Recent Links</SectionTitle>
+                        {links.length === 0 && isLoadingLinks && (
+                            <div className="flex justify-center py-16 text-[var(--neu-text-dim)]" role="status" aria-label="Loading payment links"><Loader2 size={20} className="animate-spin" /></div>
+                        )}
                         {links.length === 0 && !isLoadingLinks ? (
                             <EmptyState
                                 icon={<LinkIcon size={20} />}

@@ -28,9 +28,8 @@ const NAV_ITEMS: { id: ViewState; label: string; icon: React.ElementType }[] = [
 export const BottomNav: React.FC<BottomNavProps> = ({ currentView, onChangeView, can }) => {
     const items = NAV_ITEMS.filter(item => canOpenView(can, item.id));
     const activeIndex = items.findIndex((item) => item.id === currentView);
-    const { unreadInquiryIds, unreadChatTotal, unreadCount } = useInbox();
-    // Home carries the bell's count: the bell lives in Home's header, so the count shows from every page.
-    const unreadOf: Partial<Record<ViewState, number>> = { home: unreadCount, inquiry: unreadInquiryIds.size, messaging: unreadChatTotal };
+    const { unreadInquiryIds, unreadChatTotal } = useInbox();
+    const unreadOf: Partial<Record<ViewState, number>> = { inquiry: unreadInquiryIds.size, messaging: unreadChatTotal };
 
     // Where the well sits. Off-dock views (Profile, Calendar…) fade it out in
     // place, so coming back it reappears there instead of sweeping from tab 0.

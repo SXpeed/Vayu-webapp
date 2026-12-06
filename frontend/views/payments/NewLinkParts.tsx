@@ -88,7 +88,19 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
  * and net. Test links are never in these figures; a note says how many were
  * left out.
  */
-export const SummaryStrip: React.FC<{ summary: PaymentSummary }> = ({ summary }) => {
+/** Before the figures arrive it shows dashes at the same size, so the list below doesn't jump. */
+export const SummaryStrip: React.FC<{ summary: PaymentSummary | null }> = ({ summary }) => {
+    if (!summary) {
+        return (
+            <div className="mb-4">
+                <StatStrip label="This month" cols="grid-cols-3" stats={[
+                    { label: 'Collected', value: '—', sub: ' ' },
+                    { label: 'Refunded', value: '—' },
+                    { label: 'Net', value: '—' },
+                ]} />
+            </div>
+        );
+    }
     const { live, excluded } = summary;
     const left = [
         excluded.testLinks ? plural(excluded.testLinks, 'test link') : '',

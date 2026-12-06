@@ -116,9 +116,10 @@ export const NotificationSheet: React.FC<{ onClose: () => void }> = ({ onClose }
     const markAllRead = () => setNotificationsState(shown.flatMap(g => g.ids), 'opened');
 
     let lastDay = '';
+    let row = 0;
     return (
         <FullScreenPortal>
-            <dialog open aria-modal="true" aria-label="Notifications" className="neu-sheet lg:w-[min(440px,94%)]! z-50 animate-fade-in-up">
+            <dialog open aria-modal="true" aria-label="Notifications" className="neu-sheet lg:w-[min(440px,94%)]! z-50 bell-panel-in">
                 <div className="flex items-center gap-2 p-3 pl-5 pt-[calc(1.75rem+var(--safe-top))] lg:pt-4">
                     <h2 className="flex-1 text-lg font-serif text-gold-700 dark:text-gold-300">Notifications</h2>
                     {shown.length > 0 && (
@@ -151,10 +152,10 @@ export const NotificationSheet: React.FC<{ onClose: () => void }> = ({ onClose }
                         return (
                             <React.Fragment key={key}>
                                 {heading && <li className="list-none px-2 pt-2 pb-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--neu-text-dim)]">{heading}</li>}
-                                <li className="neu-card flex items-start gap-3 p-3 mb-2">
-                                    <span className="relative w-9 h-9 shrink-0 rounded-full neu-inset flex items-center justify-center text-gold-700 dark:text-gold-300">
+                                <li className="group neu-card bell-row-in flex items-start gap-3 p-3 mb-2 transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.035]" style={{ '--i': row++ } as React.CSSProperties}>
+                                    <span className="relative w-9 h-9 shrink-0 rounded-full neu-inset flex items-center justify-center text-gold-700 dark:text-gold-300 transition-colors duration-200 group-hover:bg-emerald-600 group-hover:text-white dark:group-hover:bg-emerald-500">
                                         <Icon size={16} />
-                                        {isNew && <span aria-label="New" className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-gold-500 ring-2 ring-[var(--neu-bg)]" />}
+                                        {isNew && <span aria-label="New" className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[var(--neu-bg)]" />}
                                     </span>
                                     <button
                                         type="button"
@@ -171,7 +172,7 @@ export const NotificationSheet: React.FC<{ onClose: () => void }> = ({ onClose }
                                         </span>
                                         <span className="mt-0.5 flex items-center gap-2">
                                             <span className="flex-1 min-w-0 line-clamp-2 text-[12px] text-[var(--neu-text-dim)]">{newest.body}</span>
-                                            {ids.length > 1 && <span className="shrink-0 text-[10.5px] font-medium text-gold-700 dark:text-gold-300">{ids.length} new</span>}
+                                            {ids.length > 1 && <span className="shrink-0 text-[10.5px] font-medium text-emerald-700 dark:text-emerald-400">{ids.length} new</span>}
                                         </span>
                                     </button>
                                     <button
