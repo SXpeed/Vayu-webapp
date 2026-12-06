@@ -19,7 +19,7 @@ import { AddToCollectionModal, BulkMoveModal, BulkPriceModal, BulkStatusModal, S
 
 interface ArtworksViewProps {
     artworks: Artwork[];
-    onAddArtwork: (artwork: Omit<Artwork, 'id' | 'createdAt'>) => unknown;
+    onAddArtwork: (artwork: Omit<Artwork, 'id' | 'createdAt'>) => Promise<Artwork>;
     onUpdateArtwork: (artwork: Artwork) => unknown;
     onArtworkClick: (artwork: Artwork) => void;
     onDeleteArtwork?: (id: string) => unknown;
@@ -335,9 +335,12 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
             {isAdding && (
                 <ArtworkFormModal
                     onClose={() => setIsAdding(false)}
-                    onSave={(newArt) => {
-                        onAddArtwork(newArt);
+                    collections={onUpdateCollection && can('collections', 'edit') ? collections : undefined}
+                    onSave={async (newArt, collectionId) => {
                         setIsAdding(false);
+                        const saved = await onAddArtwork(newArt);
+                        const col = collections.find(c => c.id === collectionId);
+                        if (col) void onUpdateCollection?.({ ...col, artworkIds: [...col.artworkIds, saved.id] });
                     }}
                 />
             )}
@@ -408,12 +411,15 @@ const ImportPreview: React.FC<{ pending: PendingImport; onCancel: () => void; on
 export interface ArtworkFormModalProps {
     initialData?: Artwork;
     onClose: () => void;
-    onSave: (artwork: Omit<Artwork, 'id' | 'createdAt'>) => void;
+    onSave: (artwork: Omit<Artwork, 'id' | 'createdAt'>, collectionId?: string) => void;
     onDelete?: () => void;
+    /** Given on a new piece: offers to put it straight into one of these. */
+    collections?: Collection[];
 }
 
-export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData, onClose, onSave, onDelete }) => {
+export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData, onClose, onSave, onDelete, collections }) => {
     useBackClose(true, onClose);
+    const [collectionId, setCollectionId] = useState('');
     const [formData, setFormData] = useState({
         title: initialData?.title || '',
         artist: initialData?.artist || '',
@@ -474,7 +480,7 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
             costPrice: can('costs', 'edit') ? Math.max(0, Number(costText) || 0) : initialData?.costPrice,
             edition: isEdition ? edition : undefined,
             stockSeen,
-        });
+        }, collectionId || undefined);
     };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -700,6 +706,15 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
                             </div>
                         </div>
 
+                        {!!collections?.length && (
+                            <div>
+                                <label htmlFor="artwork-collection" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Collection</label>
+                                <select id="artwork-collection" value={collectionId} onChange={e => setCollectionId(e.target.value)} className="neu-field">
+                                    <option value="" className="dark:bg-gray-800">None</option>
+                                    {collections.map(c => <option key={c.id} value={c.id} className="dark:bg-gray-800">{c.name}</option>)}
+                                </select>
+                            </div>
+                        )}
                         <div>
                             <label htmlFor="artwork-edition" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Edition</label>
                             <select id="artwork-edition" value={isEdition ? 'edition' : 'unique'} onChange={e => setIsEdition(e.target.value === 'edition')} className="neu-field">
