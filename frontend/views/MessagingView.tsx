@@ -646,9 +646,17 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
     };
 
     const handleSend = (text: string, tags: MessageTag[], attachments: MessageAttachment[]) => {
+        const [first, ...rest] = attachments;
+        const replyTo = replyingTo ?? undefined;
         scrollToLatest();
-        onSendMessage(conversation.id, text, tags, replyingTo ?? undefined, attachments[0]);
         setReplyingTo(null);
+        // As in inquiries: the text and first file go together, each extra file follows as its own message, in order.
+        void (async () => {
+            await onSendMessage(conversation.id, text, tags, replyTo, first);
+            for (const attachment of rest) {
+                await onSendMessage(conversation.id, '', tags, undefined, attachment); // NOSONAR: files arrive in the order they were picked
+            }
+        })();
     };
 
     const displayedMessages = useMemo(() => {
@@ -893,7 +901,7 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
                 </div>
             </div>
 
-            <ChatComposer key={conversation.id} mentionNames={memberNames.filter(n => n !== myName)} replyingTo={replyingTo} onCancelReply={() => setReplyingTo(null)} onSend={handleSend} />
+            <ChatComposer key={conversation.id} mentionNames={memberNames.filter(n => n !== myName)} multiple replyingTo={replyingTo} onCancelReply={() => setReplyingTo(null)} onSend={handleSend} />
 
             {menu && (
                 <MessageActionMenu
