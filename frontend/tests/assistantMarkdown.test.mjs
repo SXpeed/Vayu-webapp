@@ -34,3 +34,9 @@ test('an unfinished answer (still streaming) still reads', () => {
     assert.deepEqual(m.blocks('Total **₹1,2').at(0).lines[0], [{ k: 'text', s: 'Total **₹1,2' }]);
     assert.deepEqual(m.blocks('| a | b |').map(x => x.k), ['p']);
 });
+
+test('spoken: plain sentences, tables as heading: value, no code', () => {
+    assert.deepEqual(m.spoken('## Sales\nYou sold **3** works for ₹1.5 lakh. Two were prints.\n\n| Title | Price |\n|---|---|\n| Dawn | ₹50,000 |\n\n- `INQ-7` is open\n\n```\nx = 1\n```'), [
+        'Sales', 'You sold 3 works for ₹1.5 lakh.', 'Two were prints.', 'Title: Dawn, Price: ₹50,000', 'INQ-7 is open', 'The code is on the screen.',
+    ]);
+});

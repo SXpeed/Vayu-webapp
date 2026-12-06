@@ -3,19 +3,23 @@
 // allows and streams the answer; chats are saved per person (assistantChats.ts).
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ArrowUp, Check, Copy, History, Loader2, Mic, Pencil, Plus, RefreshCw, Sparkles, Square, Trash2 } from 'lucide-react';
+import { ArrowUp, AudioLines, Check, Copy, History, Loader2, Mic, Pencil, Plus, RefreshCw, Sparkles, Square, Trash2, X } from 'lucide-react';
 import { PageRoot, PageHeader, Button, GhostIconButton, PrimaryIconButton, Textarea } from '../components/ui';
 import { assistantService, type ChatSummary } from '../services/assistantService';
 import type { Asked } from '../services/meetingService';
 import { useStickToBottom } from '../hooks/useStickToBottom';
 import { pickMime } from './meetings/recorder';
 import { Markdown } from './assistant/Markdown';
+import { spoken } from './assistant/markdownBlocks';
+import { pauseDetector, pickVoice } from './assistant/voice';
 
 const EXAMPLES = ['Status of the latest inquiries', 'How much stock is available?', 'Who checked in today?', 'Sales this month', 'Who is on leave this week?', 'What tasks are due this week?'];
 /** Quick changes to the last answer: what the button says, and what is asked. */
 const REFINE: [string, string][] = [['Shorter', 'Make that shorter.'], ['More detail', 'Give me more detail on that.'], ['As a table', 'Show that as a table.'], ['Simpler', 'Explain that more simply.']];
 const MAX_SECONDS = 60;
 const DAY_MS = 86_400_000;
+type VoiceStep = 'listening' | 'hearing' | 'thinking' | 'speaking';
+const VOICE_LABEL: Record<VoiceStep, string> = { listening: 'Listening… pause to send', hearing: 'Getting your words…', thinking: 'Finding the answer…', speaking: 'Speaking…' };
 /** The question box's round buttons. */
 const ROUND = 'w-9 h-9 shrink-0 rounded-full inline-flex items-center justify-center transition-colors active-scale disabled:opacity-30 disabled:pointer-events-none';
 const GHOST = 'text-[var(--neu-text-dim)] hover:text-[var(--neu-text)] hover:bg-black/5 dark:hover:bg-white/10';
@@ -30,40 +34,93 @@ const when = (ms: number) => {
     return days < 7 ? 'This week' : 'Earlier';
 };
 
+interface Recording { stop: () => void; done: Promise<Blob | null> }
+
+/** Records one spoken question. With `untilPause` (an AudioContext made on a tap) it stops itself when the
+ *  speaker pauses, and gives null if nothing was said. Throws a message to show if the mic can't be used. */
+async function record(untilPause?: AudioContext): Promise<Recording> {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') throw new Error('This browser can’t record. Type the question instead.');
+    let stream: MediaStream;
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    } catch (e) {
+        throw new Error((e as Error).name === 'NotAllowedError' ? 'The microphone is blocked. Allow it in the browser’s site settings.' : 'No microphone was found.');
+    }
+    const mime = pickMime();
+    const r = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32_000 } : undefined);
+    const chunks: Blob[] = [];
+    r.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    const stop = () => { if (r.state !== 'inactive') r.stop(); };
+    const limit = setTimeout(stop, MAX_SECONDS * 1000);
+    const detector = untilPause && pauseDetector();
+    let watch: ReturnType<typeof setInterval> | undefined;
+    let source: MediaStreamAudioSourceNode | undefined;
+    if (untilPause && detector) {
+        source = untilPause.createMediaStreamSource(stream);
+        const meter = untilPause.createAnalyser();
+        meter.fftSize = 1024;
+        source.connect(meter);
+        const buf = new Float32Array(meter.fftSize);
+        watch = setInterval(() => {
+            meter.getFloatTimeDomainData(buf);
+            if (detector.push(Math.sqrt(buf.reduce((sum, v) => sum + v * v, 0) / buf.length), Date.now())) stop();
+        }, 100);
+    }
+    const done = new Promise<Blob | null>(resolve => {
+        r.onstop = () => {
+            clearTimeout(limit);
+            clearInterval(watch);
+            source?.disconnect();
+            stream.getTracks().forEach(t => t.stop());
+            resolve((!detector || detector.heard) && chunks.length ? new Blob(chunks, { type: r.mimeType || mime || 'audio/webm' }) : null);
+        };
+    });
+    r.start();
+    return { stop, done };
+}
+
+/** Reads an answer aloud with the browser's own voice (free), a sentence at a time: Chrome cuts long ones short.
+ *  Resolves when it finishes or is cancelled. */
+const speak = (md: string) => new Promise<void>(resolve => {
+    const parts = spoken(md);
+    if (!parts.length) return resolve();
+    speechSynthesis.cancel();
+    const voice = pickVoice(speechSynthesis.getVoices(), navigator.language);
+    // Kept referenced: Chrome can drop an utterance's `end` event once it is garbage-collected.
+    const queue = parts.map(p => {
+        const u = new SpeechSynthesisUtterance(p);
+        if (voice) { u.voice = voice; u.lang = voice.lang; }
+        speechSynthesis.speak(u);
+        return u;
+    });
+    let finished = false;
+    const finish = () => { if (!finished) { finished = true; clearInterval(check); queue.length = 0; resolve(); } };
+    queue.at(-1)!.onend = finish;
+    queue.at(-1)!.onerror = finish;
+    // Backstop for browsers that never fire `end`: done once nothing is speaking or waiting.
+    const check = setInterval(() => { if (!speechSynthesis.speaking && !speechSynthesis.pending) finish(); }, 1000);
+});
+
 /** Tap to talk, tap again to stop: the words are sent as the question. */
 const MicButton: React.FC<{ onText: (q: string) => void; disabled: boolean }> = ({ onText, disabled }) => {
     const [state, setState] = useState<'idle' | 'recording' | 'hearing'>('idle');
-    const rec = useRef<MediaRecorder | null>(null);
-    useEffect(() => () => rec.current?.stream.getTracks().forEach(t => t.stop()), []);
+    const rec = useRef<Recording | null>(null);
+    useEffect(() => () => rec.current?.stop(), []);
 
     const start = async () => {
-        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return toast.error('This browser can’t record. Type the question instead.');
-        let stream: MediaStream;
-        try {
-            stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-        } catch (e) {
-            return toast.error((e as Error).name === 'NotAllowedError' ? 'The microphone is blocked. Allow it in the browser’s site settings.' : 'No microphone was found.');
-        }
-        const mime = pickMime();
-        const r = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32_000 } : undefined);
-        const chunks: Blob[] = [];
-        r.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-        const limit = setTimeout(() => { if (r.state !== 'inactive') r.stop(); }, MAX_SECONDS * 1000);
-        r.onstop = async () => {
-            clearTimeout(limit);
-            stream.getTracks().forEach(t => t.stop());
-            rec.current = null;
-            setState('hearing');
-            try {
-                const q = (await assistantService.transcribe(new Blob(chunks, { type: r.mimeType || mime || 'audio/webm' }))).trim();
-                if (q) onText(q); else toast.error('Nothing was heard. Try again a little closer.');
-            } catch (e) {
-                toast.error((e as Error).message || 'That didn’t work. Try again.');
-            } finally { setState('idle'); }
-        };
+        let r: Recording;
+        try { r = await record(); } catch (e) { return toast.error((e as Error).message); }
         rec.current = r;
-        r.start();
         setState('recording');
+        const audio = await r.done;
+        rec.current = null;
+        setState('hearing');
+        try {
+            const q = audio ? (await assistantService.transcribe(audio)).trim() : '';
+            if (q) onText(q); else toast.error('Nothing was heard. Try again a little closer.');
+        } catch (e) {
+            toast.error((e as Error).message || 'That didn’t work. Try again.');
+        } finally { setState('idle'); }
     };
 
     if (state === 'hearing') return <button type="button" disabled className={`${ROUND} ${GHOST}`} aria-label="Listening to your question"><Loader2 size={16} className="animate-spin" /></button>;
@@ -131,10 +188,23 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
     }, [question]);
     const { scrollerRef, contentRef, scrollToLatest } = useStickToBottom(chatId ?? 'new');
 
+    const [voice, setVoice] = useState<VoiceStep | null>(null);
+    const voiceOn = useRef(false);
+    const voiceRec = useRef<Recording | null>(null);
+    const endVoice = useCallback(() => {
+        voiceOn.current = false;
+        voiceRec.current?.stop();
+        stopRef.current?.abort();
+        if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+    }, []);
+
     useEffect(() => {
         assistantService.chats().then(setChats, () => toast.error('Couldn’t load your past chats.'));
-        return () => stopRef.current?.abort();
-    }, []);
+        // Leaving the app (or locking the phone) ends voice chat: it can't listen in the background.
+        const hidden = () => { if (document.hidden) endVoice(); };
+        document.addEventListener('visibilitychange', hidden);
+        return () => { document.removeEventListener('visibilitychange', hidden); endVoice(); }; // also stops any answer being written
+    }, [endVoice]);
 
     /** Asks `q` as turn `at`: a new question (at the end), an edited one, or the same one again. */
     const run = async (at: number, q: string) => {
@@ -172,7 +242,53 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
         }
     };
 
+    // The voice loop outlives renders, so it asks through the latest `run` (current chat id and busy state).
+    const runRef = useRef(run);
+    useEffect(() => { runRef.current = run; });
+
+    /** Voice chat: listen, ask, read the answer aloud, listen again, until ended or nothing is said. */
+    const talk = async () => {
+        if (typeof speechSynthesis === 'undefined' || typeof AudioContext === 'undefined') return toast.error('This browser can’t talk back. Use the mic button instead.');
+        // Both made on the tap: iOS keeps audio and speech silent unless they start from one.
+        const audio = new AudioContext();
+        speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+        speechSynthesis.getVoices(); // starts Chrome loading its voices
+        voiceOn.current = true;
+        // Keep the phone's screen on while talking; not every browser allows it.
+        const awake = await navigator.wakeLock?.request('screen').catch(() => null);
+        try {
+            while (voiceOn.current) {
+                setVoice('listening');
+                const r = await record(audio);
+                voiceRec.current = r;
+                const blob = await r.done;
+                voiceRec.current = null;
+                if (!voiceOn.current) break;
+                if (!blob) { toast('Voice chat ended: nothing was heard.'); break; }
+                setVoice('hearing');
+                const q = (await assistantService.transcribe(blob)).trim();
+                if (!voiceOn.current) break;
+                if (!q) continue;
+                setVoice('thinking');
+                await runRef.current(turnsRef.current.length, q);
+                const answer = turnsRef.current.at(-1)?.a;
+                if (!voiceOn.current || !answer) break; // an error shows in the chat
+                setVoice('speaking');
+                await speak(answer);
+            }
+        } catch (e) {
+            toast.error((e as Error).message || 'Voice chat stopped.');
+        } finally {
+            voiceOn.current = false;
+            voiceRec.current = null;
+            setVoice(null);
+            void audio.close();
+            void awake?.release();
+        }
+    };
+
     const startNew = () => {
+        endVoice();
         stopRef.current?.abort();
         setChatId(null);
         setTurns(() => []);
@@ -260,7 +376,7 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
                                     <span className="inline-flex w-12 h-12 rounded-full items-center justify-center neu-raised-sm text-gold-700 dark:text-gold-300"><Sparkles size={22} /></span>
                                     <div>
                                         <h2 className="text-[20px] font-serif">What would you like to know?</h2>
-                                        <p className="mt-1 text-[13px] text-[var(--neu-text-dim)]">Ask in your own words, or tap the mic and say it.</p>
+                                        <p className="mt-1 text-[13px] text-[var(--neu-text-dim)]">Ask in your own words, tap the mic and say it, or tap <AudioLines size={13} className="inline -mt-0.5" aria-label="voice chat" /> to talk back and forth.</p>
                                     </div>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left">
                                         {EXAMPLES.map(x => (
@@ -308,6 +424,15 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
                     </div>
 
                     <div className="px-3 lg:px-4 pt-1.5 pb-[calc(6rem+var(--safe-bottom-ui))] lg:pb-3">
+                        {voice ? (
+                            <div role="status" aria-live="polite" className="max-w-3xl mx-auto flex items-center gap-2 rounded-[22px] border border-black/10 dark:border-white/15 bg-white dark:bg-white/[0.06] pl-4 pr-1.5 py-1.5 shadow-sm">
+                                <AudioLines size={18} className={voice === 'listening' ? 'text-red-600 animate-pulse' : 'text-[var(--neu-text-dim)]'} aria-hidden />
+                                <span className="flex-1 min-w-0 text-[14px] truncate">{VOICE_LABEL[voice]}</span>
+                                {voice === 'listening' && <button type="button" onClick={() => voiceRec.current?.stop()} className="neu-pill text-[12px]">Send now</button>}
+                                {voice === 'speaking' && <button type="button" onClick={() => speechSynthesis.cancel()} className="neu-pill text-[12px]">Skip</button>}
+                                <button type="button" onClick={endVoice} className={`${ROUND} bg-red-600 text-white`} aria-label="End voice chat"><X size={16} /></button>
+                            </div>
+                        ) : (
                         <form className="max-w-3xl mx-auto flex items-end gap-1 rounded-[22px] border border-black/10 dark:border-white/15 bg-white dark:bg-white/[0.06] pl-4 pr-1.5 py-1.5 shadow-sm focus-within:border-[var(--ink-focus)] transition-colors"
                             onSubmit={e => { e.preventDefault(); void run(turns.length, question.trim()); }}>
                             {/* 16px on phones: smaller text makes iOS zoom in on focus. */}
@@ -319,10 +444,12 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
                                     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void run(turns.length, question.trim()); }
                                 }} />
                             <MicButton onText={q => { void run(turns.length, q); }} disabled={busy} />
+                            <button type="button" disabled={busy} onClick={() => { void talk(); }} className={`${ROUND} ${GHOST}`} aria-label="Voice chat: talk and hear the answers" title="Voice chat"><AudioLines size={17} /></button>
                             {busy
                                 ? <button type="button" onClick={() => stopRef.current?.abort()} className={`${ROUND} bg-red-600 text-white`} aria-label="Stop the answer"><Square size={13} fill="currentColor" /></button>
                                 : <button type="submit" disabled={!question.trim()} className={`${ROUND} bg-brand-900 text-white dark:bg-gold-400 dark:text-[#1a1a1a]`} aria-label="Ask"><ArrowUp size={17} strokeWidth={2.25} /></button>}
                         </form>
+                        )}
                         <p className="max-w-3xl mx-auto mt-1.5 text-center text-[11px] text-[var(--neu-text-dim)]">
                             <span className="hidden sm:inline">It only reads what your role can see. </span>AI can make mistakes: check important numbers.
                         </p>

@@ -65,3 +65,15 @@ export function blocks(md: string): Block[] {
     }
     return out;
 }
+
+/** An answer as sentences to read aloud: no markup, table rows as "heading: value" pairs, code left on screen. */
+export function spoken(md: string): string[] {
+    const say = (s: Span[]) => s.map(x => x.s).join('').trim();
+    return blocks(md).flatMap(b => {
+        if (b.k === 'p') return b.lines.map(say);
+        if (b.k === 'h') return [say(b.spans)];
+        if (b.k === 'ul' || b.k === 'ol') return b.items.map(say);
+        if (b.k === 'table') return b.rows.map(r => r.map((c, i) => [say(b.head[i] ?? []), say(c)].filter(Boolean).join(': ')).join(', '));
+        return ['The code is on the screen.'];
+    }).flatMap(l => l.replace(/([.!?])\s+/g, '$1\n').split('\n')).map(s => s.trim()).filter(Boolean);
+}
