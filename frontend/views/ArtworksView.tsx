@@ -495,29 +495,38 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = [...(e.target.files ?? [])];
-        if (!files.length) {
-            e.target.value = '';
-            return;
-        }
+        // Reset input value so the same file can be selected again if needed
+        void uploadFiles([...(e.target.files ?? [])]).finally(() => { e.target.value = ''; });
+    };
+
+    const [dragging, setDragging] = useState(false);
+    const dropProps = {
+        onDragOver: (e: React.DragEvent) => { e.preventDefault(); setDragging(true); },
+        onDragLeave: (e: React.DragEvent) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragging(false); },
+        onDrop: (e: React.DragEvent) => {
+            e.preventDefault();
+            setDragging(false);
+            const files = [...e.dataTransfer.files];
+            const images = files.filter(f => f.type.startsWith('image/'));
+            if (images.length < files.length) toast.error('Only photos can be added here.');
+            if (!isUploading) void uploadFiles(images);
+        },
+    };
+
+    const uploadFiles = async (files: File[]) => {
+        if (!files.length) return;
         setIsUploading(true);
         // One at a time, so the photos keep the order they were picked in.
-        (async () => {
-            for (const file of files) {
-                try {
-                    const result = await storageService.upload(file);
-                    setFormData(prev => ({ ...prev, imageUrls: [...prev.imageUrls, result.url] }));
-                } catch (error) {
-                    console.error('Upload failed:', error);
-                    toast.error(`Couldn't upload ${file.name}. Please try again.`);
-                }
+        for (const file of files) {
+            try {
+                const result = await storageService.upload(file);
+                setFormData(prev => ({ ...prev, imageUrls: [...prev.imageUrls, result.url] }));
+            } catch (error) {
+                console.error('Upload failed:', error);
+                toast.error(`Couldn't upload ${file.name}. Please try again.`);
             }
-        })()
-            .finally(() => {
-                setIsUploading(false);
-                // Reset input value so the same file can be selected again if needed
-                e.target.value = '';
-            });
+        }
+        setIsUploading(false);
     };
 
     const handleRemoveImage = async (indexToRemove: number) => {
@@ -551,7 +560,7 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
     };
 
     return (
-        <div className="neu-sheet z-50 animate-fade-in-up">
+        <div className="neu-sheet z-50 animate-fade-in-up" {...dropProps}>
             <div className="flex justify-between items-center p-3" style={{ paddingTop: 'calc(1rem + var(--safe-top))' }}>
                 <button onClick={onClose} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale">
                     <X size={20} />
@@ -606,7 +615,7 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
                                 type="button"
                                 onClick={() => setShowUploadOptions(true)}
                                 disabled={isUploading}
-                                className="w-32 h-32 shrink-0 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700 flex flex-col items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gold-400 dark:hover:border-gold-500 transition-colors snap-start active-scale disabled:opacity-60"
+                                className={`w-32 h-32 shrink-0 rounded-lg border-2 border-dashed ${dragging ? 'border-gold-400 dark:border-gold-500 bg-gold-50 dark:bg-gray-800' : 'border-gray-300 dark:border-gray-700'} flex flex-col items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gold-400 dark:hover:border-gold-500 transition-colors snap-start active-scale disabled:opacity-60`}
                             >
                                 {isUploading ? (
                                     <>
@@ -616,7 +625,7 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
                                 ) : (
                                     <>
                                         <Plus size={24} className="mb-1" strokeWidth={1.5} />
-                                        <span className="text-[11px] font-medium uppercase tracking-wider">Add Photo</span>
+                                        <span className="text-[11px] font-medium uppercase tracking-wider">{dragging ? 'Drop here' : 'Add Photo'}</span>
                                     </>
                                 )}
                             </button>
