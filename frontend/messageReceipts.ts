@@ -21,15 +21,17 @@ export function userPath(userId: string): string | null {
   return SAFE_ID.test(userId) ? `$."${userId}"` : null;
 }
 
-/** Adds read_by and reactions to an older messages table, once per database. */
+/** Adds read_by, reactions and edit/delete/forward marks to an older messages table, once per database. */
 export function ensureMessageColumns(db: D1Database): Promise<void> {
-  return runSetupOnce(db, 'columns:messages:receipts', async () => {
+  // The key changed when columns were added: databases that ran the old list still get the new ones.
+  return runSetupOnce(db, 'columns:messages:receipts-edits', async () => {
     const { results } = await db.prepare('PRAGMA table_info(messages)').all<{ name: string }>();
     const existing = new Set(results.map(c => c.name));
-    for (const column of ['read_by', 'reactions']) {
+    const columns = { read_by: 'TEXT', reactions: 'TEXT', edited_at: 'INTEGER', deleted_at: 'INTEGER', deleted_by: 'TEXT', forwarded: 'INTEGER' };
+    for (const [column, type] of Object.entries(columns)) {
       if (existing.has(column)) continue;
       try {
-        await db.prepare(`ALTER TABLE messages ADD COLUMN ${column} TEXT`).run(); // NOSONAR: schema steps run one at a time
+        await db.prepare(`ALTER TABLE messages ADD COLUMN ${column} ${type}`).run(); // NOSONAR: schema steps run one at a time
       } catch (e) {
         // Another isolate may have added it at the same moment.
         if (!/duplicate column/i.test((e as Error).message)) throw e;

@@ -356,14 +356,14 @@ export function useHandlers(args: HandlerArgs) {
     // ── Messaging: Send Message ──────────────────────────────────────────
     const handleSendMessage = useCallback(async (
         conversationId: string, text: string, tags: MessageTag[],
-        replyTo?: MessageReplyTo, attachment?: MessageAttachment
+        replyTo?: MessageReplyTo, attachment?: MessageAttachment, forwarded?: boolean
     ) => {
         const msg: Message = {
             id: `msg_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`,
             conversationId,
             senderId: userProfile?.id || authUser?.id || '',
             senderName: userProfile?.name || authUser?.name || 'You',
-            text, tags, timestamp: Date.now(), status: 'sent', replyTo, attachment,
+            text, tags, timestamp: Date.now(), status: 'sent', replyTo, attachment, forwarded,
         };
         // Show it straight away, then confirm with the server. A failure used
         // to be swallowed while fake "delivered"/"read" ticks appeared, and the
@@ -490,6 +490,34 @@ export function useHandlers(args: HandlerArgs) {
         }
     }, [userProfile, authUser, setAllMessages]);
 
+    /**
+     * Edits your own message's words, or with null deletes it for everyone.
+     * Shown at once; the server's answer replaces it, a refusal puts it back.
+     */
+    const handleChangeMessage = useCallback(async (messageId: string, text: string | null) => {
+        let before: Message | undefined;
+        setAllMessages((prev: Message[]) => prev.map(m => {
+            if (m.id !== messageId) return m;
+            before = m;
+            return text === null
+                ? { ...m, text: '', tags: [], attachment: undefined, reactions: undefined, deletedAt: Date.now() }
+                : { ...m, text, editedAt: Date.now() };
+        }));
+        try {
+            const updated = text === null
+                ? await messagingService.deleteMessage(messageId)
+                : await messagingService.editMessage(messageId, text);
+            if (updated) {
+                // Whole, not merged: a deletion's answer has no file or reactions left to keep.
+                setAllMessages((prev: Message[]) => prev.map(m => (m.id === messageId ? updated : m)));
+                await db.saveMessage(updated);
+            }
+        } catch (err) {
+            if (before) { const original = before; setAllMessages((prev: Message[]) => prev.map(m => (m.id === messageId ? original : m))); }
+            toast.error(`${text === null ? 'Not deleted' : 'Edit not saved'}: ${(err as Error).message || 'check your connection'}`);
+        }
+    }, [setAllMessages]);
+
     /** The same on an inquiry's chat. */
     const handleReactToInquiryMessage = useCallback(async (messageId: string, emoji: string | null) => {
         const me = userProfile?.id || authUser?.id || '';
@@ -594,7 +622,7 @@ export function useHandlers(args: HandlerArgs) {
         // Inquiry messages
         handleSendInquiryMessage,
         // Messaging
-        handleSendMessage, handleRetryMessage, handleReactToMessage, handleReactToInquiryMessage, handleMarkMessagesRead, handleTogglePinConversation, handleToggleArchiveConversation, handleDeleteConversation,
+        handleSendMessage, handleRetryMessage, handleReactToMessage, handleChangeMessage, handleReactToInquiryMessage, handleMarkMessagesRead, handleTogglePinConversation, handleToggleArchiveConversation, handleDeleteConversation,
         handleCreateConversation, handleCreateGroup, handleUpdateConversationDetails,
         handleUpdateGroup,
     };

@@ -58,6 +58,18 @@ export const messagingService = {
         });
     },
 
+    /** Your own message only. Both answer with the message as it now is. */
+    async editMessage(messageId: string, text: string): Promise<Message> {
+        return call<Message>(`/messages/${encodeURIComponent(messageId)}/text`, {
+            method: 'PUT',
+            body: JSON.stringify({ text }),
+        });
+    },
+
+    async deleteMessage(messageId: string): Promise<Message> {
+        return call<Message>(`/messages/${encodeURIComponent(messageId)}`, { method: 'DELETE' });
+    },
+
     async batchUpdateStatus(messageIds: string[], status: MessageStatus): Promise<void> {
         await call<{ success: boolean }>('/messages/status-batch', {
             method: 'PUT',

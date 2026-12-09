@@ -237,6 +237,13 @@ export interface Message {
     readBy?: Record<string, number>;
     /** One reaction per person: userId → emoji. */
     reactions?: Record<string, string>;
+    /** Set (by the server) when its sender changed the words. */
+    editedAt?: number;
+    /** Deleted for everyone: the row stays, without words, file or reactions. */
+    deletedAt?: number;
+    /** Who deleted it: its sender, or an admin in the chat. */
+    deletedBy?: string;
+    forwarded?: boolean;
 }
 
 export interface Conversation {

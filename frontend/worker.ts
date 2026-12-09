@@ -48,7 +48,7 @@ import {
   fileCookieToken, fileCookieValid, forgetFileToken, issueFileCookie,
 } from './fileAuth';
 import { ensureMessageColumns, reactionStmts, readReceiptStmts, userPath } from './messageReceipts';
-import { isReactionEmoji } from './chatReactions';
+import { isReactionEmoji, messageChangeRefusal } from './chatReactions';
 import { makeDocumentNumber } from './services/documentNumber';
 import { SNIFF_BYTES, delivery, downloadName, isRasterImage, safeExtension, storedContentType } from './fileTypes';
 import { APP_ORIGIN } from './brand';
@@ -1757,24 +1757,26 @@ async function handleMessagesCreate(ctx: Ctx): Promise<Response> {
   const alreadyExists = await ctx.env.VAYU_DB.prepare(
     'SELECT 1 FROM messages WHERE id = ?'
   ).bind(msg.id).first();
-  // Update conversation's last message info
-  const attachmentPreview = msg.attachment?.type === 'image' ? '📷 Photo' : `📎 ${msg.attachment?.name}`;
-  const lastMsgPreview = msg.attachment ? attachmentPreview : msg.text;
+  const lastMsgPreview = chatListPreview(msg.attachment, msg.text);
   await ensureChangeLogTable(ctx.env.VAYU_DB);
+  await ensureMessageColumns(ctx.env.VAYU_DB);
   // Message insert, conversation bump and both change-log rows commit atomically.
   await ctx.env.VAYU_DB.batch([
     // An upsert, not INSERT OR REPLACE: a re-sent message keeps its read
     // receipts and reactions (messageReceipts.ts), which REPLACE would wipe.
+    // A late re-send never brings back the old words of an edited or deleted
+    // message, and keeps created_at (the server's clock the edit/delete windows run on).
     ctx.env.VAYU_DB.prepare(
       `INSERT INTO messages
        (id, conversation_id, sender_id, sender_name, text, tags, timestamp,
-        status, reply_to, attachment, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        status, reply_to, attachment, created_at, forwarded)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET
          conversation_id = excluded.conversation_id, sender_id = excluded.sender_id,
          sender_name = excluded.sender_name, text = excluded.text, tags = excluded.tags,
          timestamp = excluded.timestamp, status = excluded.status, reply_to = excluded.reply_to,
-         attachment = excluded.attachment, created_at = excluded.created_at`
+         attachment = excluded.attachment, forwarded = excluded.forwarded
+       WHERE messages.edited_at IS NULL AND messages.deleted_at IS NULL`
     ).bind(
       msg.id,
       msg.conversationId,
@@ -1786,7 +1788,8 @@ async function handleMessagesCreate(ctx: Ctx): Promise<Response> {
       msg.status || 'sent',
       msg.replyTo ? JSON.stringify(msg.replyTo) : null,
       msg.attachment ? JSON.stringify(msg.attachment) : null,
-      Date.now()
+      Date.now(),
+      msg.forwarded ? 1 : null
     ),
     ctx.env.VAYU_DB.prepare(
       `UPDATE conversations SET last_message = ?, last_message_time = ? WHERE id = ?`
@@ -1806,6 +1809,63 @@ async function handleMessagesCreate(ctx: Ctx): Promise<Response> {
   }
 
   return json(msg, 201);
+}
+
+/** What the chat list shows for a message. */
+function chatListPreview(attachment: { type?: string; name?: string } | null | undefined, text: string): string {
+  if (!attachment) return text;
+  return attachment.type === 'image' ? '📷 Photo' : `📎 ${attachment.name}`;
+}
+
+/**
+ * PUT /messages/:id/text { text } edits your own message; DELETE /messages/:id
+ * deletes it for everyone. A deleted message keeps its place in the thread
+ * (shown as "This message was deleted") but loses its words, file and
+ * reactions. Its sender, while still in the chat and within the windows in
+ * chatReactions.ts (timed by the server's arrival time, not the app's
+ * clock); an admin in the chat may also delete anyone's message, any time.
+ */
+async function handleMessageChange(ctx: Ctx): Promise<Response> {
+  const session = await getSession(ctx.request, ctx.env.VAYU_KV);
+  if (!session) return err('Unauthorized', 401);
+  const deleting = ctx.request.method === 'DELETE';
+  const msgId = deleting ? ctx.path.slice('/messages/'.length) : ctx.path.slice('/messages/'.length, -'/text'.length);
+  let text = '';
+  if (!deleting) {
+    const body = await ctx.request.json().catch(() => null) as { text?: unknown } | null;
+    if (typeof body?.text !== 'string') return err('text is required');
+    text = body.text.trim();
+  }
+  const db = ctx.env.VAYU_DB;
+  await ensureMessageColumns(db);
+  const row = await db.prepare('SELECT conversation_id, sender_id, timestamp, created_at, attachment, deleted_at FROM messages WHERE id = ?')
+    .bind(msgId).first<{ conversation_id: string; sender_id: string; timestamp: number; created_at: number | null; attachment: string | null; deleted_at: number | null }>();
+  if (!row || row.deleted_at) return err('This message no longer exists', 404);
+  const room = await conversationAccess(db, row.conversation_id);
+  if (!room?.members.includes(session.userId)) return err(NOT_A_MEMBER, 403);
+  const refusal = messageChangeRefusal(deleting ? 'delete' : 'edit', row.sender_id === session.userId,
+    session.role === ADMIN_ROLE_ID, Date.now() - (row.created_at ?? row.timestamp));
+  if (refusal) return err(refusal, 403);
+  if (!deleting && !text && !row.attachment) return err('A message needs some words');
+  const scope = conversationScope(room.members, room.isPrivate);
+  const now = Date.now();
+  const preview = deleting ? '🚫 Message deleted' : chatListPreview(row.attachment ? JSON.parse(row.attachment) : null, text);
+  await ensureChangeLogTable(db);
+  await db.batch([
+    deleting
+      ? db.prepare("UPDATE messages SET text = '', tags = '[]', attachment = NULL, reactions = NULL, deleted_at = ?, deleted_by = ? WHERE id = ?").bind(now, session.userId, msgId)
+      : db.prepare('UPDATE messages SET text = ?, edited_at = ? WHERE id = ?').bind(text, now, msgId),
+    // The chat list's line follows only when this was the chat's latest message.
+    db.prepare('UPDATE conversations SET last_message = ? WHERE id = ? AND last_message_time = ?').bind(preview, row.conversation_id, row.timestamp),
+    changeLogStmt(db, ctx.env, 'message', msgId, 'put', { scope, actorId: session.userId }),
+    changeLogStmt(db, ctx.env, 'conversation', row.conversation_id, 'put', { scope, actorId: session.userId }),
+  ]);
+  queueHubNotify(ctx, [
+    { entity: 'message', id: msgId, op: 'put', conversationId: row.conversation_id },
+    { entity: 'conversation', id: row.conversation_id, op: 'put', conversationId: row.conversation_id },
+  ]);
+  const updated = await db.prepare('SELECT * FROM messages WHERE id = ?').bind(msgId).first<Record<string, unknown>>();
+  return json(updated ? rowToMessage(updated) : null);
 }
 
 async function handleMessageStatusUpdate(ctx: Ctx): Promise<Response> {
@@ -4145,6 +4205,8 @@ const routes: Route[] = [
   { method: 'PUT', match: (p) => p.startsWith('/messages/') && p.endsWith('/status'), handler: handleMessageStatusUpdate },
   { method: 'PUT', match: (p) => p.startsWith('/messages/') && p.endsWith('/reaction'), handler: handleMessageReaction },
   { method: 'PUT', match: isExact('/messages/status-batch'), handler: handleMessageStatusBatch },
+  { method: 'PUT', match: (p) => p.startsWith('/messages/') && p.endsWith('/text'), handler: handleMessageChange },
+  { method: 'DELETE', match: (p) => /^\/messages\/[^/]+$/.test(p), handler: handleMessageChange },
 
   // Artworks
   { method: 'GET', match: isExact('/artworks'), handler: handleArtworksList },

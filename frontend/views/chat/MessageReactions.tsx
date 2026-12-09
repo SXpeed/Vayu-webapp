@@ -6,7 +6,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useBackClose } from '../../hooks/useBackClose';
 import { createPortal } from 'react-dom';
-import { Check, CheckCheck, Copy, Info, Plus, Reply, X } from 'lucide-react';
+import { Check, CheckCheck, Copy, Forward, Info, Pencil, Plus, Reply, Trash2, Users, X } from 'lucide-react';
 import type { Message } from '../../types';
 import { MORE_REACTIONS, QUICK_REACTIONS } from '../../chatReactions';
 
@@ -160,6 +160,10 @@ interface MenuProps {
     onCopy: () => void;
     /** Your own messages: who has read it. */
     onInfo?: () => void;
+    /** Your own messages: change the words, or delete for everyone. */
+    onEdit?: () => void;
+    onDelete?: () => void;
+    onForward?: () => void;
     onClose: () => void;
 }
 
@@ -168,7 +172,7 @@ interface MenuProps {
  * more) and the actions, placed above the message when there is room,
  * otherwise below it, and always inside the window.
  */
-export const MessageActionMenu: React.FC<MenuProps> = ({ anchor, isMe, myReaction, canReact, hasText, preview, onReact, onReply, onCopy, onInfo, onClose }) => {
+export const MessageActionMenu: React.FC<MenuProps> = ({ anchor, isMe, myReaction, canReact, hasText, preview, onReact, onReply, onCopy, onInfo, onEdit, onDelete, onForward, onClose }) => {
     const [more, setMore] = useState(false);
     const card = useRef<HTMLDivElement>(null);
     const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
@@ -228,7 +232,10 @@ export const MessageActionMenu: React.FC<MenuProps> = ({ anchor, isMe, myReactio
                 <div className="py-1">
                     <button type="button" className={action} onClick={() => { onReply(); onClose(); }}><Reply size={16} className="text-gold-700 dark:text-gold-300" /> Reply</button>
                     {hasText && <button type="button" className={action} onClick={() => { onCopy(); onClose(); }}><Copy size={16} className="text-gold-700 dark:text-gold-300" /> Copy text</button>}
+                    {onForward && <button type="button" className={action} onClick={() => { onForward(); onClose(); }}><Forward size={16} className="text-gold-700 dark:text-gold-300" /> Forward</button>}
+                    {onEdit && <button type="button" className={action} onClick={() => { onEdit(); onClose(); }}><Pencil size={16} className="text-gold-700 dark:text-gold-300" /> Edit</button>}
                     {onInfo && <button type="button" className={action} onClick={() => { onInfo(); onClose(); }}><Info size={16} className="text-gold-700 dark:text-gold-300" /> Info · who read it</button>}
+                    {onDelete && <button type="button" className={`${action} !text-red-600 dark:!text-red-400`} onClick={() => { onClose(); onDelete(); }}><Trash2 size={16} /> Delete for everyone</button>}
                 </div>
             </div>
         </Layer>
@@ -312,6 +319,32 @@ const when = (ms: number): string => {
     if (d.toDateString() === yesterday.toDateString()) return `Yesterday, ${time}`;
     return `${d.toLocaleDateString([], { day: 'numeric', month: 'short' })}, ${time}`;
 };
+
+/** Pick the chat to forward a message to. */
+export const ForwardSheet: React.FC<{
+    chats: { id: string; name: string; isGroup?: boolean }[];
+    onPick: (chatId: string) => void;
+    onClose: () => void;
+}> = ({ chats, onPick, onClose }) => (
+    <Sheet title="Forward to" onClose={onClose}>
+        {chats.length === 0
+            ? <p className="text-[13px] text-[var(--neu-text-dim)]">No other chats yet.</p>
+            : (
+                <ul className="space-y-1">
+                    {chats.map(c => (
+                        <li key={c.id}>
+                            <button type="button" onClick={() => { onPick(c.id); onClose(); }} className="w-full flex items-center gap-3 py-1.5 text-left active-scale">
+                                {c.isGroup
+                                    ? <span className="w-8 h-8 shrink-0 rounded-full neu-inset flex items-center justify-center text-gold-700 dark:text-gold-300"><Users size={14} /></span>
+                                    : <Avatar name={c.name} />}
+                                <span className="min-w-0 flex-1 text-[14px] text-[var(--neu-text)] truncate">{c.name}</span>
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+    </Sheet>
+);
 
 /** Your own message: who has read it (latest first) and who hasn't yet. */
 export const MessageInfoSheet: React.FC<{

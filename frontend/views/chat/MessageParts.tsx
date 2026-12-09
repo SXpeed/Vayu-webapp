@@ -1,6 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Camera, FileText, Headphones, Images, Loader2, Paperclip, Send, Tag, X } from 'lucide-react';
+import { Ban, Camera, FileText, Forward, Headphones, Images, Loader2, Paperclip, Send, Tag, X } from 'lucide-react';
 import storageService, { getThumbUrl } from '../../services/storageService';
 import { openBlob, saveBlob } from '../../services/saveFile';
 import { PdfViewer } from '../../components/PdfViewer';
@@ -8,7 +8,7 @@ import { usePdfFirstPage } from '../../components/CatalogCover';
 import { usePhotoCapture } from '../../hooks/usePhotoCapture';
 import { pastedFiles, safeExtension } from '../../fileTypes';
 import type { Message, MessageAttachment, MessageReplyTo, MessageTag } from '../../types';
-import { mentionQueryAt, withMentions } from './mentions';
+import { mentionQueryAt, withLinksAndMentions } from './mentions';
 
 /** The message bubble and the message bar every chat uses: team chats
  *  (group and one-to-one) and inquiry chats look and type the same. */
@@ -98,7 +98,13 @@ const FileCard: React.FC<{ file: MessageAttachment; onOpen: () => void }> = ({ f
     );
 };
 
-type ChatMessage = Pick<Message, 'senderId' | 'text' | 'tags' | 'replyTo' | 'attachment'>;
+/** Who removed it, as WhatsApp says it. Rows from before deleted_by count as the sender's. */
+const deletedLabel = (msg: { senderId: string; deletedBy?: string }, isMe: boolean): string => {
+    if (msg.deletedBy && msg.deletedBy !== msg.senderId) return 'This message was deleted by an admin';
+    return isMe ? 'You deleted this message' : 'This message was deleted';
+};
+
+type ChatMessage = Pick<Message, 'senderId' | 'text' | 'tags' | 'replyTo' | 'attachment'> & Partial<Pick<Message, 'editedAt' | 'deletedAt' | 'deletedBy' | 'forwarded'>>;
 
 export const MessageBubble: React.FC<{
     msg: ChatMessage;
@@ -112,11 +118,22 @@ export const MessageBubble: React.FC<{
     mentionNames?: string[];
 }> = ({ msg, isMe, senderName, replySenderName, onOpenImage, meta, mentionNames = [] }) => {
     const file = useOpenFile();
+    const name = !isMe && (
+        <p className="text-[11px] font-bold uppercase tracking-widest mb-1 text-gold-700 dark:text-gold-300">{senderName}</p>
+    );
+    if (msg.deletedAt) return (
+        <div className={`px-3.5 py-2.5 ${isMe ? 'neu-bubble-out' : 'neu-bubble-in'}`}>
+            {name}
+            <p className="text-[13px] italic text-[var(--neu-text-dim)] flex items-center gap-1.5"><Ban size={13} /> {deletedLabel(msg, isMe)}</p>
+            <div className="flex justify-end mt-1.5">{meta}</div>
+        </div>
+    );
     return (
     <div className={`px-3.5 py-2.5 ${isMe ? 'neu-bubble-out' : 'neu-bubble-in'}`}>
         {file.viewer}
-        {!isMe && (
-            <p className="text-[11px] font-bold uppercase tracking-widest mb-1 text-gold-700 dark:text-gold-300">{senderName}</p>
+        {name}
+        {msg.forwarded && (
+            <p className="text-[11px] italic text-[var(--neu-text-dim)] mb-1 flex items-center gap-1"><Forward size={11} /> Forwarded</p>
         )}
         {msg.replyTo && (
             <button
@@ -143,7 +160,7 @@ export const MessageBubble: React.FC<{
                 <FileCard file={msg.attachment} onOpen={() => msg.attachment && file.open(msg.attachment)} />
             )
         )}
-        {msg.text && <p className="text-[13px] leading-relaxed">{withMentions(msg.text, mentionNames)}</p>}
+        {msg.text && <p className="text-[13px] leading-relaxed">{withLinksAndMentions(msg.text, mentionNames)}</p>}
         <div className="flex items-center justify-between mt-1.5 gap-2">
             {msg.tags.length > 0 && (
                 <div className="flex gap-1 flex-wrap">
@@ -152,7 +169,11 @@ export const MessageBubble: React.FC<{
                     ))}
                 </div>
             )}
-            {meta}
+            {msg.editedAt ? (
+                <span className="ml-auto flex items-center gap-1.5">
+                    <span className="text-[11px] italic text-[var(--neu-text-dim)]">Edited</span>{meta}
+                </span>
+            ) : meta}
         </div>
     </div>
     );
@@ -168,8 +189,21 @@ export const ChatComposer: React.FC<{
     onSend: (text: string, tags: MessageTag[], attachments: MessageAttachment[]) => void;
     /** Who `@` can tag (not including yourself). */
     mentionNames?: string[];
-}> = ({ replyingTo, onCancelReply, multiple = false, onSend, mentionNames = [] }) => {
+    /** Called as the person types (the caller throttles). */
+    onTyping?: () => void;
+    /** Editing one of your messages: its words fill the bar and Send saves them instead. */
+    editing?: { id: string; text: string } | null;
+    onSaveEdit?: (text: string) => void;
+    onCancelEdit?: () => void;
+}> = ({ replyingTo, onCancelReply, multiple = false, onSend, mentionNames = [], onTyping, editing, onSaveEdit, onCancelEdit }) => {
     const [text, setText] = useState('');
+    const editingId = editing?.id;
+    useEffect(() => {
+        if (!editingId) return;
+        setText(editing?.text ?? '');
+        requestAnimationFrame(() => textRef.current?.focus());
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- fill once per message picked, not on every sync of it
+    }, [editingId]);
     const [mentionQuery, setMentionQuery] = useState<string | null>(null);
     const textRef = useRef<HTMLTextAreaElement>(null);
     const mentionMatches = mentionQuery === null ? [] : mentionNames
@@ -249,6 +283,12 @@ export const ChatComposer: React.FC<{
 
     const canSend = !!text.trim() || attachments.length > 0;
     const handleSend = () => {
+        if (editing) {
+            // An unchanged edit just closes; the caller checks an emptied one.
+            if (text.trim() !== editing.text) onSaveEdit?.(text.trim()); else onCancelEdit?.();
+            setText('');
+            return;
+        }
         if (!canSend) return;
         onSend(text.trim(), Array.from(selectedTags), attachments);
         setText('');
@@ -302,7 +342,18 @@ export const ChatComposer: React.FC<{
             {/* Bottom padding follows the iPhone home indicator so the bar is
                 never cropped, even with reply/tag previews stacked */}
             <div className="px-3 pt-[9px] transition-colors" style={{ paddingBottom: 'calc(9px + var(--safe-bottom-tucked))' }}>
-                {replyingTo && (
+                {editing && (
+                    <div className="flex items-center justify-between gap-2 mb-2 pl-3 pr-2 py-1.5 neu-raised-sm neu-btn rounded-lg border-l-2 border-gold-500 animate-fade-in">
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-bold text-gold-700 dark:text-gold-300">Editing message</p>
+                            <p className="text-[11px] text-gray-700 dark:text-gray-300 truncate">{editing.text}</p>
+                        </div>
+                        <button onClick={() => { setText(''); onCancelEdit?.(); }} aria-label="Cancel edit" className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 shrink-0 active-scale">
+                            <X size={14} />
+                        </button>
+                    </div>
+                )}
+                {replyingTo && !editing && (
                     <div className="flex items-center justify-between gap-2 mb-2 pl-3 pr-2 py-1.5 neu-raised-sm neu-btn rounded-lg border-l-2 border-gold-500 animate-fade-in">
                         <div className="min-w-0">
                             <p className="text-[11px] font-bold text-gold-700 dark:text-gold-300">Replying to {replyingTo.senderName}</p>
@@ -408,6 +459,7 @@ export const ChatComposer: React.FC<{
                         onChange={e => {
                             setText(e.target.value);
                             setMentionQuery(mentionQueryAt(e.target.value, e.target.selectionStart));
+                            if (e.target.value && !editing) onTyping?.();
                         }}
                         onKeyDown={e => {
                             // While the tag list is open, Enter/Tab tag the top name and Escape closes it.
@@ -428,8 +480,8 @@ export const ChatComposer: React.FC<{
                     />
                     <button
                         onClick={handleSend}
-                        disabled={!canSend}
-                        aria-label="Send"
+                        disabled={!canSend && !editing}
+                        aria-label={editing ? 'Save edit' : 'Send'}
                         className={`p-2.5 rounded-full transition-all active-scale shrink-0 ${canSend ? 'neu-accent' : 'bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-300'}`}
                     >
                         <Send size={18} />

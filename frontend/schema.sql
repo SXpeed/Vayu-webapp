@@ -33,7 +33,11 @@ CREATE TABLE IF NOT EXISTS messages (
   attachment TEXT,                 -- JSON object or null
   created_at INTEGER DEFAULT (strftime('%s', 'now') * 1000),
   read_by TEXT,                    -- JSON { userId: readAt } (messageReceipts.ts)
-  reactions TEXT                   -- JSON { userId: emoji }
+  reactions TEXT,                  -- JSON { userId: emoji }
+  edited_at INTEGER,               -- set when its sender changed the words
+  deleted_at INTEGER,              -- deleted for everyone (the row stays, emptied)
+  deleted_by TEXT,                 -- who deleted it: its sender, or an admin
+  forwarded INTEGER                -- 1 when forwarded from another chat
 );
 
 CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages(conversation_id, timestamp);

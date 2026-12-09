@@ -579,6 +579,7 @@ const App: React.FC = () => {
                         onSendMessage={handlers.handleSendMessage}
                         onRetryMessage={handlers.handleRetryMessage}
                         onReactToMessage={handlers.handleReactToMessage}
+                        onChangeMessage={handlers.handleChangeMessage}
                         openConversationId={pushTarget?.view === 'messaging' ? pushTarget.conversationId : undefined}
                         onOpenedConversation={() => setPushTarget(null)}
                         onMarkMessagesRead={handlers.handleMarkMessagesRead}

@@ -14,7 +14,9 @@ import { CountBadge, useInbox } from '../hooks/useInbox';
 import { chatDayLabel, withDayDividers } from './chat/DayDivider';
 import { ImageViewer, type ViewedImage } from './chat/ImageViewer';
 import { MediaSheet } from './chat/MediaSheet';
-import { Holdable, MessageActionMenu, MessageInfoSheet, ReactionChips, ReactionsSheet, ReadTicks } from './chat/MessageReactions';
+import { realtimeService } from '../services/realtimeService';
+import { messageChangeRefusal } from '../chatReactions';
+import { ForwardSheet, Holdable, MessageActionMenu, MessageInfoSheet, ReactionChips, ReactionsSheet, ReadTicks } from './chat/MessageReactions';
 import { ChatComposer, MessageBubble, messagePreview, messageTime } from './chat/MessageParts';
 
 interface MessagingViewProps {
@@ -24,11 +26,13 @@ interface MessagingViewProps {
     currentUserId: string;
     /** Admins can create private rooms (closed groups only their members see). */
     isAdmin?: boolean;
-    onSendMessage: (conversationId: string, text: string, tags: MessageTag[], replyTo?: MessageReplyTo, attachment?: MessageAttachment) => void;
+    onSendMessage: (conversationId: string, text: string, tags: MessageTag[], replyTo?: MessageReplyTo, attachment?: MessageAttachment, forwarded?: boolean) => void;
     /** Resend a message the server never accepted. */
     onRetryMessage?: (messageId: string) => void;
     /** Your reaction to a message; null takes it back. */
     onReactToMessage?: (messageId: string, emoji: string | null) => void;
+    /** Edit your own message's words; null deletes it for everyone. */
+    onChangeMessage?: (messageId: string, text: string | null) => void;
     /** Messages you have now seen (the chat is open on screen). */
     onMarkMessagesRead?: (messageIds: string[]) => void;
     /** A chat to open (a notification was tapped); onOpenedConversation once it is. */
@@ -50,7 +54,7 @@ const groupInitials = (name: string): string => {
     return (words.length > 1 ? words[0].charAt(0) + words[1].charAt(0) : words[0].slice(0, 2)).toUpperCase();
 };
 
-export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, messages, teamMembers, currentUserId, isAdmin = false, onSendMessage, onRetryMessage, onReactToMessage, onMarkMessagesRead, openConversationId, onOpenedConversation, onCreateConversation, onCreateGroup, onUpdateConversationDetails, onUpdateGroup, onTogglePinConversation, onToggleArchiveConversation, onDeleteConversation }) => {
+export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, messages, teamMembers, currentUserId, isAdmin = false, onSendMessage, onRetryMessage, onReactToMessage, onChangeMessage, onMarkMessagesRead, openConversationId, onOpenedConversation, onCreateConversation, onCreateGroup, onUpdateConversationDetails, onUpdateGroup, onTogglePinConversation, onToggleArchiveConversation, onDeleteConversation }) => {
     // Desktop shows the thread inline beside the list; phones open it as a
     // full-screen overlay. That's a choice of component, not just of styling.
     const isDesktop = useIsDesktop();
@@ -154,6 +158,11 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
         if (conv.isGroup) return conv.groupName || 'Group';
         return getOtherParticipant(conv).name;
     };
+
+    // Chats you are in, to forward into (archived too: WhatsApp lists those).
+    const forwardTargets = conversations
+        .filter(c => c.participantIds.includes(currentUserId))
+        .map(c => ({ id: c.id, name: getConvDisplayName(c), isGroup: c.isGroup }));
 
     const getMemberOnlineStatus = (memberId: string) => {
         const member = teamMembers.find(m => m.id === memberId);
@@ -431,6 +440,9 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
                             onSendMessage={onSendMessage}
                             onRetryMessage={onRetryMessage}
                             onReactToMessage={onReactToMessage}
+                            onChangeMessage={onChangeMessage}
+                            forwardTargets={forwardTargets}
+                            isAdmin={isAdmin}
                             onMarkMessagesRead={onMarkMessagesRead}
                             onUpdateConversationDetails={onUpdateConversationDetails}
                         />
@@ -487,6 +499,9 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
                             onSendMessage={onSendMessage}
                             onRetryMessage={onRetryMessage}
                             onReactToMessage={onReactToMessage}
+                            onChangeMessage={onChangeMessage}
+                            forwardTargets={forwardTargets}
+                            isAdmin={isAdmin}
                             onMarkMessagesRead={onMarkMessagesRead}
                             onUpdateConversationDetails={onUpdateConversationDetails}
                         />
@@ -551,6 +566,9 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
 
 // ─── Chat Detail ────────────────────────────────────────
 
+/** How long someone shows as typing after their last ping. */
+const TYPING_SHOWN_MS = 4000;
+
 interface ChatDetailModalProps {
     conversation: Conversation;
     messages: Message[];
@@ -559,10 +577,15 @@ interface ChatDetailModalProps {
     otherParticipant: { name: string; id: string };
     isOnline: boolean;
     onClose: () => void;
-    onSendMessage: (conversationId: string, text: string, tags: MessageTag[], replyTo?: MessageReplyTo, attachment?: MessageAttachment) => void;
+    onSendMessage: (conversationId: string, text: string, tags: MessageTag[], replyTo?: MessageReplyTo, attachment?: MessageAttachment, forwarded?: boolean) => void;
     /** Resend a message the server never accepted. */
     onRetryMessage?: (messageId: string) => void;
     onReactToMessage?: (messageId: string, emoji: string | null) => void;
+    onChangeMessage?: (messageId: string, text: string | null) => void;
+    /** Other chats a message can be forwarded to. */
+    forwardTargets: { id: string; name: string; isGroup?: boolean }[];
+    /** Admins may delete anyone's message in a chat they are in. */
+    isAdmin?: boolean;
     onMarkMessagesRead?: (messageIds: string[]) => void;
     onUpdateConversationDetails: (conversationId: string, details: ConversationDetails) => void;
     /** Rendered as the right-hand pane of the desktop master-detail layout
@@ -570,7 +593,7 @@ interface ChatDetailModalProps {
     inline?: boolean;
 }
 
-const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, messages, resolveName, currentUserId, otherParticipant, isOnline, onClose, onSendMessage, onRetryMessage, onReactToMessage, onMarkMessagesRead, onUpdateConversationDetails, inline = false }) => {
+const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, messages, resolveName, currentUserId, otherParticipant, isOnline, onClose, onSendMessage, onRetryMessage, onReactToMessage, onChangeMessage, forwardTargets, isAdmin = false, onMarkMessagesRead, onUpdateConversationDetails, inline = false }) => {
     // Quoted replies store the sender's name at reply time; resolve it through
     // the original message so placeholders and renames show correctly.
     const replySenderName = (replyTo: MessageReplyTo) => {
@@ -599,6 +622,42 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
     const [viewing, setViewing] = useState<ViewedImage | null>(null);
     const [showMedia, setShowMedia] = useState(false);
     const isMember = conversation.participantIds.includes(currentUserId);
+    const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
+    const [forwarding, setForwarding] = useState<Message | null>(null);
+
+    // Typing: others' pings show for a few seconds; ours go out at most every
+    // 2.5 s (the hub drops faster ones and counts them toward its rate limit).
+    const [typers, setTypers] = useState<Record<string, number>>({});
+    useEffect(() => realtimeService.subscribe(e => {
+        if (e.type !== 'typing' || e.conversationId !== conversation.id || e.userId === currentUserId) return;
+        setTypers(t => ({ ...t, [e.userId]: Date.now() }));
+    }), [conversation.id, currentUserId]);
+    useEffect(() => {
+        if (Object.keys(typers).length === 0) return;
+        const timer = setTimeout(() => setTypers(t => Object.fromEntries(Object.entries(t).filter(([, at]) => Date.now() - at < TYPING_SHOWN_MS))), 1000);
+        return () => clearTimeout(timer);
+    }, [typers]);
+    // Their message arriving ends their typing.
+    const lastSender = messages.at(-1)?.senderId;
+    useEffect(() => {
+        if (lastSender) setTypers(t => { if (!(lastSender in t)) return t; const { [lastSender]: _, ...rest } = t; return rest; });
+    }, [lastSender, messages.length]);
+    const lastTypingSent = useRef(0);
+    const sendTyping = () => {
+        if (!isMember || Date.now() - lastTypingSent.current < 2500) return;
+        lastTypingSent.current = Date.now();
+        realtimeService.sendTyping(conversation.id);
+    };
+
+    const deleteMessage = (msg: Message) => {
+        const whose = msg.senderId === currentUserId ? 'this message' : `${resolveName(msg.senderId, msg.senderName)}'s message`;
+        if (globalThis.confirm(`Delete ${whose} for everyone?`)) onChangeMessage?.(msg.id, null);
+    };
+    const forwardTo = (chatId: string) => {
+        if (!forwarding) return;
+        onSendMessage(chatId, forwarding.text, [], undefined, forwarding.attachment, true);
+        toast.success(`Forwarded to ${forwardTargets.find(c => c.id === chatId)?.name ?? 'chat'}`);
+    };
 
     // Seen: while this chat is on screen, tell the server which messages from
     // others you have now read (each once). Old history is not reported, only
@@ -671,6 +730,12 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
     let statusText = 'Offline';
     if (conversation.isGroup) statusText = `${conversation.participantIds.length} members`;
     else if (isOnline) statusText = 'Online';
+    const typingNames = Object.keys(typers).map(id => resolveName(id));
+    if (typingNames.length > 0) {
+        statusTextColor = 'text-gold-700 dark:text-gold-300';
+        if (!conversation.isGroup) statusText = 'typing…';
+        else statusText = typingNames.length === 1 ? `${typingNames[0]} is typing…` : `${typingNames.length} people are typing…`;
+    }
 
     // Rows are memoised so typing in the message box (state on this
     // component) doesn't rebuild every bubble of a long thread per keystroke.
@@ -680,7 +745,7 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
     const messageRows = useMemo(() => withDayDividers(displayedMessages, (msg) => {
         const isMe = msg.senderId === currentUserId;
         const openMenu = (target: HTMLElement) => {
-            if (msg.status === 'failed') return;
+            if (msg.status === 'failed' || msg.deletedAt) return;
             setMenu({ msg, anchor: target.getBoundingClientRect() });
         };
         const senderName = resolveName(msg.senderId, msg.senderName);
@@ -715,7 +780,7 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
                 <ReactionChips reactions={msg.reactions} currentUserId={currentUserId} isMe={isMe} onOpen={() => setReactionsOf(msg.id)} />
             </div>
         );
-        const replyButton = (
+        const replyButton = !msg.deletedAt && (
             <button
                 onClick={() => setReplyingTo({ id: msg.id, senderName, text: msg.text || (msg.attachment ? msg.attachment.name : '') })}
                 aria-label="Reply"
@@ -726,7 +791,7 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
         );
         // With a mouse there is no hold: a smiley beside the message opens the
         // same menu (right-click does too).
-        const reactButton = isMember && msg.status !== 'failed' && (
+        const reactButton = isMember && msg.status !== 'failed' && !msg.deletedAt && (
             <button
                 type="button"
                 onClick={e => openMenu(e.currentTarget.parentElement ?? e.currentTarget)}
@@ -747,6 +812,11 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
         );
     }), [displayedMessages, messages, currentUserId, resolveName, onRetryMessage, participantIds, isMember, memberNames]);
 
+    // The same windows the server enforces (it times them by arrival; this by sending, a moment earlier).
+    const isMine = menu?.msg.senderId === currentUserId;
+    const menuAge = menu ? Date.now() - menu.msg.timestamp : 0;
+    const canEdit = !!onChangeMessage && messageChangeRefusal('edit', isMine, isAdmin, menuAge) === null;
+    const canDelete = !!onChangeMessage && isMember && messageChangeRefusal('delete', isMine, isAdmin, menuAge) === null;
     const reactionsMsg = reactionsOf ? messages.find(m => m.id === reactionsOf) : undefined;
     const infoMsg = infoOf ? messages.find(m => m.id === infoOf) : undefined;
 
@@ -901,7 +971,18 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
                 </div>
             </div>
 
-            <ChatComposer key={conversation.id} mentionNames={memberNames.filter(n => n !== myName)} multiple replyingTo={replyingTo} onCancelReply={() => setReplyingTo(null)} onSend={handleSend} />
+            <ChatComposer key={conversation.id} mentionNames={memberNames.filter(n => n !== myName)} multiple replyingTo={replyingTo} onCancelReply={() => setReplyingTo(null)} onSend={handleSend}
+                onTyping={sendTyping}
+                editing={editing}
+                onCancelEdit={() => setEditing(null)}
+                onSaveEdit={text => {
+                    const target = editing && messages.find(m => m.id === editing.id);
+                    setEditing(null);
+                    if (!target) return;
+                    // Emptying a text-only message would leave a blank bubble: that is a delete.
+                    if (!text && !target.attachment) deleteMessage(target);
+                    else onChangeMessage?.(target.id, text);
+                }} />
 
             {menu && (
                 <MessageActionMenu
@@ -915,9 +996,13 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
                     onReply={() => setReplyingTo({ id: menu.msg.id, senderName: resolveName(menu.msg.senderId, menu.msg.senderName), text: menu.msg.text || (menu.msg.attachment ? menu.msg.attachment.name : '') })}
                     onCopy={() => copyText(menu.msg.text)}
                     onInfo={menu.msg.senderId === currentUserId ? () => setInfoOf(menu.msg.id) : undefined}
+                    onForward={() => setForwarding(menu.msg)}
+                    onEdit={canEdit ? () => { setReplyingTo(null); setEditing({ id: menu.msg.id, text: menu.msg.text }); } : undefined}
+                    onDelete={canDelete ? () => deleteMessage(menu.msg) : undefined}
                     onClose={() => setMenu(null)}
                 />
             )}
+            {forwarding && <ForwardSheet chats={forwardTargets.filter(c => c.id !== conversation.id)} onPick={forwardTo} onClose={() => setForwarding(null)} />}
             {reactionsMsg?.reactions && (
                 <ReactionsSheet
                     reactions={reactionsMsg.reactions}

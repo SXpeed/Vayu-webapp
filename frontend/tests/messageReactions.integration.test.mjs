@@ -1,4 +1,4 @@
-// Chat read receipts per person and reactions, against a real local Worker.
+// Chat read receipts per person, reactions, edits and deletes, against a real local Worker.
 // Starts from the messages table as production has it (without read_by and
 // reactions), so the columns are added on the fly as there.
 //
@@ -37,10 +37,10 @@ async function login(email, password) {
 
 before(async () => {
     const schema = readFileSync(new URL('../schema.sql', import.meta.url), 'utf8')
-        .split('\n').filter(line => !/^ *(read_by|reactions) TEXT/.test(line))
+        .split('\n').filter(line => !/^ *(read_by|reactions|deleted_by) TEXT|^ *(edited_at|deleted_at|forwarded) INTEGER,? *(--|$)/.test(line))
         // The column before them is now the last one: drop its comma.
         .join('\n').replace(/,(\s*\r?\n\);)/g, '$1');
-    assert.ok(!/read_by|reactions/.test(schema), 'old schema');
+    assert.ok(!/read_by|reactions|edited_at|deleted_at|deleted_by|forwarded/.test(schema.match(/CREATE TABLE IF NOT EXISTS messages \([^;]*\);/)[0]), 'old schema');
     worker = await startDevWorker({ seedLegacy: { sql: schema } });
     assert.equal((await api(null, '/auth/setup', { method: 'POST', body: OWNER })).status, 200);
     owner = await login(OWNER.email, OWNER.password);
@@ -134,4 +134,62 @@ test('sending a message again keeps its reads and reactions', async () => {
     assert.equal(after.text, 'New stock is in!');
     assert.deepEqual(Object.keys(after.readBy), [alice.id]);
     assert.deepEqual(after.reactions, { [bob.id]: '🙏' });
+});
+
+const edit = (user, id, text) => api(user, `/messages/${encodeURIComponent(id)}/text`, { method: 'PUT', body: { text } });
+const remove = (user, id) => api(user, `/messages/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+test('only the sender edits a message; a late re-send does not undo it', async () => {
+    const message = await groupWithMessage();
+    assert.equal((await edit(alice, message.id, 'mine now')).status, 403);
+    assert.equal((await edit(owner, message.id, '   ')).status, 400);
+
+    const edited = await edit(owner, message.id, 'New stock arrives Monday');
+    assert.equal(edited.status, 200, edited.text);
+    assert.equal(edited.body.text, 'New stock arrives Monday');
+    assert.ok(edited.body.editedAt > 0);
+    const list = await api(alice, '/conversations');
+    assert.equal(list.body.find(c => c.id === message.conversationId).lastMessage, 'New stock arrives Monday');
+
+    await api(owner, '/messages', { method: 'POST', body: message });
+    assert.equal((await fetchMessage(bob, message)).text, 'New stock arrives Monday');
+});
+
+test('delete for everyone empties the message and keeps its place; sender only', async () => {
+    const message = await groupWithMessage();
+    await api(owner, '/messages', { method: 'POST', body: { ...message, attachment: { type: 'image', url: '/api/files/x', name: 'x.jpg' } } });
+    await react(bob, message.id, '👍');
+    assert.equal((await remove(alice, message.id)).status, 403);
+
+    const deleted = await remove(owner, message.id);
+    assert.equal(deleted.status, 200, deleted.text);
+    const seen = await fetchMessage(alice, message);
+    assert.ok(seen.deletedAt > 0);
+    assert.equal(seen.text, '');
+    assert.equal(seen.attachment, undefined);
+    assert.equal(seen.reactions, undefined);
+    assert.equal((await edit(owner, message.id, 'back')).status, 404, 'a deleted message cannot be edited');
+    assert.equal((await remove(owner, message.id)).status, 404);
+});
+
+test('a forwarded message is marked', async () => {
+    const message = await groupWithMessage();
+    const forwarded = { ...message, id: `${message.id}_fw`, forwarded: true };
+    assert.equal((await api(owner, '/messages', { method: 'POST', body: forwarded })).status, 201);
+    assert.equal((await fetchMessage(alice, forwarded)).forwarded, true);
+    assert.equal((await fetchMessage(alice, message)).forwarded, undefined);
+});
+
+test("an admin in the chat deletes someone else's message; one outside it can't", async () => {
+    const { conversationId } = await groupWithMessage();
+    const message = { id: `msg_${Date.now()}_alice`, conversationId, text: 'wrong price: 4,000', tags: [], timestamp: Date.now(), status: 'sent' };
+    assert.equal((await api(alice, '/messages', { method: 'POST', body: message })).status, 201);
+    assert.equal((await remove(bob, message.id)).status, 403);
+    assert.equal((await remove(outsider, message.id)).status, 403);
+    assert.equal((await edit(owner, message.id, 'changed')).status, 403, "admins can't edit others' words");
+
+    const deleted = await remove(owner, message.id);
+    assert.equal(deleted.status, 200, deleted.text);
+    assert.equal(deleted.body.deletedBy, owner.id);
+    assert.equal(deleted.body.text, '');
 });

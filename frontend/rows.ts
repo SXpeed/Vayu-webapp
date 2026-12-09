@@ -67,6 +67,10 @@ export function rowToMessage(row: Record<string, unknown>): any {
     // Per person (messageReceipts.ts): who has read it, and each one's reaction.
     readBy: userMap(row.read_by, (v): v is number => typeof v === 'number'),
     reactions: userMap(row.reactions, (v): v is string => typeof v === 'string'),
+    editedAt: (row.edited_at as number | null) ?? undefined,
+    deletedAt: (row.deleted_at as number | null) ?? undefined,
+    deletedBy: (row.deleted_by as string | null) ?? undefined,
+    forwarded: row.forwarded ? true : undefined,
   };
 }
 
