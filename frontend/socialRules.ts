@@ -54,6 +54,8 @@ export const MAX_FOOTER = 60;
 export const MAX_HEADER_TEXT = 60;
 /** shortcut: one invite reaches at most this many people; make it a plan limit when plans price invites. */
 export const MAX_RECIPIENTS = 2000;
+/** In an invite's tag list instead of tags: every contact (opt-outs still left out). */
+export const ALL_CONTACTS = '*';
 
 export type TemplateStatus = 'pending' | 'approved' | 'rejected';
 export interface TemplateInput {

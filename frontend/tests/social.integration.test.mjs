@@ -343,6 +343,9 @@ test('someone who replies STOP is left out from then on', async () => {
     assert.equal(await report(hookUrl, { direction: 'inbound', customerNumber: '919811111111', text: 'STOP' }), 200);
     const reach = await ownerA.call(app(orgA, `/social/audience?tags=${tagId}`));
     assert.deepEqual([reach.body.reachable, reach.body.optedOut], [1, 1]);
+    // All contacts: the untagged one too; still not the one who said STOP, nor the one without a phone.
+    const all = await ownerA.call(app(orgA, '/social/audience?tags=*'));
+    assert.deepEqual([all.body.total, all.body.reachable, all.body.optedOut], [4, 2, 1]);
 });
 
 test('a test goes to one number; an invite’s picture is public only with its signature', async () => {

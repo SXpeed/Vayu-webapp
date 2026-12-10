@@ -21,7 +21,7 @@ import { saveBlob } from '../services/saveFile';
 import { socialService, type Audience, type EmailSender, type Msg91Connection, type Reach } from '../services/socialService';
 import { toCsv } from '../invoicingReports';
 import {
-    MEDIA_HEADERS, MEDIA_RULES, NAME_TOKEN, SAMPLE, STATUS_LABEL, filledBody, firstName, inviteProblem, readLabel, reached, sendSlots, templateTitle,
+    ALL_CONTACTS, MEDIA_HEADERS, MEDIA_RULES, NAME_TOKEN, SAMPLE, STATUS_LABEL, filledBody, firstName, inviteProblem, readLabel, reached, sendSlots, templateTitle,
     type Channel, type FieldValues, type Invite, type Recipient, type RecipientStatus, type SocialTemplate,
 } from '../socialRules';
 import type { ContactTag } from '../types';
@@ -546,8 +546,9 @@ const StepMessage: React.FC<{
 );
 
 const StepPeople: React.FC<{ channel: Channel; tags: ContactTag[]; tagIds: string[]; audience: Audience | null; onToggle: (id: string) => void }> = ({ channel, tags, tagIds, audience, onToggle }) => (
-    <Field label="Send to contacts tagged" hint={audienceHint(channel, audience)}>
+    <Field label="Send to" hint={audienceHint(channel, audience)}>
         <div className="flex flex-wrap gap-2 mt-1">
+            <Pill active={tagIds.includes(ALL_CONTACTS)} onClick={() => onToggle(ALL_CONTACTS)}>All contacts</Pill>
             {tags.map(t => <Pill key={t.id} active={tagIds.includes(t.id)} onClick={() => onToggle(t.id)}>{t.name}</Pill>)}
             {!tags.length && <p className="text-[12.5px] text-[var(--neu-text-dim)]">No tags yet. Add one in Contacts.</p>}
         </div>
@@ -687,8 +688,16 @@ const Compose: React.FC<{
         } catch (e) { setProblem(message(e)); setBusy(''); setConfirm(false); }
     };
 
-    const toggleTag = (id: string) => { setTagIds(ids => (ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id])); setProblem(''); setConfirm(false); };
-    const tagNames = tags.filter(t => tagIds.includes(t.id)).map(t => t.name).join(', ');
+    // "All contacts" and tags exclude each other: all already includes every tag.
+    const toggleTag = (id: string) => {
+        setTagIds(ids => {
+            if (ids.includes(id)) return ids.filter(x => x !== id);
+            return id === ALL_CONTACTS ? [id] : [...ids.filter(x => x !== ALL_CONTACTS), id];
+        });
+        setProblem('');
+        setConfirm(false);
+    };
+    const tagNames = tagIds.includes(ALL_CONTACTS) ? 'All contacts' : tags.filter(t => tagIds.includes(t.id)).map(t => t.name).join(', ');
     const back = () => { setStep(s => s - 1); setProblem(''); };
     const steps: React.ReactNode[] = [
         <StepMessage key="m" channel={channel} ready={ready} templates={templates} templateId={templateId} onChannel={switchChannel} onPick={pick} onTemplates={onTemplates} />,

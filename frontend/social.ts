@@ -21,7 +21,7 @@ import { decryptSecret, encryptSecret, reportDecryptFailure, secretsConfigured }
 import { SNIFF_BYTES, safeExtension, storedContentType } from './fileTypes';
 import { sendHtmlEmail } from './platform/email';
 import {
-    MAX_RECIPIENTS, MEDIA_HEADERS, MEDIA_RULES, RSVP_BUTTONS, accountTemplates, createTemplatePayload, emailHtml, emailTemplateStatus, emailVariables,
+    ALL_CONTACTS, MAX_RECIPIENTS, MEDIA_HEADERS, MEDIA_RULES, RSVP_BUTTONS, accountTemplates, createTemplatePayload, emailHtml, emailTemplateStatus, emailVariables,
     emptyCounts, filledBody, inviteProblem, isStop, nextStatus, parseTemplate, parseWebhook, rsvpOf, sendPayload, sendSlots,
     type Channel, type Counts, type EmailStyle, type FieldValues, type HeaderKind, type Invite, type Recipient, type RecipientStatus, type Rsvp,
     type SocialTemplate, type TemplateButton, type TemplateInput, type WebhookEvent,
@@ -513,7 +513,9 @@ async function audience(env: Env, tagIds: string[], channel: Channel): Promise<{
     const db = env.VAYU_DB;
     const country = await orgCountry(env);
     const [contacts, optouts] = await Promise.all([
-        db.prepare(`SELECT DISTINCT c.id, c.name, c.phone, c.phones, c.email, c.emails FROM contacts c, json_each(c.tags) t
+        tagIds.includes(ALL_CONTACTS)
+            ? db.prepare('SELECT id, name, phone, phones, email, emails FROM contacts ORDER BY name').all<Row>()
+            : db.prepare(`SELECT DISTINCT c.id, c.name, c.phone, c.phones, c.email, c.emails FROM contacts c, json_each(c.tags) t
             WHERE t.value IN (${tagIds.map(() => '?').join(',')}) ORDER BY c.name`).bind(...tagIds).all<Row>(),
         db.prepare('SELECT phone FROM social_optouts').all<{ phone: string }>(),
     ]);
@@ -749,7 +751,10 @@ const invitesCreate: Handler = async (ctx) => {
     if (sendAt && (!Number.isFinite(sendAt) || sendAt < now - 60_000 || sendAt > now + 90 * 86_400_000)) return err('Choose a send time within the next 90 days.');
     const { people } = await audience(ctx.env, tagIds, channel);
     if (!people.length) return err(channel === 'email' ? 'Nobody with those tags has an email address to send to.' : 'Nobody with those tags has a WhatsApp number to send to.');
-    if (people.length > MAX_RECIPIENTS) return err(`One invite can go to ${MAX_RECIPIENTS} people. These tags have ${people.length}; split them.`, 409);
+    if (people.length > MAX_RECIPIENTS) {
+        const split = tagIds.includes(ALL_CONTACTS) ? 'send to tags instead' : 'split them';
+        return err(`One invite can go to ${MAX_RECIPIENTS} people. That's ${people.length}; ${split}.`, 409);
+    }
     const id = await createInvite(ctx.env, session, ready, { name, tagIds, people, sendAt }, { base: linkBase(ctx), start: w => ctx.execCtx.waitUntil(w) });
     return inviteResponse(ctx, id, ready.template.name, people.length);
 };
