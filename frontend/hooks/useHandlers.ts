@@ -14,7 +14,7 @@ import { collectionService } from '../services/collectionService';
 import { catalogService } from '../services/catalogService';
 import { inquiryService } from '../services/inquiryService';
 import { eventService } from '../services/eventService';
-import { contactService } from '../services/contactService';
+import { contactService, type ImportResult } from '../services/contactService';
 
 interface HandlerArgs {
     authUser: AuthUser | null;
@@ -304,15 +304,21 @@ export function useHandlers(args: HandlerArgs) {
             createdBy: userProfile?.id || authUser?.id,
             createdByName: userProfile?.name || authUser?.name,
         }));
-        let imported = stamped.length;
-        try { imported = await contactService.importContacts(stamped); } catch (e) { console.error('D1 sync failed (import contacts):', e); }
-        await Promise.all(stamped.map(c => db.saveContact(c)));
+        const result: ImportResult = { ids: [], duplicates: [] };
+        let failure: unknown = null;
+        try { await contactService.importContacts(stamped, result); } catch (e) { failure = e; }
+        // Only what the server took: skipped rows were already saved; batches after a failure weren't sent.
+        const ids = new Set(result.ids);
+        const saved = stamped.filter(c => ids.has(c.id));
+        await Promise.all(saved.map(c => db.saveContact(c)));
         setContacts((prev: Contact[]) => {
             const seen = new Set(prev.map(c => c.id));
-            const fresh = stamped.filter(c => !seen.has(c.id));
+            const fresh = saved.filter(c => !seen.has(c.id));
             return [...fresh, ...prev].sort((a, b) => b.createdAt - a.createdAt);
         });
-        return imported;
+        if (failure) throw Object.assign(new Error(`Saved ${saved.length} before the import stopped`), { cause: failure });
+        const byId = new Map(stamped.map(c => [c.id, c]));
+        return { imported: saved.length, duplicates: result.duplicates.map(d => ({ row: byId.get(d.id)!, contactId: d.contactId })) };
     }, [userProfile, authUser, setContacts]);
 
     const handleDeleteContact = useCallback(async (id: string) => {

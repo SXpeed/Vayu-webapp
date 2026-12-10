@@ -2,6 +2,8 @@ import { Contact, ContactTag } from '../types';
 
 import { apiCall as call } from './apiClient';
 
+export interface ImportResult { ids: string[]; duplicates: { id: string; contactId: string }[] }
+
 export const contactService = {
     async getContacts(): Promise<Contact[]> {
         return call<Contact[]>('/contacts');
@@ -14,12 +16,21 @@ export const contactService = {
         });
     },
 
-    async importContacts(contacts: Contact[]): Promise<number> {
-        const res = await call<{ imported: number }>('/contacts/import', {
-            method: 'POST',
-            body: JSON.stringify({ contacts }),
-        });
-        return res.imported;
+    /**
+     * Sends 500 at a time (the server's cap per request). `ids`: rows saved;
+     * `duplicates`: rows skipped and the contact each matched. Filled as it
+     * goes, so a caller still has the batches done before a failure.
+     */
+    async importContacts(contacts: Contact[], out: ImportResult = { ids: [], duplicates: [] }): Promise<ImportResult> {
+        for (let i = 0; i < contacts.length; i += 500) {
+            const res = await call<ImportResult>('/contacts/import', {
+                method: 'POST',
+                body: JSON.stringify({ contacts: contacts.slice(i, i + 500) }),
+            });
+            out.ids.push(...res.ids);
+            out.duplicates.push(...res.duplicates);
+        }
+        return out;
     },
 
     /** The server's copy back: its updatedAt is what the next edit must send. */

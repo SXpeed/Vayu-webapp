@@ -21,12 +21,18 @@ interface ContactsViewProps {
     inquiries: Inquiry[];
     onAddContact: (contact: NewContact) => Promise<void>;
     onUpdateContact: (contact: Contact) => Promise<void>;
-    onImportContacts: (list: NewContact[]) => Promise<number>;
+    onImportContacts: (list: NewContact[]) => Promise<{ imported: number; duplicates: ImportDuplicate[] }>;
     onDeleteContact: (id: string) => void;
 }
 
 type SourceFilter = 'all' | Contact['source'];
 type SortOrder = 'name' | 'added' | 'contacted';
+
+/** Rows per CSV import; the app sends them to the server 500 at a time. */
+const MAX_IMPORT = 5000;
+
+/** A CSV row the import skipped, and the contact that already has its phone or email. */
+export interface ImportDuplicate { row: Contact; contactId: string }
 
 const isNonEmptyCell = (cell: string): boolean => cell !== '';
 
@@ -179,6 +185,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
     const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
     const [showTags, setShowTags] = useState(false);
     const [isImporting, setIsImporting] = useState(false);
+    const [duplicates, setDuplicates] = useState<ImportDuplicate[] | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     // The organisation's tags (server: /contact-tags).
@@ -245,23 +252,31 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
         e.target.value = ''; // allow re-selecting the same file
         if (!file) return;
         setIsImporting(true);
+        let list: NewContact[];
         try {
-            const text = await file.text();
-            const rows = parseCsv(text);
-            if (rows.length === 0) {
-                toast.error('The CSV file is empty');
-                return;
-            }
-            const list = readCsvContacts(rows);
+            list = readCsvContacts(parseCsv(await file.text()));
+        } catch (err) {
+            console.error('CSV import failed:', err);
+            toast.error('Import failed — could not read the file as CSV');
+            setIsImporting(false);
+            return;
+        }
+        try {
             if (list.length === 0) {
                 toast.error('No valid rows — each row needs a name, phone or email');
                 return;
             }
-            const imported = await onImportContacts(list);
-            toast.success(`Imported ${imported} contact${imported === 1 ? '' : 's'}`);
+            if (list.length > MAX_IMPORT) {
+                toast.error(`This file has ${list.length.toLocaleString()} contacts. Import up to ${MAX_IMPORT.toLocaleString()} at a time — split the file.`);
+                return;
+            }
+            const { imported, duplicates: dups } = await onImportContacts(list);
+            const skippedNote = dups.length ? `, skipped ${dups.length} duplicate${dups.length === 1 ? '' : 's'}` : '';
+            toast.success(`Imported ${imported} contact${imported === 1 ? '' : 's'}${skippedNote}`);
+            if (dups.length) setDuplicates(dups);
         } catch (err) {
             console.error('CSV import failed:', err);
-            toast.error('Import failed — could not read the file as CSV');
+            toast.error(`Import stopped: ${(err as Error).message}. Importing the same file again skips the ones already saved.`);
         } finally {
             setIsImporting(false);
         }
@@ -445,6 +460,8 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                 )}
             </PageBody>
 
+            {/* Before ContactSheet, so a contact opened from the list shows on top of it. */}
+            {duplicates && <ImportDuplicates duplicates={duplicates} contacts={contacts} onOpen={setOpen} onClose={() => setDuplicates(null)} />}
             {open && (
                 <ContactSheet
                     contact={open === 'new' ? null : contacts.find(c => c.id === open.id) ?? open}
@@ -853,6 +870,50 @@ const TagManager: React.FC<{
                     if (tag) void run(() => contactService.deleteTag(tag.id), 'Tag deleted');
                 }}
             />
+        </FullScreenPortal>
+    );
+};
+
+/** The rows an import skipped, each with the saved contact that already has its phone or email. */
+const ImportDuplicates: React.FC<{
+    duplicates: ImportDuplicate[];
+    contacts: Contact[];
+    onOpen: (c: Contact) => void;
+    onClose: () => void;
+}> = ({ duplicates, contacts, onOpen, onClose }) => {
+    const ref = useSheetKeys(onClose);
+    const byId = useMemo(() => new Map(contacts.map(c => [c.id, c])), [contacts]);
+    const count = duplicates.length;
+    return (
+        <FullScreenPortal>
+            <Popup ref={ref} label="Duplicates skipped" width="520px" onClose={onClose}>
+                <div className="flex justify-between items-center p-3">
+                    <button onClick={onClose} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale" aria-label="Close"><X size={20} /></button>
+                    <h2 className="text-base font-serif text-gray-900 dark:text-white">{count} duplicate{count === 1 ? '' : 's'} skipped</h2>
+                    <div className="w-9" />
+                </div>
+                <p className="px-4 pb-2 text-[12px] text-[var(--neu-text-dim)]">
+                    These rows weren't imported: their phone number or email is already saved. Tap a name to open the saved contact.
+                </p>
+                <ul className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-4 space-y-2">
+                    {duplicates.map(({ row, contactId }) => {
+                        const saved = byId.get(contactId);
+                        const values = [...(row.phones ?? []), ...(row.emails ?? [])].join(' · ');
+                        return (
+                            <li key={row.id} className="neu-card p-3 text-sm">
+                                <div className="font-medium text-gray-900 dark:text-white truncate">{row.name}</div>
+                                {values && <div className="text-[12px] text-[var(--neu-text-dim)] truncate">{values}</div>}
+                                <div className="mt-1 text-[12px] text-[var(--neu-text-dim)]">
+                                    Already saved as{' '}
+                                    {saved
+                                        ? <button type="button" onClick={() => onOpen(saved)} className="font-medium text-gold-700 dark:text-gold-300 underline-offset-2 hover:underline">{displayName(saved)}</button>
+                                        : 'a contact not loaded on this device yet'}
+                                </div>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </Popup>
         </FullScreenPortal>
     );
 };

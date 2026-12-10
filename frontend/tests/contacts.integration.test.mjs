@@ -161,6 +161,23 @@ test('an import at the 500 limit saves in one go; one more is refused', async ()
     assert.equal(tooMany.status, 400);
 });
 
+test('an import skips rows already saved or repeated in the file; a retried batch is not skipped', async () => {
+    const res = await api('/contacts/import', { method: 'POST', body: { contacts: [
+        { id: 'cont_dup_a', name: 'Same number', phones: ['+91 98000 00007'] },          // cont_bulk_7 has it
+        { id: 'cont_dup_b', name: 'New one', emails: ['fresh@example.com'] },
+        { id: 'cont_dup_c', name: 'Repeat in file', emails: ['FRESH@example.com'] },
+        { id: 'cont_dup_d', name: 'No phone or email' },
+    ] } });
+    assert.equal(res.status, 201, res.text);
+    assert.deepEqual(res.body, {
+        imported: 2, skipped: 2, ids: ['cont_dup_b', 'cont_dup_d'],
+        duplicates: [{ id: 'cont_dup_a', contactId: 'cont_bulk_7' }, { id: 'cont_dup_c', contactId: 'cont_dup_b' }],
+    });
+    const again = await api('/contacts/import', { method: 'POST', body: { contacts: [{ id: 'cont_dup_b', name: 'New one', emails: ['fresh@example.com'] }] } });
+    assert.deepEqual(again.body.ids, ['cont_dup_b']);
+    assert.equal((await contacts()).filter(c => c.id.startsWith('cont_dup_')).length, 2);
+});
+
 test('deleting a contact frees its numbers and does not bring it back', async () => {
     const c = (await contacts()).find(x => x.name === 'Rush');
     assert.equal((await api(`/contacts/${c.id}`, { method: 'DELETE' })).status, 200);

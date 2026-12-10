@@ -3175,7 +3175,7 @@ async function handleContactsImport(ctx: Ctx): Promise<Response> {
   const session = await getSession(ctx.request, ctx.env.VAYU_KV);
   if (!session) return err('Unauthorized', 401);
   const body = await ctx.request.json() as any;
-  const list = Array.isArray(body?.contacts) ? body.contacts : [];
+  const list: any[] = Array.isArray(body?.contacts) ? body.contacts : [];
   if (list.length === 0) return err('contacts array is required');
   if (list.length > 500) return err('Too many contacts (max 500 per import)');
   const db = ctx.env.VAYU_DB;
@@ -3183,29 +3183,43 @@ async function handleContactsImport(ctx: Ctx): Promise<Response> {
   await ensureChangeLogTable(db);
   const now = Date.now();
   const country = await orgCountry(ctx.env);
-  // A number already saved stays with the contact that has it; the imported
-  // row is still added (CSV files are often messy), without that key.
-  const stmts = list.flatMap((raw: any) => {
+  // A row whose phone or email is already saved, or came earlier in this
+  // list, is skipped. Rows with neither can't be matched and are added.
+  const rows = list.map(raw => {
     const c = contactInput(raw, country);
-    return [
+    return { raw, c, keys: contactKeys(c.phones, c.emails, country) };
+  });
+  const owners = await keyOwners(db, [...new Set(rows.flatMap(r => r.keys))]);
+  const seen = new Map<string, string>(); // key → the contact an earlier row with it ended up as
+  const duplicates: { id: string; contactId: string }[] = [];
+  const fresh = rows.filter(({ raw, keys }) => {
+    const id = String(raw.id);
+    const owner = (k: string) => (owners.get(k) === id ? undefined : owners.get(k)); // own id: a retried batch
+    const match = keys.map(k => seen.get(k) ?? owner(k)).find(Boolean);
+    keys.forEach(k => { if (!seen.has(k)) seen.set(k, match ?? id); });
+    if (match) duplicates.push({ id, contactId: match });
+    return !match;
+  });
+  const ids = fresh.map(({ raw }) => String(raw.id));
+  if (fresh.length === 0) return json({ imported: 0, skipped: list.length, ids, duplicates }, 201);
+  const stmts = fresh.flatMap(({ raw, c, keys }) => [
       db.prepare(
         `INSERT OR REPLACE INTO contacts
          (id, name, phone, email, phones, emails, tags, notes, source, created_at, created_by, created_by_name, updated_at, last_interaction_at)
          VALUES (?, ?, ?, ?, ?, ?, '[]', ?, 'import', ?, ?, ?, ?, 0)`
       ).bind(String(raw.id), c.name, c.phones[0] ?? '', c.emails[0] ?? '', JSON.stringify(c.phones), JSON.stringify(c.emails),
         c.notes, raw.createdAt || now, session.userId, session.name, now),
-      ...contactKeys(c.phones, c.emails, country).map(key =>
+      ...keys.map(key =>
         db.prepare('INSERT OR IGNORE INTO contact_keys (key, contact_id) VALUES (?, ?)').bind(key, String(raw.id))),
-    ];
-  });
+  ]);
   // Import rows and their change-log entries commit in one atomic batch.
   await db.batch([
     ...stmts,
-    ...changeLogStmts(db, ctx.env, 'contact', list.map((c: any) => String(c.id)), 'put', { actorId: session.userId }),
+    ...changeLogStmts(db, ctx.env, 'contact', ids, 'put', { actorId: session.userId }),
   ]);
-  queueHubNotify(ctx, list.map((c: any) => ({ entity: 'contact', id: String(c.id), op: 'put' as const })));
-  logEntityChange(ctx, session, 'created', 'contact', 'import', `Imported ${list.length} contact(s)`);
-  return json({ imported: list.length }, 201);
+  queueHubNotify(ctx, ids.map(id => ({ entity: 'contact', id, op: 'put' as const })));
+  logEntityChange(ctx, session, 'created', 'contact', 'import', `Imported ${ids.length} contact(s)`);
+  return json({ imported: ids.length, skipped: duplicates.length, ids, duplicates }, 201);
 }
 
 async function handleContactsDelete(ctx: Ctx): Promise<Response> {
