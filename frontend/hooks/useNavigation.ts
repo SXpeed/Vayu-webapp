@@ -14,10 +14,16 @@ export function useNavigation() {
 
     // Custom navigation handler to manage browser history
     const navigateTo = (view: ViewState) => {
-        // Re-tapping the open tab must not add a Back step that goes nowhere.
-        if (view === currentView) return;
-        withViewTransition(() => setCurrentView(view));
-        globalThis.history.pushState({ view }, '', pathOfView(view));
+        // Re-tapping the open tab closes a piece open on it, and must not add a Back step that goes nowhere.
+        if (view === currentView) {
+            if (selectedArtwork) handleCloseArtwork();
+            return;
+        }
+        // A piece open on this screen closes with it; its Back step becomes the new screen's,
+        // so Back from there returns to the list, not to the piece.
+        const step = selectedArtwork ? 'replaceState' : 'pushState';
+        withViewTransition(() => { setSelectedArtwork(null); setCurrentView(view); });
+        globalThis.history[step]({ view }, '', pathOfView(view));
     };
 
     const handleArtworkClick = (artwork: Artwork) => {

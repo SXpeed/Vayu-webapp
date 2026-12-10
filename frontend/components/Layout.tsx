@@ -115,7 +115,8 @@ const Layout: React.FC<{
       <div className="h-app min-h-app bg-[var(--neu-bg)] flex items-stretch justify-center p-0 lg:p-3 xl:p-4 transition-colors duration-500">
         <div
           id="app-shell"
-          className="w-full h-full bg-[var(--neu-bg)] relative overflow-hidden flex flex-col lg:flex-row transition-colors duration-500 lg:rounded-[1.5rem] lg:ring-1 lg:ring-gray-900/5 dark:lg:ring-white/5"
+          // An open product page (z-60) would cover the sidebar's collapse button, which rides over the content's edge.
+          className="w-full h-full bg-[var(--neu-bg)] relative overflow-hidden flex flex-col lg:flex-row transition-colors duration-500 lg:rounded-[1.5rem] lg:ring-1 lg:ring-gray-900/5 dark:lg:ring-white/5 [&:has([data-artwork-detail])>[data-app-sidebar]]:z-[61]"
           style={{ boxShadow: '0 30px 70px -24px var(--neu-shadow-dark), 0 4px 14px var(--neu-shadow-light)' }}
         >
           {/* Desktop sidebar navigation (hidden below lg). Sole owner of the

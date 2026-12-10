@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { PageRoot, PageHeader, PageBody, Card, SectionTitle } from '../components/ui';
+import { PageRoot, PageHeader, PageBody, Card, SectionTitle, Button, GhostIconButton } from '../components/ui';
 import { getThumbUrl } from '../services/storageService';
 import toast from 'react-hot-toast';
 import { Edit2, X, Image as ImageIcon, Library, Receipt, Share2 } from 'lucide-react';
@@ -23,9 +23,11 @@ interface ArtworkDetailViewProps {
     onSell?: (artwork: Artwork) => void;
     collections?: Collection[];
     onUpdateCollection?: (collection: Collection) => unknown;
+    /** The phone's bottom navigation, so another section is one tap away from here too. */
+    dock?: React.ReactNode;
 }
 
-export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, onClose, onUpdateArtwork, onDeleteArtwork, onSell, collections = [], onUpdateCollection }) => {
+export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, onClose, onUpdateArtwork, onDeleteArtwork, onSell, collections = [], onUpdateCollection, dock }) => {
     const [activeImageIndex, setActiveImageIndex] = useState(0);
     const [isEditing, setIsEditing] = useState(false);
     const [isFullScreen, setIsFullScreen] = useState(false);
@@ -117,60 +119,62 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
 
     const canSell = !!onSell && artwork.status === 'Available' && stockOf(artwork) > 0;
     const inCollections = collections.filter(c => c.artworkIds.includes(artwork.id));
-    const actionTile = 'flex-1 min-w-0 neu-raised-sm neu-btn rounded-2xl h-[4.25rem] flex flex-col items-center justify-center gap-1.5 text-[12px] font-medium text-[var(--neu-text)] active-scale';
+    const stockLine = [`${stockOf(artwork)} in stock`, where].filter(Boolean).join(' · ');
 
     return (
-        <div className="absolute inset-0 bg-[var(--neu-bg)] z-[60] flex flex-col animate-fade-in-up">
+        <div data-artwork-detail className="absolute inset-0 bg-[var(--neu-bg)] z-[60] flex flex-col animate-fade-in-up">
             <PageRoot width="wide">
-                <PageHeader title={artwork.title || 'Untitled'} subtitle={artistLine || undefined} onBack={onClose} />
-                <PageBody className="text-[var(--neu-text)] space-y-3 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-6 lg:items-start">
-                    {/* Photos: an inset frame, dots over it, thumbnails under it */}
+                <PageHeader title={artwork.title || 'Untitled'} subtitle={artistLine || undefined} onBack={onClose}
+                    actions={<>
+                        <GhostIconButton label="Share" onClick={() => { void handleShare(); }} icon={<Share2 size={17} />} />
+                        <IfCan section="inventory">
+                            <GhostIconButton label="Edit" onClick={() => setIsEditing(true)} icon={<Edit2 size={17} />} />
+                        </IfCan>
+                    </>} />
+                <PageBody className="text-[var(--neu-text)] space-y-4 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1.4fr)_minmax(20rem,1fr)] lg:gap-8 lg:items-start">
+                    {/* Photos: one frame, as tall as the screen allows on a computer; thumbnails under it */}
                     <div className="space-y-2.5 lg:sticky lg:top-0">
-                        <div className="neu-card p-2">
-                            <div className="relative neu-inset rounded-[1.25rem] overflow-hidden aspect-[4/5] sm:aspect-[4/3] max-h-[62dvh] w-full">
-                                {imageCount > 0 ? (
-                                    <div
-                                        ref={mainCarouselRef}
-                                        className="absolute inset-0 flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
-                                        onScroll={(e) => {
-                                            const el = e.target as HTMLElement;
-                                            setActiveImageIndex(Math.round(el.scrollLeft / el.clientWidth));
-                                        }}
-                                    >
-                                        {artwork.imageUrls.map((url, idx) => (
-                                            <button
-                                                key={url}
-                                                type="button"
-                                                onClick={() => setIsFullScreen(true)}
-                                                aria-label="View full screen"
-                                                className="w-full h-full snap-center shrink-0 p-5 border-none bg-transparent cursor-zoom-in flex items-center justify-center"
-                                            >
-                                                <img
-                                                    src={url}
-                                                    // The tile's picture morphs into this one (Atelier style; appStyle.ts).
-                                                    style={idx === 0 ? { viewTransitionName: 'at-art' } : undefined}
-                                                    alt={`${artwork.title} - ${idx + 1}`}
-                                                    loading={idx === 0 ? 'eager' : 'lazy'}
-                                                    decoding="async"
-                                                    className="max-w-full max-h-full object-contain rounded-lg shadow-[0_18px_36px_-16px_rgba(0,0,0,0.45)]"
-                                                />
-                                            </button>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <div className="absolute inset-0 flex items-center justify-center text-[var(--neu-text-dim)]">
-                                        <ImageIcon size={48} strokeWidth={1} />
-                                    </div>
-                                )}
-                                {imageCount > 0 && <PreviewOnlyNote src={shownUrl} />}
-                                {imageCount > 1 && (
-                                    <span className="absolute bottom-3 left-1/2 -translate-x-1/2 neu-status px-2.5 py-1.5 flex items-center gap-1.5" aria-hidden="true">
-                                        {artwork.imageUrls.slice(0, 8).map((url, idx) => (
-                                            <span key={url} className={`block h-1.5 rounded-full transition-all duration-300 ${idx === activeImageIndex ? 'w-4 bg-[var(--neu-gold)]' : 'w-1.5 bg-[var(--neu-text-dim)] opacity-40'}`} />
-                                        ))}
-                                    </span>
-                                )}
-                            </div>
+                        <div className="relative neu-inset rounded-[1.5rem] overflow-hidden aspect-[4/5] max-h-[60dvh] sm:aspect-[4/3] lg:aspect-auto lg:max-h-none lg:h-[calc(100dvh-13rem)] lg:min-h-[22rem] w-full">
+                            {imageCount > 0 ? (
+                                <div
+                                    ref={mainCarouselRef}
+                                    className="absolute inset-0 flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
+                                    onScroll={(e) => {
+                                        const el = e.target as HTMLElement;
+                                        setActiveImageIndex(Math.round(el.scrollLeft / el.clientWidth));
+                                    }}
+                                >
+                                    {artwork.imageUrls.map((url, idx) => (
+                                        <button
+                                            key={url}
+                                            type="button"
+                                            onClick={() => setIsFullScreen(true)}
+                                            aria-label="View full screen"
+                                            className="w-full h-full snap-center shrink-0 p-3 sm:p-5 border-none bg-transparent cursor-zoom-in flex items-center justify-center"
+                                        >
+                                            <img
+                                                src={url}
+                                                // The tile's picture morphs into this one (Atelier style; appStyle.ts).
+                                                style={idx === 0 ? { viewTransitionName: 'at-art' } : undefined}
+                                                alt={`${artwork.title} - ${idx + 1}`}
+                                                loading={idx === 0 ? 'eager' : 'lazy'}
+                                                decoding="async"
+                                                className="max-w-full max-h-full object-contain rounded-lg shadow-[0_18px_36px_-16px_rgba(0,0,0,0.45)]"
+                                            />
+                                        </button>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="absolute inset-0 flex items-center justify-center text-[var(--neu-text-dim)]">
+                                    <ImageIcon size={48} strokeWidth={1} />
+                                </div>
+                            )}
+                            {imageCount > 0 && <PreviewOnlyNote src={shownUrl} />}
+                            {imageCount > 1 && (
+                                <span className="absolute top-3 right-3 neu-status px-2.5 py-1 text-[11px] font-medium tabular-nums text-[var(--neu-text-dim)]" aria-hidden="true">
+                                    {activeImageIndex + 1} / {imageCount}
+                                </span>
+                            )}
                         </div>
                         {imageCount > 1 && (
                             <div className="flex gap-2 overflow-x-auto no-scrollbar px-1 py-1">
@@ -181,7 +185,7 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
                                         onClick={() => goToImage(idx)}
                                         aria-label={`Image ${idx + 1} of ${imageCount}`}
                                         aria-current={idx === activeImageIndex ? 'true' : undefined}
-                                        className={`shrink-0 w-14 h-14 rounded-xl overflow-hidden neu-inset transition-opacity ${idx === activeImageIndex ? 'ring-2 ring-[var(--neu-gold)]' : 'opacity-60'}`}
+                                        className={`shrink-0 w-14 h-14 lg:w-16 lg:h-16 rounded-xl overflow-hidden neu-inset transition-opacity ${idx === activeImageIndex ? 'ring-2 ring-[var(--neu-gold)]' : 'opacity-60'}`}
                                     >
                                         <img src={getThumbUrl(url)} alt="" loading="lazy" className="w-full h-full object-contain" />
                                     </button>
@@ -191,64 +195,52 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
                     </div>
 
                     <div className="space-y-3 lg:space-y-4">
-                        {/* Price, where it stands, and what to do with it */}
+                        {/* Where it stands, what it costs, and selling it */}
                         <Card>
-                            <div className="flex items-start justify-between gap-3">
-                                <p className="text-[1.75rem] leading-none font-semibold tabular-nums text-[var(--neu-gold)]">
-                                    ₹{artwork.price.toLocaleString('en-IN')}
-                                    {artwork.plusGst && <span className="ml-1.5 text-xs font-normal text-[var(--neu-text-dim)]">+ GST</span>}
-                                </p>
-                                <span className={`neu-status shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 text-[11.5px] font-medium ${statusClass}`}>
+                            <div className="flex items-center justify-between gap-3">
+                                <span className={`neu-status inline-flex items-center gap-1.5 px-2.5 py-1 text-[11.5px] font-medium ${statusClass}`}>
                                     <span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />
                                     {status.name}
                                 </span>
+                                {artwork.customId && <span className="text-[11px] uppercase tracking-[0.1em] text-[var(--neu-text-dim)] truncate">{artwork.customId}</span>}
                             </div>
-                            <div className="mt-3 flex flex-wrap gap-1.5 text-[11.5px] text-[var(--neu-text-dim)]">
-                                <span className="neu-inset rounded-full px-2.5 py-1 tabular-nums">{stockOf(artwork)} in stock</span>
-                                {artwork.customId && <span className="neu-inset rounded-full px-2.5 py-1 uppercase tracking-[0.08em]">{artwork.customId}</span>}
-                                {where && <span className="neu-inset rounded-full px-2.5 py-1">{where}</span>}
-                            </div>
-                            <div className="mt-4 flex gap-2.5">
-                                <button type="button" onClick={() => { void handleShare(); }} className={actionTile}>
-                                    <Share2 size={17} className="text-[var(--neu-gold)]" />Share
-                                </button>
-                                <IfCan section="inventory">
-                                    <button type="button" onClick={() => setIsEditing(true)} className={actionTile}>
-                                        <Edit2 size={17} className="text-[var(--neu-gold)]" />Edit
-                                    </button>
+                            <p className="mt-4 text-[2rem] leading-none font-semibold tabular-nums text-[var(--neu-gold)]">
+                                ₹{artwork.price.toLocaleString('en-IN')}
+                                {artwork.plusGst && <span className="ml-1.5 text-xs font-normal text-[var(--neu-text-dim)]">+ GST</span>}
+                            </p>
+                            <p className="mt-2 text-[12.5px] text-[var(--neu-text-dim)]">{stockLine}</p>
+                            {canSell && onSell && (
+                                <IfCan section="invoices">
+                                    <Button variant="primary" block className="mt-4" onClick={() => onSell(artwork)} icon={<Receipt size={16} />}>Sell</Button>
                                 </IfCan>
-                                {canSell && onSell && (
-                                    <IfCan section="invoices">
-                                        <button type="button" onClick={() => onSell(artwork)} className={actionTile}>
-                                            <Receipt size={17} className="text-[var(--neu-gold)]" />Sell
-                                        </button>
-                                    </IfCan>
-                                )}
-                            </div>
+                            )}
                         </Card>
 
-                        {details.length > 0 && (
+                        {(details.length > 0 || inCollections.length > 0) && (
                             <Card>
-                                <SectionTitle>Details</SectionTitle>
-                                <dl className="grid grid-cols-2 gap-2">
-                                    {details.map(d => (
-                                        <div key={d.label} className="neu-inset rounded-xl px-3 py-2.5 min-w-0">
-                                            <dt className="text-[10.5px] uppercase tracking-[0.1em] text-[var(--neu-text-dim)]">{d.label}</dt>
-                                            <dd className="mt-0.5 text-[13.5px] font-medium break-words">{d.value}</dd>
+                                {details.length > 0 && (
+                                    <>
+                                        <SectionTitle>Details</SectionTitle>
+                                        <dl className="divide-y divide-[var(--neu-line)]">
+                                            {details.map(d => (
+                                                <div key={d.label} className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                                                    <dt className="text-[12.5px] text-[var(--neu-text-dim)] shrink-0">{d.label}</dt>
+                                                    <dd className="text-[13.5px] font-medium text-right break-words min-w-0">{d.value}</dd>
+                                                </div>
+                                            ))}
+                                        </dl>
+                                    </>
+                                )}
+                                {inCollections.length > 0 && (
+                                    <div className={details.length > 0 ? 'mt-4' : ''}>
+                                        <SectionTitle>Collections</SectionTitle>
+                                        <div className="flex flex-wrap gap-2">
+                                            {inCollections.map(c => (
+                                                <span key={c.id} className="neu-pill inline-flex items-center gap-1.5"><Library size={12} aria-hidden="true" />{c.name}</span>
+                                            ))}
                                         </div>
-                                    ))}
-                                </dl>
-                            </Card>
-                        )}
-
-                        {inCollections.length > 0 && (
-                            <Card>
-                                <SectionTitle>Collections</SectionTitle>
-                                <div className="flex flex-wrap gap-2">
-                                    {inCollections.map(c => (
-                                        <span key={c.id} className="neu-pill inline-flex items-center gap-1.5"><Library size={12} aria-hidden="true" />{c.name}</span>
-                                    ))}
-                                </div>
+                                    </div>
+                                )}
                             </Card>
                         )}
 
@@ -263,6 +255,8 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
                     </div>
                 </PageBody>
             </PageRoot>
+            {/* This page covers the shell's phone dock, so it carries one: under its own pop-ups, as on every screen. */}
+            {dock}
 
             {/* Full Screen Image Viewer */}
             {isFullScreen && artwork.imageUrls.length > 0 && (

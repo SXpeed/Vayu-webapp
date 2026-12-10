@@ -4,6 +4,7 @@ import { Lock } from 'lucide-react';
 
 import toast, { Toaster } from 'react-hot-toast';
 import Layout from './components/Layout';
+import { BottomNav } from './components/BottomNav';
 import { LoginView } from './views/LoginView';
 import { AuthUser, authService } from './services/authService';
 import { HomeView } from './views/HomeView';
@@ -633,7 +634,8 @@ const App: React.FC = () => {
                 {selectedArtwork && (
                     <ArtworkDetailView artwork={selectedArtwork} onClose={handleCloseArtwork} onUpdateArtwork={handlers.handleUpdateArtwork} onDeleteArtwork={handlers.handleDeleteArtwork}
                         collections={collections} onUpdateCollection={handlers.handleUpdateCollection}
-                        onSell={a => { setSellArtwork(a); setSelectedArtwork(null); navigateTo('invoice'); }} />
+                        onSell={a => { setSellArtwork(a); setSelectedArtwork(null); navigateTo('invoice'); }}
+                        dock={<div className="lg:hidden"><BottomNav currentView={currentView} onChangeView={navigateTo} can={can} /></div>} />
                 )}
             </Suspense>
         </Layout>
