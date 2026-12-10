@@ -3,7 +3,7 @@ import { Contact, ContactTag, Inquiry, NewContact } from '../types';
 import { FullScreenPortal } from '../components/FullScreenPortal';
 import { TypeDeleteDialog } from '../components/TypeDeleteDialog';
 import toast from 'react-hot-toast';
-import { Users, UserPlus, Trash2, X, Phone, Mail, Upload, Download, Loader2, Edit2, Copy, Plus, Tags, CheckSquare, Square, Search } from 'lucide-react';
+import { Users, UserPlus, Trash2, X, Phone, Mail, Upload, Download, Loader2, Edit2, Copy, Plus, Tags, CheckSquare, Square, Search, Send } from 'lucide-react';
 import { SearchBar } from '../components/SearchBar';
 import { PageRoot, PageHeader, PageBody, PrimaryIconButton, GhostIconButton, EmptyState } from '../components/ui';
 import { IfCan, useAppChrome } from '../components/Layout';
@@ -12,6 +12,7 @@ import { contactWithKey, emailKey, phoneKey } from '../contactKeys';
 import { useInbox } from '../hooks/useInbox';
 import { realtimeService } from '../services/realtimeService';
 import { currentWorkspace } from '../services/workspace';
+import { handoff } from '../services/handoff';
 import { saveBlobNow } from '../services/saveFile';
 import { useBackClose } from '../hooks/useBackClose';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -169,7 +170,7 @@ const PAGE = 60;
 const country = () => currentWorkspace()?.country ?? undefined;
 
 export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries, onAddContact, onUpdateContact, onImportContacts, onDeleteContact }) => {
-    const { can } = useAppChrome();
+    const { can, navigate } = useAppChrome();
     const canEdit = can('contacts', 'edit');
     const [searchQuery, setSearchQuery] = useState('');
     const query = useDeferredValue(searchQuery);
@@ -179,7 +180,12 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
     // Phones: one grouped list (A–Z headings, hairlines) instead of a card each — about half again as many people per screen.
     const isPhone = useMediaQuery('(max-width: 767px)');
     const [shown, setShown] = useState(PAGE);
-    const [open, setOpen] = useState<Contact | 'new' | null>(null);
+    // Invites hands over the person a WhatsApp conversation is with: open on them.
+    const [open, setOpen] = useState<Contact | 'new' | null>(() => {
+        const id = handoff.contactId;
+        handoff.contactId = undefined;
+        return (id && contacts.find(c => c.id === id)) || null;
+    });
     const [selecting, setSelecting] = useState(false);
     const [selected, setSelected] = useState<Set<string>>(new Set());
     const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
@@ -372,6 +378,11 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                             </>
                         )}
                         {tags.length === 0 && <button type="button" onClick={() => setShowTags(true)} className="text-gold-700 dark:text-gold-300">Create a tag first</button>}
+                        {selected.size > 0 && can('social', 'edit') && (
+                            <button type="button" onClick={() => { handoff.inviteContactIds = [...selected]; navigate('social'); }} className="flex items-center gap-1 text-gold-700 dark:text-gold-300">
+                                <Send size={14} aria-hidden /> Send invite
+                            </button>
+                        )}
                         {selected.size > 0 && (
                             <button type="button" onClick={() => setConfirmBulkDelete(true)} className="ml-auto flex items-center gap-1 text-red-600 dark:text-red-400">
                                 <Trash2 size={14} aria-hidden /> Delete {selected.size}

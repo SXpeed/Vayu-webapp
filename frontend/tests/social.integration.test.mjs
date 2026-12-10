@@ -495,6 +495,56 @@ test('a scheduled invite can be cancelled; a sent one can be resent to those it 
     assert.equal((await post(ownerA, app(orgA, `/social/invites/${again.body.id}/retry`))).status, 409); // nobody failed on it
 });
 
+test('a resend is not more people: the first invite counts each person once, and is one guest list', async () => {
+    const list = (await ownerA.call(app(orgA, '/social/invites?channel=whatsapp'))).body.invites;
+    const first = list.find(i => i.name === 'Opening');
+    const again = list.find(i => i.name === 'Opening (again)');
+    assert.equal(again.parentId, first.id);
+    assert.equal(again.family, undefined); // a resend's people are counted on its first invite
+    // Anjali read it; Dr. Rao failed, then the resend went out: still 2 people, none failed now.
+    assert.deepEqual([first.family.total, first.family.read, first.family.failed, first.family.submitted], [2, 1, 0, 1]);
+    const detail = (await ownerA.call(app(orgA, `/social/invites/${first.id}`))).body;
+    assert.deepEqual(detail.family.map(r => [r.name, r.status]), [['Anjali Mehta', 'read'], ['Dr. Rao', 'submitted']]);
+    assert.equal((await ownerA.call(app(orgA, `/social/invites/${again.id}`))).body.family, undefined);
+});
+
+test('people picked by hand and people left out; a scheduled invite is changed by replacing it', async () => {
+    const audience = body => post(ownerA, app(orgA, '/social/audience'), { channel: 'whatsapp', ...body });
+    // The tag (Anjali opted out, No Phone has none, Dr. Rao left out) plus Not Tagged, picked by hand.
+    const a = await audience({ tagIds: [tagId], contactIds: ['c4'], excludeIds: ['c2'], people: true });
+    assert.equal(a.status, 200, a.text);
+    assert.deepEqual([a.body.total, a.body.optedOut, a.body.reachable], [3, 1, 1]);
+    assert.deepEqual(a.body.people.map(p => [p.contactId, p.address]), [['c4', '919833333333']]);
+    assert.equal((await audience({ contactIds: ['c4'] })).body.people, undefined); // the list only when asked
+
+    const invite = { name: 'Private view', templateId, contactIds: ['c4'], values: { event: 'Private view', date: 'Sat' }, sendAt: Date.now() + 86_400_000 };
+    const made = await post(ownerA, app(orgA, '/social/invites'), invite);
+    assert.equal(made.status, 201, made.text);
+    assert.deepEqual([made.body.contactIds, made.body.tagIds, made.body.counts.total], [['c4'], [], 1]);
+    const changed = await post(ownerA, app(orgA, '/social/invites'), { ...invite, name: 'Private view, Sunday', replaces: made.body.id });
+    assert.equal(changed.status, 201, changed.text);
+    assert.equal((await ownerA.call(app(orgA, `/social/invites/${made.body.id}`))).status, 404);
+    const opening = (await ownerA.call(app(orgA, '/social/invites?channel=whatsapp'))).body.invites.find(i => i.name === 'Opening');
+    assert.equal((await post(ownerA, app(orgA, '/social/invites'), { ...invite, replaces: opening.id })).status, 409); // already sent
+    assert.equal((await ownerA.call(app(orgA, `/social/invites/${changed.body.id}`), { method: 'DELETE' })).status, 200);
+});
+
+test('an admin sets message prices and lets someone who opted out hear from you again', async () => {
+    assert.equal((await staffA.call(app(orgA, '/social/prices'), { method: 'PUT', body: { whatsapp: 1 } })).status, 403);
+    const priced = await ownerA.call(app(orgA, '/social/prices'), { method: 'PUT', body: { whatsapp: 0.884, email: 'nonsense' } });
+    assert.equal(priced.status, 200, priced.text);
+    assert.deepEqual(priced.body.prices, { whatsapp: 0.88, email: 0 });
+    assert.deepEqual((await ownerA.call(app(orgA, '/social/whatsapp'))).body.prices, { whatsapp: 0.88, email: 0 });
+
+    assert.equal((await staffA.call(app(orgA, '/social/optouts/919811111111'), { method: 'DELETE' })).status, 403);
+    assert.equal((await ownerA.call(app(orgA, '/social/optouts/919811111111'), { method: 'DELETE' })).status, 200);
+    assert.equal((await ownerA.call(app(orgA, '/social/optouts/919811111111'), { method: 'DELETE' })).status, 404);
+    assert.deepEqual((await ownerA.call(app(orgA, `/social/audience?tags=${tagId}`))).body.optedOut, 0);
+    // Back to how the later tests expect it: Anjali says STOP again.
+    assert.equal(await report(hookUrl, { direction: 'inbound', customerNumber: '919811111111', text: 'STOP' }), 200);
+    assert.deepEqual((await ownerA.call(app(orgA, `/social/audience?tags=${tagId}`))).body.optedOut, 1);
+});
+
 test('reach: each tag’s contacts on WhatsApp and by email, without those who opted out', async () => {
     const reach = await ownerA.call(app(orgA, '/social/reach'));
     assert.equal(reach.status, 200, reach.text);
@@ -598,6 +648,38 @@ test('WhatsApp replies: kept as a conversation, answered freely for 24 hours, th
     assert.equal((await post(ownerA, app(orgA, '/social/replies/919811111111'), { text: 'Hi' })).status, 409); // Anjali replied STOP
     assert.equal((await staffA.call(app(orgA, '/social/replies'))).status, 403);
     assert.equal((await ownerB.call(app(orgB, '/social/replies'))).body.threads.length, 0);
+});
+
+test('a free WhatsApp reply carries a photo (as WhatsApp media) or a PDF (as its signed link)', async () => {
+    const rao = '919822222222';
+    assert.equal(await report(hookUrl, { direction: 'inbound', customerNumber: rao, text: 'Can you send the poster?', uuid: 'wamid.poster1' }), 200);
+    const photo = await upload(ownerA, orgA);
+    const sentPhoto = await post(ownerA, app(orgA, `/social/replies/${rao}`), { text: 'Here it is', fileUrl: photo, fileName: 'poster.png' });
+    assert.equal(sentPhoto.status, 201, sentPhoto.text);
+    const media = calls.findLast(c => c.path.startsWith('/api/v5/whatsapp/whatsapp-outbound-message/?'));
+    assert.deepEqual([media.body.content_type, media.body.caption, media.body.recipient_number], ['image', 'Here it is', rao]);
+    const link = new URL(media.body.attachment_url);
+    assert.equal((await fetch(`${worker.origin}${link.pathname}`)).status, 200); // WhatsApp can fetch it, signed
+    const parts = link.pathname.split('/');
+    const sig = parts.indexOf('image') + 2; // …/image/<org>/<signature>/<key>
+    parts[sig] = parts[sig].replace(/.$/, c => (c === '0' ? '1' : '0'));
+    assert.equal((await fetch(`${worker.origin}${parts.join('/')}`)).status, 404); // a changed signature opens nothing
+
+    const form = new FormData();
+    form.append('file', new Blob(['%PDF-1.4\n%%EOF\n'], { type: 'application/pdf' }), 'catalogue.pdf');
+    const pdf = await fetch(`${worker.origin}${app(orgA, '/upload')}`, {
+        method: 'POST', body: form, headers: { Cookie: [...ownerA.jar].map(([k, v]) => `${k}=${v}`).join('; '), Origin: worker.origin },
+    });
+    assert.equal(pdf.status, 200);
+    const sentPdf = await post(ownerA, app(orgA, `/social/replies/${rao}`), { text: '', fileUrl: (await pdf.json()).url, fileName: 'catalogue.pdf' });
+    assert.equal(sentPdf.status, 201, sentPdf.text);
+    const doc = calls.findLast(c => c.path.startsWith('/api/v5/whatsapp/whatsapp-outbound-message/?'));
+    assert.equal(doc.body.content_type, 'text');
+    assert.match(doc.body.text, /^catalogue\.pdf: https?:\/\/.+\/image\//);
+
+    const out = (await ownerA.call(app(orgA, `/social/replies/${rao}`))).body.messages.filter(m => m.dir === 'out').slice(-2);
+    assert.deepEqual(out.map(m => [m.body, m.media?.type, m.media?.name]), [['Here it is', 'image/png', 'poster.png'], ['', 'application/pdf', 'catalogue.pdf']]);
+    assert.equal((await post(ownerA, app(orgA, `/social/replies/${rao}`), { text: 'x', fileUrl: 'https://evil.example/a.png' })).status, 400);
 });
 
 test('automatic resend: after the chosen time, once, only where reports show it didn’t arrive', async () => {

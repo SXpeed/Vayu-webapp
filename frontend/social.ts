@@ -21,9 +21,9 @@ import { decryptSecret, encryptSecret, reportDecryptFailure, secretsConfigured }
 import { SNIFF_BYTES, safeExtension, storedContentType } from './fileTypes';
 import { sendHtmlEmail } from './platform/email';
 import {
-    ALL_CONTACTS, MAX_RECIPIENTS, MEDIA_HEADERS, MEDIA_RULES, RSVP_BUTTONS, accountTemplates, createTemplatePayload, emailHtml, emailTemplateStatus, emailVariables,
+    ALL_CONTACTS, MAX_RECIPIENTS, MEDIA_HEADERS, STATUS_RANK, MEDIA_RULES, RSVP_BUTTONS, accountTemplates, createTemplatePayload, emailHtml, emailTemplateStatus, emailVariables,
     emptyCounts, filledBody, inviteProblem, isStop, nextStatus, parseTemplate, parseWebhook, rsvpOf, sendPayload, sendSlots,
-    type Channel, type Counts, type EmailStyle, type FieldValues, type HeaderKind, type Invite, type Recipient, type RecipientStatus, type Rsvp,
+    type Channel, type Counts, type EmailStyle, type FieldValues, type HeaderKind, type Invite, type Prices, type Recipient, type RecipientStatus, type Rsvp,
     type SocialTemplate, type TemplateButton, type TemplateInput, type WebhookEvent,
 } from './socialRules';
 
@@ -43,7 +43,8 @@ export const channelOf = (v: unknown): Channel => (v === 'email' ? 'email' : 'wh
 
 const NEW_COLUMNS: Record<string, Record<string, string>> = {
     social_templates: { channel: "TEXT NOT NULL DEFAULT 'whatsapp'", category: "TEXT NOT NULL DEFAULT 'MARKETING'", spec: "TEXT NOT NULL DEFAULT ''" },
-    social_invites: { channel: "TEXT NOT NULL DEFAULT 'whatsapp'", link_base: "TEXT NOT NULL DEFAULT ''", parent_id: "TEXT NOT NULL DEFAULT ''", auto: 'INTEGER NOT NULL DEFAULT 0' },
+    social_invites: { channel: "TEXT NOT NULL DEFAULT 'whatsapp'", link_base: "TEXT NOT NULL DEFAULT ''", parent_id: "TEXT NOT NULL DEFAULT ''", auto: 'INTEGER NOT NULL DEFAULT 0',
+        contact_ids: "TEXT NOT NULL DEFAULT '[]'", exclude_ids: "TEXT NOT NULL DEFAULT '[]'" },
     // A resend's people point back to the first message (origin) and count their tries; `resent` marks a row already sent again.
     social_recipients: { origin: "TEXT NOT NULL DEFAULT ''", attempt: 'INTEGER NOT NULL DEFAULT 0', resent: 'INTEGER NOT NULL DEFAULT 0' },
     // A photo, video, voice note, file or place someone sent: our copy's address (MSG91's link if copying failed), its type and file name.
@@ -106,6 +107,7 @@ export interface Connection {
     connectedAt: number;
     connectedBy: string;
     email?: EmailSender;
+    prices?: Prices;
 }
 
 const keyContext = (env: Env) => `${env.ORG_ID}|msg91|authkey`;
@@ -170,7 +172,7 @@ async function hmacHex(key: string, message: string): Promise<string> {
 }
 
 /** An uploaded file's storage key from its address in the app; '' when it isn't one of this workspace's uploads. */
-function uploadKey(url: unknown): string {
+export function uploadKey(url: unknown): string {
     const key = typeof url === 'string' ? fileKeyFromUrl(url.split('?')[0]) : null;
     return key && uploadKeyOk(key) ? key : '';
 }
@@ -187,7 +189,7 @@ async function mediaProblem(env: Env, key: string, kind: HeaderKind): Promise<st
 }
 
 /** Where WhatsApp or an email fetches a file: public, but only with this workspace's signature for that one file. */
-async function publicFileUrl(base: string, orgId: string, conn: Connection, key: string): Promise<string> {
+export async function publicFileUrl(base: string, orgId: string, conn: Connection, key: string): Promise<string> {
     return `${base}/image/${orgId}/${await hmacHex(conn.signKey, key)}/${key}`;
 }
 
@@ -221,7 +223,7 @@ export async function account(ctx: Ctx, channel: Channel): Promise<{ conn: Conne
 // ── Connection routes ───────────────────────────────────────────────────────
 
 const connectionView = (ctx: Ctx, conn: Connection) =>
-    ({ connected: true, number: conn.number, webhookUrl: hookUrl(ctx, conn), connectedAt: conn.connectedAt, email: conn.email ?? null });
+    ({ connected: true, number: conn.number, webhookUrl: hookUrl(ctx, conn), connectedAt: conn.connectedAt, email: conn.email ?? null, prices: conn.prices ?? { whatsapp: 0, email: 0 } });
 
 const connectionGet: Handler = async (ctx) => {
     const session = await caller(ctx);
@@ -297,6 +299,20 @@ const emailSenderPut: Handler = async (ctx) => {
     if (replyTo && !emailKey(replyTo)) return err('That reply-to address does not look right.');
     if (!fromName) return err('Give the name invites come from, like your gallery’s name.');
     conn.email = { domain, from, fromName, replyTo };
+    await saveConnection(ctx.env, conn);
+    return json(connectionView(ctx, conn));
+};
+
+/** PUT /social/prices { whatsapp, email } — what one message costs, for the estimate before sending. Admins only. */
+const pricesPut: Handler = async (ctx) => {
+    const session = await caller(ctx);
+    if (session instanceof Response) return session;
+    if (session.role !== ADMIN_ROLE_ID) return err('Only an admin can set message prices.', 403);
+    const conn = await readConnection(ctx.env);
+    if (!conn) return err('Connect your MSG91 account first.', 409);
+    const b = await body(ctx);
+    const price = (v: unknown) => Math.round(Math.min(Math.max(Number(v) || 0, 0), 1000) * 100) / 100;
+    conn.prices = { whatsapp: price(b.whatsapp), email: price(b.email) };
     await saveConnection(ctx.env, conn);
     return json(connectionView(ctx, conn));
 };
@@ -492,8 +508,15 @@ const templatesDelete: Handler = async (ctx) => {
 /** `phone` holds the email address for an email invite. */
 export interface Person { contactId: string; name: string; phone: string; origin?: string; attempt?: number }
 
-const tagIdsOf = (raw: unknown): string[] =>
-    [...new Set((Array.isArray(raw) ? raw : []).filter((v): v is string => typeof v === 'string' && v.length > 0 && v.length <= 128))].slice(0, 20);
+const idsOf = (raw: unknown, max: number): string[] =>
+    [...new Set((Array.isArray(raw) ? raw : []).filter((v): v is string => typeof v === 'string' && v.length > 0 && v.length <= 128))].slice(0, max);
+const tagIdsOf = (raw: unknown): string[] => idsOf(raw, 20);
+
+/** Who an invite goes to: anyone with one of the tags (or everyone), plus contacts picked by hand, minus those left out. */
+export interface Who { tagIds: string[]; contactIds: string[]; excludeIds: string[] }
+const whoOf = (b: Record<string, unknown>): Who =>
+    ({ tagIds: tagIdsOf(b.tagIds), contactIds: idsOf(b.contactIds, MAX_RECIPIENTS), excludeIds: idsOf(b.excludeIds, MAX_RECIPIENTS) });
+const nobody = (w: Who) => !w.tagIds.length && !w.contactIds.length;
 
 /** A contact's address for this channel: their first valid WhatsApp number (digits) or email (lowercase). */
 function addressOf(c: Row, channel: Channel, country: string): string {
@@ -502,42 +525,62 @@ function addressOf(c: Row, channel: Channel, country: string): string {
     return lists.phones.map(p => phoneKey(p, country)).find(Boolean)?.slice(2) ?? ''; // "p:919876543210" → the digits MSG91 takes
 }
 
+const COLUMNS = 'c.id, c.name, c.phone, c.phones, c.email, c.emails';
+
+/** The contacts these tags and picks name, each once, by name. */
+async function chosenContacts(db: D1Database, w: Who): Promise<Row[]> {
+    const all = w.tagIds.includes(ALL_CONTACTS);
+    const [byTag, picked] = await Promise.all([
+        // Ids go in as one JSON list: thousands of picks would pass D1's limit on bound values.
+        all ? db.prepare(`SELECT ${COLUMNS} FROM contacts c`).all<Row>()
+            : w.tagIds.length ? db.prepare(`SELECT DISTINCT ${COLUMNS} FROM contacts c, json_each(c.tags) t WHERE t.value IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(w.tagIds)).all<Row>()
+            : null,
+        !all && w.contactIds.length ? db.prepare(`SELECT ${COLUMNS} FROM contacts c WHERE c.id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(w.contactIds)).all<Row>() : null,
+    ]);
+    const out = new Map<string, Row>();
+    for (const c of [...(byTag?.results ?? []), ...(picked?.results ?? [])]) out.set(text(c.id), c);
+    const left = new Set(w.excludeIds);
+    return [...out.values()].filter(c => !left.has(text(c.id))).sort((a, b) => text(a.name).localeCompare(text(b.name)));
+}
+
 /**
- * The contacts with any of these tags who can be reached on this channel: one
- * address each, nobody twice, nobody who said STOP or unsubscribed.
+ * The chosen contacts who can be reached on this channel: one address each,
+ * nobody twice, nobody who said STOP or unsubscribed.
  * shortcut: the tag is the consent list (a "WhatsApp OK" tag); add a per-contact opt-in field if tags prove too loose.
  */
-async function audience(env: Env, tagIds: string[], channel: Channel): Promise<{ total: number; optedOut: number; people: Person[] }> {
-    if (!tagIds.length) return { total: 0, optedOut: 0, people: [] };
+async function audience(env: Env, w: Who, channel: Channel): Promise<{ total: number; optedOut: number; people: Person[] }> {
+    if (nobody(w)) return { total: 0, optedOut: 0, people: [] };
     await ensureContactSchema(env);
     const db = env.VAYU_DB;
     const country = await orgCountry(env);
-    const [contacts, optouts] = await Promise.all([
-        tagIds.includes(ALL_CONTACTS)
-            ? db.prepare('SELECT id, name, phone, phones, email, emails FROM contacts ORDER BY name').all<Row>()
-            : db.prepare(`SELECT DISTINCT c.id, c.name, c.phone, c.phones, c.email, c.emails FROM contacts c, json_each(c.tags) t
-            WHERE t.value IN (${tagIds.map(() => '?').join(',')}) ORDER BY c.name`).bind(...tagIds).all<Row>(),
-        db.prepare('SELECT phone FROM social_optouts').all<{ phone: string }>(),
-    ]);
+    const [contacts, optouts] = await Promise.all([chosenContacts(db, w), db.prepare('SELECT phone FROM social_optouts').all<{ phone: string }>()]);
     const stopped = new Set(optouts.results.map(o => o.phone));
     const seen = new Set<string>();
     const people: Person[] = [];
     let optedOut = 0;
-    for (const c of contacts.results) {
+    for (const c of contacts) {
         const address = addressOf(c, channel, country);
         if (!address || seen.has(address)) continue;
         seen.add(address);
         if (stopped.has(address)) optedOut++; else people.push({ contactId: text(c.id), name: text(c.name), phone: address });
     }
-    return { total: contacts.results.length, optedOut, people };
+    return { total: contacts.length, optedOut, people };
 }
 
-/** GET /social/audience?tags=a,b&channel= — how many people an invite to these tags would reach. */
+/**
+ * GET /social/audience?tags=a,b&channel= or POST { channel, tagIds, contactIds, excludeIds, people } —
+ * how many people an invite would reach; with `people`, who they are.
+ */
 const audienceGet: Handler = async (ctx) => {
     const session = await caller(ctx);
     if (session instanceof Response) return session;
-    const a = await audience(ctx.env, tagIdsOf((ctx.url.searchParams.get('tags') ?? '').split(',')), channelOf(ctx.url.searchParams.get('channel')));
-    return json({ total: a.total, optedOut: a.optedOut, reachable: a.people.length, max: MAX_RECIPIENTS });
+    const b = ctx.request.method === 'POST' ? await body(ctx) : { tagIds: (ctx.url.searchParams.get('tags') ?? '').split(','), channel: ctx.url.searchParams.get('channel') };
+    const channel = channelOf(b.channel);
+    const a = await audience(ctx.env, whoOf(b), channel);
+    return json({
+        total: a.total, optedOut: a.optedOut, reachable: a.people.length, max: MAX_RECIPIENTS,
+        ...(b.people ? { people: a.people.map(p => ({ contactId: p.contactId, name: p.name, address: p.phone })) } : {}),
+    });
 };
 
 // ── Invites ─────────────────────────────────────────────────────────────────
@@ -554,6 +597,7 @@ function rowToInvite(env: Env, r: Row, templateName: string, counts: Counts): In
         tagIds: parseJson<string[]>(r.tag_ids, []), values: parseJson<FieldValues>(r.vals, {}),
         imageUrl: r.image_key ? fileUrl(env, text(r.image_key)) : '', status: text(r.status) as Invite['status'],
         sendAt: Number(r.send_at), createdAt: Number(r.created_at), createdByName: text(r.created_by_name), counts,
+        contactIds: parseJson<string[]>(r.contact_ids, []), excludeIds: parseJson<string[]>(r.exclude_ids, []), parentId: text(r.parent_id),
     };
 }
 
@@ -570,6 +614,48 @@ async function countsByInvite(db: D1Database, inviteId?: string): Promise<Map<st
     return out;
 }
 
+/** SQL for a recipient row's rank in STATUS_RANK: its best result wins when a person is counted once. */
+const RANK_SQL = `CASE r.status ${STATUS_RANK.map((st, n) => `WHEN '${st}' THEN ${n}`).join(' ')} ELSE 0 END`;
+
+/**
+ * Per first invite, its resends folded in: each person once, at their best result,
+ * "coming" if they said yes on any of them. Totals then don't count a resend as more people.
+ */
+async function familyCounts(db: D1Database, channel: Channel): Promise<Map<string, Counts>> {
+    const { results } = await db.prepare(`SELECT CASE WHEN i.parent_id = '' THEN i.id ELSE i.parent_id END AS root, MAX(${RANK_SQL}) AS best,
+        MAX(r.rsvp = 'yes') AS yes, MAX(r.rsvp = 'no') AS no
+        FROM social_recipients r JOIN social_invites i ON i.id = r.invite_id WHERE i.channel = ? GROUP BY root, r.phone`).bind(channel).all<Row>();
+    const out = new Map<string, Counts>();
+    for (const r of results) {
+        const c = out.get(text(r.root)) ?? emptyCounts();
+        c[STATUS_RANK[Number(r.best)] ?? 'failed']++;
+        c.total++;
+        if (Number(r.yes)) c.yes++; else if (Number(r.no)) c.no++;
+        out.set(text(r.root), c);
+    }
+    return out;
+}
+
+const rowToRecipient = (r: Row): Recipient => ({
+    id: text(r.id), name: text(r.name), phone: text(r.phone), status: text(r.status) as RecipientStatus,
+    reason: text(r.reason), rsvp: text(r.rsvp) as Recipient['rsvp'], at: Number(r.status_at),
+});
+
+/** An invite and its resends as one guest list: each person once, at their best result and latest answer. */
+async function familyRecipients(db: D1Database, rootId: string): Promise<Recipient[]> {
+    const { results } = await db.prepare(`SELECT r.id, r.name, r.phone, r.status, r.reason, r.rsvp, r.status_at FROM social_recipients r
+        JOIN social_invites i ON i.id = r.invite_id WHERE i.id = ? OR i.parent_id = ? ORDER BY r.rowid`).bind(rootId, rootId).all<Row>();
+    const best = new Map<string, Recipient>();
+    for (const r of results) {
+        const next = rowToRecipient(r);
+        const had = best.get(next.phone);
+        if (!had) { best.set(next.phone, next); continue; }
+        const better = STATUS_RANK.indexOf(next.status) >= STATUS_RANK.indexOf(had.status) ? next : had;
+        best.set(next.phone, { ...better, rsvp: next.rsvp || had.rsvp });
+    }
+    return [...best.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 const templateNames = async (db: D1Database) =>
     new Map((await db.prepare('SELECT id, name FROM social_templates').all<{ id: string; name: string }>()).results.map(t => [t.id, t.name]));
 
@@ -579,10 +665,15 @@ const invitesList: Handler = async (ctx) => {
     if (session instanceof Response) return session;
     const db = ctx.env.VAYU_DB;
     const channel = channelOf(ctx.url.searchParams.get('channel'));
-    const [{ results }, counts, names] = await Promise.all([
-        db.prepare('SELECT * FROM social_invites WHERE channel = ? ORDER BY created_at DESC LIMIT 200').bind(channel).all<Row>(), countsByInvite(db), templateNames(db),
+    const [{ results }, counts, family, names] = await Promise.all([
+        db.prepare('SELECT * FROM social_invites WHERE channel = ? ORDER BY created_at DESC').bind(channel).all<Row>(), countsByInvite(db), familyCounts(db, channel), templateNames(db),
     ]);
-    return json({ invites: results.map(r => rowToInvite(ctx.env, r, names.get(text(r.template_id)) ?? '', counts.get(text(r.id)) ?? emptyCounts())) });
+    return json({
+        invites: results.map(r => {
+            const invite = rowToInvite(ctx.env, r, names.get(text(r.template_id)) ?? '', counts.get(text(r.id)) ?? emptyCounts());
+            return invite.parentId ? invite : { ...invite, family: family.get(invite.id) ?? invite.counts };
+        }),
+    });
 };
 
 /** GET /social/invites/:id — the invite and each person's status. */
@@ -593,15 +684,14 @@ const invitesGet: Handler = async (ctx) => {
     const db = ctx.env.VAYU_DB;
     const row = await db.prepare('SELECT * FROM social_invites WHERE id = ?').bind(id).first<Row>();
     if (!row) return err('That invite was not found.', 404);
-    const [{ results }, counts, names] = await Promise.all([
+    const [{ results }, counts, names, resent] = await Promise.all([
         db.prepare('SELECT id, name, phone, status, reason, rsvp, status_at FROM social_recipients WHERE invite_id = ? ORDER BY name LIMIT ?').bind(id, MAX_RECIPIENTS).all<Row>(),
         countsByInvite(db, id), templateNames(db),
+        text(row.parent_id) ? null : db.prepare('SELECT 1 FROM social_invites WHERE parent_id = ? LIMIT 1').bind(id).first(),
     ]);
-    const recipients: Recipient[] = results.map(r => ({
-        id: text(r.id), name: text(r.name), phone: text(r.phone), status: text(r.status) as RecipientStatus,
-        reason: text(r.reason), rsvp: text(r.rsvp) as Recipient['rsvp'], at: Number(r.status_at),
-    }));
-    return json({ invite: rowToInvite(ctx.env, row, names.get(text(row.template_id)) ?? '', counts.get(id) ?? emptyCounts()), recipients });
+    // A first invite that was sent again also comes as one guest list, resends folded in.
+    const family = resent ? await familyRecipients(db, id) : undefined;
+    return json({ invite: rowToInvite(ctx.env, row, names.get(text(row.template_id)) ?? '', counts.get(id) ?? emptyCounts()), recipients: results.map(rowToRecipient), family });
 };
 
 export interface Ready { template: SocialTemplate; namespace: string; values: FieldValues; mediaKey: string; mediaUrl: string }
@@ -671,14 +761,14 @@ const testSend: Handler = async (ctx) => {
 export interface Maker { userId: string; name: string }
 export interface InviteOptions { parentId?: string; auto?: boolean; base: string; start?: (work: Promise<unknown>) => void }
 /** Who an invite goes to, and when (0: now). */
-export interface InviteDraft { name: string; tagIds: string[]; people: Person[]; sendAt: number }
+export interface InviteDraft { name: string; who: Who; people: Person[]; sendAt: number }
 
 /**
  * A new invite to these people, saved and (unless it is for later) sending; gives its id.
  * `start` runs the first send in the background (a request); without it the scheduled job sends it.
  */
 export async function createInvite(env: Env, maker: Maker, ready: Ready, draft: InviteDraft, opts: InviteOptions): Promise<string> {
-    const { name, tagIds, people, sendAt } = draft;
+    const { name, who, people, sendAt } = draft;
     const db = env.VAYU_DB;
     const now = Date.now();
     const id = `inv_${now}_${crypto.randomUUID().slice(0, 8)}`;
@@ -686,9 +776,10 @@ export async function createInvite(env: Env, maker: Maker, ready: Ready, draft: 
     const rows = people.map(p => db.prepare('INSERT INTO social_recipients (id, invite_id, contact_id, name, phone, status_at, origin, attempt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
         .bind(`r_${crypto.randomUUID()}`, id, p.contactId, p.name, p.phone, now, p.origin ?? '', p.attempt ?? 0));
     // The invite row goes in with the first people: an invite never exists with nobody on it.
-    const invite = db.prepare(`INSERT INTO social_invites (id, channel, name, template_id, tag_ids, vals, image_key, image_url, link_base, status, send_at, created_at, created_by, created_by_name, parent_id, auto)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(id, ready.template.channel, name, ready.template.id, JSON.stringify(tagIds), JSON.stringify(ready.values), ready.mediaKey,
-        ready.mediaUrl, opts.base, later ? 'scheduled' : 'sending', later ? sendAt : now, now, maker.userId, maker.name, opts.parentId ?? '', Number(!!opts.auto));
+    const invite = db.prepare(`INSERT INTO social_invites (id, channel, name, template_id, tag_ids, vals, image_key, image_url, link_base, status, send_at, created_at, created_by, created_by_name, parent_id, auto, contact_ids, exclude_ids)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(id, ready.template.channel, name, ready.template.id, JSON.stringify(who.tagIds), JSON.stringify(ready.values), ready.mediaKey,
+        ready.mediaUrl, opts.base, later ? 'scheduled' : 'sending', later ? sendAt : now, now, maker.userId, maker.name, opts.parentId ?? '', Number(!!opts.auto),
+        JSON.stringify(who.contactIds), JSON.stringify(who.excludeIds));
     await db.batch([invite, ...rows.slice(0, 80)]);
     for (let i = 80; i < rows.length; i += 80) await db.batch(rows.slice(i, i + 80)); // NOSONAR: one write batch at a time keeps the load bounded
     // The scheduled job finishes what this request doesn't (long lists, later send times).
@@ -723,7 +814,8 @@ export async function resendRows(env: Env, maker: Maker, invite: Row, ready: Rea
     if (!results.length) return null;
     const people: Person[] = results.map(r => ({ contactId: text(r.contact_id), name: text(r.name), phone: text(r.phone), origin: text(r.origin) || text(r.id), attempt: Number(r.attempt) + 1 }));
     const name = `${text(invite.name).replace(/ \((again|resend)\)$/, '')} (${opts.auto ? 'resend' : 'again'})`.slice(0, 120);
-    const id = await createInvite(env, maker, ready, { name, tagIds: parseJson<string[]>(invite.tag_ids, []), people, sendAt: 0 }, { ...opts, parentId: text(invite.parent_id) || text(invite.id) });
+    const who: Who = { tagIds: parseJson<string[]>(invite.tag_ids, []), contactIds: parseJson<string[]>(invite.contact_ids, []), excludeIds: parseJson<string[]>(invite.exclude_ids, []) };
+    const id = await createInvite(env, maker, ready, { name, who, people, sendAt: 0 }, { ...opts, parentId: text(invite.parent_id) || text(invite.id) });
     return { id, people: people.length };
 }
 
@@ -744,18 +836,25 @@ const invitesCreate: Handler = async (ctx) => {
     const channel = ready.template.channel;
     const name = text(b.name).trim().slice(0, 120);
     if (!name) return err('Give the invite a name.');
-    const tagIds = tagIdsOf(b.tagIds);
-    if (!tagIds.length) return err('Choose who to send it to.');
+    const who = whoOf(b);
+    if (nobody(who)) return err('Choose who to send it to.');
     const now = Date.now();
     const sendAt = Number(b.sendAt) || 0;
     if (sendAt && (!Number.isFinite(sendAt) || sendAt < now - 60_000 || sendAt > now + 90 * 86_400_000)) return err('Choose a send time within the next 90 days.');
-    const { people } = await audience(ctx.env, tagIds, channel);
-    if (!people.length) return err(channel === 'email' ? 'Nobody with those tags has an email address to send to.' : 'Nobody with those tags has a WhatsApp number to send to.');
+    const { people } = await audience(ctx.env, who, channel);
+    if (!people.length) return err(channel === 'email' ? 'Nobody chosen has an email address to send to.' : 'Nobody chosen has a WhatsApp number to send to.');
     if (people.length > MAX_RECIPIENTS) {
-        const split = tagIds.includes(ALL_CONTACTS) ? 'send to tags instead' : 'split them';
+        const split = who.tagIds.includes(ALL_CONTACTS) ? 'send to tags instead' : 'split them';
         return err(`One invite can go to ${MAX_RECIPIENTS} people. That's ${people.length}; ${split}.`, 409);
     }
-    const id = await createInvite(ctx.env, session, ready, { name, tagIds, people, sendAt }, { base: linkBase(ctx), start: w => ctx.execCtx.waitUntil(w) });
+    // Changing a scheduled invite: the old one is called off first, and only if it hasn't started.
+    const replaces = text(b.replaces);
+    if (replaces) {
+        const off = await ctx.env.VAYU_DB.prepare("DELETE FROM social_invites WHERE id = ? AND status = 'scheduled'").bind(replaces).run();
+        if (!off.meta.changes) return err('That invite has already started sending, so it can’t be changed.', 409);
+        await ctx.env.VAYU_DB.prepare('DELETE FROM social_recipients WHERE invite_id = ?').bind(replaces).run();
+    }
+    const id = await createInvite(ctx.env, session, ready, { name, who, people, sendAt }, { base: linkBase(ctx), start: w => ctx.execCtx.waitUntil(w) });
     return inviteResponse(ctx, id, ready.template.name, people.length);
 };
 
@@ -830,6 +929,19 @@ const reachGet: Handler = async (ctx) => {
         }),
         optouts: optouts.results.map(o => ({ address: o.phone, at: Number(o.at) })),
     });
+};
+
+const OPTOUT_PATH = /^\/social\/optouts\/([^/]{1,200})$/;
+
+/** DELETE /social/optouts/:address — they asked to hear from you again. Admins only. */
+const optoutDelete: Handler = async (ctx) => {
+    const session = await caller(ctx);
+    if (session instanceof Response) return session;
+    if (session.role !== ADMIN_ROLE_ID) return err('Only an admin can let someone hear from you again.', 403);
+    const address = decodeURIComponent(OPTOUT_PATH.exec(ctx.path)![1]).toLowerCase();
+    const res = await ctx.env.VAYU_DB.prepare('DELETE FROM social_optouts WHERE phone = ?').bind(address).run();
+    if (!res.meta.changes) return err('That address was not opted out.', 404);
+    return json({ ok: true });
 };
 
 // ── Sending ─────────────────────────────────────────────────────────────────
@@ -1121,4 +1233,7 @@ export const socialRoutes: SocialRoute[] = [
     { method: 'DELETE', match: p => INVITE_PATH.test(p), handler: invitesCancel },
     { method: 'POST', match: p => RETRY_PATH.test(p), handler: invitesRetry },
     { method: 'GET', match: isExact('/social/reach'), handler: reachGet },
+    { method: 'POST', match: isExact('/social/audience'), handler: audienceGet },
+    { method: 'PUT', match: isExact('/social/prices'), handler: pricesPut },
+    { method: 'DELETE', match: p => OPTOUT_PATH.test(p), handler: optoutDelete },
 ];

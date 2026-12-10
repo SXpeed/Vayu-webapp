@@ -52,7 +52,7 @@ export const SECTIONS: SectionDef[] = [
     },
     { id: 'activity', label: 'Activity log', description: 'Who changed what (read-only)' },
     {
-        id: 'social', label: 'Social', description: 'WhatsApp invites to contacts. Send writes templates and sends invites, which your MSG91 account is charged for',
+        id: 'social', label: 'Invites', description: 'WhatsApp and email invites to contacts. Send writes templates and sends invites, which your MSG91 account is charged for',
         levelLabels: { view: 'See results', edit: 'Send' },
     },
     {

@@ -63,7 +63,10 @@ const AutoResendCard: React.FC<{ settings: ResendSettings; isAdmin: boolean; onC
     const [busy, setBusy] = useState(false);
     const save = async (next: ResendSettings) => {
         setBusy(true);
-        try { onChange(await socialService.setResendSettings(next)); toast.success(next.on ? 'Automatic resend is on' : 'Automatic resend is off'); } catch (e) { toast.error(message(e)); } finally { setBusy(false); }
+        // Say what changed: switching it, or one of its settings.
+        let said = 'Automatic resend updated';
+        if (next.on !== settings.on) said = next.on ? 'Automatic resend is on' : 'Automatic resend is off';
+        try { onChange(await socialService.setResendSettings(next)); toast.success(said); } catch (e) { toast.error(message(e)); } finally { setBusy(false); }
     };
     const line = resendLine(settings);
     return (
@@ -157,27 +160,35 @@ const PersonRow: React.FC<{ p: PersonTrack; open: boolean; onToggle: () => void;
     );
 };
 
-/** "Send again to all": a second tap confirms. */
-const BulkResend: React.FC<{ count: number; confirm: boolean; busy: boolean; onSend: () => void }> = ({ count, confirm, busy, onSend }) => (
+/** "Send again to all", asked first. */
+const BulkResend: React.FC<{ count: number; busy: boolean; onSend: () => void }> = ({ count, busy, onSend }) => (
     <Card className="flex flex-col sm:flex-row sm:items-center gap-3 !py-3">
         <p className="flex-1 text-[13px] text-[var(--neu-text-dim)]">{count === 1 ? '1 invite here' : `${count} invites here`} didn’t reach them. Send the same message again?</p>
-        <Button variant="primary" disabled={busy} onClick={onSend} icon={busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}>
-            {confirm ? `Tap again to send ${count}` : 'Send again to all'}
-        </Button>
+        <Button variant="primary" disabled={busy} onClick={onSend} icon={busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}>Send again to all</Button>
     </Card>
 );
 
+const PAGE = 100;
+
 /** The people in the chosen filter, the never-invited list, or why it's empty. */
 const PeopleList: React.FC<{
-    filter: Filter; shown: PersonTrack[]; never: { contactId: string; name: string }[]; anyone: boolean;
-    open: string; onToggle: (key: string) => void; canSend: boolean; onResend: (ids: string[], what: string) => Promise<void>;
-}> = ({ filter, shown, never, anyone, open, onToggle, canSend, onResend }) => {
+    filter: Filter; shown: PersonTrack[]; never: { contactId: string; name: string }[]; anyone: boolean; limit: number;
+    open: string; onToggle: (key: string) => void; canSend: boolean; onResend: (ids: string[], what: string) => Promise<void>; onInvite: (ids: string[]) => void;
+}> = ({ filter, shown, never, anyone, limit, open, onToggle, canSend, onResend, onInvite }) => {
     if (filter === 'never') {
         if (!never.length) return <EmptyState icon={<UserX size={22} strokeWidth={1.5} />} title="Everyone was invited" message="Every contact with a number or address has been sent at least one invite." />;
         return (
-            <ul className="neu-card px-2 py-1">
-                {never.map(c => <li key={c.contactId} className="task-row px-2 py-2.5 text-[14px] text-gray-900 dark:text-white truncate">{c.name}</li>)}
-            </ul>
+            <div className="space-y-3">
+                {canSend && (
+                    <Card className="flex flex-col sm:flex-row sm:items-center gap-3 !py-3">
+                        <p className="flex-1 text-[13px] text-[var(--neu-text-dim)]">{never.length === 1 ? '1 contact here has' : `${never.length} contacts here have`} never been sent an invite.</p>
+                        <Button variant="primary" icon={<Send size={15} />} onClick={() => onInvite(never.map(c => c.contactId))}>Invite them</Button>
+                    </Card>
+                )}
+                <ul className="neu-card px-2 py-1">
+                    {never.slice(0, limit).map(c => <li key={c.contactId} className="task-row px-2 py-2.5 text-[14px] text-gray-900 dark:text-white truncate">{c.name}</li>)}
+                </ul>
+            </div>
         );
     }
     if (!shown.length) {
@@ -187,19 +198,19 @@ const PeopleList: React.FC<{
     }
     return (
         <ul className="neu-card px-2 py-1">
-            {shown.map(p => <PersonRow key={p.key} p={p} open={open === p.key} onToggle={() => onToggle(p.key)} canSend={canSend} onResend={onResend} />)}
+            {shown.slice(0, limit).map(p => <PersonRow key={p.key} p={p} open={open === p.key} onToggle={() => onToggle(p.key)} canSend={canSend} onResend={onResend} />)}
         </ul>
     );
 };
 
-export const PeopleTab: React.FC<{ canSend: boolean; isAdmin: boolean }> = ({ canSend, isAdmin }) => {
+export const PeopleTab: React.FC<{ canSend: boolean; isAdmin: boolean; onInvite: (contactIds: string[]) => void }> = ({ canSend, isAdmin, onInvite }) => {
     const [data, setData] = useState<{ people: PersonTrack[]; never: { contactId: string; name: string }[]; settings: ResendSettings } | null>(null);
     const [failed, setFailed] = useState(false);
     const [filter, setFilter] = useState<Filter>('all');
     const [query, setQuery] = useState('');
     const [open, setOpen] = useState('');
-    const [confirmAll, setConfirmAll] = useState(false);
     const [busyAll, setBusyAll] = useState(false);
+    const [limit, setLimit] = useState(PAGE);
     const load = useCallback(async () => {
         setFailed(false);
         try { setData(await socialService.people()); } catch { setFailed(true); }
@@ -224,11 +235,12 @@ export const PeopleTab: React.FC<{ canSend: boolean; isAdmin: boolean }> = ({ ca
     const shown = filter === 'never' ? [] : people.filter(p => filter === 'all' || matches(p, filter));
     const bulkIds = filter === 'failed' || filter === 'waiting' ? shown.flatMap(p => resendable(p).map(l => l.recipientId)) : [];
     const sendAll = async () => {
-        if (!confirmAll) { setConfirmAll(true); return; }
+        if (!globalThis.confirm(`Send the same message again to ${bulkIds.length}? Each WhatsApp message is charged again.`)) return;
         setBusyAll(true);
         await resend(bulkIds, 'Sent again');
-        setBusyAll(false); setConfirmAll(false);
+        setBusyAll(false);
     };
+    const listed = filter === 'never' ? never.length : shown.length;
 
     return (
         <div className="space-y-4">
@@ -243,16 +255,17 @@ export const PeopleTab: React.FC<{ canSend: boolean; isAdmin: boolean }> = ({ ca
                 <SectionTitle className="px-3">People</SectionTitle>
                 <div className="relative">
                     <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)] pointer-events-none" aria-hidden />
-                    <Input aria-label="Search people" placeholder="Search a name, number or address" value={query} onChange={e => setQuery(e.target.value)} className="!pl-10" />
+                    <Input type="text" aria-label="Search people" placeholder="Search a name, number or address" value={query} onChange={e => { setQuery(e.target.value); setLimit(PAGE); }} className="!pl-10" />
                 </div>
                 <div className="-mx-4 px-4 overflow-x-auto [scrollbar-width:none]">
                     <div className="flex gap-2 w-max">
-                        {FILTERS.map(f => <Pill key={f.key} active={filter === f.key} onClick={() => { setFilter(f.key); setConfirmAll(false); }}>{f.label} {count(f.key)}</Pill>)}
+                        {FILTERS.map(f => <Pill key={f.key} active={filter === f.key} onClick={() => { setFilter(f.key); setLimit(PAGE); }}>{f.label} {count(f.key)}</Pill>)}
                     </div>
                 </div>
-                {canSend && bulkIds.length > 0 && <BulkResend count={bulkIds.length} confirm={confirmAll} busy={busyAll} onSend={() => { void sendAll(); }} />}
-                <PeopleList filter={filter} shown={shown} never={never} anyone={data.people.length > 0} open={open}
-                    onToggle={key => setOpen(open === key ? '' : key)} canSend={canSend} onResend={resend} />
+                {canSend && bulkIds.length > 0 && <BulkResend count={bulkIds.length} busy={busyAll} onSend={() => { void sendAll(); }} />}
+                <PeopleList filter={filter} shown={shown} never={never} anyone={data.people.length > 0} limit={limit} open={open}
+                    onToggle={key => setOpen(open === key ? '' : key)} canSend={canSend} onResend={resend} onInvite={onInvite} />
+                {listed > limit && <Button block onClick={() => setLimit(n => n + PAGE)}>Show more ({listed - limit})</Button>}
             </section>
         </div>
     );

@@ -30,7 +30,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
             { id: 'contacts', label: 'Contacts', icon: Users },
             { id: 'inquiry', label: 'Inquiry', icon: Inbox },
             { id: 'messaging', label: 'Messages', icon: MessageCircle },
-            { id: 'social', label: 'Social', icon: Megaphone },
+            { id: 'social', label: 'Invites', icon: Megaphone },
         ],
     },
     {

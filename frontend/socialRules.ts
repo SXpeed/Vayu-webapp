@@ -53,7 +53,7 @@ export const MAX_EMAIL_BODY = 5000;
 export const MAX_FOOTER = 60;
 export const MAX_HEADER_TEXT = 60;
 /** shortcut: one invite reaches at most this many people; make it a plan limit when plans price invites. */
-export const MAX_RECIPIENTS = 2000;
+export const MAX_RECIPIENTS = 5000;
 /** In an invite's tag list instead of tags: every contact (opt-outs still left out). */
 export const ALL_CONTACTS = '*';
 
@@ -90,9 +90,23 @@ export type Counts = Record<RecipientStatus, number> & { total: number; yes: num
 export interface Invite {
     id: string; channel: Channel; name: string; templateId: string; templateName: string; tagIds: string[]; values: FieldValues; imageUrl: string;
     status: 'scheduled' | 'sending' | 'sent'; sendAt: number; createdAt: number; createdByName: string; counts: Counts;
+    /** Contacts picked by hand (sent with or instead of tags) and contacts left out. */
+    contactIds: string[]; excludeIds: string[];
+    /** The first invite this one resends ('' for a first invite). */
+    parentId: string;
+    /** A first invite with its resends, each person once at their best result (on first invites only). */
+    family?: Counts;
 }
 /** `imageUrl`: the header file (picture, video or PDF) chosen for this invite. */
-export interface InviteInput { name: string; templateId: string; tagIds: string[]; values: FieldValues; imageUrl: string; sendAt: number }
+export interface InviteInput {
+    name: string; templateId: string; tagIds: string[]; contactIds?: string[]; excludeIds?: string[]; values: FieldValues; imageUrl: string; sendAt: number;
+    /** A scheduled invite this one replaces (it is called off as this one is made). */
+    replaces?: string;
+}
+/** What one message costs the workspace, as the admin set it (0: not set). */
+export interface Prices { whatsapp: number; email: number }
+/** Better results rank higher: a person sent an invite and its resends counts once, at their best. */
+export const STATUS_RANK: RecipientStatus[] = ['failed', 'queued', 'submitted', 'sent', 'delivered', 'read'];
 
 export const STATUS_LABEL: Record<RecipientStatus, string> = { queued: 'Queued', submitted: 'Sending', sent: 'Sent', delivered: 'Delivered', read: 'Read', failed: 'Failed' };
 /** "Read" on WhatsApp is "Opened" on email. */

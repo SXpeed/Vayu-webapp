@@ -5,13 +5,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import {
     AlertCircle, Bold, CheckCheck, Code, Copy, ExternalLink, FileText, Heading, Image as ImageIcon, Italic, Languages, Link as LinkIcon, List, Loader2, Mail, MapPin, MessageCircle,
-    Monitor, Phone, Plus, Smartphone, RefreshCw, Reply, Search, Send, Strikethrough, Trash2, Upload, Video, X,
+    Monitor, Phone, Plus, Smartphone, RefreshCw, Reply, RotateCcw, Search, Send, Strikethrough, Trash2, Upload, Video, X,
 } from 'lucide-react';
 import { useIsDesktop } from '../hooks/useMediaQuery';
 import { PageRoot, PageHeader, PageBody, GhostIconButton, Button, Card, SectionTitle, Field, Input, Textarea, Select, Pill, Badge, EmptyState, ToggleRow } from '../components/ui';
 import { PhotoAttachments } from '../components/PhotoAttachments';
 import storageService from '../services/storageService';
 import { socialService } from '../services/socialService';
+import { currentWorkspace } from '../services/workspace';
 import {
     BUTTON_LIMITS, CATEGORIES, EMAIL_STYLE, FIELDS, MAX_EMAIL_FOOTER, MAX_EMAIL_LINKS, MAX_PREHEADER, emailBlocks, inkOn, HEADERS, LANGUAGES, MAX_BODY, MAX_BUTTONS, MAX_EMAIL_BODY, MAX_FOOTER, MAX_HEADER_TEXT, MEDIA_HEADERS, MEDIA_RULES, RSVP_BUTTONS,
     NAME_TOKEN, RSVP_NO, RSVP_YES, SAMPLE, fieldLabel, sendSlots, fieldsNeedingSamples, filledBody, parseTemplate, sampleOf, templateFields, templateSlug, templateTitle,
@@ -216,15 +217,13 @@ const TemplateRow: React.FC<{ t: SocialTemplate; showChannel: boolean; selected:
 const reviewer = (c: Channel) => (c === 'email' ? 'MSG91' : 'Meta');
 
 /** One template in full: how it looks, what the review said, and what can be done with it. */
-export const TemplateDetail: React.FC<{ t: SocialTemplate; sender?: string; canSend: boolean; onUse: () => void; onRemoved: () => void }> = ({ t, sender, canSend, onUse, onRemoved }) => {
-    const [confirm, setConfirm] = useState(false);
+export const TemplateDetail: React.FC<{ t: SocialTemplate; sender?: string; canSend: boolean; onUse: () => void; onRemoved: () => void; onCopy: () => void }> = ({ t, sender, canSend, onUse, onRemoved, onCopy }) => {
     const [busy, setBusy] = useState(false);
-    useEffect(() => setConfirm(false), [t.id]);
     const fields = [...new Set([...templateFields(t.headerText), ...templateFields(t.body)])].map(fieldLabel);
     const remove = async () => {
-        if (!confirm) { setConfirm(true); return; }
+        if (!globalThis.confirm(`Remove “${templateTitle(t.name)}” from this list? It stays in your MSG91 account.`)) return;
         setBusy(true);
-        try { await socialService.removeTemplate(t.id); onRemoved(); } catch (e) { toast.error(message(e)); } finally { setBusy(false); setConfirm(false); }
+        try { await socialService.removeTemplate(t.id); onRemoved(); } catch (e) { toast.error(message(e)); } finally { setBusy(false); }
     };
     return (
         <div className="space-y-4 text-[var(--neu-text)]">
@@ -248,8 +247,12 @@ export const TemplateDetail: React.FC<{ t: SocialTemplate; sender?: string; canS
             {canSend && (
                 <div className="flex flex-col sm:flex-row gap-2">
                     {t.status === 'approved' && <Button variant="primary" className="sm:flex-1" icon={<Send size={15} />} onClick={onUse}>Use in an invite</Button>}
+                    {/* Sent templates can't be edited: a copy is how one gets fixed or reworked. */}
+                    <Button variant={t.status === 'rejected' ? 'primary' : undefined} className="sm:flex-1" icon={<Copy size={15} />} onClick={onCopy}>
+                        {t.status === 'rejected' ? 'Copy and fix' : 'Make a copy'}
+                    </Button>
                     <Button variant="danger" className="sm:flex-1" disabled={busy} icon={busy ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />} onClick={() => { void remove(); }}>
-                        {confirm ? 'Tap again to remove' : 'Remove from this list'}
+                        Remove from this list
                     </Button>
                 </div>
             )}
@@ -267,7 +270,7 @@ export const SlotInputs: React.FC<{ template: SocialTemplate; values: FieldValue
         <>
             {slots.map(s => (
                 <Field key={s.key} label={s.label} htmlFor={`inv-${s.key}`} hint={s.key === firstNumbered ? `${NAME_TOKEN} puts each person’s own first name there.` : s.hint}>
-                    <Input id={`inv-${s.key}`} maxLength={200} placeholder={template.samples[s.key] || (SAMPLE as Record<string, string>)[s.key] || ''} value={values[s.key] ?? ''}
+                    <Input type="text" id={`inv-${s.key}`} maxLength={200} placeholder={template.samples[s.key] || (SAMPLE as Record<string, string>)[s.key] || ''} value={values[s.key] ?? ''}
                         onChange={e => onChange({ ...values, [s.key]: e.target.value })} />
                 </Field>
             ))}
@@ -314,8 +317,8 @@ async function loadTemplates(filter: ChannelFilter, ready: Record<Channel, boole
  */
 export const TemplatesPanel: React.FC<{
     filter: ChannelFilter; ready: Record<Channel, boolean>; sender?: string; canSend: boolean;
-    onNew: () => void; onUse: (t: SocialTemplate) => void; onOpen: (t: SocialTemplate) => void;
-}> = ({ filter, ready, sender, canSend, onNew, onUse, onOpen }) => {
+    onNew: () => void; onUse: (t: SocialTemplate) => void; onOpen: (t: SocialTemplate) => void; onCopy: (t: SocialTemplate) => void;
+}> = ({ filter, ready, sender, canSend, onNew, onUse, onOpen, onCopy }) => {
     const isDesktop = useIsDesktop();
     const [templates, setTemplates] = useState<SocialTemplate[] | null>(null);
     const [busy, setBusy] = useState(false);
@@ -353,7 +356,7 @@ export const TemplatesPanel: React.FC<{
             <div className="flex flex-wrap items-center gap-2">
                 <div className="relative flex-1 min-w-[12rem]">
                     <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)] pointer-events-none" aria-hidden />
-                    <Input aria-label="Search templates" placeholder="Search templates" value={query} onChange={e => setQuery(e.target.value)} className="!pl-10" />
+                    <Input type="text" aria-label="Search templates" placeholder="Search templates" value={query} onChange={e => setQuery(e.target.value)} className="!pl-10" />
                 </div>
                 <GhostIconButton label="Check approvals" disabled={busy} onClick={() => { void load(); }} icon={busy ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} className="text-brand-900 dark:text-gold-400" />} />
                 {canSend && <Button variant="primary" icon={<Plus size={15} />} onClick={onNew}>New template</Button>}
@@ -377,7 +380,7 @@ export const TemplatesPanel: React.FC<{
                             : <p className="neu-card px-4 py-6 text-center text-[13px] text-[var(--neu-text-dim)]">None match.</p>}
                         {skipped > 0 && <p className="px-3 text-[11.5px] text-[var(--neu-text-dim)]">{skipped} more on your MSG91 account can’t be sent from here (a carousel, a one-time password, or named fields).</p>}
                     </div>
-                    {selected && <div className="lg:sticky lg:top-4 min-w-0"><TemplateDetail t={selected} sender={sender} canSend={canSend} onUse={() => onUse(selected)} onRemoved={removed} /></div>}
+                    {selected && <div className="lg:sticky lg:top-4 min-w-0"><TemplateDetail t={selected} sender={sender} canSend={canSend} onUse={() => onUse(selected)} onRemoved={removed} onCopy={() => onCopy(selected)} /></div>}
                 </div>
             )}
         </div>
@@ -385,10 +388,10 @@ export const TemplatesPanel: React.FC<{
 };
 
 /** A template on its own page (phones). */
-export const TemplatePage: React.FC<{ t: SocialTemplate; sender?: string; canSend: boolean; onBack: () => void; onUse: () => void }> = ({ t, sender, canSend, onBack, onUse }) => (
+export const TemplatePage: React.FC<{ t: SocialTemplate; sender?: string; canSend: boolean; onBack: () => void; onUse: () => void; onCopy: () => void }> = ({ t, sender, canSend, onBack, onUse, onCopy }) => (
     <PageRoot>
         <PageHeader title="Template" subtitle={CHANNEL_NAME[t.channel]} onBack={onBack} />
-        <PageBody><TemplateDetail t={t} sender={sender} canSend={canSend} onUse={onUse} onRemoved={() => { toast.success('Removed from this list'); onBack(); }} /></PageBody>
+        <PageBody><TemplateDetail t={t} sender={sender} canSend={canSend} onUse={onUse} onRemoved={() => { toast.success('Removed from this list'); onBack(); }} onCopy={onCopy} /></PageBody>
     </PageRoot>
 );
 
@@ -449,7 +452,7 @@ const FieldInserter: React.FC<{ target: string; onInsert: (field: string) => voi
         <div className="flex flex-wrap items-center gap-2 mt-2">
             {[...FIELDS, ...extra.filter(f => !(FIELDS as readonly string[]).includes(f))].map(f => <Pill key={f} onClick={() => onInsert(f)}>+ {fieldLabel(f)}</Pill>)}
             <span className="inline-flex items-center gap-1">
-                <Input aria-label={`Your own field for the ${target}`} placeholder="Own field, like offer" value={own} onChange={e => setOwn(e.target.value)} className="!w-40 !py-1.5 text-[13px]"
+                <Input type="text" aria-label={`Your own field for the ${target}`} placeholder="Own field, like offer" value={own} onChange={e => setOwn(e.target.value)} className="!w-40 !py-1.5 text-[13px]"
                     onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
                 <GhostIconButton label={`Add this field to the ${target}`} disabled={!/^[a-z]/.test(slug)} onClick={add} icon={<Plus size={14} />} />
             </span>
@@ -471,8 +474,8 @@ const ButtonEditor: React.FC<{ b: TemplateButton; index: number; onChange: (b: T
                 <GhostIconButton label="Remove this button" onClick={onRemove} icon={<X size={14} />} />
             </div>
             {b.kind === 'copy_code'
-                ? <Field label="Example code" htmlFor={`${id}-t`} hint="The real code is typed when you send."><Input id={`${id}-t`} maxLength={15} value={b.text} onChange={e => onChange({ ...b, text: e.target.value })} placeholder="DIWALI20" /></Field>
-                : <Field label="Button words" htmlFor={`${id}-t`} hint={`${b.text.length} / 25`}><Input id={`${id}-t`} maxLength={25} value={b.text} onChange={e => onChange({ ...b, text: e.target.value })} /></Field>}
+                ? <Field label="Example code" htmlFor={`${id}-t`} hint="The real code is typed when you send."><Input type="text" id={`${id}-t`} maxLength={15} value={b.text} onChange={e => onChange({ ...b, text: e.target.value })} placeholder="DIWALI20" /></Field>
+                : <Field label="Button words" htmlFor={`${id}-t`} hint={`${b.text.length} / 25`}><Input type="text" id={`${id}-t`} maxLength={25} value={b.text} onChange={e => onChange({ ...b, text: e.target.value })} /></Field>}
             {b.kind === 'url' && (
                 <Field label="Link" htmlFor={`${id}-u`} hint="May end with one field, like https://vayu.in/rsvp/{{code}}, filled in when you send.">
                     <Input id={`${id}-u`} type="url" inputMode="url" value={b.url ?? ''} onChange={e => onChange({ ...b, url: e.target.value })} placeholder="https://" />
@@ -516,7 +519,7 @@ const SamplesEditor: React.FC<{ fields: string[]; samples: FieldValues; onChange
             <SectionTitle>Examples for review</SectionTitle>
             {fields.map(f => (
                 <Field key={f} label={`Example for {{${f}}}`} htmlFor={`sample-${f}`}>
-                    <Input id={`sample-${f}`} maxLength={200} value={samples[f] ?? ''} onChange={e => onChange({ ...samples, [f]: e.target.value })} />
+                    <Input type="text" id={`sample-${f}`} maxLength={200} value={samples[f] ?? ''} onChange={e => onChange({ ...samples, [f]: e.target.value })} />
                 </Field>
             ))}
         </div>
@@ -524,6 +527,19 @@ const SamplesEditor: React.FC<{ fields: string[]; samples: FieldValues; onChange
 );
 
 interface Draft extends TemplateInput { title: string }
+
+/** A sent template as a new draft: everything but its name, which must be new. */
+const copyOf = (t: SocialTemplate): Draft => {
+    const { id: _id, status: _status, reason: _reason, createdAt: _createdAt, ...input } = t;
+    return { ...input, name: '', title: `${templateTitle(t.name)} (copy)`.slice(0, 40) };
+};
+const draftKey = (c: Channel) => `social-template-draft:${currentWorkspace()?.id ?? 'default'}:${c}`;
+function savedDraft(c: Channel): Draft | null {
+    try { return JSON.parse(localStorage.getItem(draftKey(c)) ?? 'null') as Draft | null; } catch { return null; }
+}
+function saveDraft(c: Channel, d: Draft | null) {
+    try { if (d) localStorage.setItem(draftKey(c), JSON.stringify(d)); else localStorage.removeItem(draftKey(c)); } catch { /* private mode: no draft */ }
+}
 
 const blankDraft = (channel: Channel): Draft => ({
     channel, title: STARTERS[0].title, name: '', language: 'en', category: 'MARKETING', header: 'none', headerText: channel === 'email' ? STARTERS[0].subject : '',
@@ -550,7 +566,7 @@ const WhatsappParts: React.FC<{ d: Draft; set: (p: Partial<Draft>) => void; samp
             </div>
             {d.header === 'text' && (
                 <Field label="Header text" htmlFor="tpl-htext" hint={`${d.headerText.length} / ${MAX_HEADER_TEXT}. May hold one field.`}>
-                    <Input ref={headerRef} id="tpl-htext" maxLength={MAX_HEADER_TEXT} value={d.headerText} onChange={e => set({ headerText: e.target.value })} placeholder="You’re invited: {{event}}" />
+                    <Input type="text" ref={headerRef} id="tpl-htext" maxLength={MAX_HEADER_TEXT} value={d.headerText} onChange={e => set({ headerText: e.target.value })} placeholder="You’re invited: {{event}}" />
                     <FieldInserter target="header" extra={extra} onInsert={f => insertAt(headerRef.current, d.headerText, `{{${f}}}`, v => set({ headerText: v }))} />
                 </Field>
             )}
@@ -561,7 +577,7 @@ const WhatsappParts: React.FC<{ d: Draft; set: (p: Partial<Draft>) => void; samp
                 </Field>
             )}
             {d.header === 'location' && <p className="text-[12px] text-[var(--neu-text-dim)]">The place (name, address and map point) is given each time you send.</p>}
-            <Field label="Small print (optional)" htmlFor="tpl-footer" hint={`${d.footer.length} / ${MAX_FOOTER}`}><Input id="tpl-footer" maxLength={MAX_FOOTER} value={d.footer} onChange={e => set({ footer: e.target.value })} /></Field>
+            <Field label="Small print (optional)" htmlFor="tpl-footer" hint={`${d.footer.length} / ${MAX_FOOTER}`}><Input type="text" id="tpl-footer" maxLength={MAX_FOOTER} value={d.footer} onChange={e => set({ footer: e.target.value })} /></Field>
             <Field label="Buttons (optional)"><ButtonsEditor buttons={d.buttons} onChange={buttons => set({ buttons })} /></Field>
         </>
     );
@@ -574,11 +590,11 @@ const EmailSubject: React.FC<{ d: Draft; set: (p: Partial<Draft>) => void; extra
     return (
         <>
             <Field label="Subject line" htmlFor="tpl-subject">
-                <Input ref={subjectRef} id="tpl-subject" maxLength={150} value={d.headerText} onChange={e => set({ headerText: e.target.value })} />
+                <Input type="text" ref={subjectRef} id="tpl-subject" maxLength={150} value={d.headerText} onChange={e => set({ headerText: e.target.value })} />
                 <FieldInserter target="subject" extra={extra} onInsert={f => insertAt(subjectRef.current, d.headerText, `{{${f}}}`, v => set({ headerText: v }))} />
             </Field>
             <Field label="Preview text (optional)" htmlFor="tpl-pre" hint={`${style.preheader.length} / ${MAX_PREHEADER}. Shown after the subject in most inboxes.`}>
-                <Input id="tpl-pre" maxLength={MAX_PREHEADER} value={style.preheader} onChange={e => set({ style: { ...style, preheader: e.target.value } })} placeholder="An evening of new work, and you’re on the list" />
+                <Input type="text" id="tpl-pre" maxLength={MAX_PREHEADER} value={style.preheader} onChange={e => set({ style: { ...style, preheader: e.target.value } })} placeholder="An evening of new work, and you’re on the list" />
             </Field>
         </>
     );
@@ -629,8 +645,11 @@ const EMAIL_TOOLS: { label: string; Icon: React.ElementType; run: (el: HTMLTextA
     { label: 'Link', Icon: LinkIcon, run: insertLink },
 ];
 
-export const TemplateForm: React.FC<{ channel: Channel; sender?: string; onDone: () => void; onChannel?: (c: Channel) => void; channels?: Channel[] }> = ({ channel, sender, onDone, onChannel, channels = [] }) => {
-    const [d, setD] = useState<Draft>(() => blankDraft(channel));
+export const TemplateForm: React.FC<{ channel: Channel; sender?: string; onDone: () => void; onChannel?: (c: Channel) => void; channels?: Channel[]; from?: SocialTemplate }> = ({ channel, sender, onDone, onChannel, channels = [], from }) => {
+    const [restored, setRestored] = useState(() => !from && !!savedDraft(channel));
+    const [d, setD] = useState<Draft>(() => (from ? copyOf(from) : savedDraft(channel) ?? blankDraft(channel)));
+    // Kept on this device until it's sent, so closing the builder loses nothing.
+    useEffect(() => { saveDraft(channel, d); }, [channel, d]);
     const [sample, setSample] = useState<string[]>([]);
     const [uploading, setUploading] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -653,6 +672,7 @@ export const TemplateForm: React.FC<{ channel: Channel; sender?: string; onDone:
         setBusy(true);
         try {
             await socialService.createTemplate({ ...t, sampleImageUrl: sample[0] });
+            saveDraft(channel, null);
             toast.success(isEmail ? 'Saved and sent to MSG91' : 'Sent to Meta for approval');
             onDone();
         } catch (e) { setProblem(message(e)); setBusy(false); }
@@ -668,6 +688,12 @@ export const TemplateForm: React.FC<{ channel: Channel; sender?: string; onDone:
         <PageRoot width="wide">
             <PageHeader title={isEmail ? 'New email template' : 'New WhatsApp template'} onBack={onDone} />
             <PageBody>
+                {restored && (
+                    <Card className="!py-2.5 mb-4 flex flex-wrap items-center gap-2 text-[13px] text-[var(--neu-text-dim)]">
+                        <span className="flex-1 min-w-0">Your unsent template is back where you left it.</span>
+                        <Button onClick={() => { setD(blankDraft(channel)); setRestored(false); }} icon={<RotateCcw size={14} />}>Start over</Button>
+                    </Card>
+                )}
                 <div className="grid lg:grid-cols-2 gap-4 lg:items-start">
                     <form className="neu-card p-4 lg:p-5 space-y-4 text-[var(--neu-text)]" onSubmit={e => { e.preventDefault(); void submit(); }}>
                         {onChannel && channels.length > 1 && (
@@ -683,7 +709,7 @@ export const TemplateForm: React.FC<{ channel: Channel; sender?: string; onDone:
                             </div>
                         </Field>
                         <div className="grid sm:grid-cols-2 gap-3">
-                            <Field label="Name (only your team sees this)" htmlFor="tpl-title"><Input id="tpl-title" maxLength={40} value={d.title} onChange={e => set({ title: e.target.value })} /></Field>
+                            <Field label="Name (only your team sees this)" htmlFor="tpl-title"><Input type="text" id="tpl-title" maxLength={40} value={d.title} onChange={e => set({ title: e.target.value })} /></Field>
                             <Field label="Language" htmlFor="tpl-lang">
                                 <Select id="tpl-lang" value={d.language} onChange={e => set({ language: e.target.value })}>
                                     {Object.entries(LANGUAGES).map(([code, label]) => <option key={code} value={code}>{label}</option>)}

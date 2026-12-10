@@ -2,9 +2,10 @@
 // "Coming soon", docs/IMPLEMENTATION_PLAN.md Step 8); Social opens its own
 // space. Admin opens from the sidebar or Home's shield (components/AdminPanel.tsx).
 import React, { useState } from 'react';
-import { ChevronRight, ClipboardList, Leaf, NotebookPen, Wallet } from 'lucide-react';
+import { ClipboardList, Leaf, NotebookPen, Wallet } from 'lucide-react';
+import { HubRow } from '../components/HubRow';
 import { useBackClose } from '../hooks/useBackClose';
-import { PageRoot, PageHeader, PageBody, Badge } from '../components/ui';
+import { PageRoot, PageHeader, PageBody } from '../components/ui';
 import { useAppChrome } from '../components/Layout';
 import { TaskBoard } from './tasks/TaskList';
 import { StaffRosterView } from './StaffRosterView';
@@ -12,33 +13,18 @@ import { ExpensesView } from './ExpensesView';
 import { NotesView } from './NotesView';
 import { SocialSpace } from './SocialInvitesView';
 import { currentWorkspace } from '../services/workspace';
+import { handoff } from '../services/handoff';
 import { useBranding } from '../useBranding';
 import type { CalendarEvent, UserProfile } from '../types';
 
 interface Item { title: string; line: string; Icon: React.ElementType; onOpen?: () => void }
-
-const HubRow: React.FC<Item> = ({ title, line, Icon, onOpen }) => (
-    <li className="task-row">
-        <button type="button" onClick={onOpen} disabled={!onOpen}
-            className="w-full flex items-center gap-3 px-2 py-3 text-left rounded-xl active-scale disabled:cursor-default disabled:active:scale-100">
-            <span className="w-10 h-10 shrink-0 rounded-full neu-inset flex items-center justify-center text-brand-900 dark:text-gold-400">
-                <Icon size={18} strokeWidth={1.5} />
-            </span>
-            <span className="flex-1 min-w-0">
-                <span className="block font-serif text-[15.5px] leading-snug truncate text-gray-900 dark:text-white">{title}</span>
-                <span className="block mt-0.5 text-[11.5px] text-[var(--neu-text-dim)] truncate">{line}</span>
-            </span>
-            {onOpen ? <ChevronRight size={16} className="shrink-0 text-[var(--neu-text-dim)]" aria-hidden /> : <Badge>Coming soon</Badge>}
-        </button>
-    </li>
-);
 
 const Hub: React.FC<{ title: string; subtitle: string; items: (Item | false)[] }> = ({ title, subtitle, items }) => (
     <PageRoot>
         <PageHeader title={title} subtitle={subtitle} />
         <PageBody>
             <ul className="neu-card px-2 py-1">
-                {items.filter((i): i is Item => !!i).map(i => <HubRow key={i.title} {...i} />)}
+                {items.filter((i): i is Item => !!i).map(({ title, line, Icon, onOpen }) => <HubRow key={title} title={title} line={line} icon={<Icon size={18} strokeWidth={1.5} />} onClick={onOpen} />)}
             </ul>
         </PageBody>
     </PageRoot>
@@ -78,8 +64,9 @@ export const MySpaceView: React.FC<{
     );
 };
 
-/** Social: WhatsApp and email invites in one place (SocialInvitesView). */
+/** Invites: WhatsApp and email invites in one place (SocialInvitesView). */
 export const SocialView: React.FC = () => {
     const { navigate } = useAppChrome();
-    return <SocialSpace onContacts={() => navigate('contacts')} />;
+    // From a conversation: Contacts opens on that person.
+    return <SocialSpace onContacts={id => { handoff.contactId = id; navigate('contacts'); }} />;
 };

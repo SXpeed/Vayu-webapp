@@ -10,10 +10,10 @@ import { contactLists, err, json, text } from './rows';
 import type { Env } from './workerEnv';
 import { ensureContactSchema } from './contactStore';
 import {
-    ID, account, body, caller, channelOf, ensureSocialTables, linkBase, msg91, orgEnvById, parseJson, readyFromInvite, refusal, resendRows, sendTo, sendable,
+    ID, account, body, caller, channelOf, ensureSocialTables, linkBase, msg91, orgEnvById, parseJson, publicFileUrl, readyFromInvite, refusal, resendRows, sendTo, sendable, uploadKey,
     type Handler, type Maker, type Row, type SocialRoute,
 } from './social';
-import {
+import { MEDIA_RULES, firstName,
     filledBody, replyWindowLeft, resendSettingsOf, templateTitle,
     type LatestInvite, type PersonTrack, type RecipientStatus, type ReplyMessage, type ReplyThread, type ResendSettings, type Rsvp, type TrackHistory,
 } from './socialRules';
@@ -237,7 +237,7 @@ async function peopleByPhone(db: D1Database, phones: string[]): Promise<Map<stri
         const part = phones.slice(i, i + 90);
         if (!part.length) break;
         const stmt = db.prepare(`SELECT r.phone, r.name, r.rsvp, i.name AS invite FROM social_recipients r JOIN social_invites i ON i.id = r.invite_id
-            WHERE i.channel = 'whatsapp' AND r.phone IN (${part.map(() => '?').join(',')}) ORDER BY r.rowid DESC`).bind(...part);
+            WHERE i.channel = 'whatsapp' AND i.status != 'scheduled' AND r.phone IN (${part.map(() => '?').join(',')}) ORDER BY r.rowid DESC`).bind(...part);
         const { results } = await stmt.all<Row>(); // NOSONAR: in turn
         for (const r of results) if (!out.has(text(r.phone))) out.set(text(r.phone), { name: text(r.name), invite: text(r.invite), rsvp: text(r.rsvp) });
     }
@@ -252,7 +252,7 @@ const threadGet: Handler = async (ctx) => {
     const db = ctx.env.VAYU_DB;
     const [messages, invites, stopped] = await Promise.all([
         db.prepare('SELECT id, dir, body, template, by_name, at, media_url, media_type, media_name FROM social_messages WHERE phone = ? ORDER BY at DESC LIMIT 300').bind(phone).all<Row>(),
-        db.prepare(`SELECT r.id, r.name, r.status, r.status_at, i.vals, i.created_at, t.body, t.name AS template FROM social_recipients r
+        db.prepare(`SELECT r.id, r.name, r.contact_id, r.status, r.status_at, i.vals, i.created_at, t.body, t.name AS template FROM social_recipients r
             JOIN social_invites i ON i.id = r.invite_id LEFT JOIN social_templates t ON t.id = i.template_id
             WHERE r.phone = ? AND i.channel = 'whatsapp' AND i.status != 'scheduled' ORDER BY r.rowid DESC LIMIT 50`).bind(phone).all<Row>(),
         db.prepare('SELECT 1 FROM social_optouts WHERE phone = ?').bind(phone).first(),
@@ -264,18 +264,20 @@ const threadGet: Handler = async (ctx) => {
         })),
         ...invites.results.map(r => ({
             id: text(r.id), dir: 'invite' as const, template: templateTitle(text(r.template)), byName: '', at: Number(r.created_at), status: text(r.status) as RecipientStatus,
-            body: filledBody(text(r.body), { ...parseJson<Record<string, string>>(r.vals, {}), name: text(r.name) }),
+            body: filledBody(text(r.body), { ...parseJson<Record<string, string>>(r.vals, {}), name: firstName(text(r.name)) }),
         })),
     ].sort((a, b) => a.at - b.at);
     await db.prepare("UPDATE social_messages SET seen = 1 WHERE phone = ? AND dir = 'in' AND seen = 0").bind(phone).run();
     const lastIn = Math.max(0, ...messages.results.filter(m => m.dir === 'in').map(m => Number(m.at)));
     const name = text(invites.results[0]?.name);
-    return json({ phone, name, messages: list, lastInAt: lastIn, windowMs: 24 * hourOf(ctx.env), optedOut: !!stopped });
+    const contactId = text(invites.results[0]?.contact_id);
+    return json({ phone, name, contactId, messages: list, lastInAt: lastIn, windowMs: 24 * hourOf(ctx.env), optedOut: !!stopped });
 };
 
 /**
- * POST /social/replies/:phone { text } within 24 hours of their last message, or { templateId, values, imageUrl }
- * (an approved template) at any time. Not to someone who replied STOP.
+ * POST /social/replies/:phone { text, fileUrl?, fileName? } within 24 hours of their last message, or
+ * { templateId, values, imageUrl } (an approved template) at any time. Not to someone who replied STOP.
+ * A file is a photo, a video or a PDF the app uploaded.
  */
 const threadSend: Handler = async (ctx) => {
     const session = await caller(ctx);
@@ -287,8 +289,9 @@ const threadSend: Handler = async (ctx) => {
     if (await db.prepare('SELECT 1 FROM social_optouts WHERE phone = ?').bind(phone).first()) return err('They replied STOP, so they can’t be messaged.', 409);
     const b = await body(ctx);
     const now = Date.now();
-    const save = (bodyText: string, template: string) => db.prepare("INSERT INTO social_messages (id, phone, dir, body, template, by_name, at, seen) VALUES (?, ?, 'out', ?, ?, ?, ?, 1)")
-        .bind(`m_${crypto.randomUUID()}`, phone, bodyText, template, session.name, now).run();
+    const save = (bodyText: string, template: string, media = { url: '', type: '', name: '' }) => db.prepare(`INSERT INTO social_messages
+        (id, phone, dir, body, template, by_name, at, seen, media_url, media_type, media_name) VALUES (?, ?, 'out', ?, ?, ?, ?, 1, ?, ?, ?)`)
+        .bind(`m_${crypto.randomUUID()}`, phone, bodyText, template, session.name, now, media.url, media.type, media.name).run();
 
     if (b.templateId) {
         const ready = await sendable(ctx, b, acct.conn);
@@ -302,16 +305,37 @@ const threadSend: Handler = async (ctx) => {
     }
 
     const words = text(b.text).trim().slice(0, 4096);
-    if (!words) return err('Type a reply.');
+    const fileKey = b.fileUrl ? uploadKey(b.fileUrl) : '';
+    if (b.fileUrl && !fileKey) return err('That file was not found. Add it again.');
+    if (!words && !fileKey) return err('Type a reply or add a file.');
     const last = await db.prepare("SELECT MAX(at) AS at FROM social_messages WHERE phone = ? AND dir = 'in'").bind(phone).first<{ at: number | null }>();
     if (!replyWindowLeft(Number(last?.at ?? 0), now, 24 * hourOf(ctx.env))) {
         return json({ error: 'It has been more than 24 hours since they last wrote. WhatsApp only allows an approved template now.', code: 'window_closed' }, 409);
     }
+    const to = { integrated_number: acct.conn.number, recipient_number: phone };
+    let fields: Record<string, string> = { ...to, content_type: 'text', text: words };
+    let media = { url: '', type: '', name: '' };
+    if (fileKey) {
+        const head = await ctx.env.VAYU_R2.head(fileKey);
+        const type = head?.httpMetadata?.contentType ?? '';
+        const kind = (['image', 'video', 'document'] as const).find(k => MEDIA_RULES[k]!.types.test(type));
+        if (!head || !kind) return err('Send a photo (JPG or PNG), a video (MP4) or a PDF.');
+        const rule = MEDIA_RULES[kind]!;
+        if (head.size > rule.maxMb * 1024 * 1024) return err(`That file is too large: ${rule.words}.`);
+        // Public, but only with this workspace's signature for this one file: WhatsApp fetches it from here.
+        const link = await publicFileUrl(linkBase(ctx), ctx.env.ORG_ID!, acct.conn, fileKey);
+        const name = text(b.fileName).trim().slice(0, 120) || (kind === 'document' ? 'document.pdf' : kind);
+        // MSG91 documents photos and videos in a session message (attachment_url, caption); it has no
+        // document type there, so a PDF goes as its link in the text.
+        fields = kind === 'document'
+            ? { ...to, content_type: 'text', text: [words, `${name}: ${link}`].filter(Boolean).join('\n\n') }
+            : { ...to, content_type: kind, attachment_url: link, ...(words ? { caption: words } : {}) };
+        media = { url: text(b.fileUrl).split('?')[0], type, name };
+    }
     // shortcut: MSG91's session-message fields are sent both in the address and the body until a live account confirms which it reads.
-    const fields = { integrated_number: acct.conn.number, content_type: 'text', recipient_number: phone, text: words };
     const res = await msg91(ctx.env, acct.authKey, 'POST', `/whatsapp/whatsapp-outbound-message/?${new URLSearchParams(fields)}`, fields);
     if (!res.ok) return refusal(res, 'MSG91 did not send it');
-    await save(words, '');
+    await save(words, '', media);
     return json({ ok: true }, 201);
 };
 

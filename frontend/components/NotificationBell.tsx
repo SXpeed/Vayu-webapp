@@ -29,7 +29,7 @@ const KINDS: Record<Kind, { label: string; icon: React.ElementType }> = {
     inquiry: { label: 'Inquiries', icon: Inbox },
     payment: { label: 'Payments', icon: IndianRupee },
     roster: { label: 'Roster', icon: CalendarClock },
-    social: { label: 'Social', icon: Megaphone },
+    social: { label: 'Invites', icon: Megaphone },
     other: { label: 'Other', icon: Bell },
 };
 

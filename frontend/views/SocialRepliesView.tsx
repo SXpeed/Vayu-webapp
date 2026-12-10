@@ -4,13 +4,14 @@
 // own reply-to mailbox. Server: socialInbox.ts.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { AlertCircle, CheckCheck, Clock, Download, FileText, Loader2, Mail, MapPin, MessageCircle, RefreshCw, Search, Send, UserX } from 'lucide-react';
+import { AlertCircle, CheckCheck, Clock, Download, FileText, Loader2, Mail, MapPin, MessageCircle, Paperclip, RefreshCw, Search, Send, UserRound, UserX, X } from 'lucide-react';
 import { ImageViewer } from './chat/ImageViewer';
 import { saveBlob } from '../services/saveFile';
 import { Badge, Button, Card, EmptyState, Field, GhostIconButton, Input, PageBody, PageHeader, PageRoot, Pill, Select, Textarea } from '../components/ui';
 import { socialService } from '../services/socialService';
-import { MEDIA_HEADERS, firstName, inviteProblem, replyWindowLeft, templateTitle, type Channel, type FieldValues, type ReplyMessage, type ReplyThread, type SocialTemplate } from '../socialRules';
-import { MediaPicker, Problem, Segmented, SlotInputs, TONE, message, spinner } from './SocialTemplatesView';
+import storageService from '../services/storageService';
+import { MEDIA_HEADERS, MEDIA_RULES, firstName, inviteProblem, replyWindowLeft, templateTitle, type FieldValues, type ReplyMessage, type ReplyThread, type SocialTemplate } from '../socialRules';
+import { MediaPicker, Problem, SlotInputs, TONE, message, spinner } from './SocialTemplatesView';
 
 const time = (ms: number) => (Date.now() - ms < 86_400_000
     ? new Date(ms).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
@@ -30,6 +31,14 @@ function windowNote(t: ReplyThread): string {
     return replyWindowLeft(t.lastInAt) > 0 ? ' · can reply freely' : ' · template only';
 }
 
+/** A timer that skips its turn while this tab is out of view. */
+function useVisibleInterval(run: () => void, ms: number) {
+    useEffect(() => {
+        const timer = setInterval(() => { if (document.visibilityState === 'visible') run(); }, ms);
+        return () => clearInterval(timer);
+    }, [run, ms]);
+}
+
 const ThreadRows: React.FC<{ threads: ReplyThread[]; onOpen: (phone: string) => void }> = ({ threads, onOpen }) => (
     <ul className="neu-card px-2 py-1">
         {threads.map(t => {
@@ -40,7 +49,7 @@ const ThreadRows: React.FC<{ threads: ReplyThread[]; onOpen: (phone: string) => 
                         <span className="flex-1 min-w-0">
                             <span className="flex items-center gap-2 min-w-0">
                                 <span className={`text-[14px] truncate text-gray-900 dark:text-white ${t.unread ? 'font-semibold' : ''}`}>{t.name || `+${t.phone}`}</span>
-                                {t.rsvp && <Badge className={`hidden sm:inline-flex ${t.rsvp === 'yes' ? TONE.approved : ''}`}>{t.rsvp === 'yes' ? 'Coming' : 'Not coming'}</Badge>}
+                                {t.rsvp && <Badge className={t.rsvp === 'yes' ? TONE.approved : ''}>{t.rsvp === 'yes' ? 'Coming' : 'Not coming'}</Badge>}
                             </span>
                             <span className={`block text-[12.5px] truncate ${t.unread ? 'text-gray-900 dark:text-white' : 'text-[var(--neu-text-dim)]'}`}>{t.lastDir === 'out' ? 'You: ' : ''}{shown(t.lastText)}</span>
                             <span className="block text-[11px] text-[var(--neu-text-dim)] truncate">
@@ -59,7 +68,6 @@ const ThreadRows: React.FC<{ threads: ReplyThread[]; onOpen: (phone: string) => 
 );
 
 export const RepliesTab: React.FC<{ waReady: boolean; onOpen: (phone: string) => void; onUnread: (n: number) => void }> = ({ waReady, onOpen, onUnread }) => {
-    const [channel, setChannel] = useState<Channel>('whatsapp');
     const [data, setData] = useState<{ threads: ReplyThread[]; replyTo: string } | null>(null);
     const [failed, setFailed] = useState(false);
     const [show, setShow] = useState<Show>('all');
@@ -73,32 +81,25 @@ export const RepliesTab: React.FC<{ waReady: boolean; onOpen: (phone: string) =>
         } catch { setFailed(true); }
     }, [onUnread]);
     useEffect(() => { void load(); }, [load]);
-    // New replies arrive through MSG91 at any time: look again every 30 seconds while this is open.
-    useEffect(() => {
-        const timer = setInterval(() => { void load(); }, 30_000);
-        return () => clearInterval(timer);
-    }, [load]);
+    // New replies arrive through MSG91 at any time: look again every 30 seconds while this is open and in view.
+    const reload = useCallback(() => { void load(); }, [load]);
+    useVisibleInterval(reload, 30_000);
 
     const q = query.trim().toLowerCase();
     const all = (data?.threads ?? []).filter(t => !q || `${t.name} ${t.phone} ${t.lastText}`.toLowerCase().includes(q));
     const match = (t: ReplyThread, s: Show) => s === 'all' || (s === 'unread' ? t.unread > 0 : t.lastDir === 'in');
     const shown = all.filter(t => match(t, show));
-    const unread = data?.threads.filter(t => t.unread).length ?? 0;
+    const emailNote = (
+        <p className="px-3 text-[11.5px] text-[var(--neu-text-dim)] flex items-start gap-1.5">
+            <Mail size={12} className="mt-0.5 shrink-0" aria-hidden />
+            {data?.replyTo
+                ? <span>Answers to email invites go to <a href={`mailto:${data.replyTo}`} className="underline">{data.replyTo}</a>; RSVP and unsubscribe still record here.</span>
+                : <span>Set “Replies go to” under Setup and keys → Email sender, so answers to email invites reach your mailbox.</span>}
+        </p>
+    );
 
     let body: React.ReactNode = spinner;
-    if (channel === 'email') {
-        body = (
-            <Card className="space-y-3 text-[var(--neu-text)]">
-                <p className="text-[14px] text-gray-900 dark:text-white flex items-center gap-2"><Mail size={16} className="text-gold-500" />Email replies go to your mailbox</p>
-                <p className="text-[13px] text-[var(--neu-text-dim)]">
-                    {data?.replyTo
-                        ? <>When someone answers an email invite, it lands in <b className="text-gray-900 dark:text-white">{data.replyTo}</b>. Answer it from there, as with any email. RSVP buttons and unsubscribe still record here by themselves.</>
-                        : <>Set “Replies go to” under Setup and keys → Email sender, so answers to email invites reach your mailbox.</>}
-                </p>
-                {data?.replyTo && <a href={`mailto:${data.replyTo}`} className="neu-button inline-flex items-center gap-2 w-fit"><Mail size={15} />Open {data.replyTo}</a>}
-            </Card>
-        );
-    } else if (!waReady) {
+    if (!waReady) {
         body = <EmptyState icon={<MessageCircle size={22} strokeWidth={1.5} />} title="Connect WhatsApp first" message="Replies show here once your MSG91 WhatsApp number is connected and its delivery updates address is set." />;
     } else if (failed) {
         body = <EmptyState title="Replies didn’t load" message="Check your connection and try again." action={<Button onClick={() => { void load(); }}>Try again</Button>} />;
@@ -108,7 +109,7 @@ export const RepliesTab: React.FC<{ waReady: boolean; onOpen: (phone: string) =>
                 <div className="flex items-center gap-2">
                     <div className="relative flex-1 min-w-0">
                         <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)] pointer-events-none" aria-hidden />
-                        <Input aria-label="Search replies" placeholder="Search a name, number or message" value={query} onChange={e => setQuery(e.target.value)} className="!pl-10" />
+                        <Input type="text" aria-label="Search replies" placeholder="Search a name, number or message" value={query} onChange={e => setQuery(e.target.value)} className="!pl-10" />
                     </div>
                     <GhostIconButton label="Refresh" onClick={() => { void load(); }} icon={<RefreshCw size={15} className="text-brand-900 dark:text-gold-400" />} />
                 </div>
@@ -127,10 +128,8 @@ export const RepliesTab: React.FC<{ waReady: boolean; onOpen: (phone: string) =>
     }
     return (
         <div className="space-y-3">
-            <Segmented label="Channel" value={channel} onChange={setChannel} options={[
-                { key: 'whatsapp', label: 'WhatsApp', Icon: MessageCircle, count: unread }, { key: 'email', label: 'Email', Icon: Mail },
-            ]} />
             {body}
+            {emailNote}
         </div>
     );
 };
@@ -228,17 +227,41 @@ const TemplateReply: React.FC<{ phone: string; name: string; onSent: () => void 
     );
 };
 
-/** Free text within WhatsApp's 24 hours. */
+/** What a free reply can carry: WhatsApp's own limits, checked before uploading. */
+const ATTACH_KINDS = (['image', 'video', 'document'] as const).map(k => MEDIA_RULES[k]!);
+const ATTACH_ACCEPT = ATTACH_KINDS.map(r => r.accept).join(',');
+function attachProblem(file: File): string {
+    const rule = ATTACH_KINDS.find(r => r.types.test(file.type));
+    if (!rule) return 'Send a photo (JPG or PNG), a video (MP4) or a PDF.';
+    return file.size > rule.maxMb * 1024 * 1024 ? `That file is too large: ${rule.words}.` : '';
+}
+
+/** Free text within WhatsApp's 24 hours, with a photo, video or PDF if wanted. */
 const FreeReply: React.FC<{ phone: string; left: number; onSent: () => Promise<void> }> = ({ phone, left, onSent }) => {
     const [text, setText] = useState('');
+    const [file, setFile] = useState<{ url: string; name: string } | null>(null);
+    const [uploading, setUploading] = useState(false);
     const [busy, setBusy] = useState(false);
     const [problem, setProblem] = useState('');
+    const input = useRef<HTMLInputElement>(null);
     const hours = Math.max(1, Math.floor(left / 3_600_000));
+    const attach = async (picked: File | undefined) => {
+        if (!picked) return;
+        const wrong = attachProblem(picked);
+        setProblem(wrong);
+        if (wrong) return;
+        setUploading(true);
+        try { setFile({ url: (await storageService.upload(picked)).url, name: picked.name }); } catch (e) { setProblem(message(e)); } finally { setUploading(false); }
+    };
     const send = async () => {
         const words = text.trim();
-        if (!words) return;
+        if (!words && !file) return;
         setBusy(true); setProblem('');
-        try { await socialService.reply(phone, { text: words }); setText(''); await onSent(); } catch (e) {
+        try {
+            await socialService.reply(phone, { text: words, ...(file ? { fileUrl: file.url, fileName: file.name } : {}) });
+            setText(''); setFile(null);
+            await onSent();
+        } catch (e) {
             setProblem(message(e));
             if ((e as Error & { code?: string }).code === 'window_closed') await onSent();
         } finally { setBusy(false); }
@@ -246,12 +269,22 @@ const FreeReply: React.FC<{ phone: string; left: number; onSent: () => Promise<v
     return (
         <>
             <p className="text-[12px] text-[var(--neu-text-dim)] flex items-center gap-1.5"><Clock size={13} aria-hidden />You can reply freely for {hours} more hour{hours === 1 ? '' : 's'}.</p>
-            <Textarea aria-label="Your reply" rows={2} maxLength={4096} value={text} onChange={e => setText(e.target.value)} placeholder="Type a reply…"
+            <Textarea aria-label="Your reply" rows={2} maxLength={4096} value={text} onChange={e => setText(e.target.value)} placeholder={file ? 'Add a caption (optional)…' : 'Type a reply…'}
                 onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void send(); } }} />
+            {file && (
+                <p className="flex items-center gap-2 text-[12.5px] text-[var(--neu-text)] min-w-0">
+                    <FileText size={14} className="shrink-0 text-[var(--neu-text-dim)]" aria-hidden />
+                    <span className="flex-1 min-w-0 truncate">{file.name}</span>
+                    <GhostIconButton label="Remove the file" onClick={() => setFile(null)} icon={<X size={14} />} />
+                </p>
+            )}
             <Problem>{problem}</Problem>
             <div className="flex items-center gap-2">
-                <span className="flex-1 min-w-0 text-[11.5px] text-[var(--neu-text-dim)] truncate">Sent from your WhatsApp number</span>
-                <Button variant="primary" disabled={busy || !text.trim()} onClick={() => { void send(); }} icon={busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}>Send</Button>
+                <input ref={input} type="file" accept={ATTACH_ACCEPT} className="sr-only" tabIndex={-1} onChange={e => { void attach(e.target.files?.[0]); e.target.value = ''; }} />
+                <GhostIconButton label="Add a photo, video or PDF" disabled={uploading || busy} onClick={() => input.current?.click()}
+                    icon={uploading ? <Loader2 size={15} className="animate-spin" /> : <Paperclip size={15} />} />
+                <span className="flex-1 min-w-0 text-[11.5px] text-[var(--neu-text-dim)] truncate">Photo, video or PDF · sent from your WhatsApp number</span>
+                <Button variant="primary" disabled={busy || uploading || (!text.trim() && !file)} onClick={() => { void send(); }} icon={busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}>Send</Button>
             </div>
         </>
     );
@@ -275,7 +308,7 @@ const Composer: React.FC<{ phone: string; name: string; optedOut: boolean; lastI
     );
 };
 
-export const ThreadPage: React.FC<{ phone: string; canSend: boolean; onBack: () => void }> = ({ phone, canSend, onBack }) => {
+export const ThreadPage: React.FC<{ phone: string; canSend: boolean; onBack: () => void; onContact: (contactId: string) => void }> = ({ phone, canSend, onBack, onContact }) => {
     const [data, setData] = useState<Awaited<ReturnType<typeof socialService.thread>> | null>(null);
     const [failed, setFailed] = useState(false);
     const [now, setNow] = useState(Date.now());
@@ -284,31 +317,35 @@ export const ThreadPage: React.FC<{ phone: string; canSend: boolean; onBack: () 
         try { setData(await socialService.thread(phone)); setNow(Date.now()); setFailed(false); } catch { setFailed(true); }
     }, [phone]);
     useEffect(() => { void load(); }, [load]);
-    useEffect(() => {
-        const timer = setInterval(() => { void load(); }, 15_000);
-        return () => clearInterval(timer);
-    }, [load]);
+    const reload = useCallback(() => { void load(); }, [load]);
+    useVisibleInterval(reload, 15_000);
     // Open on the latest message, and follow new ones.
     const count = data?.messages.length ?? 0;
-    useEffect(() => { if (count) listRef.current?.lastElementChild?.scrollIntoView({ block: 'end' }); }, [count]);
+    const toEnd = () => listRef.current?.parentElement?.lastElementChild?.scrollIntoView({ block: 'end' });
+    useEffect(() => { if (count) toEnd(); }, [count]);
 
     const left = data ? replyWindowLeft(data.lastInAt, now, data.windowMs) : 0;
     const name = data?.name || `+${phone}`;
     return (
         <PageRoot>
             <PageHeader title={name} subtitle={`WhatsApp · +${phone}`} onBack={onBack}
-                actions={<GhostIconButton label="Refresh" onClick={() => { void load(); }} icon={<RefreshCw size={15} className="text-brand-900 dark:text-gold-400" />} />} />
+                actions={<>
+                    {data?.contactId && <GhostIconButton label="Open contact" onClick={() => onContact(data.contactId)} icon={<UserRound size={15} className="text-brand-900 dark:text-gold-400" />} />}
+                    <GhostIconButton label="Refresh" onClick={() => { void load(); }} icon={<RefreshCw size={15} className="text-brand-900 dark:text-gold-400" />} />
+                </>} />
             <PageBody>
                 {!data && !failed && spinner}
                 {failed && !data && <EmptyState title="The conversation didn’t load" message="Check your connection and try again." action={<Button onClick={() => { void load(); }}>Try again</Button>} />}
                 {data && (
                     <div className="space-y-4">
-                        <ol ref={listRef} aria-label="Messages" className="space-y-2">
+                        {/* A photo in the newest message grows it after it loads: follow it down. */}
+                        <ol ref={listRef} aria-label="Messages" className="space-y-2"
+                            onLoadCapture={e => { if (listRef.current?.lastElementChild?.contains(e.target as Node)) toEnd(); }}>
                             {data.messages.map(m => <Bubble key={m.id} m={m} />)}
                             {!data.messages.length && <li className="py-6 text-center text-[13px] text-[var(--neu-text-dim)]">No messages yet.</li>}
                         </ol>
                         {canSend && (
-                            <Card className="space-y-3 lg:sticky lg:bottom-4 text-[var(--neu-text)]">
+                            <Card className="space-y-3 sticky bottom-2 lg:bottom-4 z-10 text-[var(--neu-text)]">
                                 <Composer phone={phone} name={name} optedOut={data.optedOut} lastInAt={data.lastInAt} left={left} onSent={load} />
                             </Card>
                         )}
