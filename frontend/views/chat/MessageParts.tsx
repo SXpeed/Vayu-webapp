@@ -31,29 +31,75 @@ export const messagePreview = (msg: { text?: string; attachment?: MessageAttachm
     return msg.attachment.type === 'image' ? '📷 Photo' : `📎 ${msg.attachment.name}`;
 };
 
-/** Open a sent file (text in a new tab, anything else downloads under its own
- *  name), or `save` it. Fetched as a blob, like catalog PDFs: installed apps block popups. */
-async function openFile(file: MessageAttachment, save = false) {
-    const toastId = toast.loading(save ? 'Preparing download…' : 'Opening…');
-    try {
-        const res = await fetch(file.url);
-        if (!res.ok) throw new Error('Could not open the file');
-        const blob = await res.blob();
-        await (save ? saveBlob : openBlob)(blob, file.name);
-        toast.dismiss(toastId);
-    } catch (e) {
-        if ((e as Error).name === 'AbortError') toast.dismiss(toastId);
-        else toast.error((e as Error).message || 'Could not open the file', { id: toastId });
+/** How far a file's download has got; `total` is 0 when the server didn't say its size. */
+export type Download = { url: string; done: number; total: number };
+
+/** A file as a blob, reporting each chunk as it arrives. */
+async function download(url: string, onChunk: (done: number, total: number) => void): Promise<Blob> {
+    const res = await fetch(url);
+    if (!res.ok || !res.body) throw new Error('Could not download the file');
+    const total = Number(res.headers.get('Content-Length')) || 0;
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let done = 0;
+    for (;;) {
+        const part = await reader.read();
+        if (part.done) break;
+        chunks.push(part.value);
+        done += part.value.length;
+        onChunk(done, total);
     }
+    return new Blob(chunks as BlobPart[], { type: res.headers.get('Content-Type') ?? '' });
 }
 
-/** Tapping a sent file: a PDF opens in the app's own viewer, as in Catalogs (phones have
- *  none); other files open or download. Render `viewer` wherever the hook is used. */
-export function useOpenFile(): { open: (file: MessageAttachment) => void; viewer: React.ReactNode } {
-    const [pdf, setPdf] = useState<MessageAttachment | null>(null);
+const mb = (bytes: number) => `${(bytes / 1048576).toFixed(1)} MB`;
+
+/** "Downloading 42%" with a bar, as WhatsApp shows it on the file. */
+export const DownloadBar: React.FC<{ progress: Download }> = ({ progress: { done, total: size } }) => {
+    // A compressed text file reports its compressed size: past it, say only what has arrived.
+    const total = done <= size ? size : 0;
+    return (
+    <output className="block">
+        <span className="block text-[10px] text-[var(--neu-text-dim)]">
+            Downloading {total ? `${Math.floor((done / total) * 100)}% of ${mb(total)}` : mb(done)}
+        </span>
+        <span className="block h-1 mt-1 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+            <span className={`block h-full bg-gold-500 ${total ? '' : 'w-1/3 animate-pulse'}`} style={total ? { width: `${(done / total) * 100}%` } : undefined} />
+        </span>
+    </output>
+    );
+};
+
+/** Tapping a sent file: it downloads first, showing how far it has got (`progress`), then
+ *  a PDF opens in the app's own viewer, as in Catalogs (phones have none); other files open
+ *  or save. Fetched as a blob, like catalog PDFs: installed apps block popups.
+ *  Render `viewer` wherever the hook is used. */
+export function useOpenFile(): { open: (file: MessageAttachment) => void; viewer: React.ReactNode; progress: Download | null } {
+    const [pdf, setPdf] = useState<{ file: MessageAttachment; blob: Blob } | null>(null);
+    const [progress, setProgress] = useState<Download | null>(null);
+    const busy = useRef(false);
+    const open = async (file: MessageAttachment) => {
+        if (busy.current) return; // one download at a time; a second tap waits for the first
+        busy.current = true;
+        setProgress({ url: file.url, done: 0, total: 0 });
+        try {
+            const blob = await download(file.url, (done, total) => setProgress({ url: file.url, done, total }));
+            if (safeExtension(file.name) === 'pdf') setPdf({ file, blob });
+            else await openBlob(blob, file.name);
+        } catch (e) {
+            if ((e as Error).name !== 'AbortError') toast.error((e as Error).message || 'Could not open the file');
+        } finally {
+            busy.current = false;
+            setProgress(null);
+        }
+    };
+    const save = (p: NonNullable<typeof pdf>) => saveBlob(p.blob, p.file.name).catch((e: Error) => {
+        if (e.name !== 'AbortError') toast.error(e.message || 'Could not save the file');
+    });
     return {
-        open: file => (safeExtension(file.name) === 'pdf' ? setPdf(file) : void openFile(file)),
-        viewer: pdf && <PdfViewer url={pdf.url} name={pdf.name} onClose={() => setPdf(null)} onDownload={() => void openFile(pdf, true)} />,
+        open: file => void open(file),
+        progress,
+        viewer: pdf && <PdfViewer url={pdf.file.url} data={pdf.blob} name={pdf.file.name} onClose={() => setPdf(null)} onDownload={() => void save(pdf)} />,
     };
 }
 
@@ -75,7 +121,7 @@ export const messageTime =(timestamp: number) => new Date(timestamp).toLocaleTim
 
 /** A sent file in its bubble. A PDF shows its first page above its name, as on WhatsApp;
  *  the box keeps its height while the page is drawn, so the chat doesn't jump. */
-const FileCard: React.FC<{ file: MessageAttachment; onOpen: () => void }> = ({ file, onOpen }) => {
+const FileCard: React.FC<{ file: MessageAttachment; onOpen: () => void; progress: Download | null }> = ({ file, onOpen, progress }) => {
     const holder = useRef<HTMLButtonElement>(null);
     const ext = safeExtension(file.name);
     const page = usePdfFirstPage(ext === 'pdf' ? file.url : undefined, holder);
@@ -89,9 +135,11 @@ const FileCard: React.FC<{ file: MessageAttachment; onOpen: () => void }> = ({ f
             )}
             <span className="flex items-center gap-2 p-2">
                 <FileText size={18} className="text-gold-700 dark:text-gold-300 shrink-0" />
-                <span className="min-w-0">
+                <span className="min-w-0 flex-1">
                     <span className="block text-[11px] truncate">{file.name}</span>
-                    <span className="block text-[10px] uppercase tracking-wider text-[var(--neu-text-dim)]">{ext || 'File'}</span>
+                    {progress
+                        ? <DownloadBar progress={progress} />
+                        : <span className="block text-[10px] uppercase tracking-wider text-[var(--neu-text-dim)]">{ext || 'File'}</span>}
                 </span>
             </span>
         </button>
@@ -157,7 +205,7 @@ export const MessageBubble: React.FC<{
                     <img loading="lazy" decoding="async" src={getThumbUrl(msg.attachment.url)} alt={msg.attachment.name} className="rounded-xl max-w-full max-h-48 object-cover" />
                 </button>
             ) : (
-                <FileCard file={msg.attachment} onOpen={() => msg.attachment && file.open(msg.attachment)} />
+                <FileCard file={msg.attachment} progress={file.progress} onOpen={() => msg.attachment && file.open(msg.attachment)} />
             )
         )}
         {msg.text && <p className="text-[13px] leading-relaxed">{withLinksAndMentions(msg.text, mentionNames)}</p>}

@@ -8,7 +8,7 @@ import { getThumbUrl } from '../../services/storageService';
 import { safeExtension } from '../../fileTypes';
 import type { MessageAttachment } from '../../types';
 import { Sheet } from './MessageReactions';
-import { useOpenFile, messageTime } from './MessageParts';
+import { DownloadBar, useOpenFile, messageTime } from './MessageParts';
 import { chatDayLabel } from './DayDivider';
 import type { ViewedImage } from './ImageViewer';
 
@@ -60,7 +60,9 @@ export const MediaSheet: React.FC<{
                                 <FileText size={18} className="shrink-0 text-gold-600 dark:text-gold-400" />
                                 <span className="min-w-0 flex-1">
                                     <span className="block text-[13px] text-[var(--neu-text)] truncate">{m.attachment!.name}</span>
-                                    <span className="block text-[11px] text-[var(--neu-text-dim)] truncate">{safeExtension(m.attachment!.name).toUpperCase() || 'File'} · {caption(m)}</span>
+                                    {file.progress?.url === m.attachment!.url
+                                        ? <DownloadBar progress={file.progress} />
+                                        : <span className="block text-[11px] text-[var(--neu-text-dim)] truncate">{safeExtension(m.attachment!.name).toUpperCase() || 'File'} · {caption(m)}</span>}
                                 </span>
                             </button>
                         </li>

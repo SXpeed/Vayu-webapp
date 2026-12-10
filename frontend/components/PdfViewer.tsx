@@ -8,6 +8,8 @@ const ZOOMS = [1, 1.5, 2, 3];
 
 interface PdfViewerProps {
     url: string;
+    /** The file, when it was already downloaded: then it isn't fetched again. */
+    data?: Blob;
     name: string;
     onClose: () => void;
     onDownload: () => void;
@@ -17,7 +19,7 @@ interface PdfViewerProps {
  * A PDF shown inside the app, page by page. Phone browsers have no PDF viewer
  * of their own, so opening one used to mean a download, then finding it in Files.
  */
-export const PdfViewer: React.FC<PdfViewerProps> = ({ url, name, onClose, onDownload }) => {
+export const PdfViewer: React.FC<PdfViewerProps> = ({ url, data: given, name, onClose, onDownload }) => {
     useBackClose(true, onClose);
     const [pages, setPages] = useState<string[]>([]);
     const [total, setTotal] = useState(0);
@@ -30,9 +32,9 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({ url, name, onClose, onDown
         const made: string[] = [];
         let destroy: (() => Promise<void>) | undefined;
         (async () => {
-            const res = await fetch(url);
-            if (!res.ok) throw new Error('Could not load the PDF');
-            const data = new Uint8Array(await res.arrayBuffer());
+            const res = given ? null : await fetch(url);
+            if (res && !res.ok) throw new Error('Could not load the PDF');
+            const data = new Uint8Array(await (given ?? res!).arrayBuffer());
             const pdfjs = await loadPdfjs();
             const task = pdfjs.getDocument({ data });
             destroy = () => task.destroy();
@@ -70,7 +72,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({ url, name, onClose, onDown
             void destroy?.();
             for (const src of made) URL.revokeObjectURL(src);
         };
-    }, [url]);
+    }, [url, given]);
 
     const z = ZOOMS[zoom];
     const iconBtn = 'w-10 h-10 shrink-0 rounded-full bg-white/10 text-white flex items-center justify-center active-scale disabled:opacity-40';

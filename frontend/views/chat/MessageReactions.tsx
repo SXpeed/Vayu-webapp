@@ -29,10 +29,12 @@ export function useLongPress(onLongPress: (target: HTMLElement) => void) {
         start.current = null;
     };
     useEffect(() => cancel, []);
+    // React bubbles events out of portals: a photo or PDF opened full screen from this message is not the message.
+    const outside = (e: React.SyntheticEvent<HTMLElement>) => !e.currentTarget.contains(e.target as Node);
     return {
         onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
             held.current = false;
-            if (e.pointerType === 'mouse') return; // a mouse uses right-click
+            if (e.pointerType === 'mouse' || outside(e)) return; // a mouse uses right-click
             const target = e.currentTarget;
             start.current = { x: e.clientX, y: e.clientY };
             timer.current = window.setTimeout(() => {
@@ -56,6 +58,7 @@ export function useLongPress(onLongPress: (target: HTMLElement) => void) {
         onPointerCancel: cancel,
         onPointerLeave: cancel,
         onContextMenu: (e: React.MouseEvent<HTMLElement>) => {
+            if (outside(e)) return;
             e.preventDefault();
             cancel();
             onLongPress(e.currentTarget);
