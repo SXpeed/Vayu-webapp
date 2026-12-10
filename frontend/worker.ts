@@ -1825,17 +1825,25 @@ function chatListPreview(attachment: { type?: string; name?: string } | null | u
  * chatReactions.ts (timed by the server's arrival time, not the app's
  * clock); an admin in the chat may also delete anyone's message, any time.
  */
+/** An edit's new words, trimmed; a refusal when the body has none. */
+async function editedText(request: Request): Promise<string | Response> {
+  const body = await request.json().catch(() => null) as { text?: unknown } | null;
+  return typeof body?.text === 'string' ? body.text.trim() : err('text is required');
+}
+
+/** The chat list's line after an edit or a delete. */
+function changedPreview(deleting: boolean, attachment: string | null, text: string): string {
+  if (deleting) return '🚫 Message deleted';
+  return chatListPreview(attachment ? JSON.parse(attachment) : null, text);
+}
+
 async function handleMessageChange(ctx: Ctx): Promise<Response> {
   const session = await getSession(ctx.request, ctx.env.VAYU_KV);
   if (!session) return err('Unauthorized', 401);
   const deleting = ctx.request.method === 'DELETE';
   const msgId = deleting ? ctx.path.slice('/messages/'.length) : ctx.path.slice('/messages/'.length, -'/text'.length);
-  let text = '';
-  if (!deleting) {
-    const body = await ctx.request.json().catch(() => null) as { text?: unknown } | null;
-    if (typeof body?.text !== 'string') return err('text is required');
-    text = body.text.trim();
-  }
+  const text = deleting ? '' : await editedText(ctx.request);
+  if (text instanceof Response) return text;
   const db = ctx.env.VAYU_DB;
   await ensureMessageColumns(db);
   const row = await db.prepare('SELECT conversation_id, sender_id, timestamp, created_at, attachment, deleted_at FROM messages WHERE id = ?')
@@ -1849,7 +1857,7 @@ async function handleMessageChange(ctx: Ctx): Promise<Response> {
   if (!deleting && !text && !row.attachment) return err('A message needs some words');
   const scope = conversationScope(room.members, room.isPrivate);
   const now = Date.now();
-  const preview = deleting ? '🚫 Message deleted' : chatListPreview(row.attachment ? JSON.parse(row.attachment) : null, text);
+  const preview = changedPreview(deleting, row.attachment, text);
   await ensureChangeLogTable(db);
   await db.batch([
     deleting

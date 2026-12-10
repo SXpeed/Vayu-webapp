@@ -323,22 +323,25 @@ function subscriptionState(row: Record<string, unknown> | null) {
 }
 
 export async function resolveEntitlements(db: D1Database, orgId: string): Promise<Entitlements> {
-  const row = await db.prepare(
-    `SELECT s.status, s.trial_ends_at, s.current_period_end, s.payment_waived,
-            v.version, v.billing_type, v.limits, p.key, p.name
-     FROM subscriptions s
-     LEFT JOIN plan_versions v ON v.id = s.plan_version_id
-     LEFT JOIN plans p ON p.id = v.plan_id
-     WHERE s.org_id = ?`,
-  ).bind(orgId).first<Record<string, unknown>>();
+  // Side by side: each is a round trip to the database, and neither needs the other.
+  const [row, { results: overrideRows }] = await Promise.all([
+    db.prepare(
+      `SELECT s.status, s.trial_ends_at, s.current_period_end, s.payment_waived,
+              v.version, v.billing_type, v.limits, p.key, p.name
+       FROM subscriptions s
+       LEFT JOIN plan_versions v ON v.id = s.plan_version_id
+       LEFT JOIN plans p ON p.id = v.plan_id
+       WHERE s.org_id = ?`,
+    ).bind(orgId).first<Record<string, unknown>>(),
+    db.prepare(
+      'SELECT key, value FROM entitlement_overrides WHERE org_id = ? AND (expires_at IS NULL OR expires_at > ?)',
+    ).bind(orgId, Date.now()).all(),
+  ]);
 
   // A deep copy: overrides are applied to it below, and a shallow one let an
   // override on one organization without a plan change the defaults of every
   // other such organization served by the same isolate.
   const limits = row?.limits ? parseLimits(JSON.parse(String(row.limits))) : structuredClone(DEFAULT_LIMITS);
-  const { results: overrideRows } = await db.prepare(
-    'SELECT key, value FROM entitlement_overrides WHERE org_id = ? AND (expires_at IS NULL OR expires_at > ?)',
-  ).bind(orgId, Date.now()).all();
 
   const overrides = applyOverrides(limits, overrideRows as { key: string; value: string }[]);
   const { active, shownStatus, trialEndsAt, periodEnd, graceEndsAt } = subscriptionState(row);

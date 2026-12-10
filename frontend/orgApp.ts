@@ -201,6 +201,18 @@ async function platformSignIn(request: Request, env: Env, db: D1Database): Promi
   const cookie = sessionCookie(request);
   const known = cookie ? recall(signInMemo, cookie) : undefined;
   if (known && known.expiresAt > Date.now()) return known;
+  if (!cookie) return lookUpSignIn(request, env, db, null);
+  // The app opens with several requests at once: they share one lookup instead of each making it.
+  const pending = signInPending.get(cookie);
+  if (pending) return pending;
+  const lookup = lookUpSignIn(request, env, db, cookie);
+  signInPending.set(cookie, lookup);
+  try { return await lookup; } finally { signInPending.delete(cookie); }
+}
+
+const signInPending = new Map<string, Promise<PlatformSignIn>>();
+
+async function lookUpSignIn(request: Request, env: Env, db: D1Database, cookie: string | null): Promise<PlatformSignIn> {
   const authOrigin = resolveAuthOrigin(env, new URL(request.url));
   if (!authOrigin) return { user: null, expiresAt: 0 };
   const auth = await getAuth(env, db, authOrigin, await getEffectiveLoginMethods(env, db));
@@ -262,6 +274,9 @@ export async function openOrgRequest(request: Request, env: Env, orgId: string, 
   // before looking it up (only the public viewing pages work signed out).
   if (!user && !isPublicPath(rest)) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
+  // Asked alongside the membership (each is a database round trip); used only once membership is confirmed.
+  const planLookup = user ? planState(db, orgId) : null;
+  planLookup?.catch(() => {}); // a refusal below never reads it; its error must not go unhandled
   const row = await orgMembership(db, orgId, user?.id ?? null);
   if (!row) return notFound();
 
@@ -280,7 +295,7 @@ export async function openOrgRequest(request: Request, env: Env, orgId: string, 
   };
   // Side by side: the plan and the member's app record don't depend on each other.
   const [plan, record] = user && member
-    ? await Promise.all([planState(db, orgId), appUser(user, member)])
+    ? await Promise.all([planLookup ?? planState(db, orgId), appUser(user, member)])
     : [null, null];
   if (plan && !reachableWithoutPlan(rest) && !plan.active) {
     return Response.json({ error: 'This workspace opens once its plan is active (payment or renewal). Contact us if this is unexpected.', code: 'subscription_inactive' }, { status: 402 });
