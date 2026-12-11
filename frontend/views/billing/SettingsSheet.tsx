@@ -63,7 +63,7 @@ function ImagePick({ label, value, onChange }: Readonly<{ label: string; value: 
             <span className="neu-label">{label}</span>
             <div className="flex items-center gap-3">
                 <div className="w-20 h-14 rounded-lg neu-inset flex items-center justify-center overflow-hidden bg-white">
-                    {value ? <img src={value} alt={label} className="max-w-full max-h-full object-contain" /> : <span className="text-[10px] text-gray-500">None</span>}
+                    {value ? <img src={value} alt={label} className="max-w-full max-h-full object-contain" /> : <span className="text-[11px] text-gray-500">None</span>}
                 </div>
                 <label htmlFor={id} className="neu-button !py-2 text-xs cursor-pointer">Choose image</label>
                 <input id={id} type="file" accept="image/*" className="sr-only" onChange={async e => {
@@ -131,7 +131,7 @@ export function SettingsSheet({ initialSection, onClose }: Readonly<{ initialSec
                     const missing = problems.some(p => p[0] === id);
                     return (
                         <Pill key={id} active={section === id} onClick={() => setSection(id)} className="shrink-0 flex items-center gap-1.5">
-                            <Icon size={13} /> {label}{missing && <span className="w-1.5 h-1.5 rounded-full bg-gold-500" aria-label="needs attention" />}
+                            <Icon size={14} /> {label}{missing && <span className="w-1.5 h-1.5 rounded-full bg-gold-500" aria-label="needs attention" />}
                         </Pill>
                     );
                 })}
@@ -143,7 +143,7 @@ export function SettingsSheet({ initialSection, onClose }: Readonly<{ initialSec
 
             {problems.length > 0 ? (
                 <div className="neu-inset rounded-2xl p-3 text-[12px] text-gray-700 dark:text-gray-300">
-                    <p className="font-semibold mb-1 flex items-center gap-1.5"><AlertTriangle size={13} className="text-gold-600" /> Needed before issuing tax invoices and challans</p>
+                    <p className="font-semibold mb-1 flex items-center gap-1.5"><AlertTriangle size={14} className="text-gold-600" /> Needed before issuing tax invoices and challans</p>
                     <ul className="list-disc pl-5 space-y-0.5">{problems.map(([sec, p]) => <li key={p}><button type="button" className="underline" onClick={() => setSection(sec as SettingsSection)}>{p}</button></li>)}</ul>
                 </div>
             ) : (
@@ -256,7 +256,7 @@ export function SettingsSheet({ initialSection, onClose }: Readonly<{ initialSec
                                     <Input id={`ser-start-${kind}`} type="number" min={1} value={s.series[kind].start}
                                         onChange={e => set({ series: { ...s.series, [kind]: { ...s.series[kind], start: Math.max(1, Math.floor(Number(e.target.value) || 1)) } } })} />
                                 </Field>
-                                <span className="text-[10px] text-gray-500 pb-3">e.g. continuing from Tally</span>
+                                <span className="text-[11px] text-gray-500 pb-3">e.g. continuing from Tally</span>
                             </div>
                         );
                     })}

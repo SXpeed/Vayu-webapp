@@ -16,6 +16,7 @@ import {
 } from './invoicing';
 import type { ChangeEvent, Ctx, SessionData } from './workerEnv';
 import { getSession } from './workerRoles';
+import { ensureSalesTable, invoiceSaleRemoveStmt, invoiceSaleStmts } from './sales';
 import { addStockStmt, historyStmt, readInventorySettings, recountStmt, stockOfArtworks, storedStock } from './inventory';
 import { defaultLocation, takePlan } from './inventoryRules';
 
@@ -309,7 +310,7 @@ function sourceAfterIssue(source: BillingDoc, issued: BillingDoc, session: Sessi
 export function invoiceRoutes(deps: InvoiceDeps): InvoiceRoute[] {
     /** Writes documents, and the inventory they move, in one batch (a transaction). */
     const writeDocs = async (ctx: Ctx, session: SessionData, docs: { doc: BillingDoc; createdBy: string | null; createdByName: string | null }[],
-        move: InventoryMove | null = null, s: BillingSettings | null = null) => {
+        move: InventoryMove | null = null, s: BillingSettings | null = null, sales: D1PreparedStatement[] = []) => {
         const db = ctx.env.VAYU_DB;
         await ensureChangeLogTable(db);
         const moved = move && s?.inventoryEffects && move.ids.length ? move : null;
@@ -337,7 +338,7 @@ export function invoiceRoutes(deps: InvoiceDeps): InvoiceRoute[] {
                     date = excluded.date, data = excluded.data, updated_at = excluded.updated_at, kind = excluded.kind`)
                 .bind(doc.id, doc.number, doc.party.name, doc.status, doc.date, JSON.stringify(doc), createdBy, createdByName, Date.now(), doc.kind, doc.seriesKey ?? null, doc.seq ?? null),
             changeLogStmt(db, ctx.env, 'invoice', doc.id, 'put', { actorId: session.userId }),
-        ]), ...(inventory ?? [])]);
+        ]), ...(inventory ?? []), ...sales]);
         // A piece whose stock changed between reading and taking gave nothing: retry, then keep what was really taken.
         const failed = first.guarded.filter(g => results[offset + g.i].meta.changes !== 1).map(g => g.id);
         if (issuing && failed.length) {
@@ -349,6 +350,7 @@ export function invoiceRoutes(deps: InvoiceDeps): InvoiceRoute[] {
         deps.notify(ctx, [
             ...docs.map(({ doc }) => ({ entity: 'invoice', id: doc.id, op: 'put' as const })),
             ...(moved?.ids ?? []).map(id => ({ entity: 'artwork', id, op: 'put' as const })),
+            ...(sales.length ? [{ entity: 'sales', id: docs[0].doc.id, op: 'put' as const }] : []),
         ]);
     };
 
@@ -441,7 +443,10 @@ export function invoiceRoutes(deps: InvoiceDeps): InvoiceRoute[] {
         const issued = withTotals(logged({ ...before, number, seq, seriesKey, status: 'Issued', issuedAt: now, seller: currentSeller(s, before.storeId), ...(before.kind === 'tax' && { stockTaken: [] }) }, `Issued as ${number}`, session, now), s);
         const sourceAfter = source ? sourceAfterIssue(source.doc, issued, session, now) : null;
         const changed: Stored[] = [{ ...stored, doc: issued }, ...(source && sourceAfter ? [{ ...source, doc: sourceAfter }] : [])];
-        await writeDocs(ctx, session, changed, inventoryMoves('issue', issued), s);
+        // A tax invoice is a sale: the Sales ledger gets its lines (stock is taken once, by the invoice).
+        if (issued.kind === 'tax') await ensureSalesTable(db);
+        const sales = issued.kind === 'tax' ? invoiceSaleStmts(db, session, issued, docTotals(issued, s).lines.map(l => l.total)) : [];
+        await writeDocs(ctx, session, changed, inventoryMoves('issue', issued), s, sales);
         deps.logChange(ctx, session, 'updated', 'invoice', issued.id, `Issued ${describe(issued)}`);
         return json(changed.map(c => c.doc));
     };
@@ -459,7 +464,9 @@ export function invoiceRoutes(deps: InvoiceDeps): InvoiceRoute[] {
         if (before.linkPaidPaise || source?.doc.linkPaidPaise) return err('A payment link has collected money for this invoice. Issue a credit note instead.', 409);
         if ((await notesFor(ctx.env.VAYU_DB, before.id)).some(n => n.status === 'Issued')) return err('Notes are issued against this invoice. Cancel them first.', 409);
         const cancelled = logged({ ...before, status: 'Cancelled', cancelReason: reason }, `Cancelled: ${reason}`, session);
-        await writeDocs(ctx, session, [{ ...stored, doc: cancelled }], inventoryMoves('cancel', cancelled), await readBillingSettings(ctx.env.VAYU_KV));
+        if (before.kind === 'tax') await ensureSalesTable(ctx.env.VAYU_DB);
+        const sales = before.kind === 'tax' ? [invoiceSaleRemoveStmt(ctx.env.VAYU_DB, session, before.id)] : [];
+        await writeDocs(ctx, session, [{ ...stored, doc: cancelled }], inventoryMoves('cancel', cancelled), await readBillingSettings(ctx.env.VAYU_KV), sales);
         deps.logChange(ctx, session, 'updated', 'invoice', cancelled.id, `Cancelled ${describe(cancelled)}: ${reason}`);
         return json(cancelled);
     };

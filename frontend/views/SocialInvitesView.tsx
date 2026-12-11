@@ -5,6 +5,7 @@
 // invite is four steps; an invite's page shows each person, with search,
 // export, resend-to-failed and cancel.
 // Server: social.ts, socialInbox.ts.
+import { askConfirm } from '../components/askConfirm';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import {
@@ -107,7 +108,7 @@ const InviteRows: React.FC<{ invites: Invite[]; onOpen: (id: string) => void }> 
                     <span className="w-9 h-9 shrink-0 rounded-full neu-inset flex items-center justify-center text-brand-900 dark:text-gold-400"><ChannelIcon channel={i.channel} /></span>
                     <span className="flex-1 min-w-0">
                         <span className="block font-serif text-[15px] leading-snug truncate text-gray-900 dark:text-white">{i.name}</span>
-                        <span className="block mt-0.5 text-[11.5px] text-[var(--neu-text-dim)] sm:truncate">{inviteLine(i)}</span>
+                        <span className="block mt-0.5 text-[12px] text-[var(--neu-text-dim)] sm:truncate">{inviteLine(i)}</span>
                     </span>
                     <Badge className={TONE[i.status] ?? ''}>{INVITE_LABEL[i.status]}</Badge>
                     <ChevronRight size={16} className="shrink-0 text-[var(--neu-text-dim)]" aria-hidden />
@@ -139,13 +140,13 @@ const SetupCard: React.FC<{ steps: Step[]; onSettings: () => void; isAdmin: bool
     if (!isAdmin) return <Card className="text-[13px] text-[var(--neu-text-dim)]">Invites aren’t fully set up yet. Ask an admin to finish the setup.</Card>;
     return (
         <Card className="space-y-3 text-[var(--neu-text)]">
-            <SectionTitle actions={isAdmin ? <Button onClick={onSettings} icon={<PlugZap size={15} />}>Set up</Button> : undefined}>Getting ready · {steps.length - left} of {steps.length} done</SectionTitle>
+            <SectionTitle actions={isAdmin ? <Button onClick={onSettings} icon={<PlugZap size={16} />}>Set up</Button> : undefined}>Getting ready · {steps.length - left} of {steps.length} done</SectionTitle>
             <ol className="space-y-2.5">
                 {steps.map(s => (
                     <li key={s.title} className="flex items-start gap-2.5">
-                        {s.done ? <Check size={16} className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label="Done" /> : <CircleDashed size={16} className="mt-0.5 shrink-0 text-[var(--neu-text-dim)]" aria-label="To do" />}
+                        {s.done ? <Check size={16} className="mt-0.5 shrink-0 text-green-600 dark:text-green-400" aria-label="Done" /> : <CircleDashed size={16} className="mt-0.5 shrink-0 text-[var(--neu-text-dim)]" aria-label="To do" />}
                         <span className="min-w-0">
-                            <span className={`block text-[13.5px] ${s.done ? 'text-[var(--neu-text-dim)] line-through' : 'text-gray-900 dark:text-white'}`}>{s.title}</span>
+                            <span className={`block text-[14px] ${s.done ? 'text-[var(--neu-text-dim)] line-through' : 'text-gray-900 dark:text-white'}`}>{s.title}</span>
                             {!s.done && <span className="block text-[12px] text-[var(--neu-text-dim)]">{s.line}</span>}
                         </span>
                     </li>
@@ -184,18 +185,18 @@ const Hub: React.FC<{
             <div className="grid lg:grid-cols-2 gap-5 lg:items-start">
                 <section className="min-w-0">
                     <ul className="neu-card px-2 py-1">
-                        <HubRow icon={<MessagesSquare size={18} strokeWidth={1.5} />} title="Replies" onClick={() => go('replies')}
+                        <HubRow icon={<MessagesSquare size={18} />} title="Replies" onClick={() => go('replies')}
                             line={unread ? `${fmt(unread)} unread on WhatsApp` : 'WhatsApp conversations'} status={countBadge(unread, 'unread')} />
-                        <HubRow icon={<FileText size={18} strokeWidth={1.5} />} title="Templates" onClick={() => go('templates')}
+                        <HubRow icon={<FileText size={18} />} title="Templates" onClick={() => go('templates')}
                             line={`${fmt(approved.whatsapp)} WhatsApp · ${fmt(approved.email)} email approved`} />
-                        <HubRow icon={<UserCheck size={18} strokeWidth={1.5} />} title="Who got the invites" onClick={() => go('people')}
+                        <HubRow icon={<UserCheck size={18} />} title="Who got the invites" onClick={() => go('people')}
                             line={t.failed ? `${fmt(t.failed)} failed · send again by hand or automatically` : 'Each person’s delivery, and sending again'} />
-                        <HubRow icon={<Users size={18} strokeWidth={1.5} />} title="Audience" onClick={() => go('audience')} line="Who each tag reaches, and who opted out" />
+                        <HubRow icon={<Users size={18} />} title="Audience" onClick={() => go('audience')} line="Who each tag reaches, and who opted out" />
                     </ul>
                 </section>
                 {upcoming.length > 0 && (
                     <section className="min-w-0">
-                        <h2 className={SECTION_TITLE}><CalendarClock size={13} className="inline -mt-0.5 mr-1.5" aria-hidden />Coming up</h2>
+                        <h2 className={SECTION_TITLE}><CalendarClock size={14} className="inline -mt-0.5 mr-1.5" aria-hidden />Coming up</h2>
                         <InviteRows invites={upcoming} onOpen={openInvite} />
                     </section>
                 )}
@@ -225,13 +226,13 @@ const InvitesList: React.FC<{ invites: Invite[]; openInvite: (id: string) => voi
     const shown = matching.filter(i => state === 'all' || i.status === state);
     const count = (s: StateFilter) => matching.filter(i => s === 'all' || i.status === s).length;
     if (!invites.length) {
-        return <EmptyState icon={<Megaphone size={22} strokeWidth={1.5} />} title="No invites sent yet" message="Pick a template, choose who gets it, and send now or later."
-            action={canSend ? <Button variant="primary" className="mt-4" icon={<Plus size={15} />} onClick={compose}>New invite</Button> : undefined} />;
+        return <EmptyState icon={<Megaphone size={24} />} title="No invites sent yet" message="Pick a template, choose who gets it, and send now or later."
+            action={canSend ? <Button variant="primary" className="mt-4" icon={<Plus size={16} />} onClick={compose}>New invite</Button> : undefined} />;
     }
     return (
         <div className="space-y-3">
             <div className="relative">
-                <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)] pointer-events-none" aria-hidden />
+                <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)] pointer-events-none" aria-hidden />
                 <Input type="text" aria-label="Search invites" placeholder="Search invites" value={query} onChange={e => { setQuery(e.target.value); setShownCount(PAGE); }} className="!pl-10" />
             </div>
             {/* Channel, then state: each group stays together, on its own line on a phone. */}
@@ -249,7 +250,7 @@ const InvitesList: React.FC<{ invites: Invite[]; openInvite: (id: string) => voi
             </div>
             {shown.length
                 ? <InviteRows invites={shown.slice(0, shownCount)} onOpen={openInvite} />
-                : <EmptyState icon={<Send size={22} strokeWidth={1.5} />} title="None match" message="Try another search or filter." />}
+                : <EmptyState icon={<Send size={24} />} title="None match" message="Try another search or filter." />}
             {shown.length > shownCount && <Button block onClick={() => setShownCount(n => n + PAGE)}>Show more ({fmt(shown.length - shownCount)})</Button>}
         </div>
     );
@@ -272,7 +273,7 @@ const AudienceTab: React.FC<{ canSend: boolean; isAdmin: boolean; ready: Record<
     const optouts = reach.optouts.filter(o => !q || o.address.includes(q));
     const invite = (tagId: string, channel: Channel) => compose({ channel, tagIds: [tagId] });
     const allowAgain = async (address: string) => {
-        if (!globalThis.confirm(`Let ${address.includes('@') ? address : `+${address}`} get invites again? Only do this if they asked.`)) return;
+        if (!(await askConfirm(`Let ${address.includes('@') ? address : `+${address}`} get invites again? Only do this if they asked.`))) return;
         try { await socialService.allowAgain(address); toast.success('They can get invites again'); await load(); } catch (e) { toast.error(message(e)); }
     };
     const rows = [{ tagId: ALL_CONTACTS, name: 'All contacts', contacts: reach.totals.contacts, whatsapp: reach.totals.whatsapp, email: reach.totals.email }, ...reach.tags];
@@ -285,7 +286,7 @@ const AudienceTab: React.FC<{ canSend: boolean; isAdmin: boolean; ready: Record<
                 { label: 'Opted out', value: fmt(reach.totals.optedOut), sub: 'STOP or unsubscribe', Icon: UserX },
             ]} />
             <section className="space-y-2">
-                <SectionTitle className="px-3" actions={<Button onClick={onContacts} icon={<Tags size={15} />}>Manage tags</Button>}>Who each tag reaches</SectionTitle>
+                <SectionTitle className="px-3" actions={<Button onClick={onContacts} icon={<Tags size={16} />}>Manage tags</Button>}>Who each tag reaches</SectionTitle>
                 <p className="px-3 text-[12px] text-[var(--neu-text-dim)]">Invites go to contacts by tag. Keep a tag for people who agreed to hear from you, like “WhatsApp OK”.</p>
                 {reach.totals.contacts ? (
                     <ul className="neu-card px-2 py-1">
@@ -293,7 +294,7 @@ const AudienceTab: React.FC<{ canSend: boolean; isAdmin: boolean; ready: Record<
                             <li key={t.tagId} className="task-row flex flex-col sm:flex-row sm:items-center gap-x-3 gap-y-2 px-2 py-2.5">
                                 <span className="flex-1 min-w-0">
                                     <span className="block text-[14px] text-gray-900 dark:text-white truncate">{t.name}</span>
-                                    <span className="block text-[11.5px] text-[var(--neu-text-dim)]">{fmt(t.contacts)} contacts · {fmt(t.whatsapp)} on WhatsApp · {fmt(t.email)} by email</span>
+                                    <span className="block text-[12px] text-[var(--neu-text-dim)]">{fmt(t.contacts)} contacts · {fmt(t.whatsapp)} on WhatsApp · {fmt(t.email)} by email</span>
                                 </span>
                                 {canSend && (
                                     <span className="flex gap-2 shrink-0">
@@ -305,20 +306,20 @@ const AudienceTab: React.FC<{ canSend: boolean; isAdmin: boolean; ready: Record<
                             </li>
                         ))}
                     </ul>
-                ) : <EmptyState icon={<Tags size={22} strokeWidth={1.5} />} title="No contacts yet" message="Add contacts, and tag the people you invite." action={<Button className="mt-4" onClick={onContacts}>Open Contacts</Button>} />}
+                ) : <EmptyState icon={<Tags size={24} />} title="No contacts yet" message="Add contacts, and tag the people you invite." action={<Button className="mt-4" onClick={onContacts}>Open Contacts</Button>} />}
             </section>
             <section className="space-y-2">
                 <SectionTitle className="px-3">Opted out ({fmt(reach.optouts.length)})</SectionTitle>
                 <p className="px-3 text-[12px] text-[var(--neu-text-dim)]">They replied STOP on WhatsApp or unsubscribed from an email, and are never sent another invite.</p>
                 {reach.optouts.length > 8 && <Input type="text" aria-label="Search opted out" placeholder="Search a number or address" value={query} onChange={e => setQuery(e.target.value)} />}
-                {!reach.optouts.length && <p className="px-3 text-[12.5px] text-[var(--neu-text-dim)]">Nobody so far.</p>}
+                {!reach.optouts.length && <p className="px-3 text-[13px] text-[var(--neu-text-dim)]">Nobody so far.</p>}
                 {optouts.length > 0 && (
                     <ul className="neu-card px-2 py-1 max-h-80 overflow-y-auto">
                         {optouts.map(o => (
                             <li key={o.address} className="task-row flex items-center gap-3 px-2 py-2">
                                 <ChannelIcon channel={o.address.includes('@') ? 'email' : 'whatsapp'} size={14} />
                                 <span className="flex-1 min-w-0 text-[13px] truncate">{o.address.includes('@') ? o.address : `+${o.address}`}</span>
-                                <span className="text-[11.5px] text-[var(--neu-text-dim)]">{when(o.at)}</span>
+                                <span className="text-[12px] text-[var(--neu-text-dim)]">{when(o.at)}</span>
                                 {isAdmin && <Button onClick={() => { void allowAgain(o.address); }}>Allow again</Button>}
                             </li>
                         ))}
@@ -341,8 +342,8 @@ const WebhookCard: React.FC<{ url: string }> = ({ url }) => (
         <SectionTitle>Delivery updates</SectionTitle>
         <p className="text-[13px] text-[var(--neu-text-dim)]">Paste this address into MSG91 → Webhook (New), under WhatsApp (delivered, read, failed, inbound) and under Email (delivered, opened, failed, unsubscribed). Without it, invites stay at “Sending” and replies don’t show.</p>
         <p className="neu-value text-[12px] break-all">{url}</p>
-        <Button icon={<Copy size={15} />} onClick={() => { void copy(url); }}>Copy address</Button>
-        <p className="text-[11.5px] text-[var(--neu-text-dim)]">Keep it private: anyone with this address can report deliveries for your invites.</p>
+        <Button icon={<Copy size={16} />} onClick={() => { void copy(url); }}>Copy address</Button>
+        <p className="text-[12px] text-[var(--neu-text-dim)]">Keep it private: anyone with this address can report deliveries for your invites.</p>
     </Card>
 );
 
@@ -367,7 +368,7 @@ const EmailSenderForm: React.FC<{ current: EmailSender | null; onSaved: (c: Msg9
                 <Field label="Replies go to (optional)" htmlFor="em-reply"><Input id="em-reply" type="email" value={s.replyTo} onChange={e => set({ replyTo: e.target.value })} /></Field>
             </div>
             <Problem>{problem}</Problem>
-            <Button type="submit" variant="primary" disabled={busy} icon={busy ? <Loader2 size={15} className="animate-spin" /> : <AtSign size={15} />}>Save sender</Button>
+            <Button type="submit" variant="primary" disabled={busy} icon={busy ? <Loader2 size={16} className="animate-spin" /> : <AtSign size={16} />}>Save sender</Button>
         </form>
     );
 };
@@ -401,10 +402,10 @@ const AccountForm: React.FC<{ conn: Msg91Connection | null; onChange: (c: Msg91C
             <Problem>{problem}</Problem>
             <div className="flex flex-col sm:flex-row gap-2">
                 <Button type="submit" variant="primary" className="sm:flex-1" disabled={busy || (!connected && authKey.trim().length < 10)}
-                    icon={busy ? <Loader2 size={15} className="animate-spin" /> : <PlugZap size={15} />}>{connected ? 'Save' : 'Connect'}</Button>
+                    icon={busy ? <Loader2 size={16} className="animate-spin" /> : <PlugZap size={16} />}>{connected ? 'Save' : 'Connect'}</Button>
                 {connected && (
-                    <Button type="button" variant="danger" className="sm:flex-1" disabled={busy} icon={<Trash2 size={15} />}
-                        onClick={() => { if (globalThis.confirm('Disconnect MSG91? Invites still sending will fail.')) void run(socialService.disconnect, 'MSG91 disconnected'); }}>
+                    <Button type="button" variant="danger" className="sm:flex-1" disabled={busy} icon={<Trash2 size={16} />}
+                        onClick={async () => { if ((await askConfirm('Disconnect MSG91? Invites still sending will fail.', { confirm: 'Disconnect', danger: true }))) void run(socialService.disconnect, 'MSG91 disconnected'); }}>
                         Disconnect
                     </Button>
                 )}
@@ -429,20 +430,20 @@ const PricesForm: React.FC<{ prices: Prices; onSaved: (c: Msg91Connection) => vo
                 <Field label="One WhatsApp message (₹)" htmlFor="pr-wa"><Input id="pr-wa" type="number" min="0" step="0.01" inputMode="decimal" value={p.whatsapp} onChange={e => setP(x => ({ ...x, whatsapp: e.target.value }))} placeholder="0.88" /></Field>
                 <Field label="One email (₹)" htmlFor="pr-em"><Input id="pr-em" type="number" min="0" step="0.01" inputMode="decimal" value={p.email} onChange={e => setP(x => ({ ...x, email: e.target.value }))} placeholder="0.02" /></Field>
             </div>
-            <Button type="submit" variant="primary" disabled={busy} icon={busy ? <Loader2 size={15} className="animate-spin" /> : undefined}>Save prices</Button>
+            <Button type="submit" variant="primary" disabled={busy} icon={busy ? <Loader2 size={16} className="animate-spin" /> : undefined}>Save prices</Button>
         </form>
     );
 };
 
 const SettingsTab: React.FC<{ conn: Msg91Connection | null; isAdmin: boolean; onChange: (c: Msg91Connection) => void }> = ({ conn, isAdmin, onChange }) => {
-    if (!isAdmin) return <EmptyState icon={<Settings size={22} strokeWidth={1.5} />} title="Only an admin can change this" message="Ask an admin to connect MSG91 or set the email sender." />;
+    if (!isAdmin) return <EmptyState icon={<Settings size={24} />} title="Only an admin can change this" message="Ask an admin to connect MSG91 or set the email sender." />;
     const connected = conn?.connected ? conn : null;
     return (
         <div className="space-y-4">
-            <p className="px-3 text-[12.5px] text-[var(--neu-text-dim)]">Keys are stored encrypted and never shown again. Each workspace connects its own accounts.</p>
+            <p className="px-3 text-[13px] text-[var(--neu-text-dim)]">Keys are stored encrypted and never shown again. Each workspace connects its own accounts.</p>
             <div className="grid lg:grid-cols-2 gap-4 lg:items-start">
                 <div className="space-y-4">
-                    <SectionTitle className="px-3"><Send size={13} className="inline -mt-0.5 mr-1.5" aria-hidden />Sending invites</SectionTitle>
+                    <SectionTitle className="px-3"><Send size={14} className="inline -mt-0.5 mr-1.5" aria-hidden />Sending invites</SectionTitle>
                     <AccountForm conn={conn} onChange={onChange} />
                     {connected && <EmailSenderForm current={connected.email} onSaved={onChange} />}
                 </div>
@@ -487,7 +488,7 @@ const TemplateChooser: React.FC<{ templates: SocialTemplate[]; value: string; on
     const q = query.trim().toLowerCase();
     const shown = templates.filter(t => !q || `${templateTitle(t.name)} ${t.body}`.toLowerCase().includes(q));
     if (!templates.length) {
-        return <EmptyState icon={<FileText size={22} strokeWidth={1.5} />} title="No approved template yet" message="Invites go out from approved templates only." action={<Button variant="primary" className="mt-4" onClick={onTemplates}>Open templates</Button>} />;
+        return <EmptyState icon={<FileText size={24} />} title="No approved template yet" message="Invites go out from approved templates only." action={<Button variant="primary" className="mt-4" onClick={onTemplates}>Open templates</Button>} />;
     }
     return (
         <div className="space-y-2">
@@ -501,7 +502,7 @@ const TemplateChooser: React.FC<{ templates: SocialTemplate[]; value: string; on
                                 <span className="flex-1 min-w-0 font-serif text-[15px] truncate text-gray-900 dark:text-white">{templateTitle(t.name)}</span>
                                 {t.id === value && <Check size={16} className="text-gold-600 dark:text-gold-400" aria-hidden />}
                             </span>
-                            {t.channel === 'email' && <span className="block text-[12.5px] truncate">{filledBody(t.headerText, SAMPLE, t.samples)}</span>}
+                            {t.channel === 'email' && <span className="block text-[13px] truncate">{filledBody(t.headerText, SAMPLE, t.samples)}</span>}
                             <span className="mt-0.5 text-[12px] text-[var(--neu-text-dim)] line-clamp-2 break-words">{filledBody(t.body, SAMPLE, t.samples).replaceAll(/\s+/g, ' ')}</span>
                         </button>
                     </li>
@@ -551,7 +552,7 @@ const StepMessage: React.FC<{
             <div className="flex gap-2 mt-1">
                 {CHANNELS.map(c => (
                     <Pill key={c} active={channel === c} onClick={() => { if (ready[c]) onChannel(c); else toast(`${CHANNEL_NAME[c]} isn’t set up yet: see Setup and keys.`); }}>
-                        <ChannelIcon channel={c} size={13} /> <span className="ml-1">{CHANNEL_NAME[c]}</span>{!ready[c] && <span className="ml-1 opacity-60">· set up first</span>}
+                        <ChannelIcon channel={c} size={14} /> <span className="ml-1">{CHANNEL_NAME[c]}</span>{!ready[c] && <span className="ml-1 opacity-60">· set up first</span>}
                     </Pill>
                 ))}
             </div>
@@ -580,7 +581,7 @@ const PeoplePicker: React.FC<{ people: AudiencePerson[]; excluded: Set<string>; 
     };
     return (
         <div className="space-y-2">
-            <Button type="button" onClick={() => setOpen(o => !o)} icon={<Users size={15} />} aria-expanded={open}>
+            <Button type="button" onClick={() => setOpen(o => !o)} icon={<Users size={16} />} aria-expanded={open}>
                 {open ? 'Hide the list' : `Choose who gets it (${fmt(ticked)} of ${fmt(people.length)})`}
             </Button>
             {open && (
@@ -596,8 +597,8 @@ const PeoplePicker: React.FC<{ people: AudiencePerson[]; excluded: Set<string>; 
                                 <label className="flex items-center gap-3 px-1 py-2 cursor-pointer">
                                     <input type="checkbox" checked={!excluded.has(p.contactId)} onChange={() => toggle(p.contactId)} className="w-4 h-4 accent-[var(--color-gold-500,#c9a227)]" />
                                     <span className="flex-1 min-w-0">
-                                        <span className="block text-[13.5px] truncate text-gray-900 dark:text-white">{p.name || p.address}</span>
-                                        <span className="block text-[11.5px] text-[var(--neu-text-dim)] truncate">{p.address.includes('@') ? p.address : `+${p.address}`}</span>
+                                        <span className="block text-[14px] truncate text-gray-900 dark:text-white">{p.name || p.address}</span>
+                                        <span className="block text-[12px] text-[var(--neu-text-dim)] truncate">{p.address.includes('@') ? p.address : `+${p.address}`}</span>
                                     </span>
                                 </label>
                             </li>
@@ -644,7 +645,7 @@ const StepDetails: React.FC<{
             <Field label={`Try it on one ${words.address} first (optional)`} htmlFor="inv-test">
                 <div className="flex gap-2">
                     <Input id="inv-test" type={words.addressInput} inputMode={words.addressInput} placeholder={`Your ${words.address}`} value={testTo} onChange={e => onTestTo(e.target.value)} />
-                    <Button type="button" disabled={testDisabled || !testTo.trim()} onClick={onTest} icon={testing ? <Loader2 size={15} className="animate-spin" /> : undefined}>Test</Button>
+                    <Button type="button" disabled={testDisabled || !testTo.trim()} onClick={onTest} icon={testing ? <Loader2 size={16} className="animate-spin" /> : undefined}>Test</Button>
                 </div>
             </Field>
         </>
@@ -676,18 +677,18 @@ const StepReview: React.FC<{
                     <Input id="inv-when" type="datetime-local" min={localInput(Date.now())} value={sendAt} onChange={e => onSendAt(e.target.value)} />
                 </Field>
             )}
-            <p className="text-[11.5px] text-[var(--neu-text-dim)]">{WORDS[channel].billing}{cost ? '' : ' Set message prices under Setup and keys to see the cost here.'}</p>
+            <p className="text-[12px] text-[var(--neu-text-dim)]">{WORDS[channel].billing}{cost ? '' : ' Set message prices under Setup and keys to see the cost here.'}</p>
         </>
     );
 };
 
 const StepButtons: React.FC<{ step: number; disabled: boolean; sending: boolean; sendLabel: string; onBack: () => void }> = ({ step, disabled, sending, sendLabel, onBack }) => {
     const last = step === STEPS.length - 1;
-    const sendIcon = sending ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />;
+    const sendIcon = sending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />;
     return (
         <div className="flex gap-2 pt-1">
-            {step > 0 && <Button type="button" onClick={onBack} icon={<ChevronLeft size={15} />}>Back</Button>}
-            <Button type="submit" variant="primary" className="flex-1" disabled={disabled} icon={last ? sendIcon : <ChevronRight size={15} />}>
+            {step > 0 && <Button type="button" onClick={onBack} icon={<ChevronLeft size={16} />}>Back</Button>}
+            <Button type="submit" variant="primary" className="flex-1" disabled={disabled} icon={last ? sendIcon : <ChevronRight size={16} />}>
                 {last ? sendLabel : `Next: ${STEPS[step + 1]}`}
             </Button>
         </div>
@@ -814,7 +815,7 @@ const Compose: React.FC<{
         const when = later ? ` at ${new Date(sendAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}` : ' now';
         const cost = costLine(reachable, prices[channel]);
         // These are real messages your MSG91 account is charged for.
-        if (!globalThis.confirm(`${later ? 'Schedule' : 'Send'} ${fmt(reachable)} ${WORDS[channel].word}${when}?${cost ? ` ${cost}.` : ''}`)) return;
+        if (!(await askConfirm(`${later ? 'Schedule' : 'Send'} ${fmt(reachable)} ${WORDS[channel].word}${when}?${cost ? ` ${cost}.` : ''}`))) return;
         setBusy('send');
         try {
             const made = await socialService.send(channel, {
@@ -924,7 +925,7 @@ async function exportPeople(invite: Invite, people: Recipient[]) {
 const InviteActions: React.FC<{ invite: Invite; failed: number; canSend: boolean; onUseAgain: (p: Preset) => void; onRetried: (i: Invite) => void; onCancelled: () => void }> = ({ invite, failed, canSend, onUseAgain, onRetried, onCancelled }) => {
     const [busy, setBusy] = useState('');
     const act = async (key: string, question: string, work: () => Promise<void>) => {
-        if (!globalThis.confirm(question)) return;
+        if (!(await askConfirm(question))) return;
         setBusy(key);
         try { await work(); } catch (e) { toast.error(message(e)); } finally { setBusy(''); }
     };
@@ -936,17 +937,17 @@ const InviteActions: React.FC<{ invite: Invite; failed: number; canSend: boolean
     return (
         <div className="flex flex-wrap gap-2">
             {invite.status === 'scheduled' && (
-                <Button variant="primary" onClick={() => onUseAgain({ ...preset, name: invite.name, sendAt: invite.sendAt, replaces: invite.id })} icon={<PenLine size={15} />}>Change</Button>
+                <Button variant="primary" onClick={() => onUseAgain({ ...preset, name: invite.name, sendAt: invite.sendAt, replaces: invite.id })} icon={<PenLine size={16} />}>Change</Button>
             )}
-            <Button onClick={() => onUseAgain(preset)} icon={<Repeat size={15} />}>Use again</Button>
+            <Button onClick={() => onUseAgain(preset)} icon={<Repeat size={16} />}>Use again</Button>
             {invite.status === 'sent' && failed > 0 && (
-                <Button disabled={!!busy} icon={busy === 'retry' ? <Loader2 size={15} className="animate-spin" /> : <RotateCcw size={15} />}
+                <Button disabled={!!busy} icon={busy === 'retry' ? <Loader2 size={16} className="animate-spin" /> : <RotateCcw size={16} />}
                     onClick={() => { void act('retry', `Send it again to the ${fmt(failed)} it failed for? Each message is charged again.`, async () => { const made = await socialService.retryFailed(invite.id); toast.success('Sending again to those who failed'); onRetried(made); }); }}>
                     Resend to {fmt(failed)} failed
                 </Button>
             )}
             {invite.status === 'scheduled' && (
-                <Button variant="danger" disabled={!!busy} icon={busy === 'cancel' ? <Loader2 size={15} className="animate-spin" /> : <X size={15} />}
+                <Button variant="danger" disabled={!!busy} icon={busy === 'cancel' ? <Loader2 size={16} className="animate-spin" /> : <X size={16} />}
                     onClick={() => { void act('cancel', 'Cancel this invite? Nobody will get it.', async () => { await socialService.cancel(invite.id); toast.success('Invite cancelled'); onCancelled(); }); }}>
                     Cancel invite
                 </Button>
@@ -993,8 +994,8 @@ const InviteDetail: React.FC<{ id: string; canSend: boolean; onBack: () => void;
         <PageRoot width="wide">
             <PageHeader title={invite?.name ?? 'Invite'} onBack={onBack} subtitle={invite ? inviteSubtitle(invite) : undefined}
                 actions={<>
-                    {data && <GhostIconButton label="Download the list (CSV)" onClick={() => { void exportPeople(data.invite, list); }} icon={<Download size={15} className="text-brand-900 dark:text-gold-400" />} />}
-                    <GhostIconButton label="Refresh" disabled={busy} onClick={() => { void load(); }} icon={busy ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} className="text-brand-900 dark:text-gold-400" />} />
+                    {data && <GhostIconButton label="Download the list (CSV)" onClick={() => { void exportPeople(data.invite, list); }} icon={<Download size={16} className="text-brand-900 dark:text-gold-400" />} />}
+                    <GhostIconButton label="Refresh" disabled={busy} onClick={() => { void load(); }} icon={busy ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} className="text-brand-900 dark:text-gold-400" />} />
                 </>} />
             <PageBody>
                 {!data && !failed && spinner}
@@ -1019,7 +1020,7 @@ const InviteDetail: React.FC<{ id: string; canSend: boolean; onBack: () => void;
                         {folded && <p className="px-3 text-[12px] text-[var(--neu-text-dim)]">It was sent again, so everyone shows once here with their best result and their answer, across every send. Download it as your guest list.</p>}
                         <div className="flex flex-wrap items-center gap-2">
                             <div className="relative flex-1 min-w-[12rem]">
-                                <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)] pointer-events-none" aria-hidden />
+                                <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)] pointer-events-none" aria-hidden />
                                 <Input type="text" aria-label="Search people" placeholder="Search a name, number or address" value={query} onChange={e => setQuery(e.target.value)} className="!pl-10" />
                             </div>
                         </div>
@@ -1030,8 +1031,8 @@ const InviteDetail: React.FC<{ id: string; canSend: boolean; onBack: () => void;
                             {shown.slice(0, limit).map(r => (
                                 <li key={r.id} className="task-row flex items-center gap-3 px-2 py-2.5">
                                     <span className="flex-1 min-w-0">
-                                        <span className="block text-[13.5px] truncate text-gray-900 dark:text-white">{r.name || addressText(channel, r)}</span>
-                                        <span className="block text-[11.5px] text-[var(--neu-text-dim)] truncate">{r.status === 'failed' && r.reason ? r.reason : addressText(channel, r)}</span>
+                                        <span className="block text-[14px] truncate text-gray-900 dark:text-white">{r.name || addressText(channel, r)}</span>
+                                        <span className="block text-[12px] text-[var(--neu-text-dim)] truncate">{r.status === 'failed' && r.reason ? r.reason : addressText(channel, r)}</span>
                                     </span>
                                     {r.rsvp && <Badge className={r.rsvp === 'yes' ? TONE.approved : ''}>{r.rsvp === 'yes' ? 'Coming' : 'Not coming'}</Badge>}
                                     <Badge className={TONE[r.status] ?? ''}>{statusLabel(channel, r.status)}</Badge>
@@ -1107,8 +1108,8 @@ export const SocialSpace: React.FC<{ onBack?: () => void; onContacts: (contactId
     // An invite being changed asks before its edits are dropped (new ones are kept as a draft).
     const dirty = useRef(false);
     const onDirty = useCallback((d: boolean) => { dirty.current = d; }, []);
-    const close = () => {
-        if (overlay?.kind === 'compose' && overlay.preset.replaces && dirty.current && !globalThis.confirm('Discard your changes to this invite?')) return;
+    const close = async () => {
+        if (overlay?.kind === 'compose' && overlay.preset.replaces && dirty.current && !(await askConfirm('Discard your changes to this invite?', { confirm: 'Discard', danger: true }))) return;
         dirty.current = false;
         setOverlay(null);
     };
@@ -1164,7 +1165,7 @@ export const SocialSpace: React.FC<{ onBack?: () => void; onContacts: (contactId
     const subtitle = subtitleOf(page, conn);
 
     let body: React.ReactNode = spinner;
-    if (failed) body = <EmptyState icon={<Megaphone size={22} strokeWidth={1.5} />} title="Invites didn’t load" message="Check your connection and try again." action={<Button onClick={() => { void load(); }}>Try again</Button>} />;
+    if (failed) body = <EmptyState icon={<Megaphone size={24} />} title="Invites didn’t load" message="Check your connection and try again." action={<Button onClick={() => { void load(); }}>Try again</Button>} />;
     else if (invites && conn) {
         switch (page) {
             case 'home': body = <Hub conn={conn} invites={invites} approved={approved} isAdmin={isAdmin} unread={unread} canSend={canSend && (ready.whatsapp || ready.email)} go={go} openInvite={openInvite} compose={() => compose()} />; break;

@@ -13,8 +13,6 @@ export const BUSINESS_TYPES = ['artist', 'studio', 'gallery', 'store', 'multi_st
 export const ORG_ROLES = ['owner', 'admin', 'manager', 'staff'] as const;
 export const ORG_STATUSES = ['active', 'suspended'] as const;
 
-export type BusinessType = typeof BUSINESS_TYPES[number];
-export type OrgRole = typeof ORG_ROLES[number];
 
 export class OrgError extends Error {
   constructor(public status: number, public code: string, message: string) { super(message); }

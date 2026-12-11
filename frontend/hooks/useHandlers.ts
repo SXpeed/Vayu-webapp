@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import toast from 'react-hot-toast';
+import { showUndo, type UndoableEntity } from '../components/undoToast';
 import {
     Artwork, CalendarEvent, Catalog, Invoice, Collection, Contact, Inquiry, Conversation,
     ConversationDetails, Message, MessageTag, MessageReplyTo, MessageAttachment,
@@ -49,12 +50,17 @@ interface HandlerArgs {
  * be reached, `undo` puts the screen and the saved copy back as they were and
  * a message says what wasn't saved.
  */
-function sendInBackground(failure: string, send: () => Promise<unknown>, undo: () => unknown): void {
-    send().catch(async (err: unknown) => {
+function sendInBackground(failure: string, send: () => Promise<unknown>, undo: () => unknown, done?: () => void): void {
+    send().then(() => done?.(), async (err: unknown) => {
         try { await undo(); } catch { /* the next sync settles it */ }
         toast.error(`${failure}: ${(err as Error)?.message || 'check your connection'}`);
     });
 }
+
+/** After a delete the server took: offer Undo, which puts `before` back here once the server has restored it. */
+const offerUndo = <T,>(what: string, entity: UndoableEntity, id: string, before: T | undefined, put: (item: T) => unknown) => () => {
+    if (before) showUndo(what, entity, id, () => put(before));
+};
 
 type Order<T> = (a: T, b: T) => number;
 
@@ -142,7 +148,8 @@ export function useHandlers(args: HandlerArgs) {
         const before = artworks.find(a => a.id === id) ?? await stores.artworks.find(id);
         await stores.artworks.drop(id);
         setSelectedArtwork(prev => prev?.id === id ? null : prev);
-        sendInBackground("Couldn't delete the artwork", () => artworkService.deleteArtwork(id), () => before && stores.artworks.put(before));
+        sendInBackground("Couldn't delete the artwork", () => artworkService.deleteArtwork(id), () => before && stores.artworks.put(before),
+            offerUndo(`“${before?.title ?? 'artwork'}”`, 'artwork', id, before, a => stores.artworks.put(a)));
     }, [artworks, stores, setSelectedArtwork]);
 
     // ── Catalogs ──────────────────────────────────────────────────────────
@@ -162,7 +169,8 @@ export function useHandlers(args: HandlerArgs) {
     const handleDeleteCatalog = useCallback(async (id: string) => {
         const before = await stores.catalogs.find(id);
         await stores.catalogs.drop(id);
-        sendInBackground("Couldn't delete the catalog", () => catalogService.deleteCatalog(id), () => before && stores.catalogs.put(before));
+        sendInBackground("Couldn't delete the catalog", () => catalogService.deleteCatalog(id), () => before && stores.catalogs.put(before),
+            offerUndo(`catalog “${before?.name ?? ''}”`, 'catalog', id, before, c => stores.catalogs.put(c)));
     }, [stores]);
 
     // ── Collections ───────────────────────────────────────────────────────
@@ -181,7 +189,8 @@ export function useHandlers(args: HandlerArgs) {
     const handleDeleteCollection = useCallback(async (id: string) => {
         const before = await stores.collections.find(id);
         await stores.collections.drop(id);
-        sendInBackground("Couldn't delete the collection", () => collectionService.deleteCollection(id), () => before && stores.collections.put(before));
+        sendInBackground("Couldn't delete the collection", () => collectionService.deleteCollection(id), () => before && stores.collections.put(before),
+            offerUndo(`collection “${before?.name ?? ''}”`, 'collection', id, before, c => stores.collections.put(c)));
     }, [stores]);
 
     // ── Billing documents ─────────────────────────────────────────────────
@@ -245,7 +254,8 @@ export function useHandlers(args: HandlerArgs) {
     const handleDeleteInquiry = useCallback(async (id: string) => {
         const before = await stores.inquiries.find(id);
         await stores.inquiries.drop(id);
-        sendInBackground("Couldn't delete the inquiry", () => inquiryService.deleteInquiry(id), () => before && stores.inquiries.put(before));
+        sendInBackground("Couldn't delete the inquiry", () => inquiryService.deleteInquiry(id), () => before && stores.inquiries.put(before),
+            offerUndo(`inquiry ${before?.inquiryNumber ?? ''}`, 'inquiry', id, before, i => stores.inquiries.put(i)));
     }, [stores]);
 
     // ── Calendar Events ───────────────────────────────────────────────────
@@ -324,7 +334,8 @@ export function useHandlers(args: HandlerArgs) {
     const handleDeleteContact = useCallback(async (id: string) => {
         const before = await stores.contacts.find(id);
         await stores.contacts.drop(id);
-        sendInBackground("Couldn't delete the contact", () => contactService.deleteContact(id), () => before && stores.contacts.put(before));
+        sendInBackground("Couldn't delete the contact", () => contactService.deleteContact(id), () => before && stores.contacts.put(before),
+            offerUndo(before?.name || 'contact', 'contact', id, before, c => stores.contacts.put(c)));
     }, [stores]);
 
     // ── Inquiry Messages ──────────────────────────────────────────────────

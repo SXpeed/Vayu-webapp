@@ -114,8 +114,3 @@ export function saveLoginMethodsStmt(db: D1Database, value: LoginMethods, actorI
 export function rememberLoginMethods(value: LoginMethods): void {
   cached = { value, at: Date.now() };
 }
-
-/** Test hook. */
-export function resetLoginMethodsCache(): void {
-  cached = null;
-}

@@ -81,16 +81,16 @@ export const ShiftCard: React.FC<{ s: StaffShift; d: Derived; data: StaffRosterD
     const body = (
         <>
             {showName && <span className="font-semibold truncate max-w-full">{d.personName(s.employeeId)}</span>}
-            <span className="font-semibold text-[12.5px] tabular-nums">{timeRange(s)}</span>
-            <span className="text-[11.5px] truncate max-w-full">
+            <span className="font-semibold text-[13px] tabular-nums">{timeRange(s)}</span>
+            <span className="text-[12px] truncate max-w-full">
                 {d.storeName(s.storeId)}{open ? ` · ${s.role}` : ''}{nextDay(s) && <span className="opacity-80"> · +1 day</span>}
             </span>
-            {open && <span className="text-[10px] font-bold uppercase tracking-wider">Needs cover</span>}
-            {overlap && <span className="text-[10px] font-bold uppercase tracking-wider sr-bad-text inline-flex items-center gap-1"><AlertTriangle size={11} />Overlap</span>}
-            {onLeave && <span className="text-[10px] font-bold uppercase tracking-wider sr-bad-text inline-flex items-center gap-1"><AlertTriangle size={11} />On leave · reassign</span>}
+            {open && <span className="text-[11px] font-bold uppercase tracking-wider">Needs cover</span>}
+            {overlap && <span className="text-[11px] font-bold uppercase tracking-wider sr-bad-text inline-flex items-center gap-1"><AlertTriangle size={12} />Overlap</span>}
+            {onLeave && <span className="text-[11px] font-bold uppercase tracking-wider sr-bad-text inline-flex items-center gap-1"><AlertTriangle size={12} />On leave · reassign</span>}
         </>
     );
-    const cls = `w-full flex flex-col items-start gap-0.5 text-left rounded-[11px] border px-2.5 py-1.5 text-[12px] leading-tight ${open ? 'sr-open border-[1.5px]' : d.storeClass(s.storeId)} ${overlap || onLeave ? 'sr-conflict' : ''} ${mine ? 'ring-1 ring-gold-500/60' : ''}`;
+    const cls = `w-full flex flex-col items-start gap-0.5 text-left rounded-xl border px-2.5 py-1.5 text-[12px] leading-tight ${open ? 'sr-open border-[1.5px]' : d.storeClass(s.storeId)} ${overlap || onLeave ? 'sr-conflict' : ''} ${mine ? 'ring-1 ring-gold-500/60' : ''}`;
     const drag = draggable ? {
         draggable: true,
         onDragStart: (e: React.DragEvent) => { dragging = s; e.dataTransfer.effectAllowed = 'copyMove'; e.dataTransfer.setData('text/plain', s.id); },
@@ -103,7 +103,7 @@ export const ShiftCard: React.FC<{ s: StaffShift; d: Derived; data: StaffRosterD
 };
 
 const Avatar: React.FC<{ name: string; open?: boolean; small?: boolean }> = ({ name, open, small }) => (
-    <span aria-hidden="true" className={`${small ? 'w-7 h-7 text-[10px]' : 'w-9 h-9 text-[12px]'} shrink-0 rounded-full neu-raised-sm flex items-center justify-center font-semibold ${open ? 'sr-open-text' : 'text-gold-700 dark:text-gold-300'}`}>
+    <span aria-hidden="true" className={`${small ? 'w-7 h-7 text-[11px]' : 'w-10 h-10 text-[12px]'} shrink-0 rounded-full neu-raised-sm flex items-center justify-center font-semibold ${open ? 'sr-open-text' : 'text-gold-700 dark:text-gold-300'}`}>
         {open ? <AlertTriangle size={small ? 12 : 14} /> : initials(name)}
     </span>
 );
@@ -127,7 +127,7 @@ export const WeekGrid: React.FC<WeekProps & { onMove?: OnMove }> = ({ data, d, d
                             <th scope="col" className="sticky top-0 left-0 z-30 bg-[var(--neu-bg)] text-left px-2 py-2.5 text-[12px] font-semibold border-b border-[var(--neu-line)]">Employee</th>
                             {dates.map(date => (
                                 <th key={date} scope="col" className="sticky top-0 z-20 bg-[var(--neu-bg)] text-left px-2 py-2.5 border-b border-[var(--neu-line)]">
-                                    <span className="block text-[10.5px] uppercase tracking-[0.14em] text-[var(--neu-text-dim)]">{DOW[weekdayIdx(date)]}{date === today && <span className="normal-case tracking-normal text-[var(--neu-gold)]"> · today</span>}</span>
+                                    <span className="block text-[11px] uppercase tracking-[0.14em] text-[var(--neu-text-dim)]">{DOW[weekdayIdx(date)]}{date === today && <span className="normal-case tracking-normal text-[var(--neu-gold)]"> · today</span>}</span>
                                     <span className={`text-[14px] font-semibold tabular-nums ${date === today ? 'text-[var(--neu-gold)]' : ''}`}>{dm(date)}</span>
                                 </th>
                             ))}
@@ -159,17 +159,17 @@ export const WeekGrid: React.FC<WeekProps & { onMove?: OnMove }> = ({ data, d, d
                                         return (
                                             <DropCell key={date} employeeId={p.id} date={date} onMove={onMove} className="align-top p-1.5 border-b border-[var(--neu-line)]">
                                                 <div className="flex flex-col gap-1.5 min-h-[56px]">
-                                                    {leave && <span className="sr-leave border rounded-[11px] px-2.5 py-1.5 text-[12px] font-medium inline-flex items-center gap-1.5"><Leaf size={12} />{leave.type}</span>}
+                                                    {leave && <span className="sr-leave border rounded-xl px-2.5 py-1.5 text-[12px] font-medium inline-flex items-center gap-1.5"><Leaf size={12} />{leave.type}</span>}
                                                     {shown.map(s => <ShiftCard key={s.id} s={s} d={d} data={data} onEdit={onEdit} draggable={!!onMove} />)}
                                                     {off && !work.length && !leave && (
                                                         onEdit
-                                                            ? <button type="button" onClick={() => onEdit(off)} className="sr-off border rounded-[11px] px-2.5 py-1.5 text-[12px] font-medium text-left active-scale" aria-label={`${p.name}, ${dayLabel(date)}: day off. Edit`}>Day off</button>
-                                                            : <span className="sr-off border rounded-[11px] px-2.5 py-1.5 text-[12px] font-medium">Day off</span>
+                                                            ? <button type="button" onClick={() => onEdit(off)} className="sr-off border rounded-xl px-2.5 py-1.5 text-[12px] font-medium text-left active-scale" aria-label={`${p.name}, ${dayLabel(date)}: day off. Edit`}>Day off</button>
+                                                            : <span className="sr-off border rounded-xl px-2.5 py-1.5 text-[12px] font-medium">Day off</span>
                                                     )}
-                                                    {pending && <span className="sr-pending border rounded-[9px] px-2 py-1 text-[11px]" title="Waiting for approval">Leave requested</span>}
+                                                    {pending && <span className="sr-pending border rounded-lg px-2 py-1 text-[11px]" title="Waiting for approval">Leave requested</span>}
                                                     {onNew && !shown.length && !off && !leave && (
                                                         <button type="button" onClick={() => onNew(p.id, date)} aria-label={`Add a shift for ${p.name} on ${dayLabel(date)}`}
-                                                            className="flex-1 min-h-[44px] rounded-[11px] border border-dashed border-transparent hover:border-[var(--neu-line)] focus-visible:border-[var(--neu-line)] text-[var(--neu-text-dim)] opacity-50 hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-70 flex items-center justify-center">
+                                                            className="flex-1 min-h-[44px] rounded-xl border border-dashed border-transparent hover:border-[var(--neu-line)] focus-visible:border-[var(--neu-line)] text-[var(--neu-text-dim)] opacity-50 hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-70 flex items-center justify-center">
                                                             <Plus size={14} />
                                                         </button>
                                                     )}
@@ -216,8 +216,8 @@ export const WeekGrid: React.FC<WeekProps & { onMove?: OnMove }> = ({ data, d, d
 /** A tile in the phone week: a button when it does something. */
 const DayTile: React.FC<{ dayIdx: number; content: React.ReactNode; cls: string; label: string; act?: () => void }> = ({ dayIdx, content, cls, label, act }) => (
     act
-        ? <button type="button" onClick={act} aria-label={label} className={`h-[52px] min-w-0 rounded-[10px] border flex flex-col items-center justify-center text-center leading-tight active-scale ${cls}`}>{content}</button>
-        : <div aria-label={label} className={`h-[52px] min-w-0 rounded-[10px] border flex flex-col items-center justify-center text-center leading-tight ${cls}`} data-day={dayIdx}>{content}</div>
+        ? <button type="button" onClick={act} aria-label={label} className={`h-[52px] min-w-0 rounded-lg border flex flex-col items-center justify-center text-center leading-tight active-scale ${cls}`}>{content}</button>
+        : <div aria-label={label} className={`h-[52px] min-w-0 rounded-lg border flex flex-col items-center justify-center text-center leading-tight ${cls}`} data-day={dayIdx}>{content}</div>
 );
 
 type TileLook = { content: React.ReactNode; cls: string; label: string; act?: () => void };
@@ -239,7 +239,7 @@ function workTile(a: DayArgs, work: StaffShift[], ring: string, pending: boolean
         content: (
             <>
                 <span className="text-[11px] font-semibold tabular-nums tracking-tight">{shortRange(s)}</span>
-                <span className="text-[9px] font-semibold tracking-wider opacity-80">{more ? `+${work.length - 1} MORE` : storeTag}</span>
+                <span className="text-[11px] font-semibold tracking-wider opacity-80">{more ? `+${work.length - 1} MORE` : storeTag}</span>
                 {bad && <span className="sr-only">has a conflict</span>}
             </>
         ),
@@ -259,12 +259,12 @@ function describeDay(a: DayArgs): TileLook {
     const pending = !!employeeId && !!leaveOn(data.leaves, employeeId, date, 'pending');
     const ring = pending ? ' outline outline-1 outline-dashed outline-offset-1 outline-[var(--sr-leave-edge)]' : '';
     if (leave) {
-        return { content: <><Leaf size={12} /><span className="text-[10px] font-semibold mt-0.5">Leave</span></>, cls: 'sr-leave' + ring, label: `${name}, ${dayLabel(date)}: ${leave.type}`, act: work.length ? a.openDay : undefined };
+        return { content: <><Leaf size={12} /><span className="text-[11px] font-semibold mt-0.5">Leave</span></>, cls: 'sr-leave' + ring, label: `${name}, ${dayLabel(date)}: ${leave.type}`, act: work.length ? a.openDay : undefined };
     }
     if (work.length) return workTile(a, work, ring, pending);
-    if (off) return { content: <span className="text-[10.5px] font-medium">Off</span>, cls: 'sr-off' + ring, label: `${name}, ${dayLabel(date)}: day off`, act: a.onEdit ? () => a.onEdit?.(off) : undefined };
+    if (off) return { content: <span className="text-[11px] font-medium">Off</span>, cls: 'sr-off' + ring, label: `${name}, ${dayLabel(date)}: day off`, act: a.onEdit ? () => a.onEdit?.(off) : undefined };
     if (employeeId && a.onNew) {
-        return { content: <Plus size={13} className="opacity-60" />, cls: 'border-dashed border-[var(--neu-line)] text-[var(--neu-text-dim)]' + ring, label: `Add a shift for ${name} on ${dayLabel(date)}`, act: () => a.onNew?.(employeeId, date) };
+        return { content: <Plus size={14} className="opacity-60" />, cls: 'border-dashed border-[var(--neu-line)] text-[var(--neu-text-dim)]' + ring, label: `Add a shift for ${name} on ${dayLabel(date)}`, act: () => a.onNew?.(employeeId, date) };
     }
     return { content: <span className="text-[var(--neu-text-dim)] opacity-50">·</span>, cls: 'border-transparent' + ring, label: `${name}, ${dayLabel(date)}: nothing planned${pending ? ', leave requested' : ''}` };
 }
@@ -296,7 +296,7 @@ export const PhoneWeek: React.FC<WeekProps & { onOpenDay?: (dayIdx: number) => v
                 style={{ top: chrome.collapsed ? 'calc(-1 * var(--page-tools-h, 0px))' : 0 }}>
                 {dates.map(date => (
                     <div key={date} className={`text-center leading-tight ${date === today ? 'text-[var(--neu-gold)]' : 'text-[var(--neu-text-dim)]'}`}>
-                        <span className="block text-[10px] font-semibold uppercase tracking-wider">{DOW[weekdayIdx(date)].slice(0, 2)}</span>
+                        <span className="block text-[11px] font-semibold uppercase tracking-wider">{DOW[weekdayIdx(date)].slice(0, 2)}</span>
                         <span className="block text-[13px] font-semibold tabular-nums">{dayOfMonth(date)}</span>
                     </div>
                 ))}
@@ -347,9 +347,9 @@ export const DayAgenda: React.FC<WeekProps & { dayIdx: number; onDay: (i: number
                         <button key={dt} type="button" onClick={() => onDay(i)} aria-pressed={i === dayIdx}
                             aria-label={`${dayLabel(dt)}: ${staff} on shift${open ? ', ' + open + ' open' : ''}`}
                             className={`rounded-2xl py-2 flex flex-col items-center leading-tight active-scale ${i === dayIdx ? 'neu-inset text-[var(--neu-gold)]' : 'text-[var(--neu-text-dim)]'}`}>
-                            <span className="text-[10.5px] font-semibold uppercase">{DOW[i]}</span>
+                            <span className="text-[11px] font-semibold uppercase">{DOW[i]}</span>
                             <span className={`text-[16px] font-semibold tabular-nums ${i === dayIdx ? '' : 'text-[var(--neu-text)]'}`}>{dayOfMonth(dt)}</span>
-                            <span className="text-[9.5px] tabular-nums">{staff} staff{open ? ` · ${open} open` : ''}</span>
+                            <span className="text-[11px] tabular-nums">{staff} staff{open ? ` · ${open} open` : ''}</span>
                         </button>
                     );
                 })}
@@ -381,19 +381,19 @@ export const DayAgenda: React.FC<WeekProps & { dayIdx: number; onDay: (i: number
                             <Avatar name={p.name} />
                             <div className="flex-1 min-w-0 space-y-1.5">
                                 <div className="flex items-baseline justify-between gap-2 flex-wrap">
-                                    <span className="text-[13.5px] font-semibold">{p.name}{p.id === data.me && <span className="font-normal text-[var(--neu-text-dim)]"> (you)</span>}</span>
+                                    <span className="text-[14px] font-semibold">{p.name}{p.id === data.me && <span className="font-normal text-[var(--neu-text-dim)]"> (you)</span>}</span>
                                     <span className="text-[12px] text-[var(--neu-text-dim)]">{p.title}</span>
                                 </div>
-                                {leave && <span className="sr-leave border rounded-[11px] px-2.5 py-1.5 text-[12px] font-medium inline-flex items-center gap-1.5"><Leaf size={12} />{leave.type}</span>}
+                                {leave && <span className="sr-leave border rounded-xl px-2.5 py-1.5 text-[12px] font-medium inline-flex items-center gap-1.5"><Leaf size={12} />{leave.type}</span>}
                                 {work.map(s => <ShiftCard key={s.id} s={s} d={d} data={data} onEdit={onEdit} />)}
-                                {!work.length && !leave && off && <span className="sr-off border rounded-[11px] px-2.5 py-1.5 text-[12px] font-medium inline-block">Day off</span>}
+                                {!work.length && !leave && off && <span className="sr-off border rounded-xl px-2.5 py-1.5 text-[12px] font-medium inline-block">Day off</span>}
                                 {!work.length && !leave && !off && (
                                     <div className="flex items-center gap-3">
-                                        <span className="text-[12.5px] text-[var(--neu-text-dim)]">Not scheduled</span>
-                                        {onNew && <button type="button" onClick={() => onNew(p.id, date)} className="neu-button !py-1.5 !px-3 !text-[12px]"><Plus size={13} /> Add shift</button>}
+                                        <span className="text-[13px] text-[var(--neu-text-dim)]">Not scheduled</span>
+                                        {onNew && <button type="button" onClick={() => onNew(p.id, date)} className="neu-button !py-1.5 !px-3 !text-[12px]"><Plus size={14} /> Add shift</button>}
                                     </div>
                                 )}
-                                {pending && <span className="sr-pending border rounded-[9px] px-2 py-1 text-[11px] inline-block">Leave requested (waiting)</span>}
+                                {pending && <span className="sr-pending border rounded-lg px-2 py-1 text-[11px] inline-block">Leave requested (waiting)</span>}
                             </div>
                         </div>
                     );

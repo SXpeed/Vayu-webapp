@@ -117,15 +117,15 @@ function attentionItems(data: Overview, healthIssues: number, mailText: string, 
 }
 
 const AttentionList: React.FC<{ items: Attention[] }> = ({ items }) => {
-    if (items.length === 0) return <p className="flex items-center gap-2 text-sm text-[var(--ac-ok)]"><CheckCircle2 size={17} /> Nothing needs you right now.</p>;
+    if (items.length === 0) return <p className="flex items-center gap-2 text-sm text-[var(--ac-ok)]"><CheckCircle2 size={18} /> Nothing needs you right now.</p>;
     return (
         <ul className="space-y-2">
             {items.map(a => (
                 <li key={a.key}>
                     <button type="button" onClick={a.go} className="ac-row w-full flex items-center gap-3 px-2 py-2 text-left">
-                        <span className={`w-8 h-8 rounded-[10px] neu-inset flex items-center justify-center shrink-0 ${TONE_TEXT[a.tone]}`}>{a.icon}</span>
+                        <span className={`w-8 h-8 rounded-lg neu-inset flex items-center justify-center shrink-0 ${TONE_TEXT[a.tone]}`}>{a.icon}</span>
                         <span className="flex-1 min-w-0 text-sm">{a.text}</span>
-                        <span className="text-[12px] text-[var(--ac-accent)] font-medium inline-flex items-center gap-1 shrink-0">{a.action} <ArrowRight size={13} /></span>
+                        <span className="text-[12px] text-[var(--ac-accent)] font-medium inline-flex items-center gap-1 shrink-0">{a.action} <ArrowRight size={14} /></span>
                     </button>
                 </li>
             ))}
@@ -181,12 +181,12 @@ export const OverviewPanel: React.FC<{ navigate: Navigate }> = ({ navigate }) =>
             </Section>
 
             <div className={TILE_GRID}>
-                <Tile icon={<ClipboardList size={15} />} label="To review" value={pending} hint={`${waitingOn} waiting on applicant`} tone={pending ? 'warn' : undefined} onClick={() => navigate('applications')} />
-                <Tile icon={<Building2 size={15} />} label="Organizations" value={sum(data.organizations)} hint={`${data.organizations.active ?? 0} active · ${data.organizations.suspended ?? 0} suspended`} onClick={() => navigate('orgs')} />
-                <Tile icon={<Users size={15} />} label="Accounts" value={data.totals.users} hint={`${data.totals.new_users_7d} new this week`} onClick={() => navigate('accounts')} />
-                <Tile icon={<CreditCard size={15} />} label="Unpaid" value={awaitingPayment} tone={awaitingPayment ? 'warn' : undefined} hint="Approved, not yet paid" />
-                <Tile icon={<Hourglass size={15} />} label="Trials ending" value={data.trialsEndingThisWeek} hint="In the next 7 days" />
-                <Tile icon={<Mail size={15} />} label="Notices" value={notices} hint={mail.hint} onClick={() => navigate('notifications')} />
+                <Tile icon={<ClipboardList size={16} />} label="To review" value={pending} hint={`${waitingOn} waiting on applicant`} tone={pending ? 'warn' : undefined} onClick={() => navigate('applications')} />
+                <Tile icon={<Building2 size={16} />} label="Organizations" value={sum(data.organizations)} hint={`${data.organizations.active ?? 0} active · ${data.organizations.suspended ?? 0} suspended`} onClick={() => navigate('orgs')} />
+                <Tile icon={<Users size={16} />} label="Accounts" value={data.totals.users} hint={`${data.totals.new_users_7d} new this week`} onClick={() => navigate('accounts')} />
+                <Tile icon={<CreditCard size={16} />} label="Unpaid" value={awaitingPayment} tone={awaitingPayment ? 'warn' : undefined} hint="Approved, not yet paid" />
+                <Tile icon={<Hourglass size={16} />} label="Trials ending" value={data.trialsEndingThisWeek} hint="In the next 7 days" />
+                <Tile icon={<Mail size={16} />} label="Notices" value={notices} hint={mail.hint} onClick={() => navigate('notifications')} />
             </div>
 
             <div className="grid gap-6 grid-cols-1 lg:grid-cols-2">

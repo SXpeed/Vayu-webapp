@@ -152,7 +152,7 @@ const PasscodeForm: React.FC<{ token: string; onOpened: (d: Opened) => void; onG
 
 const Availability: React.FC<{ art: RoomArtwork }> = ({ art }) =>
     art.availability === 'available' ? null : (
-        <span className="neu-status text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded-full">
+        <span className="neu-status text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded-full">
             {art.availability === 'sold' ? 'Sold' : 'Reserved'}
         </span>
     );
@@ -170,7 +170,7 @@ const Photo: React.FC<{ src?: string; fallback?: string; alt: string; className:
     const [current, setCurrent] = useState(src);
     useEffect(() => setCurrent(src), [src]);
     if (!current) {
-        return <div className={`${className} flex items-center justify-center neu-inset text-gray-400`}><ImageOff size={22} strokeWidth={1.5} /></div>;
+        return <div className={`${className} flex items-center justify-center neu-inset text-gray-400`}><ImageOff size={24} /></div>;
     }
     return <img src={current} alt={alt} className={className} loading="lazy" decoding="async"
         onError={() => setCurrent(current === fallback || !fallback ? undefined : fallback)} />;
@@ -229,7 +229,7 @@ const Room: React.FC<{ token: string; opened: Opened }> = ({ token, opened }) =>
                                     {canAsk && (
                                         <button type="button" onClick={() => toggle(art.id)} aria-pressed={isSelected}
                                             className={`neu-pill text-[12px] inline-flex items-center gap-1.5 ${isSelected ? 'neu-pill-active' : ''}`}>
-                                            {isSelected && <Check size={13} />} {isSelected ? 'Interested' : "I'm interested"}
+                                            {isSelected && <Check size={14} />} {isSelected ? 'Interested' : "I'm interested"}
                                         </button>
                                     )}
                                 </div>
@@ -243,7 +243,7 @@ const Room: React.FC<{ token: string; opened: Opened }> = ({ token, opened }) =>
                 <div className="fixed inset-x-0 bottom-0 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 z-30">
                     <div className="max-w-md mx-auto neu-raised rounded-2xl p-3 flex items-center justify-between gap-3">
                         <p className="text-sm text-gray-800 dark:text-gray-200">{selected.size} selected</p>
-                        <Button variant="primary" onClick={() => setAsking(true)} icon={<Send size={15} />}>Send inquiry</Button>
+                        <Button variant="primary" onClick={() => setAsking(true)} icon={<Send size={16} />}>Send inquiry</Button>
                     </div>
                 </div>
             )}
@@ -294,7 +294,7 @@ const Viewer: React.FC<{ art: RoomArtwork; showPrices: boolean; selected: boolea
                     {art.description && <p className="pt-2 text-[15px] leading-relaxed text-gray-700 dark:text-gray-300 whitespace-pre-line">{art.description}</p>}
                     {art.availability !== 'sold' && (
                         <div className="pt-4">
-                            <Button variant={selected ? 'default' : 'primary'} onClick={onToggle} icon={selected ? <Check size={15} /> : undefined}>
+                            <Button variant={selected ? 'default' : 'primary'} onClick={onToggle} icon={selected ? <Check size={16} /> : undefined}>
                                 {selected ? 'Added to your inquiry' : "I'm interested"}
                             </Button>
                         </div>
@@ -338,7 +338,7 @@ const InterestForm: React.FC<{ token: string; pass: string; artworks: RoomArtwor
                     <Field label="Email" htmlFor="ri-email" hint="A phone number or an email, so we can reply."><Input id="ri-email" type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></Field>
                     <Field label="Message (optional)" htmlFor="ri-message"><Textarea id="ri-message" value={message} onChange={e => setMessage(e.target.value)} rows={3} placeholder="Questions, a good time to call, a visit…" /></Field>
                     {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-                    <Button type="submit" variant="primary" block disabled={busy || !name.trim() || (!phone.trim() && !email.trim())} icon={<Send size={15} />}>
+                    <Button type="submit" variant="primary" block disabled={busy || !name.trim() || (!phone.trim() && !email.trim())} icon={<Send size={16} />}>
                         {busy ? 'Sending…' : 'Send inquiry'}
                     </Button>
                 </form>

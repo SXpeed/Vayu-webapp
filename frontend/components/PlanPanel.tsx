@@ -143,7 +143,7 @@ export const PlanPanel: React.FC<{ onActive?: () => void }> = ({ onActive }) => 
             <section className="neu-card p-4 lg:p-5">
                 <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text-dim)]">Your plan</p>
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text-dim)]">Your plan</p>
                         <h3 className="mt-0.5 font-serif text-2xl text-[var(--neu-text)] truncate">{info.plan?.name ?? 'Starter (no plan chosen)'}</h3>
                         <p className={`mt-1 text-xs font-semibold first-letter:uppercase ${TONE_TEXT[status.tone]}`}>{status.text}</p>
                     </div>
@@ -165,8 +165,8 @@ export const PlanPanel: React.FC<{ onActive?: () => void }> = ({ onActive }) => 
                                 aria-expanded={choosing}
                                 className={`neu-button ${renewable ? '' : 'neu-button-primary'} inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold`}
                             >
-                                <Sparkles size={13} /> {info.plan ? 'Upgrade or change plan' : 'Choose a plan'}
-                                <ChevronDown size={13} className={`transition-transform ${choosing ? 'rotate-180' : ''}`} />
+                                <Sparkles size={14} /> {info.plan ? 'Upgrade or change plan' : 'Choose a plan'}
+                                <ChevronDown size={14} className={`transition-transform ${choosing ? 'rotate-180' : ''}`} />
                             </button>
                         </>
                     ) : <SeeLargerPlans note={billingNote} />}
@@ -179,7 +179,7 @@ export const PlanPanel: React.FC<{ onActive?: () => void }> = ({ onActive }) => 
 
             {near.length > 0 && (
                 <div className="flex items-start gap-2.5 rounded-2xl neu-inset p-3.5 text-[12px] text-amber-800 dark:text-amber-300">
-                    <AlertTriangle size={15} className="shrink-0 mt-px" />
+                    <AlertTriangle size={16} className="shrink-0 mt-px" />
                     <p>
                         <span className="font-semibold">Nearly full:</span>{' '}
                         {near.map(r => `${r.label} (${Math.round((share(r) ?? 0) * 100)}%)`).join(', ')}. Move to a larger plan before you run out.
@@ -190,7 +190,7 @@ export const PlanPanel: React.FC<{ onActive?: () => void }> = ({ onActive }) => 
             {/* Usage */}
             <section className="neu-card p-4 lg:p-5">
                 <div className="flex items-center gap-2 mb-3">
-                    <Gauge size={15} className="text-gold-700 dark:text-gold-300" />
+                    <Gauge size={16} className="text-gold-700 dark:text-gold-300" />
                     <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text)]">Usage</h3>
                 </div>
                 <ul className="space-y-3.5">
@@ -205,7 +205,7 @@ export const PlanPanel: React.FC<{ onActive?: () => void }> = ({ onActive }) => 
                                 <div className="flex items-baseline justify-between gap-3">
                                     <span className="text-[13px] text-[var(--neu-text)] min-w-0 truncate">
                                         {row.label}
-                                        {row.period === 'month' && <span className="ml-1.5 text-[10px] uppercase tracking-wider text-[var(--neu-text-dim)]">This month</span>}
+                                        {row.period === 'month' && <span className="ml-1.5 text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)]">This month</span>}
                                     </span>
                                     <span className={`text-[12px] tabular-nums shrink-0 ${p !== null && p >= 1 ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-[var(--neu-text-dim)]'}`}>{figure}</span>
                                 </div>
@@ -239,7 +239,7 @@ export const PlanPanel: React.FC<{ onActive?: () => void }> = ({ onActive }) => 
                     <ul className="flex flex-wrap gap-2">
                         {[...(info.modules ?? []), ...(info.features ?? [])].map(name => (
                             <li key={name} className="neu-badge inline-flex items-center gap-1 text-[11px]">
-                                <Check size={11} className="text-green-600 dark:text-green-400" /> {name}
+                                <Check size={12} className="text-green-600 dark:text-green-400" /> {name}
                             </li>
                         ))}
                     </ul>
@@ -273,7 +273,7 @@ const SeeLargerPlans: React.FC<{ note: string | null }> = ({ note }) => (
             rel="noopener noreferrer"
             className="neu-button neu-button-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold"
         >
-            See larger plans <ArrowUpRight size={13} />
+            See larger plans <ArrowUpRight size={14} />
         </a>
         <span className="text-[11px] text-[var(--neu-text-dim)]">
             {note ?? 'The ateliersupport team moves you to a new plan; nothing is lost.'}
@@ -349,7 +349,7 @@ const RenewButton: React.FC<{ option: PlanOption; payable: boolean; onDone: () =
             onClick={() => void pay(option, period)}
             className="neu-button neu-button-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold"
         >
-            {paying ? <Loader2 size={13} className="animate-spin" /> : <CreditCard size={13} />}
+            {paying ? <Loader2 size={14} className="animate-spin" /> : <CreditCard size={14} />}
             Renew {option.name} · {formatRupees(price)}/{periodWord(period)}
         </button>
     );
@@ -378,7 +378,7 @@ const PlanChooser: React.FC<{ billing: BillingInfo; usage: UsageRow[]; onClose: 
             </div>
 
             {billing.mode === 'test' && (
-                <p className="mt-3 rounded-xl neu-inset px-3 py-2 text-[11.5px] text-blue-700 dark:text-blue-300">
+                <p className="mt-3 rounded-xl neu-inset px-3 py-2 text-[12px] text-blue-700 dark:text-blue-300">
                     Test mode: payments here are practice runs and no real money is taken.
                 </p>
             )}
@@ -446,7 +446,7 @@ const PlanOptionCard: React.FC<{
         <li className={`rounded-2xl p-4 flex flex-col ${option.current ? 'neu-inset' : 'neu-raised-sm'}`}>
             <div className="flex items-baseline justify-between gap-2">
                 <h4 className="font-serif text-lg text-[var(--neu-text)] min-w-0 truncate">{option.name}</h4>
-                {option.current && <span className="neu-badge text-[10px] shrink-0">Current</span>}
+                {option.current && <span className="neu-badge text-[11px] shrink-0">Current</span>}
             </div>
             {option.description && <p className="mt-0.5 text-[12px] text-[var(--neu-text-dim)]">{option.description}</p>}
             {option.offer && available && (
@@ -491,7 +491,7 @@ const PlanOptionCard: React.FC<{
                     onClick={onPay}
                     className={`neu-button ${option.current ? '' : 'neu-button-primary'} w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold`}
                 >
-                    {busy ? <Loader2 size={13} className="animate-spin" /> : <CreditCard size={13} />}
+                    {busy ? <Loader2 size={14} className="animate-spin" /> : <CreditCard size={14} />}
                     {option.current ? 'Renew' : 'Pay'}{payLabel}
                 </button>
             </div>
@@ -505,7 +505,7 @@ const PaymentHistory: React.FC<{ payments: PlanPayment[]; onChanged: () => void 
     return (
         <section className="neu-card p-4 lg:p-5">
             <div className="flex items-center gap-2 mb-3">
-                <Receipt size={15} className="text-gold-700 dark:text-gold-300" />
+                <Receipt size={16} className="text-gold-700 dark:text-gold-300" />
                 <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text)]">Plan payments</h3>
             </div>
             <ul className="space-y-2">
@@ -561,7 +561,7 @@ export const PlanPaymentRow: React.FC<{
                 <div className="min-w-0 flex-1">
                     <p className="text-[13px] text-[var(--neu-text)] truncate">
                         {p.planName} · 1 {periodWord(p.period)}
-                        {p.mode === 'test' && <span className="ml-1.5 text-[10px] uppercase tracking-wider text-blue-700 dark:text-blue-300">Test</span>}
+                        {p.mode === 'test' && <span className="ml-1.5 text-[11px] uppercase tracking-wider text-blue-700 dark:text-blue-300">Test</span>}
                     </p>
                     <p className="text-[11px] text-[var(--neu-text-dim)] truncate">
                         {extra}{fmtDate(p.paidAt ?? p.createdAt)}{p.createdByName ? ` · ${p.createdByName}` : ''}
@@ -569,7 +569,7 @@ export const PlanPaymentRow: React.FC<{
                 </div>
                 <div className="text-right shrink-0">
                     <p className="font-serif text-base text-[var(--neu-text)]">{formatRupees(p.amount)}</p>
-                    <p className={`text-[10px] font-semibold uppercase tracking-wider ${state.tone}`}>{state.label}</p>
+                    <p className={`text-[11px] font-semibold uppercase tracking-wider ${state.tone}`}>{state.label}</p>
                 </div>
                 <ChevronDown size={14} className={`shrink-0 text-[var(--neu-text-dim)] transition-transform ${open ? 'rotate-180' : ''}`} />
             </button>
@@ -580,7 +580,7 @@ export const PlanPaymentRow: React.FC<{
                             {checkNote}
                         </p>
                         <button type="button" onClick={() => void doRecheck()} disabled={checking} className="neu-button inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-wider shrink-0">
-                            {checking ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} Recheck
+                            {checking ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} Recheck
                         </button>
                     </div>
                     {p.payments.length === 0 && !checking && (

@@ -115,7 +115,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ authUser, canMan
                                 type="button"
                                 onClick={() => setTab(id)}
                                 aria-pressed={tab === id}
-                                className={`flex-1 min-w-0 lg:flex-none lg:px-6 px-2 py-2 flex items-center justify-center gap-1 lg:gap-1.5 rounded-full text-[10.5px] lg:text-[11px] font-bold uppercase tracking-wider lg:tracking-widest transition-colors active-scale ${tab === id
+                                className={`flex-1 min-w-0 lg:flex-none lg:px-6 px-2 py-2 flex items-center justify-center gap-1 lg:gap-1.5 rounded-full text-[11px] lg:text-[11px] font-bold uppercase tracking-wider lg:tracking-widest transition-colors active-scale ${tab === id
                                     ? 'neu-inset text-gold-700 dark:text-gold-300'
                                     : 'neu-raised-sm neu-btn text-gray-700 dark:text-gray-300'}`}
                             >
@@ -128,7 +128,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ authUser, canMan
 
             <PageBody space="none">
                 {loading ? (
-                    <div className="py-16 flex justify-center"><Loader2 size={22} className="animate-spin text-gold-500" /></div>
+                    <div className="py-16 flex justify-center"><Loader2 size={24} className="animate-spin text-gold-500" /></div>
                 ) : (
                     <div className="animate-fade-in">
                         {tab === 'mine' && (

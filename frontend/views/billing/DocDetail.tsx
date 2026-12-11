@@ -117,12 +117,12 @@ function Progress({ doc, status }: Readonly<{ doc: BillingDoc; status: string }>
     const { steps, at } = progressOf(doc, status);
     if (at < 0) return null;
     return (
-        <ol className="flex items-center gap-1 text-[10px] uppercase tracking-wider" aria-label="Progress">
+        <ol className="flex items-center gap-1 text-[11px] uppercase tracking-wider" aria-label="Progress">
             {steps.map((st, i) => (
                 <li key={st} className="flex items-center gap-1 min-w-0" aria-current={i === at ? 'step' : undefined}>
                     {i > 0 && <span className={`h-px w-3 sm:w-6 shrink-0 ${i <= at ? 'bg-gold-500' : 'bg-gray-300 dark:bg-gray-600'}`} aria-hidden />}
                     <span className={`flex items-center gap-1 truncate ${i <= at ? 'text-gold-700 dark:text-gold-300 font-semibold' : 'text-gray-500 dark:text-gray-400'}`}>
-                        {i < at && <Check size={10} className="shrink-0" aria-hidden />}{st}
+                        {i < at && <Check size={12} className="shrink-0" aria-hidden />}{st}
                     </span>
                 </li>
             ))}
@@ -193,7 +193,7 @@ function PdfButtons({ doc, source }: Readonly<{ doc: BillingDoc; source?: Billin
             {buttons.map(([how, Icon, label], i) => (
                 <button key={how} type="button" onClick={() => { void pdf(how); }} disabled={busy !== null}
                     className={`${i === 0 ? 'flex-[2]' : 'flex-1'} flex items-center justify-center gap-2 py-3 rounded-lg text-[11px] font-bold uppercase tracking-widest active-scale disabled:opacity-60 ${i === 0 ? 'neu-raised-sm neu-btn text-gold-700 dark:text-gold-300' : 'neu-inset text-gray-700 dark:text-gray-200'}`}>
-                    {busy === how ? <Loader2 size={15} className="animate-spin" /> : <Icon size={15} />} {label}
+                    {busy === how ? <Loader2 size={16} className="animate-spin" /> : <Icon size={16} />} {label}
                 </button>
             ))}
         </div>
@@ -209,9 +209,9 @@ function PartyCard({ doc, status }: Readonly<{ doc: BillingDoc; status: string }
                 <h3 className="text-[11px] font-bold text-gray-700 dark:text-gray-300 uppercase tracking-widest mb-1">{doc.kind === 'challan' ? 'Consignee' : 'Bill to'}</h3>
                 <p className="font-serif text-lg text-gray-900 dark:text-white">{p.name || '-'}</p>
                 {p.gstin && <p className={small}>GSTIN {p.gstin}</p>}
-                {p.phone && <p className={`${small} flex items-center gap-1.5`}><Phone size={11} className="text-gold-500 shrink-0" />{p.phone}</p>}
-                {p.email && <p className={`${small} flex items-center gap-1.5 break-all`}><Mail size={11} className="text-gold-500 shrink-0" />{p.email}</p>}
-                {p.address && <p className={`${small} flex items-start gap-1.5 whitespace-pre-line`}><MapPin size={11} className="text-gold-500 shrink-0 mt-0.5" />{p.address}</p>}
+                {p.phone && <p className={`${small} flex items-center gap-1.5`}><Phone size={12} className="text-gold-500 shrink-0" />{p.phone}</p>}
+                {p.email && <p className={`${small} flex items-center gap-1.5 break-all`}><Mail size={12} className="text-gold-500 shrink-0" />{p.email}</p>}
+                {p.address && <p className={`${small} flex items-start gap-1.5 whitespace-pre-line`}><MapPin size={12} className="text-gold-500 shrink-0 mt-0.5" />{p.address}</p>}
             </div>
             <div className="text-right shrink-0">
                 <h3 className="text-[11px] font-bold text-gray-700 dark:text-gray-300 uppercase tracking-widest mb-1">Status</h3>
@@ -231,7 +231,7 @@ function DocPreview({ doc, status }: Readonly<{ doc: BillingDoc; status: string 
             <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 mb-5">
                 {detailRows(doc, s).map(([k, v]) => (
                     <div key={k} className="min-w-0">
-                        <dt className="text-[10px] uppercase tracking-wider text-gray-600 dark:text-gray-400">{k}</dt>
+                        <dt className="text-[11px] uppercase tracking-wider text-gray-600 dark:text-gray-400">{k}</dt>
                         <dd className="text-xs text-gray-900 dark:text-gray-100 truncate">{v}</dd>
                     </div>
                 ))}
@@ -263,7 +263,7 @@ function PaymentsCard({ doc, balance }: Readonly<{ doc: BillingDoc; balance: Bal
         <CardSection title="Payments">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 {figures.map(([k, v]) => (
-                    <div key={k}><p className="text-[10px] uppercase tracking-wider text-gray-600 dark:text-gray-400">{k}</p><p className="font-medium text-gray-900 dark:text-white">{rupeesText(v)}</p></div>
+                    <div key={k}><p className="text-[11px] uppercase tracking-wider text-gray-600 dark:text-gray-400">{k}</p><p className="font-medium text-gray-900 dark:text-white">{rupeesText(v)}</p></div>
                 ))}
             </div>
             {doc.payments.length > 0 && (
@@ -389,7 +389,7 @@ function Actions({ actions }: Readonly<{ actions: ActionSpec[] }>) {
     if (!main) return buttons;
     return (
         <div className="space-y-2">
-            <Button type="button" variant="primary" block onClick={main.run} icon={<main.Icon size={15} />}>{main.label}</Button>
+            <Button type="button" variant="primary" block onClick={main.run} icon={<main.Icon size={16} />}>{main.label}</Button>
             {rest.length > 0 && (
                 <details className="group">
                     <summary className="cursor-pointer select-none list-none neu-button w-full flex items-center justify-center gap-1.5 text-xs">

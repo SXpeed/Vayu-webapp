@@ -439,7 +439,7 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
                                 block
                                 onClick={handleCreate}
                                 disabled={isCreating}
-                                icon={<IndianRupee size={15} />}
+                                icon={<IndianRupee size={16} />}
                                 className="uppercase tracking-wider py-3.5"
                             >
                                 {isCreating ? 'Creating…' : 'Generate Payment Link'}
@@ -451,7 +451,7 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
                         {createdLink && (
                             <Card padding="lg" className="space-y-3 animate-fade-in-up ring-1 ring-gold-500/40">
                                 <div className="flex items-center gap-2 text-gold-700 dark:text-gold-300">
-                                    <LinkIcon size={15} />
+                                    <LinkIcon size={16} />
                                     <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em]">Link Ready</h3>
                                 </div>
                                 <p className="text-sm text-gray-900 dark:text-white break-all font-medium">{createdLink.shortUrl}</p>
@@ -680,7 +680,7 @@ const PaymentDetailsPanel: React.FC<{ link: PaymentLink; onUpdated: (link: Payme
                 <p className="text-[11px] text-gray-600 dark:text-gray-400 min-w-0">
                     {checking ? 'Checking with Razorpay…' : note}
                 </p>
-                <Button onClick={() => void recheck(true)} disabled={checking} icon={checking ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} className="shrink-0 text-[11px] uppercase tracking-wider">
+                <Button onClick={() => void recheck(true)} disabled={checking} icon={checking ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} className="shrink-0 text-[11px] uppercase tracking-wider">
                     Recheck
                 </Button>
             </div>

@@ -105,8 +105,8 @@ export const CatalogCover: React.FC<{ catalog: Catalog; artworks: Artwork[]; cla
                 />
             ) : (
                 <div className={`w-full h-full flex flex-col items-center justify-center gap-1.5 text-[var(--neu-gold)] ${waiting ? 'animate-pulse' : ''}`}>
-                    {catalog.pdfUrl ? <FileText size={30} strokeWidth={1.25} /> : <BookOpen size={30} strokeWidth={1.25} />}
-                    {!waiting && <span className="text-[10px] font-bold uppercase tracking-widest">{catalog.pdfUrl ? 'PDF' : 'No cover yet'}</span>}
+                    {catalog.pdfUrl ? <FileText size={30} /> : <BookOpen size={30} />}
+                    {!waiting && <span className="text-[11px] font-bold uppercase tracking-widest">{catalog.pdfUrl ? 'PDF' : 'No cover yet'}</span>}
                 </div>
             )}
         </div>

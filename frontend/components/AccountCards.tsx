@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
-import { ArrowLeftRight, AtSign, Building2, KeyRound } from 'lucide-react';
+import { ArrowLeftRight, AtSign, Building2, FileDown, KeyRound, Trash2 } from 'lucide-react';
+import { askConfirm } from './askConfirm';
+import { saveBlob } from '../services/saveFile';
 import { Button, Card, Field, Input, SectionTitle } from './ui';
 import { authClient, currentWorkspace, setWorkspace } from '../services/workspace';
 import { startEmailChange } from '../services/emailChange';
@@ -22,7 +24,7 @@ export const WorkspaceCard: React.FC = () => {
         <Card className="animate-fade-in-up">
             <SectionTitle>Workspace</SectionTitle>
             <div className="flex items-center gap-3">
-                <span className="w-10 h-10 rounded-xl neu-inset flex items-center justify-center text-gold-600 dark:text-gold-300 shrink-0"><Building2 size={17} /></span>
+                <span className="w-10 h-10 rounded-xl neu-inset flex items-center justify-center text-gold-600 dark:text-gold-300 shrink-0"><Building2 size={18} /></span>
                 <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{workspace.name}</p>
                     <p className="text-[11px] text-gray-600 dark:text-gray-400 capitalize">{workspace.role}</p>
@@ -138,6 +140,64 @@ export const EmailCard: React.FC = () => {
                     <div className="flex gap-2">
                         <Button type="submit" variant="primary" disabled={busy || !next.trim()}>{busy ? 'Sending…' : 'Send confirmation'}</Button>
                         <Button type="button" onClick={close}>Cancel</Button>
+                    </div>
+                </form>
+            )}
+        </Card>
+    );
+};
+
+/** "Your data": download what the platform keeps about you, or delete your account (DPDP Act). */
+export const MyDataCard: React.FC = () => {
+    const [deleting, setDeleting] = useState(false);
+    const [password, setPassword] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    if (!currentWorkspace()) return null;
+
+    const download = async () => {
+        try {
+            const res = await fetch('/api/v2/me/export', { credentials: 'include' });
+            if (!res.ok) throw new Error('Couldn’t prepare your data. Try again.');
+            await saveBlob(await res.blob(), 'my-account-data.json');
+        } catch (e) { toast.error((e as Error).message); }
+    };
+
+    const remove = async (e: React.SubmitEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        setError('');
+        if (!(await askConfirm('Delete your account for good? You’ll be signed out everywhere and lose access to every workspace. Records you made for a business stay with that business.', { confirm: 'Delete account', danger: true }))) return;
+        setBusy(true);
+        try {
+            const res = await fetch('/api/v2/me/delete', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) });
+            const body = await res.json().catch(() => ({})) as { error?: { message?: string } | string; message?: string };
+            if (!res.ok) {
+                const msg = typeof body.error === 'string' ? body.error : body.error?.message ?? body.message;
+                setError(msg || 'That did not work. Try again.');
+                return;
+            }
+            setWorkspace(null);
+            location.href = '/';
+        } finally { setBusy(false); }
+    };
+
+    return (
+        <Card className="animate-fade-in-up">
+            <SectionTitle>Your data</SectionTitle>
+            <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">Download what we keep about your account, or delete it.</p>
+            <div className="flex flex-wrap gap-2">
+                <Button onClick={() => { void download(); }} icon={<FileDown size={14} />}>Download my data</Button>
+                {!deleting && <Button variant="danger" onClick={() => setDeleting(true)} icon={<Trash2 size={14} />}>Delete my account</Button>}
+            </div>
+            {deleting && (
+                <form onSubmit={remove} className="space-y-3 mt-4">
+                    {error && <p role="alert" className="neu-inset rounded-xl text-[12px] text-red-600 dark:text-red-400 px-3 py-2">{error}</p>}
+                    <Field label="Your password" htmlFor="del-pw" hint="Accounts made with Google: sign in again first, then delete within 10 minutes.">
+                        <Input id="del-pw" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} />
+                    </Field>
+                    <div className="flex gap-2">
+                        <Button type="submit" variant="danger" disabled={busy}>{busy ? 'Deleting…' : 'Delete my account'}</Button>
+                        <Button type="button" onClick={() => { setDeleting(false); setError(''); }}>Cancel</Button>
                     </div>
                 </form>
             )}

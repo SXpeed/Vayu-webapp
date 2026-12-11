@@ -291,13 +291,14 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                                 aria-label="Go back"
                                 className="w-10 h-10 shrink-0 neu-raised-sm neu-btn rounded-full flex items-center justify-center active-scale"
                             >
-                                <ArrowLeft size={17} className="text-brand-900 dark:text-gold-400" />
+                                <ArrowLeft size={18} className="text-brand-900 dark:text-gold-400" />
                             </button>
                         )}
                         <div className="min-w-0">
-                            <h2 className="text-[1.2rem] md:text-2xl lg:text-[1.75rem] font-serif leading-tight tracking-wide text-gold-700 dark:text-gold-300 truncate">
+                            {/* The screen's one top heading, for screen readers' "jump to heading". */}
+                            <h1 className="text-[1.2rem] md:text-2xl lg:text-[1.75rem] font-serif leading-tight tracking-wide text-gold-700 dark:text-gold-300 truncate">
                                 {title}
-                            </h2>
+                            </h1>
                             {subtitle && (
                                 <p className="mt-0.5 text-[11px] uppercase tracking-[0.14em] text-gray-600 dark:text-gray-400 font-light line-clamp-2 lg:line-clamp-1">
                                     {subtitle}
@@ -320,7 +321,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                             {showStandIn && (
                                 <span
                                     aria-hidden={collapsed ? undefined : true}
-                                    className={`grid transition-[opacity,scale,translate] duration-[260ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${collapsed
+                                    className={`grid transition-[opacity,scale,translate] duration-[260ms] ease-[var(--ease-out)] ${collapsed
                                         ? 'opacity-100 scale-100 translate-y-0 translate-x-0 delay-[120ms]'
                                         : 'opacity-0 scale-[0.72] translate-y-2.5 pointer-events-none duration-100'
                                         }`}
@@ -332,7 +333,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                                         tabIndex={collapsed ? undefined : -1}
                                         className="w-10 h-10 rounded-full neu-raised-sm neu-btn text-brand-900 dark:text-gold-400 flex items-center justify-center active-scale"
                                     >
-                                        <Search size={17} />
+                                        <Search size={18} />
                                     </button>
                                 </span>
                             )}
@@ -368,7 +369,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                             data-page-header-tools
                             data-floating
                             inert={collapsed || undefined}
-                            className={`absolute inset-x-0 top-full ${GUTTER} pb-2 bg-[var(--neu-bg)] after:absolute after:inset-x-0 after:top-full after:h-3.5 after:bg-gradient-to-b after:from-[var(--neu-bg)] after:to-transparent after:pointer-events-none transition-[opacity,translate] duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)] will-change-[opacity,translate] ${collapsed
+                            className={`absolute inset-x-0 top-full ${GUTTER} pb-2 bg-[var(--neu-bg)] after:absolute after:inset-x-0 after:top-full after:h-3.5 after:bg-gradient-to-b after:from-[var(--neu-bg)] after:to-transparent after:pointer-events-none transition-[opacity,translate] duration-[280ms] ease-[var(--ease-out)] will-change-[opacity,translate] ${collapsed
                                 ? 'opacity-0 -translate-y-2 pointer-events-none'
                                 : 'opacity-100 translate-y-0'
                                 }`}
@@ -384,13 +385,13 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                         <div
                             data-page-header-tools
                             inert={collapsed || undefined}
-                            className={`grid transition-[grid-template-rows,margin] duration-[360ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${collapsed
+                            className={`grid transition-[grid-template-rows,margin] duration-[360ms] ease-[var(--ease-out)] ${collapsed
                                 ? 'grid-rows-[0fr] mt-0'
                                 : 'grid-rows-[1fr] mt-2 md:mt-3 lg:mt-4'
                                 }`}
                         >
                             <div className="min-h-0 [clip-path:inset(-16px)]">
-                                <div className={`w-full space-y-2 md:space-y-3 transition-[opacity,translate,scale] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${collapsed
+                                <div className={`w-full space-y-2 md:space-y-3 transition-[opacity,translate,scale] duration-300 ease-[var(--ease-out)] ${collapsed
                                     ? 'opacity-0 -translate-y-2 scale-[0.97]'
                                     : 'opacity-100 translate-y-0 scale-100 delay-100'
                                     }`}
@@ -470,6 +471,8 @@ interface IconButtonProps {
     label: string;
     icon: React.ReactNode;
     disabled?: boolean;
+    /** A word or two shown beside the icon on computers ("Export"); phones keep the icon alone. */
+    text?: string;
 }
 
 /** Gold-gradient primary action (the header "+"). The round 36px + on phones,
@@ -488,15 +491,16 @@ export const PrimaryIconButton: React.FC<IconButtonProps> = ({ onClick, label, i
 );
 
 /** Subtle raised secondary action. Black icon, gold in dark mode (the page sets no text colour, so an uncoloured icon went black on black). */
-export const GhostIconButton: React.FC<IconButtonProps> = ({ onClick, label, icon, disabled = false }) => (
+export const GhostIconButton: React.FC<IconButtonProps> = ({ onClick, label, icon, disabled = false, text }) => (
     <button
         onClick={onClick}
         aria-label={label}
         title={label}
         disabled={disabled}
-        className="w-10 h-10 shrink-0 neu-raised-sm neu-btn rounded-full flex items-center justify-center text-brand-900 dark:text-gold-400 active-scale disabled:opacity-40 disabled:pointer-events-none"
+        className={`w-10 h-10 shrink-0 neu-raised-sm neu-btn rounded-full flex items-center justify-center text-brand-900 dark:text-gold-400 active-scale disabled:opacity-40 disabled:pointer-events-none ${text ? 'lg:w-auto lg:pl-3 lg:pr-3.5 lg:gap-1.5' : ''}`}
     >
         {icon}
+        {text && <span aria-hidden className="hidden lg:inline text-[13px] font-medium whitespace-nowrap">{text}</span>}
     </button>
 );
 
@@ -602,7 +606,7 @@ export const Field: React.FC<FieldProps> = ({ label, htmlFor, hint, error, help,
                 <label htmlFor={htmlFor} className="neu-label">{label}</label>
                 {help && (
                     <button type="button" onClick={() => setShowHelp(v => !v)} aria-expanded={showHelp} aria-label={`What is ${label.replace(' *', '')}?`}
-                        className="neu-label !mb-0 -mt-1 w-4 h-4 rounded-full neu-inset text-[10px] leading-4 text-center">?</button>
+                        className="neu-label !mb-0 -mt-1 w-4 h-4 rounded-full neu-inset text-[11px] leading-4 text-center">?</button>
                 )}
             </div>
             {showHelp && <p className="mb-1.5 text-[11px] text-gray-700 dark:text-gray-300 neu-inset rounded-lg px-2 py-1.5">{help}</p>}

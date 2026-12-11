@@ -24,7 +24,7 @@ interface DayViewProps {
 type DayStatus = 'in' | 'present' | 'forgot' | 'leave' | 'off' | 'absent';
 
 const STATUS: Record<DayStatus, { label: string; cls: string; order: number }> = {
-    in: { label: 'In now', cls: 'text-emerald-700 dark:text-emerald-400', order: 0 },
+    in: { label: 'In now', cls: 'text-green-700 dark:text-green-400', order: 0 },
     present: { label: 'Present', cls: 'text-sky-700 dark:text-sky-400', order: 1 },
     forgot: { label: 'Not checked out', cls: 'text-red-600 dark:text-red-400', order: 2 },
     leave: { label: 'On leave', cls: 'text-violet-700 dark:text-violet-400', order: 3 },
@@ -190,7 +190,7 @@ export const DayView: React.FC<DayViewProps> = ({ team: everyone, stores, scope,
                     <button type="button" onClick={() => onDayChange(today)} className="neu-raised-sm neu-btn rounded-full h-10 px-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--neu-gold)] active-scale">Today</button>
                 )}
                 <button type="button" onClick={exportDay} disabled={loading} aria-label="Export this day" title="Export this day" className="neu-icon-btn neu-btn active-scale text-[var(--neu-gold)] disabled:opacity-40">
-                    <Download size={15} />
+                    <Download size={16} />
                 </button>
             </section>
 
@@ -235,7 +235,7 @@ export const DayView: React.FC<DayViewProps> = ({ team: everyone, stores, scope,
                                             className="neu-field flex-1 min-w-[190px] py-2 text-sm"
                                         />
                                         <button type="button" onClick={() => { void saveClose(r); }} disabled={savingClose} className="neu-button neu-button-primary">
-                                            {savingClose && <Loader2 size={13} className="animate-spin" />} Save
+                                            {savingClose && <Loader2 size={14} className="animate-spin" />} Save
                                         </button>
                                         <button type="button" onClick={() => setClosing(null)} disabled={savingClose} className="neu-button">Cancel</button>
                                     </div>
@@ -287,7 +287,7 @@ export const DayView: React.FC<DayViewProps> = ({ team: everyone, stores, scope,
                         {/* Desktop: a table */}
                         <table className="hidden md:table w-full text-[13px]">
                             <thead>
-                                <tr className="text-left text-[10px] uppercase tracking-wider text-[var(--neu-text-dim)]">
+                                <tr className="text-left text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)]">
                                     <th className="font-semibold px-2.5 py-2">Name</th>
                                     <th className="font-semibold px-2.5 py-2">Status</th>
                                     <th className="font-semibold px-2.5 py-2">In</th>

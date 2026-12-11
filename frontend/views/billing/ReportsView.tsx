@@ -17,7 +17,7 @@ const GSTR1_SECTIONS: [string, string][] = [
     ['cdnur', 'Notes (unregistered)'], ['exp', 'Exports'], ['hsn', 'HSN summary'], ['docs', 'Documents issued'],
 ];
 
-const th = 'text-left text-[10px] uppercase tracking-wider text-gray-600 dark:text-gray-400 font-medium py-1.5 pr-3 whitespace-nowrap';
+const th = 'text-left text-[11px] uppercase tracking-wider text-gray-600 dark:text-gray-400 font-medium py-1.5 pr-3 whitespace-nowrap';
 const td = 'text-xs text-gray-800 dark:text-gray-200 py-1.5 pr-3 whitespace-nowrap';
 
 export function ReportsView({ docs, onOpen }: Readonly<{ docs: BillingDoc[]; onOpen: (id: string) => void }>) {
@@ -57,7 +57,7 @@ export function ReportsView({ docs, onOpen }: Readonly<{ docs: BillingDoc[]; onO
             </div>
 
             <CardSection title="Sales register" hint="Tax invoices and notes. Credit notes subtract; cancelled documents count zero."
-                actions={<Button type="button" onClick={() => downloadCsv(`Sales-register_${tag}.csv`, registerCsv(register))} icon={<Download size={13} />} className="!py-1.5 !px-3 text-xs">CSV</Button>}>
+                actions={<Button type="button" onClick={() => downloadCsv(`Sales-register_${tag}.csv`, registerCsv(register))} icon={<Download size={14} />} className="!py-1.5 !px-3 text-xs">CSV</Button>}>
                 {register.length === 0 ? <p className="text-sm text-gray-600 dark:text-gray-400">Nothing issued in this period.</p> : (
                     <div className="overflow-x-auto no-scrollbar -mx-1 px-1">
                         <table className="w-full">
@@ -107,7 +107,7 @@ export function ReportsView({ docs, onOpen }: Readonly<{ docs: BillingDoc[]; onO
             </div>
 
             <CardSection title="Export to Tally" hint={`Tax invoices, credit and debit notes for this period as Tally vouchers, with a ledger for each customer. In Tally: Gateway of Tally → Import → Vouchers. Ledger names: Billing setup → Tally.`}
-                actions={<Button type="button" disabled={register.length === 0} onClick={() => downloadCsv(`Tally_${tag}.xml`, tallyXml(docs, s, range), 'application/xml;charset=utf-8')} icon={<Download size={13} />} className="!py-1.5 !px-3 text-xs">Tally (XML)</Button>}>
+                actions={<Button type="button" disabled={register.length === 0} onClick={() => downloadCsv(`Tally_${tag}.xml`, tallyXml(docs, s, range), 'application/xml;charset=utf-8')} icon={<Download size={14} />} className="!py-1.5 !px-3 text-xs">Tally (XML)</Button>}>
                 <p className="text-xs text-gray-600 dark:text-gray-400">{register.length} voucher{register.length === 1 ? '' : 's'} · sales into “{s.tally.salesLedger}”, tax into “{s.tally.cgstLedger}”, “{s.tally.sgstLedger}”, “{s.tally.igstLedger}”.</p>
             </CardSection>
 
@@ -119,7 +119,7 @@ export function ReportsView({ docs, onOpen }: Readonly<{ docs: BillingDoc[]; onO
                             return GSTR1_SECTIONS.map(([k, label]) => {
                                 const rows = files[k].split('\n').length - 1;
                                 return (
-                                    <Button key={k} type="button" disabled={rows === 0} onClick={() => downloadCsv(`GSTR1_${k}_${tag}.csv`, files[k])} icon={<Download size={13} />} className="!py-1.5 !px-3 text-xs">
+                                    <Button key={k} type="button" disabled={rows === 0} onClick={() => downloadCsv(`GSTR1_${k}_${tag}.csv`, files[k])} icon={<Download size={14} />} className="!py-1.5 !px-3 text-xs">
                                         {label} ({rows})
                                     </Button>
                                 );
@@ -136,7 +136,7 @@ export function ReportsView({ docs, onOpen }: Readonly<{ docs: BillingDoc[]; onO
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-1 text-center">
                         {recv.buckets.map(x => (
                             <div key={x.label} className="neu-inset rounded-lg p-1.5">
-                                <p className="text-[9px] uppercase tracking-wider text-gray-600 dark:text-gray-400">{x.label}</p>
+                                <p className="text-[11px] uppercase tracking-wider text-gray-600 dark:text-gray-400">{x.label}</p>
                                 <p className="text-[11px] font-medium text-gray-900 dark:text-white truncate">{rupeesText(x.amount)}</p>
                             </div>
                         ))}

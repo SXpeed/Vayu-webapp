@@ -1,6 +1,7 @@
 // Social → templates: the list (with each one's review), how a template looks
 // to the person who gets it, and the builders for WhatsApp (every part MSG91
 // and Meta allow for an invite) and email. Server: social.ts.
+import { askConfirm } from '../components/askConfirm';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import {
@@ -20,9 +21,9 @@ import {
 } from '../socialRules';
 
 export const message = (e: unknown) => (e as Error).message || 'Something went wrong. Please try again.';
-export const spinner = <div className="py-16 flex justify-center text-[var(--neu-text-dim)]"><Loader2 size={22} className="animate-spin" /></div>;
+export const spinner = <div className="py-16 flex justify-center text-[var(--neu-text-dim)]"><Loader2 size={24} className="animate-spin" /></div>;
 export const TONE: Partial<Record<string, string>> = {
-    approved: '!text-emerald-700 dark:!text-emerald-400', sent: '!text-emerald-700 dark:!text-emerald-400', read: '!text-emerald-700 dark:!text-emerald-400',
+    approved: '!text-green-700 dark:!text-green-400', sent: '!text-green-700 dark:!text-green-400', read: '!text-green-700 dark:!text-green-400',
     rejected: '!text-red-700 dark:!text-red-400', failed: '!text-red-700 dark:!text-red-400', scheduled: '!text-gold-700 dark:!text-gold-300',
 };
 const TEMPLATE_LABEL = { pending: 'In review', approved: 'Approved', rejected: 'Rejected' };
@@ -39,7 +40,7 @@ const Formatted: React.FC<{ text: string }> = ({ text }) => (
     <>
         {text.split(FORMAT).map((part, i) => {
             const key = `${i}-${part.length}`;
-            if (part.startsWith('```') && part.endsWith('```') && part.length > 6) return <code key={key} className="font-mono text-[12.5px]">{part.slice(3, -3)}</code>;
+            if (part.startsWith('```') && part.endsWith('```') && part.length > 6) return <code key={key} className="font-mono text-[13px]">{part.slice(3, -3)}</code>;
             const mark = part.length > 2 ? part[0] : '';
             if (mark && part.endsWith(mark) && '*_~'.includes(mark)) {
                 const inside = part.slice(1, -1);
@@ -63,8 +64,8 @@ const HeaderPreview: React.FC<{ t: Pick<TemplateInput, 'header' | 'headerText' |
     const thing = t.header === 'image' ? 'picture' : t.header;
     const label = t.header === 'location' ? values.location_name || 'Your location' : `Your ${thing}`;
     return (
-        <div className="mb-2 h-28 rounded-lg bg-black/5 dark:bg-white/10 flex flex-col items-center justify-center gap-1 text-[11.5px] text-gray-500">
-            <Icon size={20} strokeWidth={1.5} aria-hidden />{label}
+        <div className="mb-2 h-28 rounded-lg bg-black/5 dark:bg-white/10 flex flex-col items-center justify-center gap-1 text-[12px] text-gray-500">
+            <Icon size={20} aria-hidden />{label}
         </div>
     );
 };
@@ -75,15 +76,15 @@ export const Bubble: React.FC<{ t: Pick<TemplateInput, 'header' | 'headerText' |
         <div className="max-w-[88%]">
             <div className="rounded-2xl rounded-tl-sm bg-white dark:bg-[#1f2c22] px-3.5 py-2.5 shadow-sm">
                 <HeaderPreview t={t} mediaUrl={mediaUrl} values={values} />
-                <p className="text-[13.5px] leading-relaxed whitespace-pre-line break-words text-gray-900 dark:text-gray-100"><Formatted text={filledBody(t.body, values, t.samples) || 'Your message'} /></p>
-                {t.footer && <p className="mt-1 text-[11.5px] text-gray-500">{t.footer}</p>}
-                <p className="mt-1 text-right text-[10px] text-gray-500">10:42 <CheckCheck size={12} className="inline text-sky-500" /></p>
+                <p className="text-[14px] leading-relaxed whitespace-pre-line break-words text-gray-900 dark:text-gray-100"><Formatted text={filledBody(t.body, values, t.samples) || 'Your message'} /></p>
+                {t.footer && <p className="mt-1 text-[12px] text-gray-500">{t.footer}</p>}
+                <p className="mt-1 text-right text-[11px] text-gray-500">10:42 <CheckCheck size={12} className="inline text-sky-500" /></p>
             </div>
             {t.buttons.map((b, i) => {
                 const Icon = BUTTON_ICON[b.kind];
                 return (
                     <div key={`${b.kind}-${i}`} className="mt-1 rounded-xl bg-white dark:bg-[#1f2c22] px-3 py-2 shadow-sm flex items-center justify-center gap-1.5 text-[13px] text-sky-700 dark:text-sky-400">
-                        <Icon size={13} aria-hidden />{b.kind === 'copy_code' ? 'Copy offer code' : b.text || 'Button'}
+                        <Icon size={14} aria-hidden />{b.kind === 'copy_code' ? 'Copy offer code' : b.text || 'Button'}
                     </div>
                 );
             })}
@@ -126,9 +127,9 @@ export const EmailPreview: React.FC<{ t: Pick<TemplateInput, 'header' | 'headerT
                 {blocks.length ? blocks.map((b, i) => {
                     const key = `${i}-${b.k}`;
                     if (b.k === 'h') return <h3 key={key} className="font-serif text-[18px] leading-snug text-gray-900 dark:text-white"><EmailLine line={b.lines[0]} fill={fill} accent={s.accent} /></h3>;
-                    if (b.k === 'ul') return <ul key={key} className="list-disc pl-5 text-[13.5px] leading-relaxed">{b.lines.map((l, j) => <li key={`${j}-${l.length}`}><EmailLine line={l} fill={fill} accent={s.accent} /></li>)}</ul>;
-                    return <p key={key} className="text-[13.5px] leading-relaxed break-words">{b.lines.map((l, j) => <React.Fragment key={`${j}-${l.length}`}>{j > 0 && <br />}<EmailLine line={l} fill={fill} accent={s.accent} /></React.Fragment>)}</p>;
-                }) : <p className="text-[13.5px]">Your message</p>}
+                    if (b.k === 'ul') return <ul key={key} className="list-disc pl-5 text-[14px] leading-relaxed">{b.lines.map((l, j) => <li key={`${j}-${l.length}`}><EmailLine line={l} fill={fill} accent={s.accent} /></li>)}</ul>;
+                    return <p key={key} className="text-[14px] leading-relaxed break-words">{b.lines.map((l, j) => <React.Fragment key={`${j}-${l.length}`}>{j > 0 && <br />}<EmailLine line={l} fill={fill} accent={s.accent} /></React.Fragment>)}</p>;
+                }) : <p className="text-[14px]">Your message</p>}
                 {(rsvp || links.length > 0) && (
                     <div className="flex flex-wrap gap-2">
                         {rsvp && <><span className={button} style={solid}>{RSVP_YES}</span><span className={button} style={outline}>{RSVP_NO}</span></>}
@@ -136,8 +137,8 @@ export const EmailPreview: React.FC<{ t: Pick<TemplateInput, 'header' | 'headerT
                     </div>
                 )}
             </div>
-            {s.footer && <p className="mt-4 text-[10.5px] text-center whitespace-pre-line text-[var(--neu-text-dim)]">{s.footer}</p>}
-            <p className="mt-2 text-[10.5px] text-center text-[var(--neu-text-dim)]">{sender || 'Your gallery'} · <u>Unsubscribe</u></p>
+            {s.footer && <p className="mt-4 text-[11px] text-center whitespace-pre-line text-[var(--neu-text-dim)]">{s.footer}</p>}
+            <p className="mt-2 text-[11px] text-center text-[var(--neu-text-dim)]">{sender || 'Your gallery'} · <u>Unsubscribe</u></p>
         </Card>
     );
 };
@@ -162,10 +163,10 @@ export const MediaPicker: React.FC<{ kind: HeaderKind; urls: string[]; onChange:
     return (
         <div className="flex items-center gap-2">
             <input ref={input} type="file" accept={rule?.accept} className="sr-only" tabIndex={-1} onChange={e => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
-            <Button type="button" disabled={busy} icon={busy ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />} onClick={() => input.current?.click()}>
+            <Button type="button" disabled={busy} icon={busy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />} onClick={() => input.current?.click()}>
                 {urls[0] ? `Change ${kind}` : `Choose a ${kind}`}
             </Button>
-            {urls[0] && <span className="inline-flex items-center gap-1 text-[12.5px] text-[var(--neu-text-dim)]"><Icon size={14} aria-hidden />Added</span>}
+            {urls[0] && <span className="inline-flex items-center gap-1 text-[13px] text-[var(--neu-text-dim)]"><Icon size={14} aria-hidden />Added</span>}
         </div>
     );
 };
@@ -198,7 +199,7 @@ const TemplateRow: React.FC<{ t: SocialTemplate; showChannel: boolean; selected:
         <button type="button" onClick={onOpen} aria-current={selected || undefined}
             className={`w-full flex items-start gap-3 px-2 py-3 text-left rounded-xl active-scale ${selected ? 'neu-inset' : ''}`}>
             <span className="mt-0.5 w-9 h-9 shrink-0 rounded-full neu-inset flex items-center justify-center text-brand-900 dark:text-gold-400">
-                {t.header === 'none' ? <MessageCircle size={16} strokeWidth={1.5} /> : React.createElement(MEDIA_ICON[t.header] ?? FileText, { size: 16, strokeWidth: 1.5 })}
+                {t.header === 'none' ? <MessageCircle size={16} /> : React.createElement(MEDIA_ICON[t.header] ?? FileText, { size: 16, strokeWidth: 1.5 })}
             </span>
             <span className="flex-1 min-w-0 space-y-1">
                 <span className="flex items-center gap-2">
@@ -206,8 +207,8 @@ const TemplateRow: React.FC<{ t: SocialTemplate; showChannel: boolean; selected:
                     {showChannel && <Badge>{CHANNEL_NAME[t.channel]}</Badge>}
                     <Badge className={TONE[t.status] ?? ''}>{TEMPLATE_LABEL[t.status]}</Badge>
                 </span>
-                {t.channel === 'email' && <span className="block text-[12.5px] truncate text-gray-800 dark:text-gray-200">{filledBody(t.headerText, SAMPLE, t.samples)}</span>}
-                <span className="text-[12.5px] leading-snug text-[var(--neu-text-dim)] line-clamp-2 break-words">{previewLine(t)}</span>
+                {t.channel === 'email' && <span className="block text-[13px] truncate text-gray-800 dark:text-gray-200">{filledBody(t.headerText, SAMPLE, t.samples)}</span>}
+                <span className="text-[13px] leading-snug text-[var(--neu-text-dim)] line-clamp-2 break-words">{previewLine(t)}</span>
                 <TemplateTraits t={t} />
             </span>
         </button>
@@ -221,7 +222,7 @@ export const TemplateDetail: React.FC<{ t: SocialTemplate; sender?: string; canS
     const [busy, setBusy] = useState(false);
     const fields = [...new Set([...templateFields(t.headerText), ...templateFields(t.body)])].map(fieldLabel);
     const remove = async () => {
-        if (!globalThis.confirm(`Remove “${templateTitle(t.name)}” from this list? It stays in your MSG91 account.`)) return;
+        if (!(await askConfirm(`Remove “${templateTitle(t.name)}” from this list? It stays in your MSG91 account.`, { confirm: 'Remove', danger: true }))) return;
         setBusy(true);
         try { await socialService.removeTemplate(t.id); onRemoved(); } catch (e) { toast.error(message(e)); } finally { setBusy(false); }
     };
@@ -231,13 +232,13 @@ export const TemplateDetail: React.FC<{ t: SocialTemplate; sender?: string; canS
                 <div className="flex items-start gap-2">
                     <div className="flex-1 min-w-0">
                         <p className="font-serif text-[18px] leading-snug text-gray-900 dark:text-white break-words">{templateTitle(t.name)}</p>
-                        <p className="mt-0.5 text-[11.5px] text-[var(--neu-text-dim)] break-all">{t.name}</p>
+                        <p className="mt-0.5 text-[12px] text-[var(--neu-text-dim)] break-all">{t.name}</p>
                     </div>
                     <Badge className={TONE[t.status] ?? ''}>{TEMPLATE_LABEL[t.status]}</Badge>
                 </div>
                 <TemplateTraits t={t} />
-                {fields.length > 0 && <p className="text-[12.5px] text-[var(--neu-text-dim)]">Filled in for each person or when you send: {fields.join(', ')}.</p>}
-                {t.status === 'pending' && <p className="text-[12.5px] text-[var(--neu-text-dim)]">{reviewer(t.channel)} is reviewing it, usually within a day. Open this list again to check.</p>}
+                {fields.length > 0 && <p className="text-[13px] text-[var(--neu-text-dim)]">Filled in for each person or when you send: {fields.join(', ')}.</p>}
+                {t.status === 'pending' && <p className="text-[13px] text-[var(--neu-text-dim)]">{reviewer(t.channel)} is reviewing it, usually within a day. Open this list again to check.</p>}
                 {t.status === 'rejected' && <Problem>{t.reason ? `${reviewer(t.channel)} refused it: ${t.reason}` : 'It was refused. Change the words and send it again under a new name.'}</Problem>}
             </Card>
             <section>
@@ -246,12 +247,12 @@ export const TemplateDetail: React.FC<{ t: SocialTemplate; sender?: string; canS
             </section>
             {canSend && (
                 <div className="flex flex-col sm:flex-row gap-2">
-                    {t.status === 'approved' && <Button variant="primary" className="sm:flex-1" icon={<Send size={15} />} onClick={onUse}>Use in an invite</Button>}
+                    {t.status === 'approved' && <Button variant="primary" className="sm:flex-1" icon={<Send size={16} />} onClick={onUse}>Use in an invite</Button>}
                     {/* Sent templates can't be edited: a copy is how one gets fixed or reworked. */}
-                    <Button variant={t.status === 'rejected' ? 'primary' : undefined} className="sm:flex-1" icon={<Copy size={15} />} onClick={onCopy}>
+                    <Button variant={t.status === 'rejected' ? 'primary' : undefined} className="sm:flex-1" icon={<Copy size={16} />} onClick={onCopy}>
                         {t.status === 'rejected' ? 'Copy and fix' : 'Make a copy'}
                     </Button>
-                    <Button variant="danger" className="sm:flex-1" disabled={busy} icon={busy ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />} onClick={() => { void remove(); }}>
+                    <Button variant="danger" className="sm:flex-1" disabled={busy} icon={busy ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />} onClick={() => { void remove(); }}>
                         Remove from this list
                     </Button>
                 </div>
@@ -289,7 +290,7 @@ export function Segmented<K extends string>({ value, onChange, options, label }:
             {options.map(o => (
                 <button key={o.key} type="button" role="tab" aria-selected={value === o.key} onClick={() => onChange(o.key)}
                     className={`min-w-0 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-[13px] font-medium transition-colors ${value === o.key ? 'neu-card !border-gold-500 text-brand-900 dark:text-gold-400' : 'text-[var(--neu-text-dim)]'}`}>
-                    <o.Icon size={15} className="shrink-0" aria-hidden /><span className="truncate">{o.label}</span>
+                    <o.Icon size={16} className="shrink-0" aria-hidden /><span className="truncate">{o.label}</span>
                     {!!o.count && <span className="tabular-nums text-[11px] opacity-70">{o.count}</span>}
                 </button>
             ))}
@@ -349,17 +350,17 @@ export const TemplatesPanel: React.FC<{
     const open = (t: SocialTemplate) => (isDesktop ? setSelectedId(t.id) : onOpen(t));
 
     if (!ready.whatsapp && !ready.email) {
-        return <EmptyState icon={<FileText size={22} strokeWidth={1.5} />} title="Connect MSG91 first" message="Templates live in your MSG91 account. Set it up under Settings." />;
+        return <EmptyState icon={<FileText size={24} />} title="Connect MSG91 first" message="Templates live in your MSG91 account. Set it up under Settings." />;
     }
     return (
         <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
                 <div className="relative flex-1 min-w-[12rem]">
-                    <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)] pointer-events-none" aria-hidden />
+                    <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)] pointer-events-none" aria-hidden />
                     <Input type="text" aria-label="Search templates" placeholder="Search templates" value={query} onChange={e => setQuery(e.target.value)} className="!pl-10" />
                 </div>
-                <GhostIconButton label="Check approvals" disabled={busy} onClick={() => { void load(); }} icon={busy ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} className="text-brand-900 dark:text-gold-400" />} />
-                {canSend && <Button variant="primary" icon={<Plus size={15} />} onClick={onNew}>New template</Button>}
+                <GhostIconButton label="Check approvals" disabled={busy} onClick={() => { void load(); }} icon={busy ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} className="text-brand-900 dark:text-gold-400" />} />
+                {canSend && <Button variant="primary" icon={<Plus size={16} />} onClick={onNew}>New template</Button>}
             </div>
             {!!templates?.length && (
                 <div className="flex flex-wrap gap-2">
@@ -368,9 +369,9 @@ export const TemplatesPanel: React.FC<{
             )}
             {!templates && spinner}
             {templates?.length === 0 && (
-                <EmptyState icon={<FileText size={22} strokeWidth={1.5} />} title="No templates yet"
+                <EmptyState icon={<FileText size={24} />} title="No templates yet"
                     message="WhatsApp templates already approved on your MSG91 account show here by themselves. Or start from a ready-made invite and send it for approval."
-                    action={canSend ? <Button variant="primary" className="mt-4" icon={<Plus size={15} />} onClick={onNew}>New template</Button> : undefined} />
+                    action={canSend ? <Button variant="primary" className="mt-4" icon={<Plus size={16} />} onClick={onNew}>New template</Button> : undefined} />
             )}
             {!!templates?.length && (
                 <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-4 lg:items-start">
@@ -378,7 +379,7 @@ export const TemplatesPanel: React.FC<{
                         {shown.length > 0
                             ? <ul className="neu-card px-2 py-1">{shown.map(t => <TemplateRow key={t.id} t={t} showChannel={filter === 'all'} selected={t.id === selected?.id} onOpen={() => open(t)} />)}</ul>
                             : <p className="neu-card px-4 py-6 text-center text-[13px] text-[var(--neu-text-dim)]">None match.</p>}
-                        {skipped > 0 && <p className="px-3 text-[11.5px] text-[var(--neu-text-dim)]">{skipped} more on your MSG91 account can’t be sent from here (a carousel, a one-time password, or named fields).</p>}
+                        {skipped > 0 && <p className="px-3 text-[12px] text-[var(--neu-text-dim)]">{skipped} more on your MSG91 account can’t be sent from here (a carousel, a one-time password, or named fields).</p>}
                     </div>
                     {selected && <div className="lg:sticky lg:top-4 min-w-0"><TemplateDetail t={selected} sender={sender} canSend={canSend} onUse={() => onUse(selected)} onRemoved={removed} onCopy={() => onCopy(selected)} /></div>}
                 </div>
@@ -507,7 +508,7 @@ const ButtonsEditor: React.FC<{ buttons: TemplateButton[]; onChange: (b: Templat
                 {!hasRsvp && buttons.length <= MAX_BUTTONS - 2 && <Pill onClick={() => onChange([...RSVP_BUTTONS, ...buttons])}>+ RSVP (Yes / No)</Pill>}
                 {BUTTON_ORDER.filter(left).map(k => <Pill key={k} onClick={() => onChange([...buttons, newButton(k)])}>+ {BUTTON_LIMITS[k].label}</Pill>)}
             </div>
-            <p className="text-[11.5px] text-[var(--neu-text-dim)]">Up to {MAX_BUTTONS} buttons: 2 website links, 1 phone number and 1 offer code at most. Quick replies are shown first.</p>
+            <p className="text-[12px] text-[var(--neu-text-dim)]">Up to {MAX_BUTTONS} buttons: 2 website links, 1 phone number and 1 offer code at most. Quick replies are shown first.</p>
         </div>
     );
 };
@@ -624,14 +625,14 @@ const EmailParts: React.FC<{ d: Draft; set: (p: Partial<Draft>) => void; setUplo
             <Field label="Button and link colour" htmlFor="tpl-accent">
                 <span className="flex items-center gap-2">
                     <input id="tpl-accent" type="color" value={style.accent} onChange={e => setStyle({ accent: e.target.value })} className="h-9 w-12 rounded-lg cursor-pointer bg-transparent" />
-                    <span className="text-[12.5px] font-mono text-[var(--neu-text-dim)]">{style.accent}</span>
+                    <span className="text-[13px] font-mono text-[var(--neu-text-dim)]">{style.accent}</span>
                     {style.accent !== EMAIL_STYLE.accent && <Pill onClick={() => setStyle({ accent: EMAIL_STYLE.accent })}>Reset</Pill>}
                 </span>
             </Field>
             <Field label="Footer (optional)" htmlFor="tpl-efoot" hint={`${style.footer.length} / ${MAX_EMAIL_FOOTER}. Your address, opening hours or social links. No fields.`}>
                 <Textarea id="tpl-efoot" rows={3} maxLength={MAX_EMAIL_FOOTER} value={style.footer} onChange={e => setStyle({ footer: e.target.value })} placeholder={'Vayu Gallery, Kala Ghoda, Mumbai\nOpen Tue–Sun, 11 am – 7 pm · @vayugallery'} />
             </Field>
-            <p className="text-[11.5px] text-[var(--neu-text-dim)]">Every email ends with your name and an unsubscribe link; people who unsubscribe aren’t emailed again.</p>
+            <p className="text-[12px] text-[var(--neu-text-dim)]">Every email ends with your name and an unsubscribe link; people who unsubscribe aren’t emailed again.</p>
         </>
     );
 };
@@ -730,15 +731,15 @@ export const TemplateForm: React.FC<{ channel: Channel; sender?: string; onDone:
                         {!isEmail && <WhatsappParts d={d} set={set} sample={sample} setSample={setSample} setUploading={setUploading} extra={used} />}
                         <SamplesEditor fields={needSamples} samples={d.samples} onChange={samples => set({ samples })} />
                         <Problem>{problem}</Problem>
-                        <Button type="submit" variant="primary" block disabled={busy || uploading} icon={busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}>
+                        <Button type="submit" variant="primary" block disabled={busy || uploading} icon={busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}>
                             {busy ? 'Sending…' : 'Send for approval'}
                         </Button>
                         {isEmail && (
-                            <Button type="button" block disabled={testing || busy || uploading} onClick={() => { void sendTest(); }} icon={testing ? <Loader2 size={15} className="animate-spin" /> : <Mail size={15} />}>
+                            <Button type="button" block disabled={testing || busy || uploading} onClick={() => { void sendTest(); }} icon={testing ? <Loader2 size={16} className="animate-spin" /> : <Mail size={16} />}>
                                 Email me a test
                             </Button>
                         )}
-                        <p className="text-[11.5px] text-[var(--neu-text-dim)]">{isEmail
+                        <p className="text-[12px] text-[var(--neu-text-dim)]">{isEmail
                             ? 'MSG91 checks new email templates before they can be sent. It can’t be changed afterwards; make a new one instead.'
                             : 'Meta reviews every template, usually within a day. It can’t be changed afterwards; make a new one instead.'}</p>
                     </form>
@@ -747,15 +748,15 @@ export const TemplateForm: React.FC<{ channel: Channel; sender?: string; onDone:
                             <SectionTitle>Preview</SectionTitle>
                             {isEmail && (
                                 <div className="flex gap-1.5">
-                                    <Pill active={!wide} onClick={() => setWide(false)}><Smartphone size={13} className="inline -mt-0.5 mr-1" aria-hidden />Phone</Pill>
-                                    <Pill active={wide} onClick={() => setWide(true)}><Monitor size={13} className="inline -mt-0.5 mr-1" aria-hidden />Desktop</Pill>
+                                    <Pill active={!wide} onClick={() => setWide(false)}><Smartphone size={14} className="inline -mt-0.5 mr-1" aria-hidden />Phone</Pill>
+                                    <Pill active={wide} onClick={() => setWide(true)}><Monitor size={14} className="inline -mt-0.5 mr-1" aria-hidden />Desktop</Pill>
                                 </div>
                             )}
                         </div>
                         <div className={isEmail && !wide ? 'max-w-[375px] mx-auto' : ''}>
                             <TemplatePreview t={d} mediaUrl={sample[0]} values={{ ...SAMPLE, ...d.samples, name: SAMPLE.name }} sender={sender} />
                         </div>
-                        {used.some(f => !sampleOf(f, d.samples)) && <p className="mt-2 px-3 text-[11.5px] text-[var(--neu-text-dim)]">Fields without an example show as {'{{field}}'}.</p>}
+                        {used.some(f => !sampleOf(f, d.samples)) && <p className="mt-2 px-3 text-[12px] text-[var(--neu-text-dim)]">Fields without an example show as {'{{field}}'}.</p>}
                     </section>
                 </div>
             </PageBody>

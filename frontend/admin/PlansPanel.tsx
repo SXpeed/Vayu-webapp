@@ -336,7 +336,7 @@ const PlanDetailView: React.FC<{ planId: string; reauth: Reauth; onBack: () => v
                 description={<span className="font-mono text-[12px]">{plan.key}</span>}
                 actions={
                     <>
-                        {plan.status !== 'published' && <button type="button" className="neu-button" onClick={() => setPlanStatus('published')}><Send size={15} /> Publish plan</button>}
+                        {plan.status !== 'published' && <button type="button" className="neu-button" onClick={() => setPlanStatus('published')}><Send size={16} /> Publish plan</button>}
                         <button type="button" className="neu-button neu-button-primary" onClick={() => setEditor({ mode: 'create', base: current ?? drafts[0] })}>
                             <Plus size={16} /> New version
                         </button>
@@ -376,7 +376,7 @@ const PlanDetailView: React.FC<{ planId: string; reauth: Reauth; onBack: () => v
                     {older.length > 0 && (
                         <div>
                             <button type="button" onClick={() => setShowOlder(s => !s)} className="inline-flex items-center gap-1.5 text-[13px] ac-muted hover:text-[var(--ac-text)]">
-                                <ChevronDown size={15} style={{ transform: showOlder ? 'rotate(180deg)' : undefined, transition: 'transform .2s' }} />
+                                <ChevronDown size={16} style={{ transform: showOlder ? 'rotate(180deg)' : undefined, transition: 'transform .2s' }} />
                                 {showOlder ? 'Hide' : 'Show'} {older.length} earlier version{older.length === 1 ? '' : 's'}
                             </button>
                             {showOlder && (
@@ -402,7 +402,7 @@ const PlanDetailView: React.FC<{ planId: string; reauth: Reauth; onBack: () => v
                         <div className="flex flex-wrap gap-2">
                             {plan.status === 'published' && <button type="button" className="neu-button neu-button-danger" onClick={() => setPlanStatus('retired')}>Retire plan</button>}
                             {plan.status === 'retired' && <button type="button" className="neu-button" onClick={() => setPlanStatus('published')}>Offer again</button>}
-                            {plan.status !== 'archived' && plan.status !== 'published' && <button type="button" className="neu-button" onClick={() => setPlanStatus('archived')}><Archive size={15} /> Archive</button>}
+                            {plan.status !== 'archived' && plan.status !== 'published' && <button type="button" className="neu-button" onClick={() => setPlanStatus('archived')}><Archive size={16} /> Archive</button>}
                             {plan.status === 'archived' && <button type="button" className="neu-button" onClick={() => setPlanStatus('draft')}>Restore as draft</button>}
                             <DeletePlanButton plan={plan} reauth={reauth} onDeleted={onBack} />
                         </div>
@@ -489,11 +489,11 @@ const VersionCard: React.FC<{
                     {v.billing_type === 'paid' && v.trial_days > 0 && <p className="text-[12px] ac-muted">{v.trial_days}-day trial</p>}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                    {onEdit && <button type="button" className="neu-button" onClick={onEdit}><Pencil size={15} /> Edit</button>}
-                    {onPublish && <button type="button" className="neu-button neu-button-primary" onClick={onPublish}><Send size={15} /> Publish</button>}
-                    {onReprice && <button type="button" className="neu-button" onClick={onReprice}><IndianRupee size={15} /> Change price</button>}
-                    {onMove && <button type="button" className="neu-button" onClick={onMove}><ArrowRightLeft size={15} /> Move organizations</button>}
-                    {onDuplicate && <button type="button" className="neu-button" onClick={onDuplicate}><Copy size={15} /> New version from this</button>}
+                    {onEdit && <button type="button" className="neu-button" onClick={onEdit}><Pencil size={16} /> Edit</button>}
+                    {onPublish && <button type="button" className="neu-button neu-button-primary" onClick={onPublish}><Send size={16} /> Publish</button>}
+                    {onReprice && <button type="button" className="neu-button" onClick={onReprice}><IndianRupee size={16} /> Change price</button>}
+                    {onMove && <button type="button" className="neu-button" onClick={onMove}><ArrowRightLeft size={16} /> Move organizations</button>}
+                    {onDuplicate && <button type="button" className="neu-button" onClick={onDuplicate}><Copy size={16} /> New version from this</button>}
                     {onRetire && <button type="button" className="neu-button neu-button-danger" onClick={onRetire}>Retire</button>}
                 </div>
             </div>
@@ -522,7 +522,7 @@ const VersionCard: React.FC<{
 
             <p className="mt-4 text-[12px] ac-muted">
                 {v.organizations} organization{v.organizations === 1 ? '' : 's'} on this version
-                {v.published_at ? ` · published ${new Date(v.published_at).toLocaleDateString()}` : ` · drafted ${new Date(v.created_at).toLocaleDateString()}`}
+                {v.published_at ? ` · published ${new Date(v.published_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}` : ` · drafted ${new Date(v.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`}
                 {v.notes ? ` · ${v.notes}` : ''}
             </p>
             {children}
@@ -681,7 +681,7 @@ const VersionEditor: React.FC<{
                                 return (
                                     <label key={f.key} className={`ac-check ${checked ? 'is-on' : ''} ${f.alwaysOn ? 'is-locked' : ''}`}>
                                         <input type="checkbox" className="sr-only" checked={checked} disabled={!!f.alwaysOn} onChange={() => toggleFlag(f.key)} />
-                                        <span className="box">{checked && (f.alwaysOn ? <Lock size={11} /> : <Check size={13} strokeWidth={3} />)}</span>
+                                        <span className="box">{checked && (f.alwaysOn ? <Lock size={12} /> : <Check size={14} />)}</span>
                                         <span className="min-w-0">
                                             <span className="block text-sm font-medium">{f.label}</span>
                                             <span className="block text-[11px] ac-muted">{f.hint}{f.enforced === false ? ' Not enforced yet.' : ''}</span>

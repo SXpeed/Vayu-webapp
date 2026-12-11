@@ -21,12 +21,16 @@ import { stockOf, type Artwork, type Contact } from '../types';
 import { useInventorySettings } from '../services/inventorySettingsService';
 import { defaultLocation, pickLocation, stockByLocation, type InventorySettings, type Stock } from '../inventoryRules';
 import { Drawer, Msg } from './staffRoster/Panels';
+import { SalesTrend } from './sales/SalesTrend';
 import { itemsText, rupees, saleDayLabel as dayLabel } from '../components/SalesSummary';
 import { ItemNote, ItemThumb, SaleDetails, SalesFigures, SalesList, TagChips, TagFilterBar, sameTag } from './sales/SalesParts';
 
 interface SalesViewProps {
     artworks: Artwork[];
     contacts: Contact[];
+    /** "Sell" on a piece: opens a new sale with it already chosen. */
+    sell?: Artwork | null;
+    onSellStarted?: () => void;
 }
 
 const REFERENCE_HINT: Record<PaymentMode, string> = {
@@ -77,21 +81,21 @@ const PendingSection: React.FC<{ pending: PendingSale[]; artworks: Artwork[]; ca
     if (!pending.length) return null;
     return (
         <section className="neu-card p-3.5 space-y-2.5" aria-label="Waiting to upload">
-            <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-[var(--neu-text-dim)]"><CloudOff size={13} /> Waiting to upload</h2>
+            <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-[var(--neu-text-dim)]"><CloudOff size={14} /> Waiting to upload</h2>
             {pending.map(p => (
                 <div key={p.id} className="flex flex-wrap items-center gap-3 text-[13px]">
                     <ItemThumb sale={{ artworkId: p.input.artworkId, inInventory: true, imageUrl: artworks.find(a => a.id === p.input.artworkId)?.imageUrls[0] ?? p.input.photoUrls?.[0] ?? null }} size="w-9 h-9" />
                     <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{p.input.itemTitle || artworks.find(a => a.id === p.input.artworkId)?.title || 'Inventory piece'}</span>
-                        <span className="block text-[11.5px] text-[var(--neu-text-dim)]">{dayLabel(p.input.saleDate)} · {p.input.buyerName} · {p.input.paymentMode} · {rupees(p.input.amount)}</span>
+                        <span className="block text-[12px] text-[var(--neu-text-dim)]">{dayLabel(p.input.saleDate)} · {p.input.buyerName} · {p.input.paymentMode} · {rupees(p.input.amount)}</span>
                         <TagChips tags={p.input.tags ?? []} />
-                        {p.error && <span className="block text-[11.5px] sr-bad-text">Not saved: {p.error}</span>}
+                        {p.error && <span className="block text-[12px] sr-bad-text">Not saved: {p.error}</span>}
                     </span>
-                    {p.error && canRecord && <Button onClick={() => onRetry(p)} icon={<RotateCcw size={13} />}>Try again</Button>}
-                    {canRecord && <Button variant="danger" onClick={() => onDiscard(p)} icon={<Trash2 size={13} />}>Discard</Button>}
+                    {p.error && canRecord && <Button onClick={() => onRetry(p)} icon={<RotateCcw size={14} />}>Try again</Button>}
+                    {canRecord && <Button variant="danger" onClick={() => onDiscard(p)} icon={<Trash2 size={14} />}>Discard</Button>}
                 </div>
             ))}
-            <p className="text-[11.5px] text-[var(--neu-text-dim)]">These get their sale numbers when they reach the server. They aren’t in the totals yet.</p>
+            <p className="text-[12px] text-[var(--neu-text-dim)]">These get their sale numbers when they reach the server. They aren’t in the totals yet.</p>
         </section>
     );
 };
@@ -124,9 +128,9 @@ const RangeStepper: React.FC<{ range: Range; today: string; current: boolean; ph
     const unit = range.kind === 'week' ? 'week' : 'month';
     return (
         <div className="flex items-center gap-1 h-10 min-w-0 max-sm:order-1 max-sm:w-full sm:w-[22rem] sm:flex-none">
-            <button type="button" onClick={() => onMove(-1)} aria-label={`Previous ${unit}`} className="neu-icon-btn-sm active-scale"><ChevronLeft size={15} /></button>
+            <button type="button" onClick={() => onMove(-1)} aria-label={`Previous ${unit}`} className="neu-icon-btn-sm active-scale"><ChevronLeft size={16} /></button>
             <span className="min-w-0 flex-1 truncate text-center text-[13px] font-semibold text-[var(--neu-text)]" aria-live="polite">{rangeLabel(range, phone)}</span>
-            <button type="button" onClick={() => onMove(1)} disabled={range.to >= today} aria-label={`Next ${unit}`} className="neu-icon-btn-sm active-scale disabled:opacity-40"><ChevronRight size={15} /></button>
+            <button type="button" onClick={() => onMove(1)} disabled={range.to >= today} aria-label={`Next ${unit}`} className="neu-icon-btn-sm active-scale disabled:opacity-40"><ChevronRight size={16} /></button>
             {!current && (
                 <button type="button" onClick={onReset} aria-label={`This ${unit}`} title={`This ${unit}`} className="neu-pill shrink-0 ml-1">
                     <RotateCcw size={12} aria-hidden="true" /><span className="hidden sm:inline">This {unit}</span>
@@ -180,7 +184,7 @@ const LinkedItem: React.FC<{ sale: Sale }> = ({ sale }) => (
         <span className="min-w-0 flex-1">
             <span className="block truncate font-medium text-[14px]">{sale.itemTitle}</span>
             <ItemNote sale={sale} />
-            <span className="block text-[11.5px] text-[var(--neu-text-dim)]">Listed at {rupees(sale.itemPrice)}</span>
+            <span className="block text-[12px] text-[var(--neu-text-dim)]">Listed at {rupees(sale.itemPrice)}</span>
         </span>
     </div>
 );
@@ -259,13 +263,13 @@ const CartLine: React.FC<{
                 <span className="min-w-0 flex-1">
                     {art ? (
                         <>
-                            <span className="block truncate font-medium text-[13.5px] text-[var(--neu-text)]">{art.title}</span>
-                            <span className="block truncate text-[11.5px] text-[var(--neu-text-dim)]">{rupees(art.price)} each · {source.inStock} {split ? 'there' : 'in stock'}</span>
+                            <span className="block truncate font-medium text-[14px] text-[var(--neu-text)]">{art.title}</span>
+                            <span className="block truncate text-[12px] text-[var(--neu-text-dim)]">{rupees(art.price)} each · {source.inStock} {split ? 'there' : 'in stock'}</span>
                         </>
                     ) : (
                         // Added by a tap, so the title is the next thing to type.
                         <Input aria-label="What was sold" value={line.itemTitle} onChange={e => onChange({ itemTitle: e.target.value })} autoFocus={!line.itemTitle}
-                            placeholder="What was sold, e.g. Framed print" maxLength={200} className="!h-10 !py-0 !text-[13.5px]" />
+                            placeholder="What was sold, e.g. Framed print" maxLength={200} className="!h-10 !py-0 !text-[14px]" />
                     )}
                 </span>
                 <button type="button" onClick={onRemove} aria-label={`Remove ${art?.title || line.itemTitle || 'this item'}`} className="neu-icon-btn-sm active-scale shrink-0"><X size={14} /></button>
@@ -326,25 +330,25 @@ const SalesBody: React.FC<{
     onRetryLoad: () => void; onShowAll: () => void; children: React.ReactNode;
 }> = ({ error, data, shown, rangeText, canRecord, onRetryLoad, onShowAll, children }) => {
     if (!data) {
-        if (error) return <EmptyState icon={<HandCoins size={22} strokeWidth={1.5} />} title="The sales didn’t load" message={error} action={<Button onClick={onRetryLoad}>Try again</Button>} />;
-        return <div className="py-20 flex justify-center text-[var(--neu-text-dim)]"><Loader2 size={22} className="animate-spin" /></div>;
+        if (error) return <EmptyState icon={<HandCoins size={24} />} title="The sales didn’t load" message={error} action={<Button onClick={onRetryLoad}>Try again</Button>} />;
+        return <div className="py-20 flex justify-center text-[var(--neu-text-dim)]"><Loader2 size={24} className="animate-spin" /></div>;
     }
     if (data.pending.length) return <>{children}</>;
     if (!data.sales.length) {
         return (
             <EmptyState
-                icon={<HandCoins size={22} strokeWidth={1.5} />}
+                icon={<HandCoins size={24} />}
                 title={`No sales in ${rangeText}`}
                 message={canRecord ? 'Record one with “Record sale” above.' : 'Sales recorded by the accounts team show here.'}
             />
         );
     }
-    if (!shown.length) return <EmptyState icon={<HandCoins size={22} strokeWidth={1.5} />} title="No sales match" message="Try another tag, payment mode or search." action={<Button onClick={onShowAll}>Show all</Button>} />;
+    if (!shown.length) return <EmptyState icon={<HandCoins size={24} />} title="No sales match" message="Try another tag, payment mode or search." action={<Button onClick={onShowAll}>Show all</Button>} />;
     return <>{children}</>;
 };
 
 
-type Editor = { sale: Sale | null } | null;
+type Editor = { sale: Sale | null; piece?: Artwork } | null;
 
 /**
  * The sales ledger: store sales paid offline, month by month. Everyone with
@@ -352,7 +356,7 @@ type Editor = { sale: Sale | null } | null;
  * Recording works offline too: the sale waits on this device and gets its
  * number when it reaches the server.
  */
-export const SalesView: React.FC<SalesViewProps> = ({ artworks, contacts }) => {
+export const SalesView: React.FC<SalesViewProps> = ({ artworks, contacts, sell, onSellStarted }) => {
     const { can } = useAppChrome();
     const canRecord = can('sales', 'edit');
     const isPhone = useMediaQuery('(max-width: 767px)');
@@ -364,6 +368,12 @@ export const SalesView: React.FC<SalesViewProps> = ({ artworks, contacts }) => {
     const [query, setQuery] = useState('');
     const [editor, setEditor] = useState<Editor>(null);
     const [viewing, setViewing] = useState<Sale | null>(null);
+    useEffect(() => {
+        if (!sell || !canRecord) return;
+        onSellStarted?.();
+        setEditor({ sale: null, piece: sell });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [sell]);
     const [customProblem, setCustomProblem] = useState<string | null>(null);
     // The custom dates as typed; the range changes only once they make sense.
     const [customDraft, setCustomDraft] = useState({ from: '', to: '' });
@@ -481,6 +491,7 @@ export const SalesView: React.FC<SalesViewProps> = ({ artworks, contacts }) => {
                 {summary && data && data.sales.length > 0 && (
                     <SalesFigures summary={summary} all={data.summary} filtered={filtered} activeTag={activeTag} phone={isPhone} />
                 )}
+                <SalesTrend refreshKey={data?.summary.totalAmount} />
 
                 <SalesBody error={error} data={data} shown={shown} rangeText={rangeLabel(range)} canRecord={canRecord} onRetryLoad={() => { void load(); }} onShowAll={showAll}>
                     <PendingSection pending={data?.pending ?? []} artworks={artworks} canRecord={canRecord} onRetry={p => { void retry(p); }} onDiscard={discard} />
@@ -496,6 +507,7 @@ export const SalesView: React.FC<SalesViewProps> = ({ artworks, contacts }) => {
                 <SaleEditor
                     key={editor.sale?.id ?? 'new'}
                     sale={editor.sale}
+                    piece={editor.piece}
                     artworks={artworks}
                     contacts={contacts}
                     allTags={data?.allTags ?? []}
@@ -559,7 +571,7 @@ const TagEditor: React.FC<{ tags: string[]; allTags: string[]; onChange: (tags: 
                 <div className="flex flex-wrap gap-1.5 mb-2">
                     {tags.map(t => (
                         <span key={t} className="inline-flex items-center gap-1 rounded-full neu-inset pl-2.5 pr-1 py-1 text-[12px] text-[var(--neu-text)]">
-                            <Tag size={11} aria-hidden="true" />{t}
+                            <Tag size={12} aria-hidden="true" />{t}
                             <button type="button" onClick={() => onChange(tags.filter(x => x !== t))} aria-label={`Remove tag ${t}`}
                                 className="w-5 h-5 rounded-full flex items-center justify-center text-[var(--neu-text-dim)] hover:text-[var(--neu-text)]"><X size={12} /></button>
                         </span>
@@ -577,7 +589,7 @@ const TagEditor: React.FC<{ tags: string[]; allTags: string[]; onChange: (tags: 
             {allTags.length > 0 && <datalist id="sale-tag-list">{allTags.map(t => <option key={t} value={t} />)}</datalist>}
             {suggestions.length > 0 && !full && (
                 <fieldset className="mt-2 flex flex-wrap gap-1.5" aria-label="Tags in use">
-                    {suggestions.map(t => <Pill key={t} onClick={() => onChange(cleanTags([...tags, t]))} className="!py-1 !text-[11.5px]">+ {t}</Pill>)}
+                    {suggestions.map(t => <Pill key={t} onClick={() => onChange(cleanTags([...tags, t]))} className="!py-1 !text-[12px]">+ {t}</Pill>)}
                 </fieldset>
             )}
             <p className="mt-1.5 text-[11px] text-[var(--neu-text-dim)]">
@@ -714,7 +726,7 @@ const EditorFooter: React.FC<{ isNew: boolean; count: number; busy: boolean; upl
 
 /** When and by whom an existing sale was recorded. */
 const RecordedNote: React.FC<{ sale: Sale }> = ({ sale }) => (
-    <p className="text-[11.5px] text-[var(--neu-text-dim)]">
+    <p className="text-[12px] text-[var(--neu-text-dim)]">
         Recorded {new Date(sale.recordedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}{sale.createdByName ? ' by ' + sale.createdByName : ''}.
     </p>
 );
@@ -733,7 +745,8 @@ const Cart: React.FC<{
     onChange: (key: string, patch: Partial<Line> | ((l: Line) => Partial<Line>)) => void; onRemove: (key: string) => void;
     onTogglePiece: (id: string) => void; onAddFree: (title: string) => void; onUploading: (key: string, busy: boolean) => void;
 }> = ({ lines, artworks, available, settings, onChange, onRemove, onTogglePiece, onAddFree, onUploading }) => {
-    const [tab, setTab] = useState<CartTab>('custom');
+    // A sale started from a piece ("Sell") opens on it, not on an empty Custom tab.
+    const [tab, setTab] = useState<CartTab>(() => (lines.some(l => l.artworkId) ? 'selected' : 'custom'));
     const chosen = lines.filter(l => !isBlank(l));
     const total = chosen.reduce((sum, l) => sum + (Number(l.amountText) || 0), 0);
     const addFree = (title: string) => { onAddFree(title); setTab('custom'); };
@@ -765,8 +778,8 @@ const Cart: React.FC<{
                 </ul>
             )}
             {tab === 'custom' && (
-                <button type="button" onClick={() => addFree('')} className="neu-pill w-full justify-center !py-2 text-[12.5px] font-semibold text-gold-700 dark:text-gold-300">
-                    <Plus size={13} aria-hidden="true" /> {shown.length ? 'Add another item' : 'Add an item'}
+                <button type="button" onClick={() => addFree('')} className="neu-pill w-full justify-center !py-2 text-[13px] font-semibold text-gold-700 dark:text-gold-300">
+                    <Plus size={14} aria-hidden="true" /> {shown.length ? 'Add another item' : 'Add an item'}
                 </button>
             )}
             {tab === 'inventory' && (available.length > 0 ? (
@@ -779,13 +792,13 @@ const Cart: React.FC<{
                     detail={a => [a.customId, rupees(a.price), `${stockOf(a)} in stock`].filter(Boolean).join(' · ')}
                     searchPlaceholder="Search available pieces…"
                     belowSearch={q => q && (
-                        <button type="button" onClick={() => addFree(q)} className="neu-pill w-full justify-center !py-2 text-[12.5px] font-semibold text-gold-700 dark:text-gold-300">
-                            <Plus size={13} aria-hidden="true" /><span className="truncate">Add “{q}” as a custom item</span>
+                        <button type="button" onClick={() => addFree(q)} className="neu-pill w-full justify-center !py-2 text-[13px] font-semibold text-gold-700 dark:text-gold-300">
+                            <Plus size={14} aria-hidden="true" /><span className="truncate">Add “{q}” as a custom item</span>
                         </button>
                     )}
                 />
-            ) : <p className="neu-inset rounded-2xl p-4 text-center text-[12.5px] text-[var(--neu-text-dim)]">Nothing in stock to pick. Use Custom for items not in the inventory.</p>)}
-            {tab === 'selected' && !shown.length && <p className="neu-inset rounded-2xl p-4 text-center text-[12.5px] text-[var(--neu-text-dim)]">Nothing chosen yet.</p>}
+            ) : <p className="neu-inset rounded-2xl p-4 text-center text-[13px] text-[var(--neu-text-dim)]">Nothing in stock to pick. Use Custom for items not in the inventory.</p>)}
+            {tab === 'selected' && !shown.length && <p className="neu-inset rounded-2xl p-4 text-center text-[13px] text-[var(--neu-text-dim)]">Nothing chosen yet.</p>}
         </section>
     );
 };
@@ -793,6 +806,8 @@ const Cart: React.FC<{
 /** Record a sale (one item or several), or change one. Recording needs "Record"; the server checks again. */
 const SaleEditor: React.FC<{
     sale: Sale | null;
+    /** A new sale starts with this piece chosen. */
+    piece?: Artwork;
     artworks: Artwork[];
     contacts: Contact[];
     /** Every tag in use, for suggestions. */
@@ -801,14 +816,14 @@ const SaleEditor: React.FC<{
     reserved: ReadonlySet<string>;
     onClose: () => void;
     onSaved: () => void;
-}> = ({ sale, artworks, contacts, allTags, reserved, onClose, onSaved }) => {
+}> = ({ sale, piece, artworks, contacts, allTags, reserved, onClose, onSaved }) => {
     const isNew = !sale;
     const settings = useInventorySettings();
     const [carriedTags] = useState(() => (sale ? [] : lastTags()));
     const [s, setS] = useState<SaleInput>(() => firstDraft(sale, carriedTags));
     const available = useMemo(() => artworks.filter(a => a.status === 'Available' && stockOf(a) > 0 && !reserved.has(a.id)), [artworks, reserved]);
     // A new sale's items; it opens on Custom with one to type in.
-    const [lines, setLines] = useState<Line[]>(() => (sale ? [] : [newLine(null)]));
+    const [lines, setLines] = useState<Line[]>(() => (sale ? [] : [newLine(piece ?? null)]));
     const chosen = lines.filter(l => !isBlank(l));
     // Items (or 'edit') with photos still uploading.
     const [uploading, setUploading] = useState<ReadonlySet<string>>(new Set());
@@ -917,8 +932,8 @@ const SaleEditor: React.FC<{
                         <FreeTextItem title={s.itemTitle} priceText={priceText} photoUrls={s.photoUrls}
                             onTitle={v => set({ itemTitle: v })} onPrice={setPriceText} onAddPhotos={addPhotos} onRemovePhoto={removePhoto} onUploading={on => markUploading('edit', on)} />
                     )}
-                    {sale.qty > 1 && <p className="text-[12.5px]">Quantity: <strong className="font-medium">{sale.qty}</strong></p>}
-                    {sale.artworkId && <p className="text-[11.5px] text-[var(--neu-text-dim)]">To change the piece, delete this sale (the piece goes back on sale) and record it again.</p>}
+                    {sale.qty > 1 && <p className="text-[13px]">Quantity: <strong className="font-medium">{sale.qty}</strong></p>}
+                    {sale.artworkId && <p className="text-[12px] text-[var(--neu-text-dim)]">To change the piece, delete this sale (the piece goes back on sale) and record it again.</p>}
                 </section>
             ) : (
                 <Cart lines={lines} artworks={artworks} available={available} settings={settings}

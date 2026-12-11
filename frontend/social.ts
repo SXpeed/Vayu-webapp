@@ -1163,25 +1163,35 @@ async function serveFile(request: Request, space: Env, conn: Connection, signatu
     return new Response(obj.body, { headers: { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'", 'Cache-Control': 'private, max-age=3600' } });
 }
 
-/** A small page for someone who tapped a link in an email. */
-function page(title: string, line: string): Response {
+/** A small page for someone who tapped a link in an email; `button` adds a form that posts back to the same address. */
+function page(title: string, line: string, button?: string): Response {
+    const form = button ? `<form method="post" style="margin:20px 0 0"><button type="submit" style="font:inherit;font-size:16px;padding:12px 22px;border:0;border-radius:10px;background:#1f1f1f;color:#fff;cursor:pointer">${button}</button></form>` : '';
     const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head>
 <body style="margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f2ee;color:#1f1f1f"><div style="max-width:440px;margin:15vh auto;padding:28px;background:#fff;border-radius:12px;text-align:center">
-<h1 style="font-size:20px;margin:0 0 10px">${title}</h1><p style="margin:0;line-height:1.5;color:#555">${line}</p></div></body></html>`;
-    return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'", 'Cache-Control': 'no-store' } });
+<h1 style="font-size:20px;margin:0 0 10px">${title}</h1><p style="margin:0;line-height:1.5;color:#555">${line}</p>${form}</div></body></html>`;
+    return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'", 'Cache-Control': 'no-store' } });
 }
 
+// Email links only show a page: mail scanners open every link, so only the
+// button on it (a POST, which scanners don't send) records anything.
+
 /** RSVP from an email: the signature proves the link was ours, for that person. */
-async function receiveRsvp(space: Env, conn: Connection, recipientId: string, signature: string, answer: Rsvp): Promise<Response> {
+async function receiveRsvp(request: Request, space: Env, conn: Connection, recipientId: string, signature: string, answer: Rsvp): Promise<Response> {
     if (!timingSafeEqual(signature, await hmacHex(conn.signKey, `rsvp|${recipientId}`))) return notFound();
+    if (request.method !== 'POST') {
+        return answer === 'yes'
+            ? page('Coming to the event?', 'Tap the button to let us know you’re coming.', 'Yes, I’m coming')
+            : page('Can’t make it?', 'Tap the button to let us know you can’t come.', 'I can’t make it');
+    }
     const res = await space.VAYU_DB.prepare('UPDATE social_recipients SET rsvp = ? WHERE id = ?').bind(answer, recipientId).run();
     if (!res.meta.changes) return page('Thank you', 'This was a test email, so nothing was recorded.');
     return answer === 'yes' ? page('See you there', 'Thank you. We’ve noted that you’re coming.') : page('Thank you for letting us know', 'We’ve noted that you can’t make it.');
 }
 
 /** Unsubscribe from an email: that address gets no more invites from this workspace. */
-async function receiveUnsubscribe(space: Env, conn: Connection, recipientId: string, signature: string): Promise<Response> {
+async function receiveUnsubscribe(request: Request, space: Env, conn: Connection, recipientId: string, signature: string): Promise<Response> {
     if (!timingSafeEqual(signature, await hmacHex(conn.signKey, `unsub|${recipientId}`))) return notFound();
+    if (request.method !== 'POST') return page('Unsubscribe?', 'You’ll get no more invitations by email from us.', 'Unsubscribe');
     const row = await space.VAYU_DB.prepare('SELECT phone FROM social_recipients WHERE id = ?').bind(recipientId).first<{ phone: string }>();
     if (!row) return page('Unsubscribed', 'This was a test email, so nothing was changed.');
     await optOut(space.VAYU_DB, row.phone);
@@ -1200,16 +1210,22 @@ export async function handleSocialPublic(request: Request, env: Env): Promise<Re
     const [hook, file, rsvp, unsub] = match;
     const found = match.find(Boolean);
     if (!found) return null;
+    // Floods from one address are refused before any database work (webhooks are limited earlier).
+    if (!hook && env.WEBHOOK_INGRESS_LIMITER) {
+        const ip = request.headers.get('cf-connecting-ip') ?? 'local';
+        const ok = await env.WEBHOOK_INGRESS_LIMITER.limit({ key: `social-public:${ip}` }).then(r => r.success, () => true);
+        if (!ok) return err('Too many requests. Wait a minute and try again.', 429);
+    }
     const space = await orgEnvById(env, found[1]);
     if (!space) return notFound();
     await ensureSocialTables(space.VAYU_DB);
     const conn = await readConnection(space);
     if (!conn) return notFound();
     if (hook) return receiveReports(request, space, conn, hook[2]);
-    if (request.method !== 'GET') return err('Use GET', 405);
     if (file) return serveFile(request, space, conn, file[2], file[3]); // upload keys need no decoding
-    if (rsvp) return receiveRsvp(space, conn, rsvp[2], rsvp[3], rsvp[4] as Rsvp);
-    return receiveUnsubscribe(space, conn, unsub![2], unsub![3]);
+    if (request.method !== 'GET' && request.method !== 'POST') return err('Use GET or POST', 405);
+    if (rsvp) return receiveRsvp(request, space, conn, rsvp[2], rsvp[3], rsvp[4] as Rsvp);
+    return receiveUnsubscribe(request, space, conn, unsub![2], unsub![3]);
 }
 
 // ── Routes ──────────────────────────────────────────────────────────────────

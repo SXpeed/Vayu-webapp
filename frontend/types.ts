@@ -143,6 +143,8 @@ export interface Inquiry {
     contactId?: string;
     /** Its phone and email belong to these different contacts: a person picks one. */
     contactMatches?: string[];
+    /** When to get back to the client (ms since 1970); none when not set. */
+    followUpAt?: number;
 }
 
 export type TaskPriority = 'high' | 'medium' | 'low';

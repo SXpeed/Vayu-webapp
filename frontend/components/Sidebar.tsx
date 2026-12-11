@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { User, ShieldCheck, Wind, ChevronLeft, ChevronRight, Bell } from 'lucide-react';
+import { User, Settings, Wind, ChevronLeft, ChevronRight, Bell, Search } from 'lucide-react';
+import { openAppSearch } from './AppSearch';
 import { ViewState } from '../types';
 import { CanFn, canOpenView } from '../access';
 import { useBranding } from '../useBranding';
@@ -74,7 +75,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             aria-label={a11yLabel ?? label}
             aria-current={isActive ? 'page' : undefined}
             className={`neu-nav-row group relative flex items-center active-scale text-left
-                ${collapsed ? 'justify-center w-10 h-10 mx-auto rounded-xl' : 'w-full gap-3.5 px-3 py-2 rounded-xl'}
+                ${collapsed ? 'justify-center w-10 h-10 mx-auto rounded-xl' : 'w-full gap-3.5 px-3 py-1.5 rounded-xl'}
                 ${isActive
                     ? 'neu-nav-row-active neu-inset text-gold-700 dark:text-gold-300'
                     : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
@@ -87,7 +88,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
             <Icon
                 size={18}
-                strokeWidth={isActive ? 2.1 : 1.7}
                 className={`shrink-0 transition-colors ${isActive
                     ? 'text-gold-600 dark:text-gold-300'
                     : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white'
@@ -102,7 +102,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
             {/* Unread: a count at the row's end, or a dot on the rail's icon. */}
             {count > 0 && (collapsed
-                ? <span aria-label={`${count} unread`} className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-500" />
+                ? <span aria-label={`${count} unread`} className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-green-600 dark:bg-green-500" />
                 : <CountBadge count={count} className="ml-auto shrink-0" />)}
         </button>
     );
@@ -111,7 +111,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <aside
             data-app-sidebar
             className={`hidden lg:flex relative flex-col shrink-0 h-full z-30 bg-[var(--neu-bg)] transition-[width] duration-300 ease-out
-                ${collapsed ? 'w-20 px-2 py-4' : 'w-60 px-3.5 py-4'}`}
+                ${collapsed ? 'w-20 px-2 py-4' : 'w-60 px-3.5 py-3'}`}
             style={{ boxShadow: '6px 0 14px var(--neu-shadow-dark), 2px 0 6px var(--neu-shadow-light)' }}
         >
             {/* Collapse / expand: a small raised button riding the rail's edge,
@@ -129,7 +129,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
 
             {/* Brand */}
-            <div className={`flex items-center ${collapsed ? 'justify-center mb-4' : 'gap-3 px-0.5 mb-5'}`}>
+            <div className={`flex items-center ${collapsed ? 'justify-center mb-3' : 'gap-3 px-0.5 mb-3'}`}>
                 <button
                     onClick={() => onNavigate('home')}
                     onMouseEnter={showTip(`${branding.appName} — Home`)}
@@ -152,18 +152,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 screen it's clear the list scrolls. */}
             <nav
                 onScroll={hideTip}
-                className={`flex-1 overflow-y-auto no-scrollbar px-2 -mx-2 py-2 [mask-image:linear-gradient(to_bottom,transparent,#000_12px,#000_calc(100%-12px),transparent)] ${collapsed ? 'space-y-2.5' : 'space-y-4'}`}
+                className={`flex-1 overflow-y-auto no-scrollbar px-2 -mx-2 py-2 [mask-image:linear-gradient(to_bottom,transparent,#000_12px,#000_calc(100%-12px),transparent)] ${collapsed ? 'space-y-2.5' : 'space-y-2.5'}`}
             >
                 {groups.map((group, gi) => (
                     <div key={group.title}>
                         {collapsed ? (
                             gi > 0 && <div className="neu-divider w-7 mx-auto mb-2.5" />
                         ) : (
-                            <p className="px-3 mb-2 text-[9px] font-medium uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">
+                            <p className="px-3 mb-0.5 text-[11px] font-medium uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">
                                 {group.title}
                             </p>
                         )}
-                        <div className="space-y-1">
+                        <div className="space-y-0.5">
                             {group.items.map((item) => renderRow({
                                 key: item.id,
                                 label: item.label,
@@ -181,6 +181,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className={collapsed ? 'mt-2 space-y-1' : 'mt-2 pt-2 w-full space-y-1 border-t border-gray-200/70 dark:border-white/5'}>
                 {collapsed && <div className="neu-divider w-7 mx-auto mb-2.5" />}
                 {renderRow({
+                    key: 'search',
+                    label: 'Search',
+                    a11yLabel: 'Search everything (Ctrl+K)',
+                    icon: Search,
+                    isActive: false,
+                    onClick: openAppSearch,
+                })}
+                {renderRow({
                     key: 'notifications',
                     label: 'Notifications',
                     icon: Bell,
@@ -191,7 +199,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {(isAdmin || can('schedule', 'edit') || can('calendar', 'edit')) && onOpenAdmin && renderRow({
                     key: 'admin',
                     label: 'Admin',
-                    icon: ShieldCheck,
+                    icon: Settings,
                     isActive: false,
                     onClick: onOpenAdmin,
                 })}

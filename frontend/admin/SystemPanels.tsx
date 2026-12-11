@@ -100,7 +100,7 @@ export const AdminsPanel: React.FC<{ reauth: Reauth; myRole: string; myEmail: st
                                 {ADMIN_ROLES.map(x => <option key={x} value={x}>{x}</option>)}
                             </Select>
                         </Field>
-                        <Button type="submit" variant="primary" icon={<UserPlus size={15} />} disabled={busy === 'new'}>Add</Button>
+                        <Button type="submit" variant="primary" icon={<UserPlus size={16} />} disabled={busy === 'new'}>Add</Button>
                     </div>
                     <p className="mt-2 text-[12px] ac-faint">
                         <span className="ac-muted">{role}:</span> {ROLE_HINT[role]} The account must already exist (see Accounts).
@@ -389,7 +389,7 @@ export const HealthPanel: React.FC<{ navigate: Navigate }> = ({ navigate }) => {
                                 {c.fix && (
                                     <button type="button" onClick={() => navigate(c.fix!)}
                                         className="ml-2 inline-flex items-center gap-1 font-medium text-[var(--ac-accent)] hover:underline">
-                                        Set it <ArrowRight size={13} />
+                                        Set it <ArrowRight size={14} />
                                     </button>
                                 )}
                             </span>
@@ -402,7 +402,7 @@ export const HealthPanel: React.FC<{ navigate: Navigate }> = ({ navigate }) => {
                 <Section title="Database migrations" actions={<Activity size={16} className="ac-faint" />}>
                     {h.migrations.length === 0 ? <p className="text-sm ac-muted">Not recorded.</p> : (
                         <ol className="font-mono text-[12px] space-y-1.5">
-                            {h.migrations.map(m => <li key={m} className="flex items-center gap-2 min-w-0"><CheckCircle2 size={13} className="text-[var(--ac-ok)] shrink-0" /><span className="truncate">{m}</span></li>)}
+                            {h.migrations.map(m => <li key={m} className="flex items-center gap-2 min-w-0"><CheckCircle2 size={14} className="text-[var(--ac-ok)] shrink-0" /><span className="truncate">{m}</span></li>)}
                         </ol>
                     )}
                 </Section>

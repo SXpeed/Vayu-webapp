@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { PageRoot, PageHeader, PageBody, Card, SectionTitle, Button, GhostIconButton } from '../components/ui';
 import { getThumbUrl } from '../services/storageService';
 import toast from 'react-hot-toast';
-import { Edit2, X, Image as ImageIcon, Library, Receipt, Share2 } from 'lucide-react';
+import { Copy, Edit2, X, Image as ImageIcon, Library, Receipt, Share2 } from 'lucide-react';
 import { Artwork, Collection, editionLabel, stockOf } from '../types';
 import { ArtworkFormModal } from './ArtworksView';
 import { TypeDeleteDialog } from '../components/TypeDeleteDialog';
@@ -21,13 +21,15 @@ interface ArtworkDetailViewProps {
     onDeleteArtwork: (id: string) => void;
     /** Starts a tax invoice for this piece in Billing. */
     onSell?: (artwork: Artwork) => void;
+    /** Makes a copy of this piece (the next of a series or edition) and opens it. */
+    onDuplicate?: (artwork: Artwork) => void;
     collections?: Collection[];
     onUpdateCollection?: (collection: Collection) => unknown;
     /** The phone's bottom navigation, so another section is one tap away from here too. */
     dock?: React.ReactNode;
 }
 
-export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, onClose, onUpdateArtwork, onDeleteArtwork, onSell, collections = [], onUpdateCollection, dock }) => {
+export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, onClose, onUpdateArtwork, onDeleteArtwork, onSell, onDuplicate, collections = [], onUpdateCollection, dock }) => {
     const [activeImageIndex, setActiveImageIndex] = useState(0);
     const [isEditing, setIsEditing] = useState(false);
     const [isFullScreen, setIsFullScreen] = useState(false);
@@ -126,15 +128,16 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
             <PageRoot width="wide">
                 <PageHeader title={artwork.title || 'Untitled'} subtitle={artistLine || undefined} onBack={onClose}
                     actions={<>
-                        <GhostIconButton label="Share" onClick={() => { void handleShare(); }} icon={<Share2 size={17} />} />
+                        <GhostIconButton label="Share" onClick={() => { void handleShare(); }} icon={<Share2 size={18} />} />
                         <IfCan section="inventory">
-                            <GhostIconButton label="Edit" onClick={() => setIsEditing(true)} icon={<Edit2 size={17} />} />
+                            {onDuplicate && <GhostIconButton label="Duplicate this piece" onClick={() => onDuplicate(artwork)} icon={<Copy size={18} />} />}
+                            <GhostIconButton label="Edit" onClick={() => setIsEditing(true)} icon={<Edit2 size={18} />} />
                         </IfCan>
                     </>} />
                 <PageBody className="text-[var(--neu-text)] space-y-4 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1.4fr)_minmax(20rem,1fr)] lg:gap-8 lg:items-start">
                     {/* Photos: one frame, as tall as the screen allows on a computer; thumbnails under it */}
                     <div className="space-y-2.5 lg:sticky lg:top-0">
-                        <div className="relative neu-inset rounded-[1.5rem] overflow-hidden aspect-[4/5] max-h-[60dvh] sm:aspect-[4/3] lg:aspect-auto lg:max-h-none lg:h-[calc(100dvh-13rem)] lg:min-h-[22rem] w-full">
+                        <div className="relative neu-inset rounded-3xl overflow-hidden aspect-[4/5] max-h-[60dvh] sm:aspect-[4/3] lg:aspect-auto lg:max-h-none lg:h-[calc(100dvh-13rem)] lg:min-h-[22rem] w-full">
                             {imageCount > 0 ? (
                                 <div
                                     ref={mainCarouselRef}
@@ -166,7 +169,7 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
                                 </div>
                             ) : (
                                 <div className="absolute inset-0 flex items-center justify-center text-[var(--neu-text-dim)]">
-                                    <ImageIcon size={48} strokeWidth={1} />
+                                    <ImageIcon size={48} />
                                 </div>
                             )}
                             {imageCount > 0 && <PreviewOnlyNote src={shownUrl} />}
@@ -198,7 +201,7 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
                         {/* Where it stands, what it costs, and selling it */}
                         <Card>
                             <div className="flex items-center justify-between gap-3">
-                                <span className={`neu-status inline-flex items-center gap-1.5 px-2.5 py-1 text-[11.5px] font-medium ${statusClass}`}>
+                                <span className={`neu-status inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px] font-medium ${statusClass}`}>
                                     <span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />
                                     {status.name}
                                 </span>
@@ -208,7 +211,7 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
                                 ₹{artwork.price.toLocaleString('en-IN')}
                                 {artwork.plusGst && <span className="ml-1.5 text-xs font-normal text-[var(--neu-text-dim)]">+ GST</span>}
                             </p>
-                            <p className="mt-2 text-[12.5px] text-[var(--neu-text-dim)]">{stockLine}</p>
+                            <p className="mt-2 text-[13px] text-[var(--neu-text-dim)]">{stockLine}</p>
                             {canSell && onSell && (
                                 <IfCan section="invoices">
                                     <Button variant="primary" block className="mt-4" onClick={() => onSell(artwork)} icon={<Receipt size={16} />}>Sell</Button>
@@ -224,8 +227,8 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
                                         <dl className="divide-y divide-[var(--neu-line)]">
                                             {details.map(d => (
                                                 <div key={d.label} className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
-                                                    <dt className="text-[12.5px] text-[var(--neu-text-dim)] shrink-0">{d.label}</dt>
-                                                    <dd className="text-[13.5px] font-medium text-right break-words min-w-0">{d.value}</dd>
+                                                    <dt className="text-[13px] text-[var(--neu-text-dim)] shrink-0">{d.label}</dt>
+                                                    <dd className="text-[14px] font-medium text-right break-words min-w-0">{d.value}</dd>
                                                 </div>
                                             ))}
                                         </dl>

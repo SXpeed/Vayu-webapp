@@ -60,12 +60,12 @@ export const ExpensesView: React.FC<{ person: string; workspace: string; onBack:
             onDone={(changedMonth) => { setEditing(null); if (changedMonth && changedMonth !== month) setMonth(changedMonth); else void load(); }} />;
     }
 
-    let body: React.ReactNode = <div className="py-16 flex justify-center text-[var(--neu-text-dim)]"><Loader2 size={22} className="animate-spin" /></div>;
+    let body: React.ReactNode = <div className="py-16 flex justify-center text-[var(--neu-text-dim)]"><Loader2 size={24} className="animate-spin" /></div>;
     if (failed) {
-        body = <EmptyState icon={<Wallet size={22} strokeWidth={1.5} />} title="Expenses didn’t load" message="Check your connection and try again." action={<Button onClick={() => { void load(); }}>Try again</Button>} />;
+        body = <EmptyState icon={<Wallet size={24} />} title="Expenses didn’t load" message="Check your connection and try again." action={<Button onClick={() => { void load(); }}>Try again</Button>} />;
     } else if (expenses?.length === 0) {
-        body = <EmptyState icon={<Wallet size={22} strokeWidth={1.5} />} title={`Nothing recorded in ${monthLabel(month)}`} message="Add an expense with a photo of its receipt. Share the month as a PDF when it’s done."
-            action={<Button variant="primary" icon={<Plus size={15} />} onClick={() => setEditing('new')}>Add expense</Button>} />;
+        body = <EmptyState icon={<Wallet size={24} />} title={`Nothing recorded in ${monthLabel(month)}`} message="Add an expense with a photo of its receipt. Share the month as a PDF when it’s done."
+            action={<Button variant="primary" icon={<Plus size={16} />} onClick={() => setEditing('new')}>Add expense</Button>} />;
     } else if (expenses) {
         body = (
             <ul className="neu-card px-2 py-1">
@@ -74,8 +74,8 @@ export const ExpensesView: React.FC<{ person: string; workspace: string; onBack:
                         <button type="button" onClick={() => setEditing(e)} className="w-full flex items-center gap-3 px-2 py-3 text-left rounded-xl active-scale">
                             <span className="w-11 shrink-0 text-[11px] font-semibold uppercase tracking-wider text-[var(--neu-text-dim)]">{dayLabel(e.date)}</span>
                             <span className="flex-1 min-w-0">
-                                <span className="block text-[14.5px] text-gray-900 dark:text-white truncate">{e.category}</span>
-                                {e.note && <span className="block mt-0.5 text-[11.5px] text-[var(--neu-text-dim)] truncate">{e.note}</span>}
+                                <span className="block text-[15px] text-gray-900 dark:text-white truncate">{e.category}</span>
+                                {e.note && <span className="block mt-0.5 text-[12px] text-[var(--neu-text-dim)] truncate">{e.note}</span>}
                             </span>
                             {e.receipts.length > 0 && <Paperclip size={14} className="shrink-0 text-[var(--neu-text-dim)]" aria-label={`${e.receipts.length} receipt photos`} />}
                             <span className="shrink-0 font-serif tabular-nums text-[15px] text-gray-900 dark:text-white">{rupeesText(e.amountPaise)}</span>
@@ -91,7 +91,7 @@ export const ExpensesView: React.FC<{ person: string; workspace: string; onBack:
         <PageRoot>
             <PageHeader title="Expenses" subtitle="Yours only" onBack={onBack} actions={<>
                 <GhostIconButton onClick={() => { void share(); }} disabled={!expenses?.length || sharing} label="Share this month as a PDF"
-                    icon={sharing ? <Loader2 size={15} className="animate-spin" /> : <Share2 size={15} className="text-brand-900 dark:text-gold-400" />} />
+                    icon={sharing ? <Loader2 size={16} className="animate-spin" /> : <Share2 size={16} className="text-brand-900 dark:text-gold-400" />} />
                 <PrimaryIconButton onClick={() => setEditing('new')} label="Add expense" icon={<Plus size={16} />} />
             </>} />
             <PageBody>
@@ -174,7 +174,7 @@ const ExpenseForm: React.FC<{ expense: Expense | null; defaultDate: string; onDo
                         {saveLabel}
                     </Button>
                     {expense && (
-                        <Button type="button" variant="danger" block disabled={busy} icon={<Trash2 size={15} />} onClick={() => { void remove(); }}>
+                        <Button type="button" variant="danger" block disabled={busy} icon={<Trash2 size={16} />} onClick={() => { void remove(); }}>
                             {confirmDelete ? 'Tap again to delete' : 'Delete expense'}
                         </Button>
                     )}

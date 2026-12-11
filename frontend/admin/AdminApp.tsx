@@ -23,7 +23,7 @@ import { emailChangeLanding } from '../services/emailChange';
 import { ProfilePanel } from './ProfilePanel';
 import { AdminsPanel, HealthPanel, NotificationsPanel, PaymentKeysPanel } from './SystemPanels';
 import { DialogProvider, EmptyState, PageHeader, Section, Segmented, SkeletonRows, StatusPill, useHashRoute, type Tone } from './kit';
-import { CommandPalette, Dock, MoreSheet, PhoneHeader, Sidebar, useSmoothScroll, type NavGroup, type NavItem, type Tab } from './Shell';
+import { CommandPalette, Dock, MoreSheet, PhoneHeader, Sidebar, type NavGroup, type NavItem, type Tab } from './Shell';
 import { useBranding } from '../useBranding';
 import { Button, Field, Input, ToggleRow } from '../components/ui';
 import { fieldValue } from '../formFields';
@@ -85,7 +85,7 @@ export const AdminApp: React.FC = () => (
 /** The app's floating shell: inset from the window on a computer, full-bleed on a phone. */
 const ShellFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <div className="ac h-dvh flex items-stretch justify-center p-0 lg:p-3 xl:p-4">
-        <div className="w-full h-full relative overflow-hidden flex flex-col lg:flex-row bg-[var(--neu-bg)] lg:rounded-[1.5rem] lg:ring-1 lg:ring-gray-900/5 dark:lg:ring-white/5"
+        <div className="w-full h-full relative overflow-hidden flex flex-col lg:flex-row bg-[var(--neu-bg)] lg:rounded-3xl lg:ring-1 lg:ring-gray-900/5 dark:lg:ring-white/5"
             style={{ boxShadow: '0 30px 70px -24px var(--neu-shadow-dark), 0 4px 14px var(--neu-shadow-light)' }}>
             {children}
         </div>
@@ -105,7 +105,6 @@ const ControlCentre: React.FC = () => {
     const [reauthResolve, setReauthResolve] = useState<((ok: boolean) => void) | null>(null);
     const reauth = useCallback(() => new Promise<boolean>(resolve => setReauthResolve(() => resolve)), []);
     const mainRef = useRef<HTMLElement>(null);
-    useSmoothScroll(mainRef);
 
     const refresh = useCallback(async () => {
         try {
@@ -542,7 +541,7 @@ const LoginMethodsPanel: React.FC<{ reauth: Reauth }> = ({ reauth }) => {
 
             {info.googleConfigured && (
                 <div className="mt-4 text-[12px] ac-muted space-y-1">
-                    <p><ShieldCheck size={13} className="inline mr-1 -mt-0.5" />
+                    <p><ShieldCheck size={14} className="inline mr-1 -mt-0.5" />
                         {info.actorHasGoogle ? 'Your admin login has Google linked.' : 'Your admin login has no Google linked.'}
                     </p>
                     {info.googleRedirectUri && (
@@ -604,7 +603,7 @@ const AuditPanel: React.FC = () => {
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between mb-4">
                 <Segmented value={area} onChange={setArea} options={AUDIT_AREAS.map(a => ({ value: a.value, label: a.label }))} />
                 <div className="relative md:w-72">
-                    <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 ac-faint pointer-events-none" />
+                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 ac-faint pointer-events-none" />
                     <Input className="!pl-9" placeholder="Search actions, people, details…" value={q} onChange={e => setQ(e.target.value)} />
                 </div>
             </div>
@@ -618,7 +617,7 @@ const AuditPanel: React.FC = () => {
                         <li key={e.id}>
                             <button type="button" onClick={() => setOpen(open === e.id ? null : e.id)}
                                 className="ac-row w-full text-left px-2 py-2.5 grid gap-x-4 gap-y-0.5 grid-cols-1 sm:items-center sm:grid-cols-[9.5rem_minmax(0,1fr)_minmax(0,14rem)]">
-                                <span className="hidden sm:block text-[12px] ac-faint tabular-nums">{new Date(e.at).toLocaleString()}</span>
+                                <span className="hidden sm:block text-[12px] ac-faint tabular-nums">{new Date(e.at).toLocaleString('en-IN')}</span>
                                 {/* Wraps rather than cutting off; the phone puts who and when underneath. */}
                                 <span className="text-sm font-medium break-words">{readable(e.action)}</span>
                                 <span className="text-[12px] font-light ac-muted truncate">

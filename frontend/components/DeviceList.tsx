@@ -30,9 +30,9 @@ export function deviceCountText(count: number, limit: number | null | undefined)
 }
 
 function DeviceIcon({ label }: Readonly<{ label: string }>) {
-    if (/iPad/.test(label)) return <Tablet size={15} />;
-    if (/iPhone|Android/.test(label)) return <Smartphone size={15} />;
-    return <Monitor size={15} />;
+    if (/iPad/.test(label)) return <Tablet size={16} />;
+    if (/iPhone|Android/.test(label)) return <Smartphone size={16} />;
+    return <Monitor size={16} />;
 }
 
 /** Devices someone is signed in on, most recently used first. With
@@ -55,7 +55,7 @@ export const DeviceList: React.FC<{
                     <span className="flex-1 min-w-0">
                         <span className="block text-[13px] text-[var(--neu-text)] truncate">
                             {d.label}
-                            {d.current && <span className="ml-1.5 text-[10px] font-semibold uppercase tracking-wider text-green-600 dark:text-green-400">This device</span>}
+                            {d.current && <span className="ml-1.5 text-[11px] font-semibold uppercase tracking-wider text-green-600 dark:text-green-400">This device</span>}
                         </span>
                         <span className="block text-[11px] text-[var(--neu-text-dim)]">
                             {d.current ? 'In use now' : `Last used ${timeAgo(d.lastUsedAt)}`}

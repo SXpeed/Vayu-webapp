@@ -82,7 +82,7 @@ export const ApplicationsPanel: React.FC<{ reauth: Reauth; routeId?: string; go:
                     <Segmented value={filter} onChange={setFilter}
                         options={FILTERS.map(f => ({ value: f.value, label: f.label, count: f.value ? data?.counts[f.value] : undefined }))} />
                     <div className="relative lg:w-72">
-                        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 ac-faint pointer-events-none" />
+                        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 ac-faint pointer-events-none" />
                         <Input className="!pl-9" placeholder="Search business, email, plan…" value={q} onChange={e => setQ(e.target.value)} />
                     </div>
                 </div>
@@ -124,10 +124,10 @@ export const ApplicationsPanel: React.FC<{ reauth: Reauth; routeId?: string; go:
 /** Ask for information, reject (while open), and approve or retry the setup. */
 const DecisionFooter: React.FC<{ open: boolean; busy: boolean; canApprove: boolean; approveLabel: string; onAsk: () => void; onReject: () => void; onApprove: () => void }> = ({ open, busy, canApprove, approveLabel, onAsk, onReject, onApprove }) => (
     <>
-        {open && <button type="button" className="neu-button" onClick={onAsk} disabled={busy}><MessageSquare size={15} /> Ask for information</button>}
-        {open && <button type="button" className="neu-button neu-button-danger" onClick={onReject} disabled={busy}><XCircle size={15} /> Reject</button>}
+        {open && <button type="button" className="neu-button" onClick={onAsk} disabled={busy}><MessageSquare size={16} /> Ask for information</button>}
+        {open && <button type="button" className="neu-button neu-button-danger" onClick={onReject} disabled={busy}><XCircle size={16} /> Reject</button>}
         <button type="button" className="neu-button neu-button-primary" disabled={busy || !canApprove} onClick={onApprove}>
-            <CheckCircle2 size={15} /> {busy ? 'Working…' : approveLabel}
+            <CheckCircle2 size={16} /> {busy ? 'Working…' : approveLabel}
         </button>
     </>
 );
@@ -231,7 +231,7 @@ const ApplicationDrawer: React.FC<{ id?: string; reauth: Reauth; onClose: () => 
                                 </Field>
                                 <label className={`ac-check ${waive ? 'is-on' : ''}`}>
                                     <input type="checkbox" className="sr-only" checked={waive} onChange={e => setWaive(e.target.checked)} />
-                                    <span className="box">{waive && <CheckCircle2 size={13} />}</span>
+                                    <span className="box">{waive && <CheckCircle2 size={14} />}</span>
                                     <span><span className="block text-sm font-medium">Billing exception</span><span className="block text-[12px] ac-muted">Activate without payment. A reason is required and recorded.</span></span>
                                 </label>
                                 {/* Always rendered so ticking the box never shifts the layout. */}

@@ -212,7 +212,7 @@ export const DeletePlanButton: React.FC<{ plan: PlanDetail; reauth: Reauth; onDe
     };
     return (
         <button type="button" className="neu-button neu-button-danger" onClick={() => void del()}>
-            <Trash2 size={15} /> Delete plan
+            <Trash2 size={16} /> Delete plan
         </button>
     );
 };

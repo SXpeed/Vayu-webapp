@@ -29,8 +29,8 @@ export const DetailRow: React.FC<{ label: string; value?: React.ReactNode; copy?
     if (value === undefined || value === null || value === '') return null;
     return (
         <div className="py-1">
-            <dt className="text-[10px] uppercase tracking-wider text-gray-600 dark:text-gray-400">{label}</dt>
-            <dd className="mt-0.5 text-[12.5px] text-gray-900 dark:text-gray-100 min-w-0 flex items-start gap-1.5">
+            <dt className="text-[11px] uppercase tracking-wider text-gray-600 dark:text-gray-400">{label}</dt>
+            <dd className="mt-0.5 text-[13px] text-gray-900 dark:text-gray-100 min-w-0 flex items-start gap-1.5">
                 <span className="min-w-0 [overflow-wrap:anywhere]">{value}</span>
                 {copy && (
                     <button

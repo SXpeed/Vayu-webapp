@@ -305,8 +305,3 @@ export async function removeOrgLogo(db: D1Database, orgId: string, actor: Actor)
 export async function serveOrgLogo(env: Env, db: D1Database, orgId: string): Promise<Response> {
   return logoResponse(env, (await getOrgBranding(db, orgId)).logoKey);
 }
-
-/** Test hook. */
-export function resetBrandingCache(): void {
-  cached = null;
-}

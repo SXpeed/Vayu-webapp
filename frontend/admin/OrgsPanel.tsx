@@ -61,7 +61,7 @@ const WebhookHealthRow: React.FC<{ info: Razorpay }> = ({ info }) => {
                 <span className="flex flex-col gap-1">
                     <span><StatusPill tone={HEALTH_TONE[h.state] ?? 'neutral'}>{HEALTH_LABEL[h.state] ?? h.state}</StatusPill></span>
                     <span className="text-[12px] ac-muted">{h.detail}{facts ? ` (${facts})` : ''}</span>
-                    {!!info.previousWebhookSecretUntil && <span className="text-[12px] ac-muted">The previous secret still verifies Razorpay’s retries until {new Date(info.previousWebhookSecretUntil).toLocaleString()}.</span>}
+                    {!!info.previousWebhookSecretUntil && <span className="text-[12px] ac-muted">The previous secret still verifies Razorpay’s retries until {new Date(info.previousWebhookSecretUntil).toLocaleString('en-IN')}.</span>}
                 </span>
             </Detail>
         </div>
@@ -236,7 +236,7 @@ interface Entitlements {
 interface PlanOption { id: string; name: string; versionId: string; version: number; billingType: string }
 
 const BILLING_LABEL: Record<string, string> = { free: 'Free', trial: 'Trial', paid: 'Paid', manual: 'Manual billing', custom: 'Custom' };
-const fmtLimit = (n: number | null | undefined) => (n === null || n === undefined ? 'Unlimited' : n.toLocaleString());
+const fmtLimit = (n: number | null | undefined) => (n === null || n === undefined ? 'Unlimited' : n.toLocaleString('en-IN'));
 
 /**
  * An organization with its plan and payments account. Everything arrives
@@ -307,7 +307,7 @@ const OrgSkeleton: React.FC<{ onBack: () => void }> = ({ onBack }) => (
 /** Under the subscription tile: a waiver, the trial's end, or whether access is on. */
 function subscriptionFoot(sub: Entitlements | null): string {
     if (sub?.subscription.paymentWaived) return 'Payment waived';
-    if (sub?.subscription.trialEndsAt) return `Trial ends ${new Date(sub.subscription.trialEndsAt).toLocaleDateString()}`;
+    if (sub?.subscription.trialEndsAt) return `Trial ends ${new Date(sub.subscription.trialEndsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`;
     return sub?.active ? 'Access on' : 'Access off';
 }
 
@@ -333,13 +333,13 @@ const GlanceTiles: React.FC<{ sub: Entitlements | null; rz: Razorpay | null }> =
     const planFoot = sub?.plan ? BILLING_LABEL[sub.plan.billingType] ?? sub.plan.billingType : 'No plan assigned';
     return (
         <div className={TILE_GRID}>
-            <Tile icon={<Layers size={15} />} label="Plan" value={sub?.plan ? `${sub.plan.name} v${sub.plan.version}` : 'Default limits'} foot={planFoot} />
-            <Tile icon={<Gauge size={15} />} label="Subscription" value={sub ? <StatusPill status={sub.subscription.status} /> : '—'} foot={subFoot} />
-            <Tile icon={<Users size={15} />} label="Seats"
+            <Tile icon={<Layers size={16} />} label="Plan" value={sub?.plan ? `${sub.plan.name} v${sub.plan.version}` : 'Default limits'} foot={planFoot} />
+            <Tile icon={<Gauge size={16} />} label="Subscription" value={sub ? <StatusPill status={sub.subscription.status} /> : '—'} foot={subFoot} />
+            <Tile icon={<Users size={16} />} label="Seats"
                 value={seats ? <span className="tabular-nums">{seats.used}<span className="ac-faint text-base"> / {seats.limit ?? '∞'}</span></span> : '—'}
                 foot={seats ? <span className={seats.overLimit ? 'text-[var(--ac-bad)]' : ''}>{seatsNote}</span> : ''}
                 meter={seats?.limit ? { share: seatShare, tone: seatTone } : undefined} />
-            <Tile icon={<CreditCard size={15} />} label="Payments" value={<StatusPill tone={connectionTone(rz)}>{connectionLabel(rz)}</StatusPill>} foot={rzFoot} />
+            <Tile icon={<CreditCard size={16} />} label="Payments" value={<StatusPill tone={connectionTone(rz)}>{connectionLabel(rz)}</StatusPill>} foot={rzFoot} />
         </div>
     );
 };
@@ -365,7 +365,7 @@ const OrgDetailView: React.FC<{ orgId: string; reauth: Reauth; onBack: () => voi
                 back={{ label: 'All organizations', onClick: onBack }}
                 title={org.name}
                 meta={<><StatusPill status={org.status} />{!!org.is_demo && <StatusPill tone="info">demo</StatusPill>}</>}
-                description={`${typeLabel(org.business_type)} · since ${new Date(org.created_at).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}`}
+                description={`${typeLabel(org.business_type)} · since ${new Date(org.created_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}`}
                 actions={<>
                     {org.status === 'active' && <Button variant="danger" onClick={() => setStatus('suspended')}>Suspend</Button>}
                     {org.status === 'suspended' && <Button variant="primary" onClick={() => setStatus('active')}>Reactivate</Button>}
@@ -393,7 +393,7 @@ const OrgDetailView: React.FC<{ orgId: string; reauth: Reauth; onBack: () => voi
                             <Detail label="Web address name"><span className="[overflow-wrap:anywhere]">{org.slug}</span></Detail>
                             <Detail label="Country">{org.country}</Detail>
                             <Detail label="Time zone">{org.timezone}</Detail>
-                            <Detail label="Created">{new Date(org.created_at).toLocaleString()}</Detail>
+                            <Detail label="Created">{new Date(org.created_at).toLocaleString('en-IN')}</Detail>
                             <Detail label="Members">{org.members.filter(m => m.status === 'active').length} active of {org.members.length}</Detail>
                             <div className="col-span-2">
                                 <Detail label="Organization id"><span className="font-mono text-[12px] select-all">{org.id}</span></Detail>
@@ -609,7 +609,7 @@ const PlanCard: React.FC<{ orgId: string; info: Entitlements; reauth: Reauth; on
                 ))}
             </dl>
 
-            <p className="mt-6 mb-2.5 text-[10.5px] font-medium uppercase tracking-[0.08em] text-gray-600 dark:text-gray-400">Included</p>
+            <p className="mt-6 mb-2.5 text-[11px] font-medium uppercase tracking-[0.08em] text-gray-600 dark:text-gray-400">Included</p>
             <div className="flex flex-wrap gap-1.5">
                 {included.length === 0 ? <span className="text-[13px] ac-faint">Nothing</span>
                     : included.map(f => (

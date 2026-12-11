@@ -1,9 +1,10 @@
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { askConfirm } from '../components/askConfirm';
 import { Contact, ContactTag, Inquiry, NewContact } from '../types';
 import { FullScreenPortal } from '../components/FullScreenPortal';
 import { TypeDeleteDialog } from '../components/TypeDeleteDialog';
 import toast from 'react-hot-toast';
-import { Users, UserPlus, Trash2, X, Phone, Mail, Upload, Download, Loader2, Edit2, Copy, Plus, Tags, CheckSquare, Square, Search, Send } from 'lucide-react';
+import { Users, UserPlus, Trash2, X, Phone, Mail, Loader2, Edit2, Copy, Plus, Tags, CheckSquare, Square, Search, Send, FileDown, FileUp } from 'lucide-react';
 import { SearchBar } from '../components/SearchBar';
 import { PageRoot, PageHeader, PageBody, PrimaryIconButton, GhostIconButton, EmptyState } from '../components/ui';
 import { IfCan, useAppChrome } from '../components/Layout';
@@ -15,7 +16,6 @@ import { currentWorkspace } from '../services/workspace';
 import { handoff } from '../services/handoff';
 import { saveBlobNow } from '../services/saveFile';
 import { useBackClose } from '../hooks/useBackClose';
-import { useMediaQuery } from '../hooks/useMediaQuery';
 
 interface ContactsViewProps {
     contacts: Contact[];
@@ -134,11 +134,11 @@ export const TAG_COLORS: Record<string, string> = {
 };
 
 const TagChip: React.FC<{ tag: ContactTag; onRemove?: () => void }> = ({ tag, onRemove }) => (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-medium ${TAG_COLORS[tag.color] ?? TAG_COLORS.gray}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${TAG_COLORS[tag.color] ?? TAG_COLORS.gray}`}>
         {tag.name}
         {onRemove && (
             <button type="button" onClick={onRemove} aria-label={`Remove tag ${tag.name}`} className="-mr-1 opacity-70 hover:opacity-100">
-                <X size={11} />
+                <X size={12} />
             </button>
         )}
     </span>
@@ -158,7 +158,7 @@ const initialsOf = (c: Contact): string => {
     if (words.length === 0) return initialOf(c);
     return (words[0].charAt(0) + (words.length > 1 ? words[words.length - 1].charAt(0) : '')).toUpperCase();
 };
-const dateText = (at?: number) => (at ? new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+const dateText = (at?: number) => (at ? new Date(at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 const copy = (text: string, what: string) => {
     navigator.clipboard.writeText(text).then(() => toast.success(`${what} copied`), () => toast.error(`Couldn't copy the ${what.toLowerCase()}`));
@@ -177,8 +177,6 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
     const [source, setSource] = useState<SourceFilter>('all');
     const [tagFilter, setTagFilter] = useState<Set<string>>(new Set());
     const [sort, setSort] = useState<SortOrder>('name');
-    // Phones: one grouped list (A–Z headings, hairlines) instead of a card each — about half again as many people per screen.
-    const isPhone = useMediaQuery('(max-width: 767px)');
     const [shown, setShown] = useState(PAGE);
     // Invites hands over the person a WhatsApp conversation is with: open on them.
     const [open, setOpen] = useState<Contact | 'new' | null>(() => {
@@ -273,7 +271,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                 return;
             }
             if (list.length > MAX_IMPORT) {
-                toast.error(`This file has ${list.length.toLocaleString()} contacts. Import up to ${MAX_IMPORT.toLocaleString()} at a time — split the file.`);
+                toast.error(`This file has ${list.length.toLocaleString('en-IN')} contacts. Import up to ${MAX_IMPORT.toLocaleString('en-IN')} at a time — split the file.`);
                 return;
             }
             const { imported, duplicates: dups } = await onImportContacts(list);
@@ -310,9 +308,9 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                 title="Contacts"
                 actions={(
                     <>
-                        <GhostIconButton onClick={handleExport} label="Export these contacts as CSV" icon={<Download size={16} />} disabled={filtered.length === 0} />
-                        <IfCan section="contacts"><GhostIconButton onClick={() => fileInputRef.current?.click()} label="Import contacts from CSV" icon={isImporting ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />} disabled={isImporting} /></IfCan>
-                        <GhostIconButton onClick={() => setShowTags(true)} label="Tags" icon={<Tags size={16} />} />
+                        <GhostIconButton onClick={handleExport} label="Export these contacts as CSV" text="Export" icon={<FileDown size={16} />} disabled={filtered.length === 0} />
+                        <IfCan section="contacts"><GhostIconButton onClick={() => fileInputRef.current?.click()} label="Import contacts from CSV" text="Import" icon={isImporting ? <Loader2 size={16} className="animate-spin" /> : <FileUp size={16} />} disabled={isImporting} /></IfCan>
+                        <GhostIconButton onClick={() => setShowTags(true)} label="Manage tags" text="Tags" icon={<Tags size={16} />} />
                         <IfCan section="contacts"><PrimaryIconButton onClick={() => setOpen('new')} label="Add contact" icon={<UserPlus size={16} />} /></IfCan>
                         <input ref={fileInputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={handleImportFile} />
                     </>
@@ -406,20 +404,19 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                     }}
                 />
 
-                <ul className={isPhone ? 'neu-card px-1 py-1' : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2'}>
+                {/* One list with A–Z headings on every size: a grid reads across, an address book reads down. */}
+                <ul className="neu-card px-1 py-1">
                     {filtered.slice(0, shown).map((contact, i, list) => {
                         const isSelected = selected.has(contact.id);
                         const letter = initialOf(contact);
-                        const heading = isPhone && sort === 'name' && (i === 0 || initialOf(list[i - 1]) !== letter) ? letter : null;
+                        const heading = sort === 'name' && (i === 0 || initialOf(list[i - 1]) !== letter) ? letter : null;
                         const phone = phonesOf(contact)[0];
                         const email = emailsOf(contact)[0];
                         const selectWord = isSelected ? 'Unselect' : 'Select';
                         return (
                             <React.Fragment key={contact.id}>
                             {heading && <li aria-hidden className="px-3 pt-2.5 pb-1 text-[11px] font-semibold tracking-[0.14em] text-[var(--neu-gold)]">{heading}</li>}
-                            <li className={isPhone
-                                ? 'relative px-2.5 py-2 flex items-center gap-3 min-h-[60px] border-b border-[var(--neu-line)] last:border-b-0'
-                                : 'neu-card relative p-3 flex items-center gap-3 min-h-[72px]'}>
+                            <li className="relative px-2.5 py-2 flex items-center gap-3 min-h-[60px] border-b border-[var(--neu-line)] last:border-b-0">
                                 <button
                                     type="button"
                                     onClick={() => (selecting ? setSelected(prev => toggle(prev, contact.id)) : setOpen(contact))}
@@ -431,10 +428,10 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                                     : <span className="w-10 h-10 rounded-full neu-inset flex items-center justify-center font-serif text-[14px] text-[var(--neu-gold)] shrink-0">{initialsOf(contact)}</span>}
                                 <div className="flex-1 min-w-0 pointer-events-none">
                                     <div className="flex items-baseline gap-2">
-                                        <h3 className="flex-1 min-w-0 font-serif text-[14.5px] leading-snug text-[var(--neu-text)] truncate">{displayName(contact)}</h3>
-                                        {!!contact.lastInteractionAt && <span className="shrink-0 text-[10.5px] text-[var(--neu-text-dim)] tabular-nums">{dateText(contact.lastInteractionAt)}</span>}
+                                        <h3 className="flex-1 min-w-0 font-serif text-[15px] leading-snug text-[var(--neu-text)] truncate">{displayName(contact)}</h3>
+                                        {!!contact.lastInteractionAt && <span className="shrink-0 text-[11px] text-[var(--neu-text-dim)] tabular-nums">{dateText(contact.lastInteractionAt)}</span>}
                                     </div>
-                                    <p className="text-[11.5px] text-[var(--neu-text-dim)] truncate tabular-nums">
+                                    <p className="text-[12px] text-[var(--neu-text-dim)] truncate tabular-nums">
                                         {[phone, email].filter(Boolean).join(' · ') || SOURCE_LABELS[contact.source]}
                                     </p>
                                     {(contact.tags?.length ?? 0) > 0 && (
@@ -445,7 +442,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                                 </div>
                                 {!selecting && phone && (
                                     <a href={`tel:${phone}`} aria-label={`Call ${displayName(contact)}`} className="relative neu-icon-btn neu-btn active-scale text-[var(--neu-gold)] shrink-0">
-                                        <Phone size={15} />
+                                        <Phone size={16} />
                                     </a>
                                 )}
                                 {/* Same right edge on every row, call button or not. */}
@@ -462,7 +459,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                 )}
                 {filtered.length === 0 && (
                     <EmptyState
-                        icon={<Users size={22} strokeWidth={1.25} />}
+                        icon={<Users size={24} />}
                         title={contacts.length === 0 ? 'No contacts yet' : 'No matches'}
                         message={contacts.length === 0
                             ? 'People who send an inquiry are saved here by their phone or email. You can also add contacts or import a CSV.'
@@ -493,19 +490,19 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
 };
 
 /**
- * A centred popup card over the page (as the Calendar's month), on phones
- * too; a tap outside it closes it like the ✕.
+ * A sheet from the bottom on phones (like every other panel there), a centred
+ * card on computers; a tap outside it closes it like the ✕.
  */
 const Popup = React.forwardRef<HTMLDivElement, { label: string; width: string; onClose: () => void; children: React.ReactNode }>(
     ({ label, width, onClose, children }, ref) => (
         <dialog open aria-modal="true" aria-label={label}
-            className="absolute inset-0 flex items-center justify-center p-4 pt-[calc(1rem+var(--safe-top))] pb-[calc(1rem+var(--safe-bottom-ui,0px))] backdrop-blur-[5px]"
+            className="absolute inset-0 flex items-end lg:items-center justify-center pt-[calc(1rem+var(--safe-top))] lg:p-4 lg:pb-[calc(1rem+var(--safe-bottom-ui,0px))] backdrop-blur-[5px]"
             style={{ backgroundColor: 'rgba(15, 17, 22, 0.45)' }}
         >
             <button type="button" tabIndex={-1} aria-label="Close" onClick={onClose} className="absolute inset-0 w-full h-full cursor-default" />
             <div
                 ref={ref}
-                className="relative neu-raised rounded-3xl bg-[var(--neu-bg)] w-full max-h-full flex flex-col overflow-hidden animate-fade-in-up"
+                className="relative neu-raised rounded-t-3xl lg:rounded-3xl bg-[var(--neu-bg)] w-full max-h-full flex flex-col overflow-hidden sheet-in pb-[var(--safe-bottom-ui,0px)] lg:pb-0"
                 style={{ maxWidth: width }}
             >
                 {children}
@@ -588,7 +585,7 @@ const TagPicker: React.FC<{ tags: ContactTag[]; selected: string[]; onChange: (n
                     return (
                         <button key={t.id} type="button" aria-pressed={on}
                             onClick={() => onChange(on ? selected.filter(x => x !== t.id) : [...selected, t.id])}
-                            className={`rounded-full px-2.5 py-1 text-[11.5px] font-medium ${look}`}>
+                            className={`rounded-full px-2.5 py-1 text-[12px] font-medium ${look}`}>
                             {t.name}
                         </button>
                     );
@@ -616,7 +613,7 @@ const ProblemList: React.FC<{ problems: Problem[]; onOpenOther: (c: Contact) => 
 const ContactRow: React.FC<{ icon: React.ReactNode; value: string; href: string; what: string }> = ({ icon, value, href, what }) => (
     <div className="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
         <a href={href} className="flex-1 min-w-0 flex items-center gap-3 truncate hover:text-gold-600 dark:hover:text-gold-400">{icon}<span className="truncate tabular-nums">{value}</span></a>
-        <button type="button" onClick={() => copy(value, what)} aria-label={`Copy ${value}`} className="neu-icon-btn-sm shrink-0 text-gray-500"><Copy size={13} /></button>
+        <button type="button" onClick={() => copy(value, what)} aria-label={`Copy ${value}`} className="neu-icon-btn-sm shrink-0 text-gray-500"><Copy size={14} /></button>
     </div>
 );
 
@@ -639,7 +636,7 @@ const ContactDetails: React.FC<{
                 </div>
             )}
             {contact.notes && <p className="text-[13px] whitespace-pre-wrap text-gray-700 dark:text-gray-300">{contact.notes}</p>}
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11.5px] text-[var(--neu-text-dim)]">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-[12px] text-[var(--neu-text-dim)]">
                 <dt>Source</dt><dd>{SOURCE_LABELS[contact.source]}</dd>
                 <dt>Added</dt><dd>{dateText(contact.createdAt)}{contact.createdByName ? ` by ${contact.createdByName}` : ''}</dd>
                 {!!contact.lastInteractionAt && <><dt>Last inquiry</dt><dd>{dateText(contact.lastInteractionAt)}</dd></>}
@@ -651,7 +648,7 @@ const ContactDetails: React.FC<{
                     {related.map(i => (
                         <li key={i.id}>
                             <button type="button" onClick={() => onOpenInquiry(i.id)}
-                                className="w-full neu-raised-sm neu-btn rounded-xl px-3 py-2 flex items-center gap-2 text-left text-[12.5px] text-gray-900 dark:text-gray-100">
+                                className="w-full neu-raised-sm neu-btn rounded-xl px-3 py-2 flex items-center gap-2 text-left text-[13px] text-gray-900 dark:text-gray-100">
                                 <Search size={12} className="shrink-0 text-gold-600 dark:text-gold-400" />
                                 <span className="flex-1 min-w-0 truncate">{i.inquiryNumber} · {i.status}</span>
                                 <span className="shrink-0 text-[11px] text-[var(--neu-text-dim)]">{dateText(i.date)}</span>
@@ -686,7 +683,7 @@ const SheetBar: React.FC<{
                 Save
             </button>
         ) : (
-            canEdit && <button type="button" onClick={onEdit} aria-label="Edit contact" className="neu-icon-btn text-gray-700 dark:text-gray-300 shrink-0"><Edit2 size={17} /></button>
+            canEdit && <button type="button" onClick={onEdit} aria-label="Edit contact" className="neu-icon-btn text-gray-700 dark:text-gray-300 shrink-0"><Edit2 size={18} /></button>
         )}
     </div>
 );
@@ -710,8 +707,8 @@ const ContactSheet: React.FC<{
     const { openLink } = useInbox();
     const dirty = editing && JSON.stringify(draft) !== JSON.stringify(draftOf(contact));
 
-    const requestClose = useCallback(() => {
-        if (dirty && !globalThis.confirm('Discard your changes to this contact?')) return;
+    const requestClose = useCallback(async () => {
+        if (dirty && !(await askConfirm('Discard your changes to this contact?', { confirm: 'Discard', danger: true }))) return;
         onClose();
     }, [dirty, onClose]);
     const ref = useSheetKeys(requestClose);
@@ -747,12 +744,12 @@ const ContactSheet: React.FC<{
                         <input type={type} value={value} onChange={e => setList(field, i, e.target.value)} placeholder={placeholder}
                             aria-label={`${label} ${i + 1}`} autoComplete="off" spellCheck={false} className="neu-field flex-1" />
                         <button type="button" onClick={() => setList(field, i, null)} aria-label={`Remove ${label.toLowerCase()} ${i + 1}`} className="neu-icon-btn shrink-0 text-gray-500">
-                            <X size={15} />
+                            <X size={16} />
                         </button>
                     </div>
                 ))}
                 <button type="button" onClick={() => setDraft(d => ({ ...d, [field]: [...d[field], ''] }))} className="flex items-center gap-1.5 text-[12px] text-gold-700 dark:text-gold-300">
-                    <Plus size={13} /> Add {field === 'phones' ? 'phone number' : 'email'}
+                    <Plus size={14} /> Add {field === 'phones' ? 'phone number' : 'email'}
                 </button>
             </div>
         </fieldset>
@@ -960,11 +957,11 @@ const TagRow: React.FC<{
     return (
         <li className="neu-card px-3 py-2.5 flex items-center gap-2">
             <TagChip tag={tag} />
-            <span className="flex-1 text-[11.5px] text-[var(--neu-text-dim)]">{count} contact{count === 1 ? '' : 's'}</span>
+            <span className="flex-1 text-[12px] text-[var(--neu-text-dim)]">{count} contact{count === 1 ? '' : 's'}</span>
             {canEdit && (
                 <>
-                    <button type="button" onClick={() => setEditing(true)} aria-label={`Edit tag ${tag.name}`} className="neu-icon-btn-sm text-gray-500"><Edit2 size={13} /></button>
-                    <button type="button" onClick={onDelete} aria-label={`Delete tag ${tag.name}`} className="neu-icon-btn-sm text-gray-500"><Trash2 size={13} /></button>
+                    <button type="button" onClick={() => setEditing(true)} aria-label={`Edit tag ${tag.name}`} className="neu-icon-btn-sm text-gray-500"><Edit2 size={14} /></button>
+                    <button type="button" onClick={onDelete} aria-label={`Delete tag ${tag.name}`} className="neu-icon-btn-sm text-gray-500"><Trash2 size={14} /></button>
                 </>
             )}
         </li>

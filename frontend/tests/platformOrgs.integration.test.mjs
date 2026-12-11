@@ -233,3 +233,26 @@ test('Razorpay: changing or removing keys needs a recent sign-in; disconnect is 
     assert.ok(await db.prepare("SELECT 1 FROM platform_audit WHERE action = 'payments.razorpay.disconnect' AND org_id = ?").bind(orgA.id).first());
     assert.equal((await webhook(orgA.id, { event: 'x' }, { eventId: 'evt_9' })).status, 401, 'webhooks stop once disconnected');
 });
+
+test('my account: download my data; delete it with my password, unless I am the only owner', async () => {
+    assert.equal((await post(admin, '/admin/users', { email: 'leaver@example.com', name: 'Leaver', temporaryPassword: PASSWORD })).status, 201);
+    const leaver = h.browser();
+    assert.equal((await post(leaver, '/auth/sign-in/email', { email: 'leaver@example.com', password: PASSWORD })).status, 200);
+
+    const data = await leaver.call('/me/export');
+    assert.equal(data.status, 200);
+    assert.equal(data.body.account.email, 'leaver@example.com');
+    assert.ok(Array.isArray(data.body.devices) && data.body.devices.length >= 1);
+    assert.ok(!JSON.stringify(data.body).includes('"token"'), 'no session tokens in the file');
+
+    assert.equal((await post(leaver, '/me/delete', { password: 'not my password' })).body.code, 'wrong_password');
+    assert.equal((await post(leaver, '/me/delete', {})).body.code, 'password_required');
+
+    const ownerA = h.browser();
+    await post(ownerA, '/auth/sign-in/email', { email: 'owner-a@example.com', password: PASSWORD });
+    assert.equal((await post(ownerA, '/me/delete', { password: PASSWORD })).body.code, 'sole_owner', 'a business keeps an owner');
+
+    assert.equal((await post(leaver, '/me/delete', { password: PASSWORD })).status, 200);
+    assert.notEqual((await post(h.browser(), '/auth/sign-in/email', { email: 'leaver@example.com', password: PASSWORD })).status, 200);
+    assert.equal(await db.prepare("SELECT COUNT(*) AS n FROM \"user\" WHERE email = 'leaver@example.com'").first('n'), 0);
+});

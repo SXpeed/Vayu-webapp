@@ -34,7 +34,7 @@ const Previews: React.FC<{ src: string | null; busy?: boolean }> = ({ src, busy 
                         ? <img src={src} alt="" className={`max-w-full max-h-20 object-contain transition-opacity ${busy ? 'opacity-40' : ''}`} />
                         : <span className="text-[12px]" style={{ color: s.fg }}>Platform logo</span>}
                 </div>
-                <span className="text-[10px] uppercase tracking-[0.14em]" style={{ color: s.fg }}>{s.label}</span>
+                <span className="text-[11px] uppercase tracking-[0.14em]" style={{ color: s.fg }}>{s.label}</span>
             </div>
         ))}
     </div>
@@ -148,11 +148,11 @@ export const OrgLogoCard: React.FC<{ orgId: string; logoUrl: string | null; onCh
                     <Previews src={logoUrl} />
                     <div className="flex flex-wrap gap-2">
                         <Button type="button" onClick={() => fileInput.current?.click()} disabled={working}>
-                            <ImageUp size={15} /> {logoUrl ? 'Replace logo' : 'Upload a logo'}
+                            <ImageUp size={16} /> {logoUrl ? 'Replace logo' : 'Upload a logo'}
                         </Button>
                         {logoUrl && (
                             <Button type="button" variant="danger" onClick={remove} disabled={working}>
-                                <Trash2 size={15} /> Remove
+                                <Trash2 size={16} /> Remove
                             </Button>
                         )}
                     </div>

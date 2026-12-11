@@ -22,7 +22,7 @@ const toInputValue = (ms?: number): string => {
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
-const fmtDate = (ms: number): string => new Date(ms).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtDate = (ms: number): string => new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** One location input; the id keeps each input's state when another is removed. */
 interface LocationRow { id: string; text: string }
@@ -167,7 +167,7 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                                 <span className="w-[3px] self-stretch rounded-full shrink-0 my-1" style={{ backgroundColor: eventColor(ev) }} aria-hidden />
                                 <span className="flex-1 min-w-0">
                                     <span className="block font-serif text-[15px] leading-snug text-[var(--neu-text)] truncate">{ev.title}</span>
-                                    <span className="block mt-0.5 text-[11.5px] text-[var(--neu-text-dim)] truncate">
+                                    <span className="block mt-0.5 text-[12px] text-[var(--neu-text-dim)] truncate">
                                         {fmtDate(ev.date)}{ev.endDate ? ` – ${fmtDate(ev.endDate)}` : ` · ${eventTimeLabel(ev.date)}`}
                                         {ev.locations?.length ? ` · ${ev.locations.join(', ')}` : ''}
                                     </span>
@@ -193,7 +193,7 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                             <h2 className="text-base font-serif text-gray-900 dark:text-white">{editing ? 'Edit Event' : 'Add Event'}</h2>
                             {editing ? (
                                 <button onClick={duplicate} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale" aria-label="Duplicate event" title="Duplicate">
-                                    <Copy size={17} />
+                                    <Copy size={18} />
                                 </button>
                             ) : <div className="w-9" />}
                         </div>
@@ -213,13 +213,13 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                                                 placeholder={i === 0 ? 'e.g. Bikaner House, New Delhi' : 'Another venue'} autoComplete="off" className="neu-field flex-1 min-w-0" />
                                             {(form.locations.length > 1 || loc) && (
                                                 <button type="button" onClick={() => removeLocation(id)} aria-label={`Remove location ${i + 1}`}
-                                                    className="p-1.5 text-gray-600 dark:text-gray-300 hover:text-red-500 shrink-0"><X size={13} /></button>
+                                                    className="p-1.5 text-gray-600 dark:text-gray-300 hover:text-red-500 shrink-0"><X size={14} /></button>
                                             )}
                                         </div>
                                     ))}
                                     {form.locations.length < 20 && (
                                         <button type="button" onClick={() => setForm(prev => ({ ...prev, locations: [...prev.locations, locationRow()] }))}
-                                            className="quiet-btn !text-[var(--neu-text)] text-[12px]"><Plus size={13} /> Add location</button>
+                                            className="quiet-btn !text-[var(--neu-text)] text-[12px]"><Plus size={14} /> Add location</button>
                                     )}
                                 </div>
                             </div>
@@ -245,14 +245,14 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                                         <div key={todo.id} className="flex items-center gap-2 neu-raised rounded-2xl px-2 py-1.5">
                                             <button type="button" onClick={() => setForm(prev => ({ ...prev, todos: prev.todos.map(t => (t.id === todo.id ? { ...t, done: !t.done } : t)) }))}
                                                 aria-label={todo.done ? `Mark "${todo.text}" as not done` : `Mark "${todo.text}" as done`}
-                                                className={`w-[18px] h-[18px] rounded-[4px] flex items-center justify-center shrink-0 transition-colors active-scale ${todo.done ? 'neu-check-on' : 'neu-check'}`}>
-                                                {todo.done && <Check size={11} strokeWidth={3} />}
+                                                className={`w-[18px] h-[18px] rounded flex items-center justify-center shrink-0 transition-colors active-scale ${todo.done ? 'neu-check-on' : 'neu-check'}`}>
+                                                {todo.done && <Check size={12} />}
                                             </button>
                                             <span className={`flex-1 min-w-0 text-xs truncate ${todo.done ? 'text-gray-400 line-through' : 'text-gray-700 dark:text-gray-200'}`}>{todo.text}</span>
-                                            {todo.assigneeName && <span className="text-[10px] font-bold text-gold-700 dark:text-gold-300 uppercase tracking-wider shrink-0">{todo.assigneeName}</span>}
+                                            {todo.assigneeName && <span className="text-[11px] font-bold text-gold-700 dark:text-gold-300 uppercase tracking-wider shrink-0">{todo.assigneeName}</span>}
                                             <button type="button" onClick={() => setForm(prev => ({ ...prev, todos: prev.todos.filter(t => t.id !== todo.id) }))}
                                                 aria-label={`Remove task "${todo.text}"`} className="p-1 text-gray-600 dark:text-gray-300 hover:text-red-500 transition-colors shrink-0">
-                                                <X size={11} />
+                                                <X size={12} />
                                             </button>
                                         </div>
                                     ))}
@@ -268,7 +268,7 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                                         </select>
                                         <button type="button" onClick={addTodo} disabled={!todoDraft.trim()} aria-label="Add task"
                                             className={`p-1.5 rounded-lg shrink-0 transition-colors active-scale ${todoDraft.trim() ? 'neu-raised-sm neu-btn text-gold-700 dark:text-gold-300' : 'bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-300'}`}>
-                                            <Plus size={13} />
+                                            <Plus size={14} />
                                         </button>
                                     </div>
                                 </div>

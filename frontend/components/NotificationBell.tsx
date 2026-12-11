@@ -77,13 +77,13 @@ export const PushNudge: React.FC<{ className?: string }> = ({ className = '' }) 
     if (!show) return null;
     return (
         <div className={`neu-card flex items-center gap-3 p-3 ${className}`}>
-            <span className="w-9 h-9 shrink-0 rounded-full neu-inset flex items-center justify-center text-gold-700 dark:text-gold-300"><BellRing size={17} /></span>
+            <span className="w-9 h-9 shrink-0 rounded-full neu-inset flex items-center justify-center text-gold-700 dark:text-gold-300"><BellRing size={18} /></span>
             <span className="flex-1 min-w-0">
                 <span className="block text-[13px] font-medium text-[var(--neu-text)]">Notifications are off</span>
-                <span className="block text-[11.5px] text-[var(--neu-text-dim)] line-clamp-2">Get inquiries, chats and payments on this device.</span>
+                <span className="block text-[12px] text-[var(--neu-text-dim)] line-clamp-2">Get inquiries, chats and payments on this device.</span>
             </span>
-            <button type="button" onClick={turnOn} className="shrink-0 h-9 px-3.5 rounded-full neu-accent neu-btn text-[12.5px] font-medium active-scale">Turn on</button>
-            <button type="button" onClick={dismiss} aria-label="Not now" className="shrink-0 -mr-1 w-9 h-9 rounded-full flex items-center justify-center text-[var(--neu-text-dim)]"><X size={15} /></button>
+            <button type="button" onClick={turnOn} className="shrink-0 h-9 px-3.5 rounded-full neu-accent neu-btn text-[13px] font-medium active-scale">Turn on</button>
+            <button type="button" onClick={dismiss} aria-label="Not now" className="shrink-0 -mr-1 w-9 h-9 rounded-full flex items-center justify-center text-[var(--neu-text-dim)]"><X size={16} /></button>
         </div>
     );
 };
@@ -153,9 +153,9 @@ export const NotificationSheet: React.FC<{ onClose: () => void }> = ({ onClose }
                             <React.Fragment key={key}>
                                 {heading && <li className="list-none px-2 pt-2 pb-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--neu-text-dim)]">{heading}</li>}
                                 <li className="group neu-card bell-row-in flex items-start gap-3 p-3 mb-2 transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.035]" style={{ '--i': row++ } as React.CSSProperties}>
-                                    <span className="relative w-9 h-9 shrink-0 rounded-full neu-inset flex items-center justify-center text-gold-700 dark:text-gold-300 transition-colors duration-200 group-hover:bg-emerald-600 group-hover:text-white dark:group-hover:bg-emerald-500">
+                                    <span className="relative w-9 h-9 shrink-0 rounded-full neu-inset flex items-center justify-center text-gold-700 dark:text-gold-300 transition-colors duration-200 group-hover:bg-green-600 group-hover:text-white dark:group-hover:bg-green-500">
                                         <Icon size={16} />
-                                        {isNew && <span aria-label="New" className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[var(--neu-bg)]" />}
+                                        {isNew && <span aria-label="New" className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-green-500 ring-2 ring-[var(--neu-bg)]" />}
                                     </span>
                                     <button
                                         type="button"
@@ -167,12 +167,12 @@ export const NotificationSheet: React.FC<{ onClose: () => void }> = ({ onClose }
                                         }}
                                     >
                                         <span className="flex items-baseline gap-2">
-                                            <span className={`flex-1 min-w-0 truncate text-[13.5px] text-[var(--neu-text)] ${isNew ? 'font-semibold' : 'font-medium'}`}>{newest.title}</span>
-                                            <span className="shrink-0 text-[10.5px] text-[var(--neu-text-dim)] tabular-nums">{timeAgo(newest.createdAt)}</span>
+                                            <span className={`flex-1 min-w-0 truncate text-[14px] text-[var(--neu-text)] ${isNew ? 'font-semibold' : 'font-medium'}`}>{newest.title}</span>
+                                            <span className="shrink-0 text-[11px] text-[var(--neu-text-dim)] tabular-nums">{timeAgo(newest.createdAt)}</span>
                                         </span>
                                         <span className="mt-0.5 flex items-center gap-2">
                                             <span className="flex-1 min-w-0 line-clamp-2 text-[12px] text-[var(--neu-text-dim)]">{newest.body}</span>
-                                            {ids.length > 1 && <span className="shrink-0 text-[10.5px] font-medium text-emerald-700 dark:text-emerald-400">{ids.length} new</span>}
+                                            {ids.length > 1 && <span className="shrink-0 text-[11px] font-medium text-green-700 dark:text-green-400">{ids.length} new</span>}
                                         </span>
                                     </button>
                                     <button
@@ -189,7 +189,7 @@ export const NotificationSheet: React.FC<{ onClose: () => void }> = ({ onClose }
                     })}
                     {shown.length === 0 && (
                         <li className="list-none py-16 flex flex-col items-center gap-2 text-sm text-[var(--neu-text-dim)]">
-                            <CheckCheck size={22} className="text-gold-600 dark:text-gold-300" />
+                            <CheckCheck size={24} className="text-gold-600 dark:text-gold-300" />
                             You're all caught up.
                         </li>
                     )}
@@ -211,7 +211,7 @@ export const BellButton: React.FC = () => {
                 aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
                 className="relative w-10 h-10 rounded-full neu-raised-sm neu-btn text-brand-900 dark:text-gold-400 flex items-center justify-center active-scale"
             >
-                <Bell size={17} />
+                <Bell size={18} />
                 <CountBadge count={unreadCount} className="absolute -top-1 -right-1" />
             </button>
             {open && <NotificationSheet onClose={() => setOpen(false)} />}

@@ -50,7 +50,7 @@ function toggled(set: Set<string>, id: string): Set<string> {
     return next;
 }
 
-const day = (ms: number) => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+const day = (ms: number) => new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
 function shareText(room: StaffRoom, passcode: string): string {
     const hello = room.clientName ? `Hello ${room.clientName}, here` : 'Here';
@@ -131,7 +131,7 @@ export const ViewingRoomsPanel: React.FC<{ artworks: Artwork[]; onClose: () => v
                         <div className="w-12 h-12 mx-auto mb-3 rounded-full neu-inset flex items-center justify-center text-gold-700 dark:text-gold-300"><Lock size={20} /></div>
                         <p className="font-serif text-gray-900 dark:text-gray-100">No private rooms yet</p>
                         <IfCan section="catalogs" level="edit">
-                            <Button variant="primary" className="mt-4" onClick={() => setEditing('new')} icon={<Plus size={15} />}>New private room</Button>
+                            <Button variant="primary" className="mt-4" onClick={() => setEditing('new')} icon={<Plus size={16} />}>New private room</Button>
                         </IfCan>
                     </Card>
                 )}
@@ -177,7 +177,7 @@ const RoomCard: React.FC<{
                         : <div key={a.id} className="w-11 h-11 rounded-lg neu-inset ring-2 ring-[var(--neu-bg)]" />)}
                 </div>
                 <div className="min-w-0 flex-1">
-                    <p className={`text-[10px] font-bold uppercase tracking-widest ${status.cls}`}>{status.label}{room.status !== 'off' ? ` · until ${day(room.expiresAt)}` : ''}</p>
+                    <p className={`text-[11px] font-bold uppercase tracking-widest ${status.cls}`}>{status.label}{room.status !== 'off' ? ` · until ${day(room.expiresAt)}` : ''}</p>
                     <h3 className="font-serif text-gray-900 dark:text-gray-100 break-words">{room.name}</h3>
                     <p className="text-[12px] text-gray-700 dark:text-gray-300">
                         {room.clientName ? `For ${room.clientName} · ` : ''}{room.artworkIds.length} work{room.artworkIds.length === 1 ? '' : 's'} · {room.showPrices ? 'prices shown' : 'price on request'}
@@ -242,7 +242,7 @@ const ShareCard: React.FC<{ room: StaffRoom; onClose: () => void }> = ({ room, o
                             <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-400">Shown only now. Send it with the link; if it is lost, make a new one.</p>
                         </div>
                         <div className="flex flex-wrap gap-2">
-                            <Button variant="primary" onClick={() => void share()} icon={<Share2 size={15} />}>Share message</Button>
+                            <Button variant="primary" onClick={() => void share()} icon={<Share2 size={16} />}>Share message</Button>
                             <a className="neu-button" href={`https://wa.me/?text=${encodeURIComponent(text!)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
                             <Button onClick={() => void copy(text!, 'Message')} icon={<Copy size={14} />}>Copy message</Button>
                         </div>

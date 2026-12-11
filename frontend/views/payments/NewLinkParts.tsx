@@ -24,7 +24,7 @@ export const AccountNotice: React.FC<{ info: PaymentAccountInfo | null; confirmT
     if (!info) return null;
     if (!info.ready) {
         return (
-            <div role="alert" className="flex gap-2.5 rounded-2xl neu-inset p-3 text-[12.5px] text-red-700 dark:text-red-400">
+            <div role="alert" className="flex gap-2.5 rounded-2xl neu-inset p-3 text-[13px] text-red-700 dark:text-red-400">
                 <ShieldAlert size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{info.error ?? 'Payment links can’t be made with this account right now.'}</span>
             </div>
@@ -32,7 +32,7 @@ export const AccountNotice: React.FC<{ info: PaymentAccountInfo | null; confirmT
     }
     if (info.mode !== 'test') return null;
     return (
-        <div className="rounded-2xl p-3 space-y-2 border border-amber-500/60 bg-amber-500/10 text-[12.5px] text-amber-900 dark:text-amber-200">
+        <div className="rounded-2xl p-3 space-y-2 border border-amber-500/60 bg-amber-500/10 text-[13px] text-amber-900 dark:text-amber-200">
             <p className="flex gap-2.5 font-semibold">
                 <FlaskConical size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
                 TEST mode: customers won’t be charged, and nothing reaches the bank.
@@ -136,5 +136,5 @@ export const RefundNote: React.FC<{ link: PaymentLink }> = ({ link }) => {
 
 /** "TEST" on a test-mode link, so it's never mistaken for real money. */
 export const TestBadge: React.FC<{ mode?: 'test' | 'live' }> = ({ mode }) => (mode === 'test'
-    ? <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/70 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-amber-800 dark:text-amber-300"><FlaskConical size={10} aria-hidden="true" />TEST</span>
+    ? <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/70 px-1.5 py-0.5 text-[11px] font-bold tracking-wider text-amber-800 dark:text-amber-300"><FlaskConical size={12} aria-hidden="true" />TEST</span>
     : null);

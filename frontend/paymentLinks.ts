@@ -341,7 +341,8 @@ async function syncInvoicePaid(env: Env, invoiceId: string, mode: PaymentMode): 
     if ((doc.linkPaidPaise ?? 0) === paid) return;
     await ensureChangeLogTable(db);
     await db.batch([
-      db.prepare('UPDATE invoices SET data = ?, updated_at = ? WHERE id = ?').bind(JSON.stringify({ ...doc, linkPaidPaise: paid }), Date.now(), invoiceId),
+      // Only this field, in the database: an edit saved meanwhile keeps its changes.
+      db.prepare("UPDATE invoices SET data = json_set(data, '$.linkPaidPaise', ?), updated_at = ? WHERE id = ?").bind(paid, Date.now(), invoiceId),
       changeLogStmt(db, env, 'invoice', invoiceId, 'put'),
     ]);
   } catch (e) {

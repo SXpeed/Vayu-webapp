@@ -62,12 +62,12 @@ const TaskRow: React.FC<{
                 onClick={() => onToggle(item)}
                 className="task-check mt-[1px]"
             >
-                <Check size={11} strokeWidth={3} />
+                <Check size={12} />
             </button>
             <button type="button" onClick={() => onOpen(item)} className="flex-1 min-w-0 text-left -my-1 py-1 rounded-md">
-                <span className="task-title block text-[13.5px] leading-snug text-[var(--neu-text)] break-words line-clamp-2">{todo.text}</span>
+                <span className="task-title block text-[14px] leading-snug text-[var(--neu-text)] break-words line-clamp-2">{todo.text}</span>
                 {(meta.length > 0 || todo.notes) && (
-                    <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px] leading-snug text-[var(--neu-text-dim)] min-w-0">
+                    <span className="mt-0.5 flex items-center gap-1.5 text-[12px] leading-snug text-[var(--neu-text-dim)] min-w-0">
                         {meta.map((m, i) => (
                             <React.Fragment key={m.key}>
                                 {i > 0 && <span aria-hidden className="opacity-60 shrink-0">·</span>}
@@ -152,7 +152,7 @@ const QuickAdd: React.FC<{
                     aria-label="New task"
                     maxLength={300}
                     autoComplete="off"
-                    className="neu-field flex-1 min-w-0 !py-2 text-[13.5px]"
+                    className="neu-field flex-1 min-w-0 !py-2 text-[14px]"
                 />
             </div>
             <div className="reveal-rows" data-open={text.trim() ? '' : undefined}>
@@ -237,7 +237,7 @@ const TaskEditor: React.FC<{
                 className="absolute inset-0 w-full h-full neu-scrim border-none p-0 cursor-default"
             />
             <div className="absolute inset-x-0 bottom-0 max-h-[88%] lg:inset-y-3 lg:right-3 lg:left-auto lg:w-[24rem] lg:max-h-none
-                            neu-modal rounded-t-[1.5rem] lg:rounded-[1.5rem] flex flex-col sheet-in pb-[var(--safe-bottom-ui,0px)]">
+                            neu-modal rounded-t-3xl lg:rounded-3xl flex flex-col sheet-in pb-[var(--safe-bottom-ui,0px)]">
                 <div className="flex items-center gap-3 px-5 pt-4 pb-2">
                     <span className="flex-1 min-w-0 flex items-center gap-1.5 text-[12px] text-[var(--neu-text-dim)]">
                         <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: eventColor(item.event) }} aria-hidden />
@@ -253,7 +253,7 @@ const TaskEditor: React.FC<{
                             onClick={() => set({ done: !draft.done })}
                             className="task-check mt-1.5"
                         >
-                            <Check size={11} strokeWidth={3} />
+                            <Check size={12} />
                         </button>
                         <textarea
                             value={draft.text}
@@ -361,7 +361,7 @@ function useTaskActions(onUpdateEvent: (ev: CalendarEvent) => void, events: Cale
 const SectionHeading: React.FC<{ title: string; detail?: string; count?: number; tone?: 'overdue' }> = ({ title, detail, count, tone }) => (
     <div className="flex items-baseline gap-2 pt-5 first:pt-1 pb-1">
         <h3 className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${tone === 'overdue' ? 'task-overdue' : 'text-[var(--neu-text)]'}`}>{title}</h3>
-        {detail && <span className="text-[11.5px] text-[var(--neu-text-dim)]">{detail}</span>}
+        {detail && <span className="text-[12px] text-[var(--neu-text-dim)]">{detail}</span>}
         {count !== undefined && <span className="ml-auto text-[11px] tabular-nums text-[var(--neu-text-dim)]">{count}</span>}
     </div>
 );
@@ -428,7 +428,7 @@ export const TaskBoard: React.FC<{
     const overdue = allOverdue ? board.overdue : board.overdue.slice(0, OVERDUE_SHOWN);
     const tab = (f: Filter, name: string) => (
         <button key={f} type="button" role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}
-            className={`px-2.5 py-1 rounded-full text-[11.5px] transition-colors ${filter === f ? 'neu-inset text-[var(--neu-text)] font-medium' : 'text-[var(--neu-text-dim)]'}`}>
+            className={`px-2.5 py-1 rounded-full text-[12px] transition-colors ${filter === f ? 'neu-inset text-[var(--neu-text)] font-medium' : 'text-[var(--neu-text-dim)]'}`}>
             {name}
         </button>
     );
@@ -466,7 +466,7 @@ export const TaskBoard: React.FC<{
                 <SectionHeading {...dayHeading(today, today)} count={board.today.length || undefined} />
                 {board.today.length > 0
                     ? rows(board.today)
-                    : <p className="py-2 text-[12.5px] text-[var(--neu-text-dim)]">{open === 0 && filter === 'all' ? 'No tasks today. Add one when something comes up.' : 'Nothing due today.'}</p>}
+                    : <p className="py-2 text-[13px] text-[var(--neu-text-dim)]">{open === 0 && filter === 'all' ? 'No tasks today. Add one when something comes up.' : 'Nothing due today.'}</p>}
             </section>
 
             {days.map(group => (
@@ -522,7 +522,7 @@ export const DayTasks: React.FC<{
         <div>
             <SectionHeading title="Tasks" count={openTasks.length || undefined} />
             {openTasks.length > 0 ? rows(openTasks) : (
-                <p className="py-2 text-[12.5px] text-[var(--neu-text-dim)]">
+                <p className="py-2 text-[13px] text-[var(--neu-text-dim)]">
                     {dayEvents.length > 0 ? 'No tasks for this day.' : 'No tasks. Tasks are added to an event on this day.'}
                 </p>
             )}

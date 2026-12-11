@@ -14,12 +14,6 @@ export const SYNC_ENTITIES = [
 ] as const;
 export type SyncEntity = (typeof SYNC_ENTITIES)[number];
 
-/**
- * Signal-only entities carried on hub invalidate events but never written to
- * change_log (their records live in KV, which cannot share a D1 transaction).
- * Clients respond by refetching that dataset through its REST endpoint.
- */
-export type SignalEntity = 'payments' | 'schedule' | 'sales';
 
 export function permissionsForRoles(roles: RoleDef[], roleId: string): Permissions {
   if (roleId === ADMIN_ROLE_ID) return ADMIN_PERMISSIONS;

@@ -52,7 +52,7 @@ export const AskPanel: React.FC<{
                     <p className="text-[13px] font-medium">{t.q}</p>
                     <p className="text-[14px] leading-relaxed whitespace-pre-wrap rounded-xl bg-black/5 dark:bg-white/5 p-3">{t.a}</p>
                     {t.sources && t.sources.length > 0 && (
-                        <p className="text-[11.5px] text-[var(--neu-text-dim)]">
+                        <p className="text-[12px] text-[var(--neu-text-dim)]">
                             From: {t.sources.map(s => (
                                 <button key={s.id} type="button" className="underline mr-2" onClick={() => onOpenSource?.(s.id)}>{s.title}</button>
                             ))}
@@ -60,12 +60,12 @@ export const AskPanel: React.FC<{
                     )}
                 </div>
             ))}
-            {busy && <p className="flex items-center gap-2 text-[13px] text-[var(--neu-text-dim)]"><Loader2 size={15} className="animate-spin" />{busyText}</p>}
+            {busy && <p className="flex items-center gap-2 text-[13px] text-[var(--neu-text-dim)]"><Loader2 size={16} className="animate-spin" />{busyText}</p>}
             {problem && <p role="alert" className="text-[13px] text-red-600 dark:text-red-400">{problem}</p>}
             <form className="flex gap-2" onSubmit={e => { e.preventDefault(); void send(question); }}>
                 <Input value={question} onChange={e => setQuestion(e.target.value)} placeholder={placeholder} maxLength={1000} aria-label="Your question" className="flex-1" />
                 {Extra && <Extra onText={q => { void send(q); }} disabled={busy} />}
-                <Button type="submit" variant="primary" disabled={busy || !question.trim()} icon={<Send size={15} />} aria-label="Ask" />
+                <Button type="submit" variant="primary" disabled={busy || !question.trim()} icon={<Send size={16} />} aria-label="Ask" />
             </form>
         </div>
     );

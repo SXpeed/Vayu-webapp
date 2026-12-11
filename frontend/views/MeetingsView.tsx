@@ -42,21 +42,21 @@ export const MeetingsView: React.FC<{ canEdit: boolean; team: Member[]; onAddTas
     if (open === 'ask') return <AskAll ai={ai} onBack={() => setOpen(null)} onOpen={openById} />;
     if (open) return <MeetingDetail key={open.meeting.id} initial={open.meeting} autoRun={open.autoRun} ai={ai} canEdit={canEdit} team={team} onAddTasks={onAddTasks} onDone={close} />;
 
-    let body: React.ReactNode = <div className="py-16 flex justify-center text-[var(--neu-text-dim)]"><Loader2 size={22} className="animate-spin" /></div>;
+    let body: React.ReactNode = <div className="py-16 flex justify-center text-[var(--neu-text-dim)]"><Loader2 size={24} className="animate-spin" /></div>;
     if (failed) {
-        body = <EmptyState icon={<Users size={22} strokeWidth={1.5} />} title="Meetings didn’t load" message="Check your connection and try again." action={<Button onClick={() => { void load(); }}>Try again</Button>} />;
+        body = <EmptyState icon={<Users size={24} />} title="Meetings didn’t load" message="Check your connection and try again." action={<Button onClick={() => { void load(); }}>Try again</Button>} />;
     } else if (data?.meetings.length === 0) {
-        body = <EmptyState icon={<Mic size={22} strokeWidth={1.5} />} title="No meetings yet" message="Record, upload or type a meeting. You get a summary, action items and who said what, and can ask questions about it."
-            action={canEdit ? <Button variant="primary" icon={<Plus size={15} />} onClick={() => setOpen('new')}>New meeting</Button> : undefined} />;
+        body = <EmptyState icon={<Mic size={24} />} title="No meetings yet" message="Record, upload or type a meeting. You get a summary, action items and who said what, and can ask questions about it."
+            action={canEdit ? <Button variant="primary" icon={<Plus size={16} />} onClick={() => setOpen('new')}>New meeting</Button> : undefined} />;
     } else if (data) {
         body = (
             <div className="space-y-3">
                 <div className="flex gap-2">
                     <div className="relative flex-1">
-                        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)]" aria-hidden />
+                        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)]" aria-hidden />
                         <Input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search meetings" aria-label="Search meetings" className="!pl-9" />
                     </div>
-                    {ai.text && <Button icon={<MessagesSquare size={15} />} onClick={() => setOpen('ask')}>Ask</Button>}
+                    {ai.text && <Button icon={<MessagesSquare size={16} />} onClick={() => setOpen('ask')}>Ask</Button>}
                 </div>
                 {shown.length === 0 ? <p className="text-center text-[13px] text-[var(--neu-text-dim)] py-6">No meeting mentions “{query}”.</p> : <MeetingRows meetings={shown} onOpen={m => setOpen({ meeting: m, autoRun: false })} />}
             </div>
@@ -82,7 +82,7 @@ const MeetingRows: React.FC<{ meetings: Meeting[]; onOpen: (m: Meeting) => void 
                     <button type="button" onClick={() => onOpen(m)} className="w-full flex items-center gap-3 px-2 py-3 text-left rounded-xl active-scale">
                         <span className="flex-1 min-w-0">
                             <span className="block font-serif text-[15px] text-gray-900 dark:text-white truncate">{m.title}</span>
-                            <span className="block mt-0.5 text-[11.5px] text-[var(--neu-text-dim)] truncate">{meta}</span>
+                            <span className="block mt-0.5 text-[12px] text-[var(--neu-text-dim)] truncate">{meta}</span>
                         </span>
                         {m.parts.length ? <Mic size={14} className="shrink-0 text-[var(--neu-text-dim)]" aria-label="Recorded" /> : <Keyboard size={14} className="shrink-0 text-[var(--neu-text-dim)]" aria-label="Typed" />}
                         {m.summary && <Sparkles size={14} className="shrink-0 text-gold-700 dark:text-gold-400" aria-label="Summarized" />}

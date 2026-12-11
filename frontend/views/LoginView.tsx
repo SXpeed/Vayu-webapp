@@ -126,7 +126,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLogin }) => {
           <h1 className="text-5xl font-serif text-gold-500 tracking-wide">{branding.appName}</h1>
           {branding.tagline && <p className="text-sm text-gold-400 tracking-widest uppercase">{branding.tagline}</p>}
         </div>
-        <div className="neu-raised rounded-3xl p-7 sm:p-8 animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+        <div className="neu-raised rounded-3xl p-7 sm:p-8 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
           {body}
         </div>
       </div>
@@ -290,7 +290,7 @@ const WorkspacePicker: React.FC<{ account: string; workspaces: Workspace[]; erro
           <li key={w.id}>
             <button type="button" disabled={busy !== null} onClick={async () => { setBusy(w.id); await onPick(w); setBusy(null); }}
               className="w-full neu-raised-sm neu-btn rounded-2xl px-4 py-3 flex items-center gap-3 text-left active-scale disabled:opacity-60">
-              <span className="w-9 h-9 rounded-xl neu-inset flex items-center justify-center text-gold-600 dark:text-gold-300"><Building2 size={17} /></span>
+              <span className="w-9 h-9 rounded-xl neu-inset flex items-center justify-center text-gold-600 dark:text-gold-300"><Building2 size={18} /></span>
               <span className="flex-1 min-w-0">
                 <span className="block text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{w.name}</span>
                 <span className="block text-[11px] text-gray-600 dark:text-gray-400 capitalize">{busy === w.id ? 'Opening…' : w.role}</span>

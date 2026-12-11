@@ -129,13 +129,13 @@ export const MonthRegister: React.FC<MonthRegisterProps> = ({ team: everyone, st
                 <p className="flex-1 text-center font-serif text-lg text-[var(--neu-text)]">{MONTHS[month]} {year}</p>
                 <button type="button" onClick={() => shift(1)} disabled={isCurrentMonth} aria-label="Next month" className="neu-icon-btn neu-btn active-scale disabled:opacity-30"><ChevronRight size={16} /></button>
                 <button type="button" onClick={exportMonth} disabled={loading} className="neu-raised-sm neu-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--neu-gold)] active-scale disabled:opacity-40 ml-1">
-                    <Download size={13} /> Export
+                    <Download size={14} /> Export
                 </button>
             </section>
 
             <p className="px-1 text-[11px] text-[var(--neu-text-dim)] flex flex-wrap gap-x-4 gap-y-1">
                 <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-gold-500/25" /> Hours worked</span>
-                <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-emerald-500/25" /> In now</span>
+                <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-green-500/25" /> In now</span>
                 <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-amber-500/30" /> Over 14 h — check</span>
                 <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-red-500/20" /> Not checked out</span>
                 <span>Tap a day to see its details</span>
@@ -149,15 +149,15 @@ export const MonthRegister: React.FC<MonthRegisterProps> = ({ team: everyone, st
                         <table className="border-separate border-spacing-0 text-[11px] tabular-nums">
                             <thead>
                                 <tr>
-                                    <th className="sticky left-0 z-10 bg-[var(--neu-bg)] text-left font-semibold text-[10px] uppercase tracking-wider text-[var(--neu-text-dim)] px-2 py-1.5 min-w-[112px]">Name</th>
+                                    <th className="sticky left-0 z-10 bg-[var(--neu-bg)] text-left font-semibold text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)] px-2 py-1.5 min-w-[112px]">Name</th>
                                     {days.map(d => (
                                         <th key={d} data-today={dayStart(d) === today || undefined} className={`font-medium px-0 py-1 w-9 min-w-[36px] text-center ${isWeekend(d) ? 'text-[var(--neu-text-dim)] opacity-60' : 'text-[var(--neu-text-dim)]'} ${dayStart(d) === today ? 'text-[var(--neu-gold)]' : ''}`}>
-                                            <span className="block text-[9px]">{WEEKDAY_LETTER[new Date(year, month, d).getDay()]}</span>
+                                            <span className="block text-[11px]">{WEEKDAY_LETTER[new Date(year, month, d).getDay()]}</span>
                                             <button type="button" onClick={() => onOpenDay(dayStart(d))} disabled={dayStart(d) > today} className="font-semibold hover:text-[var(--neu-gold)] disabled:cursor-default" aria-label={`Open ${toDateInput(dayStart(d))}`}>{d}</button>
                                         </th>
                                     ))}
-                                    <th className="font-semibold text-[10px] uppercase tracking-wider text-[var(--neu-text-dim)] px-2 text-right">Days</th>
-                                    <th className="font-semibold text-[10px] uppercase tracking-wider text-[var(--neu-text-dim)] px-2 text-right">Hours</th>
+                                    <th className="font-semibold text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)] px-2 text-right">Days</th>
+                                    <th className="font-semibold text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)] px-2 text-right">Hours</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -173,7 +173,7 @@ export const MonthRegister: React.FC<MonthRegisterProps> = ({ team: everyone, st
                                                 let cls = isWeekend(d) ? 'bg-gray-500/[0.06]' : '';
                                                 let text = '';
                                                 if (c?.forgot) { cls = 'bg-red-500/20 text-red-700 dark:text-red-300 font-semibold'; text = '!'; }
-                                                else if (c?.open) { cls = 'bg-emerald-500/25 text-emerald-800 dark:text-emerald-300 font-semibold'; text = 'In'; }
+                                                else if (c?.open) { cls = 'bg-green-500/25 text-green-800 dark:text-green-300 font-semibold'; text = 'In'; }
                                                 else if (c && c.worked > LONG_SHIFT_MS) { cls = 'bg-amber-500/30 text-amber-900 dark:text-amber-200 font-semibold'; text = fmtHours(c.worked); }
                                                 else if (c) { cls = 'bg-gold-500/25 text-[var(--neu-text)] font-medium'; text = fmtHours(c.worked); }
                                                 return (
@@ -183,7 +183,7 @@ export const MonthRegister: React.FC<MonthRegisterProps> = ({ team: everyone, st
                                                             disabled={future}
                                                             onClick={() => onOpenDay(dayStart(d))}
                                                             title={c ? `${p.name}, ${toDateInput(dayStart(d))}: ${workedText(c)}` : undefined}
-                                                            className={`w-8 h-7 rounded-md text-[10.5px] ${cls} ${dayStart(d) === today ? 'ring-1 ring-gold-500/70' : ''} disabled:cursor-default hover:ring-1 hover:ring-[var(--neu-gold)]`}
+                                                            className={`w-8 h-7 rounded-md text-[11px] ${cls} ${dayStart(d) === today ? 'ring-1 ring-gold-500/70' : ''} disabled:cursor-default hover:ring-1 hover:ring-[var(--neu-gold)]`}
                                                         >
                                                             {text}
                                                         </button>

@@ -114,6 +114,17 @@ function buildAuth(env: Env, db: D1Database, origin: string, methods: LoginMetho
       resetPasswordTokenExpiresIn: 3600,
       // A reset ends every session, so a stolen one stops working.
       revokeSessionsOnPasswordReset: true,
+      // The emailed reset link proves this person owns the address. On an
+      // account whose email was never confirmed, someone else may have
+      // registered it first and turned on 2FA to lock the owner out: the
+      // reset confirms the email and removes that 2FA.
+      onPasswordReset: async ({ user }) => {
+        if (user.emailVerified) return;
+        await db.batch([
+          db.prepare('DELETE FROM "twoFactor" WHERE userId = ?').bind(user.id),
+          db.prepare('UPDATE "user" SET emailVerified = 1, twoFactorEnabled = 0, updatedAt = ? WHERE id = ?').bind(new Date().toISOString(), user.id),
+        ]);
+      },
       sendResetPassword: async ({ user, url }) => {
         await sendEmail(env, user.email, 'Reset your password', {
           heading: 'Reset your password',
@@ -289,9 +300,4 @@ export async function getAuth(env: Env, db: D1Database, origin: string, methods:
   if (instances.size > 16) instances.clear();
   instances.set(key, auth);
   return auth;
-}
-
-/** Test hook: bindings differ between test runs. */
-export function resetAuthInstances(): void {
-  instances.clear();
 }

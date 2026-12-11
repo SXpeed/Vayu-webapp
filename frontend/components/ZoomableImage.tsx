@@ -37,7 +37,7 @@ export const ZoomableImage: React.FC<ZoomableImageProps> = ({ src, alt, classNam
             containerProps={{ className: 'w-full h-full' }}>
             <div ref={boxRef} className="w-full h-full flex items-center justify-center relative">
                 {waiting && <img src={preview} alt="" aria-hidden className="w-full h-full object-contain" />}
-                {waiting && <Loader2 size={22} className="absolute animate-spin text-white drop-shadow" aria-label="Loading the full photo" />}
+                {waiting && <Loader2 size={24} className="absolute animate-spin text-white drop-shadow" aria-label="Loading the full photo" />}
                 <img
                     src={src}
                     alt={alt || "Zoomable Image"}

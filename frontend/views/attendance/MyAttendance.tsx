@@ -21,7 +21,7 @@ interface MyAttendanceProps {
 
 /** The location pin's colour: inside the store's radius, outside it, or not known yet. */
 function insideClass(inside: boolean | null | undefined): string {
-    if (inside) return 'text-emerald-600 dark:text-emerald-400';
+    if (inside) return 'text-green-600 dark:text-green-400';
     return inside === false ? 'text-red-600 dark:text-red-400' : 'text-[var(--neu-text-dim)]';
 }
 
@@ -54,7 +54,7 @@ const OpenStatus: React.FC<{ openRecord: AttendanceRecord | null; stores: StoreC
         <>
             <div className="flex items-center justify-between gap-3">
                 <h3 className="neu-label !mb-0">Today</h3>
-                <span className={`neu-status px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${openRecord ? 'text-emerald-700 dark:text-emerald-400' : 'text-[var(--neu-text-dim)]'}`}>
+                <span className={`neu-status px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${openRecord ? 'text-green-700 dark:text-green-400' : 'text-[var(--neu-text-dim)]'}`}>
                     <span className="w-1.5 h-1.5 rounded-full bg-current" />
                     {openRecord ? 'Checked in' : 'Not checked in'}
                 </span>
@@ -83,14 +83,14 @@ const OpenStatus: React.FC<{ openRecord: AttendanceRecord | null; stores: StoreC
 const LocationRow: React.FC<{ store: StoreConfig; distance: number | null; inside: boolean | null; accuracy: number; gpsTooRough: boolean; locating: boolean; onLocate: () => void }> = ({ store, distance, inside, accuracy, gpsTooRough, locating, onLocate }) => (
     <div className="flex items-center gap-3">
         <span className={`w-9 h-9 rounded-full neu-inset flex items-center justify-center shrink-0 ${insideClass(inside)}`}>
-            <MapPin size={15} />
+            <MapPin size={16} />
         </span>
         <p className="flex-1 min-w-0 text-xs leading-snug">
             {distance === null ? (
                 <span className="text-[var(--neu-text-dim)]">Location not checked yet</span>
             ) : (
                 <>
-                    <span className={`font-semibold ${inside ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+                    <span className={`font-semibold ${inside ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                         {fmtDistance(distance)} away · {inside ? 'inside' : 'outside'} the {store.gpsRadius} m zone
                     </span>
                     <span className="block text-[11px] text-[var(--neu-text-dim)]">
@@ -193,7 +193,7 @@ const CheckInCard: React.FC<{ stores: StoreConfig[]; openRecord: AttendanceRecor
 
             {error && (
                 <p className="text-xs text-red-600 dark:text-red-400 flex items-start gap-1.5">
-                    <XCircle size={13} className="mt-0.5 shrink-0" /> {error}
+                    <XCircle size={14} className="mt-0.5 shrink-0" /> {error}
                 </p>
             )}
 
@@ -205,8 +205,8 @@ const CheckInCard: React.FC<{ stores: StoreConfig[]; openRecord: AttendanceRecor
                     ? 'neu-raised-sm neu-btn text-red-600 dark:text-red-400'
                     : 'neu-accent'}`}
             >
-                {(working || locating) && <Loader2 size={17} className="animate-spin" />}
-                {!working && !locating && (openRecord ? <LogOut size={17} /> : <LogIn size={17} />)}
+                {(working || locating) && <Loader2 size={18} className="animate-spin" />}
+                {!working && !locating && (openRecord ? <LogOut size={18} /> : <LogIn size={18} />)}
                 {checkLabel(working, locating, !!openRecord)}
             </button>
             {stores.length === 0 && (
@@ -223,7 +223,7 @@ const MonthCalendar: React.FC<{ year: number; month: number; byDay: Map<number, 
     const todayDate = new Date();
     return (
         <div className="grid grid-cols-7 gap-1 mb-4">
-            {WEEKDAYS.map((d, i) => <div key={i} /* NOSONAR: fixed weekday headings, never reordered */ className="text-center text-[10px] font-semibold text-[var(--neu-text-dim)] py-0.5">{d}</div>)}
+            {WEEKDAYS.map((d, i) => <div key={i} /* NOSONAR: fixed weekday headings, never reordered */ className="text-center text-[11px] font-semibold text-[var(--neu-text-dim)] py-0.5">{d}</div>)}
             {monthGrid(year, month).map((day, i) => {
                 if (!day) return <div key={`pad-${i}`} />; // NOSONAR: blank cells before the 1st; only their position tells them apart
                 const worked = byDay.has(day);
@@ -267,13 +267,13 @@ const RecordList: React.FC<{ loading: boolean; shown: AttendanceRecord[]; select
                                 <div className="flex-1 min-w-0">
                                     <p className="text-[13px] font-medium text-[var(--neu-text)]">{fmtDay(r.checkInAt as number)}</p>
                                     <p className="text-[11px] text-[var(--neu-text-dim)] truncate flex items-center gap-1">
-                                        <Clock size={10} className="shrink-0" />
+                                        <Clock size={12} className="shrink-0" />
                                         {fmtTime(r.checkInAt)} – {r.checkOutAt ? fmtTime(r.checkOutAt) : 'now'} · {storeName(stores, r.storeId)}
                                     </p>
                                 </div>
                                 <div className="text-right shrink-0">
                                     <p className="text-[13px] font-semibold tabular-nums text-[var(--neu-text)]">{fmtWorked(r, now)}</p>
-                                    {flag && <p className={`text-[10px] font-semibold ${FLAG_META[flag].cls}`}>{FLAG_META[flag].label}</p>}
+                                    {flag && <p className={`text-[11px] font-semibold ${FLAG_META[flag].cls}`}>{FLAG_META[flag].label}</p>}
                                 </div>
                             </div>
                         </React.Fragment>
@@ -354,7 +354,7 @@ const MonthHistory: React.FC<{ userId: string; stores: StoreConfig[]; now: numbe
                 ].map(t => (
                     <div key={t.label} className="neu-inset rounded-2xl px-2 py-2.5 text-center">
                         <p className="text-sm font-semibold tabular-nums text-[var(--neu-text)]">{t.value}</p>
-                        <p className="text-[9.5px] uppercase tracking-wider text-[var(--neu-text-dim)] mt-0.5">{t.label}</p>
+                        <p className="text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)] mt-0.5">{t.label}</p>
                     </div>
                 ))}
             </div>

@@ -24,7 +24,7 @@ const Hub: React.FC<{ title: string; subtitle: string; items: (Item | false)[] }
         <PageHeader title={title} subtitle={subtitle} />
         <PageBody>
             <ul className="neu-card px-2 py-1">
-                {items.filter((i): i is Item => !!i).map(({ title, line, Icon, onOpen }) => <HubRow key={title} title={title} line={line} icon={<Icon size={18} strokeWidth={1.5} />} onClick={onOpen} />)}
+                {items.filter((i): i is Item => !!i).map(({ title, line, Icon, onOpen }) => <HubRow key={title} title={title} line={line} icon={<Icon size={18} />} onClick={onOpen} />)}
             </ul>
         </PageBody>
     </PageRoot>

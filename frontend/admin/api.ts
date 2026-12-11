@@ -55,5 +55,5 @@ export function timeAgo(ms: number | string | null | undefined): string {
     if (s < 3600) return `${Math.floor(s / 60)} min ago`;
     if (s < 86_400) return `${Math.floor(s / 3600)} h ago`;
     if (s < 30 * 86_400) return `${Math.floor(s / 86_400)} d ago`;
-    return new Date(t).toLocaleDateString();
+    return new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }

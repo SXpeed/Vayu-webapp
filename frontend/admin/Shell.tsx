@@ -5,7 +5,6 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import Lenis from 'lenis';
 import { Building2, ChevronLeft, ChevronRight, LogOut, MoreHorizontal, Search, User, Users, X } from 'lucide-react';
 import { api } from './api';
 import { Avatar, IconButton, Kbd } from './kit';
@@ -19,33 +18,6 @@ export interface NavGroup { title: string; items: NavItem[] }
 export interface Brand { appName: string; logoUrl: string | null; loaded?: boolean }
 
 const overlayHost = () => document.getElementById('ac-overlays') ?? document.body;
-
-/* ───────────────────────────── Smooth scroll ─────────────────────────── */
-
-/**
- * The app's smooth wheel scrolling (Lenis) on the content scroller. Wheel
- * only: touch stays native, so phone momentum scrolling is untouched, and
- * nested scrollers keep their own behaviour.
- */
-export function useSmoothScroll(ref: React.RefObject<HTMLElement | null>) {
-    useEffect(() => {
-        const wrapper = ref.current;
-        if (!wrapper) return;
-        if (globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const lenis = new Lenis({
-            wrapper,
-            content: wrapper,
-            autoRaf: true,
-            duration: 0.9,
-            prevent: node =>
-                node !== wrapper &&
-                node instanceof HTMLElement &&
-                node.scrollHeight > node.clientHeight &&
-                /(auto|scroll)/.test(getComputedStyle(node).overflowY),
-        });
-        return () => lenis.destroy();
-    }, [ref]);
-}
 
 /* ───────────────────────────── Brand mark ────────────────────────────── */
 
@@ -104,7 +76,7 @@ export const Sidebar: React.FC<{
         >
             {active && !collapsed && <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-gold-500" />}
             <span className="relative shrink-0">
-                <Icon size={18} strokeWidth={active ? 2.1 : 1.7}
+                <Icon size={18}
                     className={`transition-colors ${active ? 'text-gold-600 dark:text-gold-300' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white'}`} />
                 {collapsed && !!badge && <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-gold-500 ring-2 ring-[var(--neu-bg)]" />}
             </span>
@@ -142,7 +114,7 @@ export const Sidebar: React.FC<{
                 {!collapsed && (
                     <div className="min-w-0 flex-1">
                         <p className="font-serif text-lg leading-tight text-gold-700 dark:text-gold-300 truncate">{brand.appName}</p>
-                        <p className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">Control centre</p>
+                        <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">Control centre</p>
                     </div>
                 )}
             </div>
@@ -161,7 +133,7 @@ export const Sidebar: React.FC<{
                     <div key={group.title}>
                         {collapsed
                             ? (gi >= 0 && <div className="neu-divider w-7 mx-auto mb-2.5" />)
-                            : <p className="px-3 mb-2 text-[9px] font-medium uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">{group.title}</p>}
+                            : <p className="px-3 mb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">{group.title}</p>}
                         <div className="space-y-1">
                             {group.items.map(item => row({
                                 key: item.tab, label: item.label, icon: item.icon, active: current === item.tab,
@@ -200,9 +172,9 @@ export const PhoneHeader: React.FC<{ brand: Brand; name: string; onOpenPalette: 
         <BrandMark brand={brand} size={38} onClick={onHome} />
         <div className="min-w-0 flex-1">
             <p className="font-serif text-base leading-tight text-gold-700 dark:text-gold-300 truncate">{brand.appName}</p>
-            <p className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">Control centre</p>
+            <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">Control centre</p>
         </div>
-        <IconButton label="Search or jump" onClick={onOpenPalette}><Search size={17} className="text-brand-900 dark:text-gold-400" /></IconButton>
+        <IconButton label="Search or jump" onClick={onOpenPalette}><Search size={18} className="text-brand-900 dark:text-gold-400" /></IconButton>
         <button type="button" onClick={onOpenProfile} aria-label="Profile" title="Profile" className="rounded-full neu-raised-sm neu-btn active-scale p-[3px]">
             <Avatar name={name || '?'} size={30} />
         </button>
@@ -228,10 +200,10 @@ export const Dock: React.FC<{ items: NavItem[]; current: Tab; onNavigate: (t: Ta
                         <button key={item.key} type="button" onClick={item.onClick} aria-current={item.active ? 'page' : undefined}
                             className="neu-dock-item relative flex-1 min-w-0 h-[52px] flex flex-col items-center justify-center gap-[5px]">
                             <span className="relative">
-                                <Icon size={19} strokeWidth={item.active ? 2.2 : 1.8} className="neu-dock-icon" />
-                                {!!item.badge && <span className="ac-count absolute -top-2 -right-3 !min-w-[1.05rem] !h-[1.05rem] !text-[9px]">{item.badge}</span>}
+                                <Icon size={20} className="neu-dock-icon" />
+                                {!!item.badge && <span className="ac-count absolute -top-2 -right-3 !min-w-[1.05rem] !h-[1.05rem] !text-[11px]">{item.badge}</span>}
                             </span>
-                            <span className={`max-w-full truncate text-[9.5px] leading-[1.35] -my-[0.175em] ${item.active ? 'font-semibold' : 'font-medium'}`}>{item.label}</span>
+                            <span className={`max-w-full truncate text-[11px] leading-[1.35] -my-[0.175em] ${item.active ? 'font-semibold' : 'font-medium'}`}>{item.label}</span>
                         </button>
                     );
                 })}
@@ -266,7 +238,7 @@ export const MoreSheet: React.FC<{
                         <span className="min-w-0 flex-1">
                             <span className="block font-serif text-base text-gray-900 dark:text-gray-100 truncate">{name || 'Your profile'}</span>
                             <span className="block text-[11px] font-light text-gray-600 dark:text-gray-400 truncate">{email}</span>
-                            <span className="block mt-0.5 text-[9px] font-medium uppercase tracking-[0.16em] text-gold-700 dark:text-gold-300">Provider {role}</span>
+                            <span className="block mt-0.5 text-[11px] font-medium uppercase tracking-[0.16em] text-gold-700 dark:text-gold-300">Provider {role}</span>
                         </span>
                         <ChevronRight size={16} className="text-gray-400 shrink-0" />
                     </button>
@@ -278,7 +250,7 @@ export const MoreSheet: React.FC<{
                                 <button key={i.tab} type="button" onClick={() => onPick(i.tab)} aria-current={active ? 'page' : undefined}
                                     className={`neu-nav-row relative w-full flex items-center gap-3.5 px-3 py-3 rounded-xl text-left active-scale ${active ? 'neu-nav-row-active neu-inset text-gold-700 dark:text-gold-300' : 'text-gray-700 dark:text-gray-200'}`}>
                                     {active && <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-gold-500" />}
-                                    <Icon size={18} strokeWidth={active ? 2.1 : 1.7} className={active ? 'text-gold-600 dark:text-gold-300' : 'text-gray-500 dark:text-gray-400'} />
+                                    <Icon size={18} className={active ? 'text-gold-600 dark:text-gold-300' : 'text-gray-500 dark:text-gray-400'} />
                                     <span className={`flex-1 text-sm ${active ? 'font-medium' : 'font-light'}`}>{i.label}</span>
                                     {!!i.badge && <span className="ac-count">{i.badge}</span>}
                                 </button>

@@ -125,26 +125,9 @@ export type SignInCheck =
   | { status: 'signed-out'; reason?: string }
   | { status: 'unknown' };
 
-/**
- * A device still holding the old JavaScript-kept token swaps it for the
- * cookie session, once, and deletes it. Offline: tried again next start.
- */
-async function exchangeLegacyToken(): Promise<void> {
-  const legacy = localStorage.getItem(LEGACY_TOKEN_KEY);
-  if (!legacy) return;
-  let res: Response;
-  try {
-    res = await fetch('/api/auth/session', { method: 'POST', headers: { Authorization: `Bearer ${legacy}` }, signal: AbortSignal.timeout(20_000) });
-  } catch {
-    return;
-  }
-  if (res.ok) {
-    localStorage.removeItem(LEGACY_TOKEN_KEY);
-    markSignedIn();
-  } else if (res.status === 401 || res.status === 410 || res.status === 403) {
-    // 403: the original sign-in has been closed; the platform account is the way in.
-    forgetSignIn();
-  }
+/** The old JavaScript-kept token (retired 30 Nov 2026) can no longer sign in: drop any copy left on the device. */
+function dropLegacyToken(): void {
+  try { localStorage.removeItem(LEGACY_TOKEN_KEY); } catch { /* private mode */ }
 }
 
 function broadcastSync(): void {
@@ -169,22 +152,6 @@ export const authService = {
   },
 
   async login(email: string, password: string): Promise<AuthUser> {
-    // Development-mode shortcut: allow a hard‑coded credential set for quick offline testing.
-    // This is ONLY active when NODE_ENV is "development" and will be ignored in production builds.
-    const DEV_CRED_EMAIL = 'test@dev.com';
-    const DEV_CRED_PASSWORD = 'test123';
-    if (process.env.NODE_ENV === 'development' && email === DEV_CRED_EMAIL && password === DEV_CRED_PASSWORD) {
-      const devUser: AuthUser = {
-        id: 'dev-id',
-        name: 'Offline Tester',
-        email: DEV_CRED_EMAIL,
-        role: 'admin',
-        createdAt: Date.now(),
-        isOnline: true,
-        lastSeen: Date.now(),
-      };
-      return devUser;
-    }
     // The server sets the session as an HttpOnly cookie; nothing to keep here.
     const data = await call<{ user: AuthUser }>('/auth/login', {
       method: 'POST',
@@ -264,8 +231,8 @@ export const authService = {
         return { status: 'unknown' };
       }
     }
-    await exchangeLegacyToken();
-    if (!localStorage.getItem(SIGNED_IN_KEY) && !localStorage.getItem(LEGACY_TOKEN_KEY)) return { status: 'signed-out' };
+    dropLegacyToken();
+    if (!localStorage.getItem(SIGNED_IN_KEY)) return { status: 'signed-out' };
     try {
       const user = await call<AuthUser>('/auth/me');
       authService.rememberUser(user);

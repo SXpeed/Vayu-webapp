@@ -1,4 +1,4 @@
-import { apiBase, isPlatformSession } from './workspace';
+import { apiBase } from './workspace';
 
 /**
  * The old sign-in token, from before sessions moved into an HttpOnly cookie.
@@ -17,19 +17,10 @@ export function csrfToken(): string | null {
     return null;
 }
 
-/**
- * What every API call sends besides cookies: the CSRF header, and only on a
- * device not yet switched over, the old token.
- */
+/** What every API call sends besides cookies: the CSRF header. */
 export function tokenHeader(): Record<string, string> {
-    const headers: Record<string, string> = {};
     const csrf = csrfToken();
-    if (csrf) headers['X-CSRF-Token'] = csrf;
-    if (!isPlatformSession()) {
-        const legacy = localStorage.getItem(LEGACY_TOKEN_KEY);
-        if (legacy) headers.Authorization = `Bearer ${legacy}`;
-    }
-    return headers;
+    return csrf ? { 'X-CSRF-Token': csrf } : {};
 }
 
 export function authHeaders(): Record<string, string> {

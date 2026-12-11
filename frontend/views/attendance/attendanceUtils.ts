@@ -13,7 +13,8 @@ export const LONG_SHIFT_MS = 14 * HOUR_MS;
 export const SHORT_SHIFT_MS = 5 * 60_000;
 
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-export const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+/** Weeks start on Monday everywhere in the app (calendar, roster, attendance). */
+export const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 export const startOfDay = (ms: number): number => {
     const d = new Date(ms);
@@ -31,7 +32,7 @@ export const fmtTime = (ms: number | null | undefined): string =>
     ms ? new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—';
 
 export const fmtDay = (ms: number): string =>
-    new Date(ms).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+    new Date(ms).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 
 /**
  * Time actually worked. Today's open check-in counts up to `now`; one left
@@ -72,7 +73,7 @@ export const recordFlags = (r: AttendanceRecord, now = Date.now()): RecordFlag[]
 };
 
 export const FLAG_META: Record<RecordFlag, { label: string; cls: string }> = {
-    open: { label: 'Checked in', cls: 'text-emerald-700 dark:text-emerald-400' },
+    open: { label: 'Checked in', cls: 'text-green-700 dark:text-green-400' },
     forgot: { label: 'Not checked out', cls: 'text-red-600 dark:text-red-400' },
     long: { label: 'Over 14h', cls: 'text-amber-700 dark:text-amber-400' },
     short: { label: 'Under 5 min', cls: 'text-[var(--neu-text-dim)]' },
@@ -147,9 +148,9 @@ export function downloadCsv(filename: string, rows: (string | number)[][]): void
     saveBlobNow(new Blob([`﻿${csv}`], { type: 'text/csv;charset=utf-8' }), filename);
 }
 
-/** Sunday-first grid of day numbers (null = padding) for a month. */
+/** Monday-first grid of day numbers (null = padding) for a month. */
 export function monthGrid(year: number, month: number): (number | null)[] {
-    const lead = new Date(year, month, 1).getDay();
+    const lead = (new Date(year, month, 1).getDay() + 6) % 7;
     const days = new Date(year, month + 1, 0).getDate();
     const cells: (number | null)[] = Array.from({ length: lead }, () => null);
     for (let d = 1; d <= days; d++) cells.push(d);

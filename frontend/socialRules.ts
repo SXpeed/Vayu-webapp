@@ -353,7 +353,6 @@ export const headerField = (t: Pick<TemplateInput, 'header' | 'headerText'>): st
 };
 /** Buttons whose words are filled when sending: a website link ending in a field, or an offer code. */
 const dynamicButton = (b: TemplateButton) => b.kind === 'copy_code' || (b.kind === 'url' && !!singleField(b.url ?? ''));
-export const LOCATION_KEYS = ['location_lat', 'location_lng', 'location_name', 'location_address'] as const;
 
 export interface Slot { key: string; label: string; hint?: string }
 
@@ -732,7 +731,6 @@ export interface TrackHistory { recipientId: string; inviteId: string; inviteNam
 export interface ResendSettings { on: boolean; afterHours: number; tries: number }
 export const RESEND_HOURS = [1, 6, 24] as const;
 export const RESEND_TRIES = [1, 2, 3] as const;
-export const RESEND_OFF: ResendSettings = { on: false, afterHours: 6, tries: 1 };
 
 /** Settings as typed, kept to the choices offered. */
 export function resendSettingsOf(raw: unknown): ResendSettings {

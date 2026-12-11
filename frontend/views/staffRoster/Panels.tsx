@@ -65,7 +65,7 @@ export const Drawer: React.FC<{ title: string; onClose: () => void; footer?: Rea
 const MSG_TONE = { error: 'sr-bad-box', warn: 'sr-warn-box', info: 'neu-inset text-[var(--neu-text-dim)]' } as const;
 
 export const Msg: React.FC<{ kind: keyof typeof MSG_TONE; children: React.ReactNode }> = ({ kind, children }) => (
-    <p className={`rounded-xl px-3 py-2 text-[12.5px] flex gap-2 items-start ${MSG_TONE[kind]}`}>
+    <p className={`rounded-xl px-3 py-2 text-[13px] flex gap-2 items-start ${MSG_TONE[kind]}`}>
         {kind !== 'info' && <AlertTriangle size={14} className="shrink-0 mt-px" />}<span>{children}</span>
     </p>
 );
@@ -291,7 +291,7 @@ export const ShiftEditor: React.FC<{ data: StaffRosterData; d: Derived; start: E
                         </Field>
                     </div>
                     {timesValid && s.startMin !== s.endMin && (
-                        <p className="text-[12.5px] text-[var(--neu-text-dim)] tabular-nums">
+                        <p className="text-[13px] text-[var(--neu-text-dim)] tabular-nums">
                             {hoursText(shiftLengthMin(s))} h − {s.breakMin} min unpaid break = <strong className="text-[var(--neu-text)]">{hoursText(paidMin(s))} paid hours</strong>{endsNextDay(s) ? ' · ends +1 day' : ''}
                         </p>
                     )}
@@ -356,14 +356,14 @@ const AssignList: React.FC<{ data: StaffRosterData; d: Derived; shift: StaffShif
                     className="w-full neu-raised-sm rounded-xl px-3 py-2 flex items-center gap-3 text-left active-scale disabled:opacity-50">
                     <span className="flex-1 min-w-0">
                         <span className="block text-[13px] font-semibold truncate">{c.name}{c.title ? <span className="font-normal text-[var(--neu-text-dim)]"> · {c.title}</span> : null}</span>
-                        <span className={`block text-[11.5px] ${assignable(c) && !c.note ? 'text-green-700 dark:text-green-400' : 'text-[var(--neu-text-dim)]'}`}>{c.note || 'Free'} · {hoursText(c.weekMin)} h this week</span>
+                        <span className={`block text-[12px] ${assignable(c) && !c.note ? 'text-green-700 dark:text-green-400' : 'text-[var(--neu-text-dim)]'}`}>{c.note || 'Free'} · {hoursText(c.weekMin)} h this week</span>
                     </span>
-                    {assignable(c) && <UserPlus size={15} className="shrink-0 text-[var(--neu-gold)]" />}
+                    {assignable(c) && <UserPlus size={16} className="shrink-0 text-[var(--neu-gold)]" />}
                 </button>
             ))}
-            {!free.length && !all && <p className="text-[12.5px] text-[var(--neu-text-dim)]">No one is free for these times.</p>}
+            {!free.length && !all && <p className="text-[13px] text-[var(--neu-text-dim)]">No one is free for these times.</p>}
             {list.length > shown.length && (
-                <button type="button" onClick={() => setAll(true)} className="text-[11.5px] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300">Show everyone ({list.length})</button>
+                <button type="button" onClick={() => setAll(true)} className="text-[12px] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300">Show everyone ({list.length})</button>
             )}
         </fieldset>
     );
@@ -392,7 +392,7 @@ export const OpenShiftsPanel: React.FC<{ data: StaffRosterData; d: Derived; week
         <div key={s.id} className="neu-card p-3 space-y-3">
             <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                    <p className="font-semibold text-[13.5px]">{leave ? `${d.personName(s.employeeId)} · on leave` : s.role}</p>
+                    <p className="font-semibold text-[14px]">{leave ? `${d.personName(s.employeeId)} · on leave` : s.role}</p>
                     <p className="text-[12px] text-[var(--neu-text-dim)] tabular-nums">{dayLabel(s.date)} · {timeRange(s)}{endsNextDay(s) ? ' (+1 day)' : ''} · {d.storeName(s.storeId)}</p>
                     {s.note && <p className="text-[12px] text-[var(--neu-text-dim)]">{s.note}</p>}
                 </div>
@@ -405,14 +405,14 @@ export const OpenShiftsPanel: React.FC<{ data: StaffRosterData; d: Derived; week
             {picking === s.id && (
                 <>
                     <AssignList data={data} d={d} shift={s} busy={busy === s.id} onAssign={c => { void assign(s, c); }} />
-                    <button type="button" onClick={() => onEdit(s)} className="text-[11.5px] font-semibold uppercase tracking-wider text-[var(--neu-text-dim)]">Edit the shift instead</button>
+                    <button type="button" onClick={() => onEdit(s)} className="text-[12px] font-semibold uppercase tracking-wider text-[var(--neu-text-dim)]">Edit the shift instead</button>
                 </>
             )}
         </div>
     );
     return (
         <Drawer title="Shifts needing cover" onClose={onClose} footer={<><span className="flex-1" /><Button onClick={onClose}>Done</Button></>}>
-            <p className="text-[12.5px] text-[var(--neu-text-dim)]">{rangeLabel(weekStart)}. Assign someone, or leave a shift open on purpose; open shifts can still be published.</p>
+            <p className="text-[13px] text-[var(--neu-text-dim)]">{rangeLabel(weekStart)}. Assign someone, or leave a shift open on purpose; open shifts can still be published.</p>
             {onLeave.length > 0 && <><h3 className="neu-label !mb-0">During approved leave · {onLeave.length}</h3><div className="space-y-2">{onLeave.map(s => item(s, true))}</div></>}
             <h3 className="neu-label !mb-0">Open shifts · {opens.length}</h3>
             {opens.length ? <div className="space-y-2">{opens.map(s => item(s, false))}</div> : <p className="text-[13px] text-[var(--neu-text-dim)]">No open shifts this week.</p>}
@@ -449,7 +449,7 @@ function problemText(s: StaffShift, c: Conflict, data: StaffRosterData, d: Deriv
 const PublishProblems: React.FC<{ problems: PublishProblem[]; onFix: (s: StaffShift) => void }> = ({ problems, onFix }) => (
     <div className="space-y-2">
         {problems.map(p => (
-            <p key={p.text} className="sr-bad-box rounded-xl px-3 py-2 text-[12.5px] flex gap-2 items-start">
+            <p key={p.text} className="sr-bad-box rounded-xl px-3 py-2 text-[13px] flex gap-2 items-start">
                 <AlertTriangle size={14} className="shrink-0 mt-px" />
                 <span>{p.text} <button type="button" onClick={() => onFix(p.s)} className="underline font-semibold">Fix</button></span>
             </p>
@@ -482,8 +482,8 @@ export const PublishDialog: React.FC<{ data: StaffRosterData; d: Derived; weekSt
                 <Button variant="primary" onClick={() => { void publish(); }} disabled={blocked || busy} icon={busy ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}>Publish</Button>
             </>
         }>
-            <p className="text-[12.5px] text-[var(--neu-text-dim)]">Staff see the published roster. You can keep planning afterwards; changes wait until you publish again.</p>
-            <dl className="neu-inset rounded-2xl p-3.5 grid grid-cols-[1fr_auto] gap-y-2 text-[13.5px]">
+            <p className="text-[13px] text-[var(--neu-text-dim)]">Staff see the published roster. You can keep planning afterwards; changes wait until you publish again.</p>
+            <dl className="neu-inset rounded-2xl p-3.5 grid grid-cols-[1fr_auto] gap-y-2 text-[14px]">
                 <dt className="text-[var(--neu-text-dim)]">Dates</dt><dd className="font-semibold text-right tabular-nums">{rangeLabel(weekStart)}</dd>
                 <dt className="text-[var(--neu-text-dim)]">Assigned shifts</dt><dd className="font-semibold text-right tabular-nums">{assigned}</dd>
                 <dt className="text-[var(--neu-text-dim)]">Open shifts</dt><dd className="font-semibold text-right tabular-nums">{open}</dd>
@@ -493,8 +493,8 @@ export const PublishDialog: React.FC<{ data: StaffRosterData; d: Derived; weekSt
             {!blocked && open > 0 && <Msg kind="warn">{open > 1 ? `${open} open shifts` : '1 open shift'} will be published as needing cover.</Msg>}
             <div className="flex items-center justify-between gap-3">
                 <div>
-                    <p className="text-[13.5px] font-medium">Notify staff</p>
-                    <p className="text-[11.5px] text-[var(--neu-text-dim)]">{staff ? `A notification to the ${staff} people with shifts this week, on devices where they allowed them.` : 'No one else has shifts this week.'}</p>
+                    <p className="text-[14px] font-medium">Notify staff</p>
+                    <p className="text-[12px] text-[var(--neu-text-dim)]">{staff ? `A notification to the ${staff} people with shifts this week, on devices where they allowed them.` : 'No one else has shifts this week.'}</p>
                 </div>
                 <Toggle checked={notify} onChange={() => onNotify(!notify)} label="Notify staff" />
             </div>
@@ -512,9 +512,9 @@ export const ExportPanel: React.FC<{ csv: string; weekStart: string; onClose: ()
     const rows = csv.split('\n').length - 1;
     return (
         <Drawer title="Export roster" onClose={onClose} footer={<><span className="flex-1" /><Button onClick={() => { void copy(); }} icon={<Copy size={14} />}>Copy</Button><Button variant="primary" onClick={download} icon={<Download size={14} />} data-autofocus>Download CSV</Button></>}>
-            <p className="text-[12.5px] text-[var(--neu-text-dim)]">{rangeLabel(weekStart)}: {rows} row{rows === 1 ? '' : 's'} with the store, role and name filters on screen. Opens in Excel, Numbers or Google Sheets.</p>
+            <p className="text-[13px] text-[var(--neu-text-dim)]">{rangeLabel(weekStart)}: {rows} row{rows === 1 ? '' : 's'} with the store, role and name filters on screen. Opens in Excel, Numbers or Google Sheets.</p>
             <label htmlFor="csv-preview" className="sr-only">CSV preview</label>
-            <textarea id="csv-preview" readOnly value={csv} className="neu-field w-full min-h-[240px] font-mono text-[11.5px] whitespace-pre" />
+            <textarea id="csv-preview" readOnly value={csv} className="neu-field w-full min-h-[240px] font-mono text-[12px] whitespace-pre" />
         </Drawer>
     );
 };

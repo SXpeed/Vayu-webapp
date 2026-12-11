@@ -107,7 +107,7 @@ export const JoinView: React.FC = () => {
         <div className="neu-raised rounded-3xl p-7 sm:p-8 space-y-6">
           {invitation && (
             <div className="text-center space-y-2">
-              <span className="mx-auto w-11 h-11 rounded-2xl neu-inset flex items-center justify-center text-gold-600 dark:text-gold-300"><Building2 size={19} /></span>
+              <span className="mx-auto w-11 h-11 rounded-2xl neu-inset flex items-center justify-center text-gold-600 dark:text-gold-300"><Building2 size={20} /></span>
               <h2 className="text-xl font-serif text-gray-900 dark:text-gray-100">Join {invitation.orgName}</h2>
               <p className="text-xs text-gray-600 dark:text-gray-400">
                 {invitation.invitedBy ? `${invitation.invitedBy} invited ` : 'You were invited as '}

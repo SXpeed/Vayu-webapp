@@ -1,6 +1,7 @@
 // Ask AI: questions about the workspace's data, typed or spoken, as a chat.
 // The server (assistant.ts) answers from read-only lookups the person's role
 // allows and streams the answer; chats are saved per person (assistantChats.ts).
+import { askConfirm } from '../components/askConfirm';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { ArrowUp, AudioLines, Check, Copy, History, Loader2, Mic, Pencil, Plus, RefreshCw, Sparkles, Square, Trash2, X } from 'lucide-react';
@@ -125,8 +126,8 @@ const MicButton: React.FC<{ onText: (q: string) => void; disabled: boolean }> = 
 
     if (state === 'hearing') return <button type="button" disabled className={`${ROUND} ${GHOST}`} aria-label="Listening to your question"><Loader2 size={16} className="animate-spin" /></button>;
     return state === 'recording'
-        ? <button type="button" onClick={() => rec.current?.stop()} className={`${ROUND} bg-red-600 text-white animate-pulse`} aria-label="Stop and ask" aria-pressed><Square size={13} fill="currentColor" /></button>
-        : <button type="button" disabled={disabled} onClick={() => { void start(); }} className={`${ROUND} ${GHOST}`} aria-label="Ask by voice"><Mic size={17} /></button>;
+        ? <button type="button" onClick={() => rec.current?.stop()} className={`${ROUND} bg-red-600 text-white animate-pulse`} aria-label="Stop and ask" aria-pressed><Square size={14} fill="currentColor" /></button>
+        : <button type="button" disabled={disabled} onClick={() => { void start(); }} className={`${ROUND} ${GHOST}`} aria-label="Ask by voice"><Mic size={18} /></button>;
 };
 
 const CopyButton: React.FC<{ text: string }> = ({ text }) => {
@@ -134,7 +135,7 @@ const CopyButton: React.FC<{ text: string }> = ({ text }) => {
     const copy = () => navigator.clipboard?.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }, () => toast.error('Couldn’t copy. Select the text instead.'));
     return (
         <button type="button" onClick={() => { void copy(); }} className="neu-pill text-[12px] inline-flex items-center gap-1" aria-label="Copy the answer">
-            {done ? <Check size={13} /> : <Copy size={13} />}{done ? 'Copied' : 'Copy'}
+            {done ? <Check size={14} /> : <Copy size={14} />}{done ? 'Copied' : 'Copy'}
         </button>
     );
 };
@@ -146,7 +147,7 @@ const Question: React.FC<{ q: string; canEdit: boolean; onAsk: (q: string) => vo
         return (
             <form className="ml-auto w-full max-w-[85%] space-y-2" onSubmit={e => { e.preventDefault(); if (draft.trim()) { onAsk(draft.trim()); setDraft(null); } }}>
                 <Textarea value={draft} onChange={e => setDraft(e.target.value)} rows={3} maxLength={1000} aria-label="Edit your question" className="w-full" autoFocus />
-                <p className="text-[11.5px] text-[var(--neu-text-dim)]">Asking again replaces this answer and anything after it.</p>
+                <p className="text-[12px] text-[var(--neu-text-dim)]">Asking again replaces this answer and anything after it.</p>
                 <div className="flex justify-end gap-2">
                     <Button type="button" onClick={() => setDraft(null)}>Cancel</Button>
                     <Button type="submit" variant="primary" disabled={!draft.trim()}>Ask again</Button>
@@ -158,7 +159,7 @@ const Question: React.FC<{ q: string; canEdit: boolean; onAsk: (q: string) => vo
         <div className="group flex justify-end items-start gap-1.5">
             {canEdit && (
                 <button type="button" onClick={() => setDraft(q)} className="mt-1.5 p-1.5 rounded-full text-[var(--neu-text-dim)] opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100" aria-label="Edit this question">
-                    <Pencil size={13} />
+                    <Pencil size={14} />
                 </button>
             )}
             <p className="max-w-[85%] rounded-2xl rounded-tr-md px-3.5 py-2 text-[14px] whitespace-pre-wrap bg-gold-500/15 dark:bg-gold-400/15">{q}</p>
@@ -309,7 +310,7 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
     };
 
     const remove = async (c: ChatSummary) => {
-        if (!globalThis.confirm(`Delete the chat “${c.title}”?`)) return;
+        if (!(await askConfirm(`Delete the chat “${c.title}”?`, { confirm: 'Delete', danger: true }))) return;
         try {
             await assistantService.remove(c.id);
             setChats(list => list.filter(x => x.id !== c.id));
@@ -318,7 +319,7 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
     };
 
     const clearAll = async () => {
-        if (!globalThis.confirm('Delete all your Ask AI chats? This can’t be undone.')) return;
+        if (!(await askConfirm('Delete all your Ask AI chats? This can’t be undone.', { confirm: 'Delete', danger: true }))) return;
         try {
             await assistantService.clear();
             setChats([]);
@@ -373,10 +374,10 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
                             {opening && <p className="flex justify-center pt-10"><Loader2 size={20} className="animate-spin text-[var(--neu-text-dim)]" aria-label="Opening the chat" /></p>}
                             {!opening && !turns.length && (
                                 <div className="pt-8 lg:pt-16 text-center space-y-5">
-                                    <span className="inline-flex w-12 h-12 rounded-full items-center justify-center neu-raised-sm text-gold-700 dark:text-gold-300"><Sparkles size={22} /></span>
+                                    <span className="inline-flex w-12 h-12 rounded-full items-center justify-center neu-raised-sm text-gold-700 dark:text-gold-300"><Sparkles size={24} /></span>
                                     <div>
                                         <h2 className="text-[20px] font-serif">What would you like to know?</h2>
-                                        <p className="mt-1 text-[13px] text-[var(--neu-text-dim)]">Ask in your own words, tap the mic and say it, or tap <AudioLines size={13} className="inline -mt-0.5" aria-label="voice chat" /> to talk back and forth.</p>
+                                        <p className="mt-1 text-[13px] text-[var(--neu-text-dim)]">Ask in your own words, tap the mic and say it, or tap <AudioLines size={14} className="inline -mt-0.5" aria-label="voice chat" /> to talk back and forth.</p>
                                     </div>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left">
                                         {EXAMPLES.map(x => (
@@ -395,8 +396,8 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
                                             <div className="flex-1 min-w-0 space-y-2">
                                                 {live && !t.a && (
                                                     <ul className="space-y-1 text-[13px] text-[var(--neu-text-dim)]">
-                                                        {(t.steps ?? []).map((s, j) => <li key={`${j}-${s}`} className="flex items-center gap-2"><Check size={13} />{s}</li>)}
-                                                        <li className="flex items-center gap-2"><Loader2 size={13} className="animate-spin" />{t.steps?.length ? 'Writing the answer…' : 'Thinking…'}</li>
+                                                        {(t.steps ?? []).map((s, j) => <li key={`${j}-${s}`} className="flex items-center gap-2"><Check size={14} />{s}</li>)}
+                                                        <li className="flex items-center gap-2"><Loader2 size={14} className="animate-spin" />{t.steps?.length ? 'Writing the answer…' : 'Thinking…'}</li>
                                                     </ul>
                                                 )}
                                                 {t.a && <Markdown text={t.a} />}
@@ -407,7 +408,7 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
                                                         {t.a && <CopyButton text={t.a} />}
                                                         {i === last && (
                                                             <button type="button" onClick={() => { void run(i, t.q); }} className="neu-pill text-[12px] inline-flex items-center gap-1" aria-label="Ask the same question again">
-                                                                <RefreshCw size={13} />Regenerate
+                                                                <RefreshCw size={14} />Regenerate
                                                             </button>
                                                         )}
                                                         {i === last && t.a && REFINE.map(([label, ask]) => (
@@ -425,7 +426,7 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
 
                     <div className="px-3 lg:px-4 pt-1.5 pb-[calc(6rem+var(--safe-bottom-ui))] lg:pb-3">
                         {voice ? (
-                            <div role="status" aria-live="polite" className="max-w-3xl mx-auto flex items-center gap-2 rounded-[22px] border border-black/10 dark:border-white/15 bg-white dark:bg-white/[0.06] pl-4 pr-1.5 py-1.5 shadow-sm">
+                            <div role="status" aria-live="polite" className="max-w-3xl mx-auto flex items-center gap-2 rounded-3xl border border-black/10 dark:border-white/15 bg-white dark:bg-white/[0.06] pl-4 pr-1.5 py-1.5 shadow-sm">
                                 <AudioLines size={18} className={voice === 'listening' ? 'text-red-600 animate-pulse' : 'text-[var(--neu-text-dim)]'} aria-hidden />
                                 <span className="flex-1 min-w-0 text-[14px] truncate">{VOICE_LABEL[voice]}</span>
                                 {voice === 'listening' && <button type="button" onClick={() => voiceRec.current?.stop()} className="neu-pill text-[12px]">Send now</button>}
@@ -433,7 +434,7 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
                                 <button type="button" onClick={endVoice} className={`${ROUND} bg-red-600 text-white`} aria-label="End voice chat"><X size={16} /></button>
                             </div>
                         ) : (
-                        <form className="max-w-3xl mx-auto flex items-end gap-1 rounded-[22px] border border-black/10 dark:border-white/15 bg-white dark:bg-white/[0.06] pl-4 pr-1.5 py-1.5 shadow-sm focus-within:border-[var(--ink-focus)] transition-colors"
+                        <form className="max-w-3xl mx-auto flex items-end gap-1 rounded-3xl border border-black/10 dark:border-white/15 bg-white dark:bg-white/[0.06] pl-4 pr-1.5 py-1.5 shadow-sm focus-within:border-[var(--ink-focus)] transition-colors"
                             onSubmit={e => { e.preventDefault(); void run(turns.length, question.trim()); }}>
                             {/* 16px on phones: smaller text makes iOS zoom in on focus. */}
                             <textarea ref={boxRef} value={question} onChange={e => setQuestion(e.target.value)} rows={1} maxLength={1000}
@@ -444,10 +445,10 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
                                     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void run(turns.length, question.trim()); }
                                 }} />
                             <MicButton onText={q => { void run(turns.length, q); }} disabled={busy} />
-                            <button type="button" disabled={busy} onClick={() => { void talk(); }} className={`${ROUND} ${GHOST}`} aria-label="Voice chat: talk and hear the answers" title="Voice chat"><AudioLines size={17} /></button>
+                            <button type="button" disabled={busy} onClick={() => { void talk(); }} className={`${ROUND} ${GHOST}`} aria-label="Voice chat: talk and hear the answers" title="Voice chat"><AudioLines size={18} /></button>
                             {busy
-                                ? <button type="button" onClick={() => stopRef.current?.abort()} className={`${ROUND} bg-red-600 text-white`} aria-label="Stop the answer"><Square size={13} fill="currentColor" /></button>
-                                : <button type="submit" disabled={!question.trim()} className={`${ROUND} bg-brand-900 text-white dark:bg-gold-400 dark:text-[#1a1a1a]`} aria-label="Ask"><ArrowUp size={17} strokeWidth={2.25} /></button>}
+                                ? <button type="button" onClick={() => stopRef.current?.abort()} className={`${ROUND} bg-red-600 text-white`} aria-label="Stop the answer"><Square size={14} fill="currentColor" /></button>
+                                : <button type="submit" disabled={!question.trim()} className={`${ROUND} bg-brand-900 text-white dark:bg-gold-400 dark:text-[#1a1a1a]`} aria-label="Ask"><ArrowUp size={18} /></button>}
                         </form>
                         )}
                         <p className="max-w-3xl mx-auto mt-1.5 text-center text-[11px] text-[var(--neu-text-dim)]">

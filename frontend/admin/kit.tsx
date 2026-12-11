@@ -61,7 +61,7 @@ export const PageHeader: React.FC<{
         <div className="flex items-center gap-3 min-w-0">
             {back && (
                 <IconButton label={back.label} onClick={back.onClick}>
-                    <ArrowLeft size={17} className="text-brand-900 dark:text-gold-400" />
+                    <ArrowLeft size={18} className="text-brand-900 dark:text-gold-400" />
                 </IconButton>
             )}
             <div className="min-w-0">
@@ -221,7 +221,7 @@ export const Segmented: React.FC<{
             <button key={o.value} role="tab" type="button" aria-selected={value === o.value} onClick={() => onChange(o.value)}
                 className={`neu-pill ${value === o.value ? 'neu-pill-active' : ''}`}>
                 {o.label}
-                {o.count !== undefined && o.count > 0 && <span className="text-[10px] opacity-70 tabular-nums">{o.count}</span>}
+                {o.count !== undefined && o.count > 0 && <span className="text-[11px] opacity-70 tabular-nums">{o.count}</span>}
             </button>
         ))}
     </div>
@@ -240,7 +240,7 @@ export const Avatar: React.FC<{ name: string; size?: number }> = ({ name, size =
 /** A labelled value in a detail view — the app's small-caps field label. */
 export const Detail: React.FC<{ label: string; children?: React.ReactNode }> = ({ label, children }) => (
     <div className="min-w-0">
-        <dt className="text-[10.5px] font-medium uppercase tracking-[0.08em] text-gray-600 dark:text-gray-400">{label}</dt>
+        <dt className="text-[11px] font-medium uppercase tracking-[0.08em] text-gray-600 dark:text-gray-400">{label}</dt>
         <dd className="mt-1 text-sm break-words">{children === null || children === undefined || children === '' ? <span className="ac-faint">—</span> : children}</dd>
     </div>
 );

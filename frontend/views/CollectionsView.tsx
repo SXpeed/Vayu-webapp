@@ -91,10 +91,10 @@ export const CollectionsView: React.FC<CollectionsViewProps> = ({ collections, a
                             style={{ animationDelay: `${Math.min(index, 12) * 45}ms` }}
                         >
                             {/* Cover mosaic, set into the card — whole photos on the studio backdrop */}
-                            <div className="neu-picture-well neu-picture-well-sm tile-backdrop w-full aspect-[4/3] rounded-[1rem]">
+                            <div className="neu-picture-well neu-picture-well-sm tile-backdrop w-full aspect-[4/3] rounded-2xl">
                                 {images.length === 0 && (
                                     <div className="w-full h-full flex items-center justify-center text-[var(--neu-text-dim)]">
-                                        <ImageIcon size={28} strokeWidth={1} />
+                                        <ImageIcon size={28} />
                                     </div>
                                 )}
                                 {images.length > 0 && images.length < 3 && (
@@ -122,7 +122,7 @@ export const CollectionsView: React.FC<CollectionsViewProps> = ({ collections, a
                                     <p className="mt-1 text-[11px] text-[var(--neu-text-dim)] line-clamp-2">{collection.description}</p>
                                 )}
                                 <div className="mt-auto pt-2.5">
-                                    <span className="neu-status px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--neu-gold)]">
+                                    <span className="neu-status px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--neu-gold)]">
                                         {count} {count === 1 ? 'artwork' : 'artworks'}
                                     </span>
                                 </div>
@@ -132,7 +132,7 @@ export const CollectionsView: React.FC<CollectionsViewProps> = ({ collections, a
                 })}
                 {filteredCollections.length === 0 && (
                     <EmptyState
-                        icon={<ImageIcon size={22} strokeWidth={1.25} />}
+                        icon={<ImageIcon size={24} />}
                         title="No collections found"
                         message="Create a collection with the + button above."
                     />
@@ -276,7 +276,7 @@ export const CollectionDetailModal: React.FC<CollectionDetailModalProps> = ({ co
                         <img loading="lazy" decoding="async" src={getThumbUrl(coverImage)} alt={collection.name} className="w-full h-full object-contain p-2" />
                     ) : (
                         <div className="w-full h-full flex items-center justify-center text-gray-600 dark:text-gray-300">
-                            <ImageIcon size={40} strokeWidth={1} />
+                            <ImageIcon size={40} />
                         </div>
                     )}
                     {/* Gradient removed as per user request */}
@@ -398,7 +398,7 @@ export const CollectionFormModal: React.FC<CollectionFormModalProps> = ({ initia
             </div>
 
             <div className="flex-1 overflow-y-auto p-3 pb-[calc(6rem+var(--safe-bottom-ui))] lg:pb-3 no-scrollbar flex flex-col gap-6">
-                <div className="space-y-5 neu-card p-5 animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+                <div className="space-y-5 neu-card p-5 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
                     <div>
                         <label htmlFor="collection-name" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Collection Name *</label>
                         <input
@@ -422,7 +422,7 @@ export const CollectionFormModal: React.FC<CollectionFormModalProps> = ({ initia
                     </div>
                 </div>
 
-                <div className="animate-fade-in-up" style={{ animationDelay: '200ms' }}>
+                <div className="animate-fade-in-up" style={{ animationDelay: '120ms' }}>
                     <div className="flex justify-between items-end mb-3">
                         <h3 className="font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest text-[11px]">Select Artworks</h3>
                         <span className="text-[11px] text-gray-700 dark:text-gray-300 uppercase tracking-wider">{selectedArtworks.size} selected</span>

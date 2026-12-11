@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { ViewState, Artwork } from '../types';
 import { artworkThumb, withSharedElement, withViewTransition } from '../appStyle';
 import { pathOfView, viewOfPath } from '../components/navConfig';
@@ -11,9 +11,12 @@ import { pathOfView, viewOfPath } from '../components/navConfig';
 export function useNavigation() {
     const [currentView, setCurrentView] = useState<ViewState>('login');
     const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
+    /** Finds a piece by id, so Back (or a link) can reopen one; App fills it once artworks load. */
+    const findArtwork = useRef<(id: string) => Artwork | undefined>(() => undefined);
 
     // Custom navigation handler to manage browser history
-    const navigateTo = (view: ViewState) => {
+    /** `keepPiece`: leave the open piece's Back step in place, so Back returns to it (Sell). */
+    const navigateTo = (view: ViewState, keepPiece = false) => {
         // Re-tapping the open tab closes a piece open on it, and must not add a Back step that goes nowhere.
         if (view === currentView) {
             if (selectedArtwork) handleCloseArtwork();
@@ -21,14 +24,15 @@ export function useNavigation() {
         }
         // A piece open on this screen closes with it; its Back step becomes the new screen's,
         // so Back from there returns to the list, not to the piece.
-        const step = selectedArtwork ? 'replaceState' : 'pushState';
+        const step = selectedArtwork && !keepPiece ? 'replaceState' : 'pushState';
         withViewTransition(() => { setSelectedArtwork(null); setCurrentView(view); });
         globalThis.history[step]({ view }, '', pathOfView(view));
     };
 
     const handleArtworkClick = (artwork: Artwork) => {
         withSharedElement(() => setSelectedArtwork(artwork), { from: artworkThumb(artwork.id) });
-        globalThis.history.pushState({ view: currentView, modal: 'artwork' }, '');
+        // In the address too, so a refresh or a shared link opens the same piece.
+        globalThis.history.pushState({ view: currentView, modal: 'artwork', artworkId: artwork.id }, '', `${pathOfView(currentView)}?piece=${encodeURIComponent(artwork.id)}`);
     };
 
     const handleCloseArtwork = () => {
@@ -50,10 +54,13 @@ export function useNavigation() {
             // The first step has no state: give it one, with its address.
             if (!state && nextView) globalThis.history.replaceState({ view: nextView }, '', pathOfView(nextView));
             const closingArtwork = !!selectedArtwork && state?.modal !== 'artwork';
+            // Back onto a piece's step after leaving it (Sell): open it again.
+            const reopen = state?.modal === 'artwork' && !selectedArtwork && typeof state.artworkId === 'string' ? findArtwork.current(state.artworkId) : undefined;
 
             const update = () => {
                 if (nextView) setCurrentView(nextView);
                 if (state?.modal !== 'artwork') setSelectedArtwork(null);
+                else if (reopen) setSelectedArtwork(reopen);
             };
             // Closing an artwork shrinks its picture back into its tile; a real
             // screen change blurs across; anything else just applies.
@@ -67,6 +74,7 @@ export function useNavigation() {
     }, [currentView, selectedArtwork]);
 
     return {
+        findArtwork,
         currentView,
         setCurrentView,
         selectedArtwork,

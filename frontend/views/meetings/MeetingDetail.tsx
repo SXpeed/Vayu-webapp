@@ -180,7 +180,7 @@ const PartsPlayer: React.FC<{ m: Meeting }> = ({ m }) => {
     if (index < 0) {
         return (
             <div className="neu-card p-4">
-                <Button block icon={loading ? <Loader2 size={15} className="animate-spin" /> : <Play size={15} />} disabled={loading} onClick={() => { void play(0); }}>
+                <Button block icon={loading ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />} disabled={loading} onClick={() => { void play(0); }}>
                     Play recording{m.durationSec ? ` (${clock(m.durationSec)})` : ''}
                 </Button>
             </div>
@@ -189,7 +189,7 @@ const PartsPlayer: React.FC<{ m: Meeting }> = ({ m }) => {
     return (
         <div className="neu-card p-4 space-y-1">
             <AudioBar src={src} onEnded={() => { void play(index + 1); }} />
-            {m.parts.length > 1 && <p className="text-[11.5px] text-[var(--neu-text-dim)]">Part {index + 1} of {m.parts.length}. The next one plays on its own.</p>}
+            {m.parts.length > 1 && <p className="text-[12px] text-[var(--neu-text-dim)]">Part {index + 1} of {m.parts.length}. The next one plays on its own.</p>}
         </div>
     );
 };
@@ -213,7 +213,7 @@ const AudioBar: React.FC<{ src: string; onEnded: () => void }> = ({ src, onEnded
         <div className="flex items-center gap-3">
             <audio ref={ref} autoPlay src={src} onLoadedMetadata={onMeta} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
                 onTimeUpdate={e => setTime(e.currentTarget.currentTime)} onEnded={onEnded}><track kind="captions" /></audio>
-            <Button icon={playing ? <Pause size={15} /> : <Play size={15} />} onClick={toggle} aria-label={playing ? 'Pause' : 'Play'} />
+            <Button icon={playing ? <Pause size={16} /> : <Play size={16} />} onClick={toggle} aria-label={playing ? 'Pause' : 'Play'} />
             <input type="range" min={0} max={length || 0} step={0.1} value={Math.min(time, length || 0)} aria-label="Position in recording"
                 className="flex-1 accent-[var(--neu-gold)]" onChange={e => { if (ref.current) ref.current.currentTime = Number(e.target.value); }} />
             <span className="text-[12px] tabular-nums text-[var(--neu-text-dim)] whitespace-nowrap">{clock(Math.floor(time))} / {clock(Math.floor(length))}</span>
@@ -270,17 +270,17 @@ const ActionsTab: React.FC<{ m: Meeting; canEdit: boolean; onSave: (p: Partial<M
                 {m.actionItems.map(a => (
                     <li key={a.id}>
                         <button type="button" disabled={!canEdit} onClick={() => toggle(a)} className="w-full flex items-start gap-2.5 rounded-xl px-2 py-2 text-left active-scale" aria-pressed={a.done}>
-                            {a.done ? <CheckSquare size={17} className="shrink-0 mt-0.5 text-gold-700 dark:text-gold-400" /> : <Square size={17} className="shrink-0 mt-0.5 text-[var(--neu-text-dim)]" />}
+                            {a.done ? <CheckSquare size={18} className="shrink-0 mt-0.5 text-gold-700 dark:text-gold-400" /> : <Square size={18} className="shrink-0 mt-0.5 text-[var(--neu-text-dim)]" />}
                             <span className={`flex-1 text-[14px] ${a.done ? 'line-through opacity-60' : ''}`}>
                                 {a.text}
-                                <span className="block text-[11.5px] text-[var(--neu-text-dim)]">{[a.owner || 'No owner', a.due && `by ${a.due}`].filter(Boolean).join(' · ')}</span>
+                                <span className="block text-[12px] text-[var(--neu-text-dim)]">{[a.owner || 'No owner', a.due && `by ${a.due}`].filter(Boolean).join(' · ')}</span>
                             </span>
                         </button>
                     </li>
                 ))}
             </ul>
             {canEdit && onAddTasks && (
-                <Button block icon={<CheckSquare size={15} />} disabled={adding || !!m.tasksEventId} onClick={() => { void add(); }}>
+                <Button block icon={<CheckSquare size={16} />} disabled={adding || !!m.tasksEventId} onClick={() => { void add(); }}>
                     {m.tasksEventId ? 'Added to Tasks' : 'Add to Tasks'}
                 </Button>
             )}
@@ -296,11 +296,11 @@ const SpeakerTools: React.FC<{ m: Meeting; ai: Ai; busy: boolean; onWhoSaidWhat:
     const missing = m.parts.filter(p => !p.text).length;
     return (
         <div className="space-y-3 border-t border-black/5 dark:border-white/10 pt-3">
-            {missing > 0 && ai.transcribe && <Button block icon={<Mic size={15} />} disabled={busy} onClick={onTranscribe}>Transcribe {missing} part{missing === 1 ? '' : 's'} with no text</Button>}
-            <Button block icon={<UserRound size={15} />} disabled={busy || !ai.text || !m.transcript.trim()} onClick={onWhoSaidWhat}>
+            {missing > 0 && ai.transcribe && <Button block icon={<Mic size={16} />} disabled={busy} onClick={onTranscribe}>Transcribe {missing} part{missing === 1 ? '' : 's'} with no text</Button>}
+            <Button block icon={<UserRound size={16} />} disabled={busy || !ai.text || !m.transcript.trim()} onClick={onWhoSaidWhat}>
                 {speakers.length ? 'Mark who said what again' : 'Mark who said what'}
             </Button>
-            <p className="text-[11.5px] text-[var(--neu-text-dim)]">The AI works it out from the words (names used, replies), not from voices. Check it, and rename speakers here.</p>
+            <p className="text-[12px] text-[var(--neu-text-dim)]">The AI works it out from the words (names used, replies), not from voices. Check it, and rename speakers here.</p>
             {speakers.length > 0 && (
                 <form className="flex gap-2 flex-wrap items-end" onSubmit={e => { e.preventDefault(); if (from && to.trim()) void onRename(from, to.trim()).then(() => { setFrom(''); setTo(''); }); }}>
                     <Field label="Rename" htmlFor="mtg-from" className="flex-1 min-w-[8rem]">
@@ -329,10 +329,10 @@ const ShareBar: React.FC<{ m: Meeting; team: Member[] }> = ({ m, team }) => {
     const canShare = typeof navigator.share === 'function';
     return (
         <div className="neu-card p-4 flex gap-2 flex-wrap">
-            {canShare && <Button icon={<Share2 size={15} />} onClick={() => { void share(); }}>Share</Button>}
-            <a className="neu-button" href={whatsappUrl(textOut)} target="_blank" rel="noopener noreferrer"><MessageCircle size={15} />WhatsApp</a>
-            <a className="neu-button" href={mailtoUrl(emails, m.title, textOut)}><Mail size={15} />Email{emails.length ? ` ${emails.length}` : ''}</a>
-            <Button icon={<FileDown size={15} />} onClick={() => { if (!printMeeting(m)) toast.error('Allow pop-ups for this site to save the PDF.'); }}>PDF</Button>
+            {canShare && <Button icon={<Share2 size={16} />} onClick={() => { void share(); }}>Share</Button>}
+            <a className="neu-button" href={whatsappUrl(textOut)} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} />WhatsApp</a>
+            <a className="neu-button" href={mailtoUrl(emails, m.title, textOut)}><Mail size={16} />Email{emails.length ? ` ${emails.length}` : ''}</a>
+            <Button icon={<FileDown size={16} />} onClick={() => { if (!printMeeting(m)) toast.error('Allow pop-ups for this site to save the PDF.'); }}>PDF</Button>
         </div>
     );
 };
@@ -348,8 +348,8 @@ const AiCard: React.FC<{
     return (
         <div className="neu-card p-4 space-y-3">
             <AttendeePicker team={team} value={m.attendees} onChange={onAttendees} />
-            {!ai.text && <p className="text-[12.5px] text-[var(--neu-text-dim)]">AI isn’t set up yet, so summaries, speakers, questions and translation are off. Everything else works.</p>}
-            <Button block variant={m.summary ? 'default' : 'primary'} icon={<Sparkles size={15} />} disabled={busy || !ai.text || !m.transcript.trim()} onClick={onSummarize}>
+            {!ai.text && <p className="text-[13px] text-[var(--neu-text-dim)]">AI isn’t set up yet, so summaries, speakers, questions and translation are off. Everything else works.</p>}
+            <Button block variant={m.summary ? 'default' : 'primary'} icon={<Sparkles size={16} />} disabled={busy || !ai.text || !m.transcript.trim()} onClick={onSummarize}>
                 {`${m.summary ? 'Rewrite' : 'Write'} ${typeLabel(m.type).toLowerCase()} summary and action items`}
             </Button>
             <div className="flex gap-2 flex-wrap items-end">
@@ -364,9 +364,9 @@ const AiCard: React.FC<{
                         {LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
                     </Select>
                 </Field>
-                <Button icon={<Languages size={15} />} disabled={busy || !ai.text || !m[source].trim()} onClick={() => onTranslate(lang, source)}>Translate</Button>
+                <Button icon={<Languages size={16} />} disabled={busy || !ai.text || !m[source].trim()} onClick={() => onTranslate(lang, source)}>Translate</Button>
             </div>
-            <Button block variant="danger" icon={<Trash2 size={15} />} disabled={busy} onClick={() => { if (confirmDelete) onRemove(); else setConfirmDelete(true); }}>
+            <Button block variant="danger" icon={<Trash2 size={16} />} disabled={busy} onClick={() => { if (confirmDelete) onRemove(); else setConfirmDelete(true); }}>
                 {confirmDelete ? 'Tap again to delete' : 'Delete meeting'}
             </Button>
         </div>

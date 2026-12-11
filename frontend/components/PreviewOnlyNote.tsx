@@ -29,7 +29,7 @@ export const PreviewOnlyNote: React.FC<{ src: string; className?: string }> = ({
     if (!previewOnly) return null;
     return (
         <span className={`neu-chip-float inline-flex items-center gap-1 text-[11px] text-[var(--neu-text-dim)] ${className}`}>
-            <CloudOff size={11} /> Preview · full photo when online
+            <CloudOff size={12} /> Preview · full photo when online
         </span>
     );
 };

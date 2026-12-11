@@ -36,7 +36,7 @@ const BlockView: React.FC<{ b: Block }> = ({ b }) => {
                 </div>
             );
         case 'code':
-            return <pre className="overflow-x-auto rounded-lg bg-black/5 dark:bg-white/10 p-3 text-[12.5px]"><code>{b.s}</code></pre>;
+            return <pre className="overflow-x-auto rounded-lg bg-black/5 dark:bg-white/10 p-3 text-[13px]"><code>{b.s}</code></pre>;
         default:
             return <p>{b.lines.map((l, i) => <React.Fragment key={i}>{i > 0 && <br />}<Spans spans={l} /></React.Fragment>)}</p>;
     }

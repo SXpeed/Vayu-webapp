@@ -19,6 +19,7 @@ import { artworkLine, DocEditor } from './DocEditor';
 import { DocDetail } from './DocDetail';
 import { SettingsSheet, type SettingsSection } from './SettingsSheet';
 import { ReportsView } from './ReportsView';
+import { handoff } from '../../services/handoff';
 
 /** What an empty tab is for, and how to start one (notes are made from an invoice). */
 const emptyPurpose = (tab: keyof typeof TAB_PURPOSE) => (tab === 'notes' ? TAB_PURPOSE[tab] : `${TAB_PURPOSE[tab]} Create one with the + button above.`);
@@ -64,7 +65,7 @@ export function BillingView({ onCollectPayment, sell, onSellStarted }: { readonl
     const [status, setStatus] = useState('');
     const [period, setPeriod] = useState<Period>('all');
     const [editing, setEditing] = useState<BillingDoc | null>(null);
-    const [openId, setOpenId] = useState<string | null>(null);
+    const [openId, setOpenId] = useState<string | null>(() => { const id = handoff.docId ?? null; handoff.docId = undefined; return id; });
     const [setup, setSetup] = useState<SettingsSection | null>(null);
     const now = Date.now();
 
@@ -155,12 +156,12 @@ export function BillingView({ onCollectPayment, sell, onSellStarted }: { readonl
                         const Icon = TAB_ICON[t];
                         return (
                             <Pill key={t} active={tab === t} onClick={() => chooseTab(t)} className="shrink-0 flex items-center gap-1.5">
-                                <Icon size={13} /> {tabLabel(t)}
+                                <Icon size={14} /> {tabLabel(t)}
                             </Pill>
                         );
                     })}
                 </fieldset>
-                {tab !== 'reports' && <SearchBar value={query} onChange={setQuery} placeholder="Search number, customer, phone, GSTIN…" />}
+                {tab !== 'reports' && <SearchBar value={query} onChange={setQuery} placeholder="Search bills…" />}
             </PageHeader>
 
             <PageBody space="md">
@@ -209,7 +210,7 @@ export function BillingView({ onCollectPayment, sell, onSellStarted }: { readonl
                                         className="w-full text-left neu-raised rounded-2xl p-3 flex items-center justify-between gap-3 animate-fade-in-up active-scale"
                                         style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <div className="neu-inset p-2.5 rounded-full text-brand-900 dark:text-gold-400 shrink-0"><Icon size={18} strokeWidth={1.5} /></div>
+                                            <div className="neu-inset p-2.5 rounded-full text-brand-900 dark:text-gold-400 shrink-0"><Icon size={18} /></div>
                                             <div className="min-w-0">
                                                 <h3 className="font-serif text-gray-900 dark:text-gray-100 text-sm truncate">{d.party.name || 'No customer yet'}</h3>
                                                 <p className="text-[11px] text-gray-700 dark:text-gray-300 uppercase tracking-wider mt-0.5 truncate">
@@ -220,7 +221,7 @@ export function BillingView({ onCollectPayment, sell, onSellStarted }: { readonl
                                         </div>
                                         <div className="text-right shrink-0">
                                             <p className="font-medium text-brand-900 dark:text-gold-400 text-sm">{rupeesText(total)}</p>
-                                            {bal && bal.due > 0 && bal.paid > 0 && <p className="text-[10px] text-gray-600 dark:text-gray-400">Due {rupeesText(bal.due)}</p>}
+                                            {bal && bal.due > 0 && bal.paid > 0 && <p className="text-[11px] text-gray-600 dark:text-gray-400">Due {rupeesText(bal.due)}</p>}
                                             <span className="mt-1 inline-block"><StatusBadge text={st} /></span>
                                         </div>
                                     </button>

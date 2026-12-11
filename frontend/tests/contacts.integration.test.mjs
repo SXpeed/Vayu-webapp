@@ -48,6 +48,8 @@ before(async () => {
     const schema = readFileSync(new URL('../schema.sql', import.meta.url), 'utf8');
     worker = await startDevWorker({ seedLegacy: { sql: schema } });
     assert.equal((await api('/auth/setup', { method: 'POST', body: OWNER })).status, 200);
+    // Once anyone exists, first-admin setup stays closed.
+    assert.equal((await api('/auth/setup', { method: 'POST', body: { ...OWNER, email: 'intruder@example.com' } })).status, 403);
     const login = await fetch(`${worker.origin}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: OWNER.email, password: OWNER.password }) });
     owner = withSessionToken(await login.json(), login).token;
 });
@@ -176,6 +178,32 @@ test('an import skips rows already saved or repeated in the file; a retried batc
     const again = await api('/contacts/import', { method: 'POST', body: { contacts: [{ id: 'cont_dup_b', name: 'New one', emails: ['fresh@example.com'] }] } });
     assert.deepEqual(again.body.ids, ['cont_dup_b']);
     assert.equal((await contacts()).filter(c => c.id.startsWith('cont_dup_')).length, 2);
+});
+
+test('an inquiry keeps its follow-up date; nonsense is dropped', async () => {
+    const at = Date.UTC(2027, 0, 5, 4, 30);
+    const inq = await newInquiry({ customerName: 'Follow Me', followUpAt: at });
+    const read = async () => (await api('/inquiries')).body.find(i => i.id === inq.id);
+    assert.equal((await read()).followUpAt, at);
+    assert.equal((await api(`/inquiries/${inq.id}`, { method: 'PUT', body: { ...inq, followUpAt: 'tomorrow' } })).status, 200);
+    assert.equal((await read()).followUpAt, undefined);
+});
+
+test('the person who deleted a contact can undo it, once; nobody else can', async () => {
+    assert.equal((await api('/contacts', { method: 'POST', body: { id: 'cont_undo', name: 'Undo Me', phones: ['9000000099'] } })).status, 201);
+    assert.equal((await api('/contacts/cont_undo', { method: 'DELETE' })).status, 200);
+    const undo = { method: 'POST', body: { entity: 'contact', entityId: 'cont_undo' } };
+
+    assert.equal((await api('/auth/users', { method: 'POST', body: { name: 'Other Admin', email: 'other@example.com', password: 'other-password-1234', role: 'admin' } })).status, 201);
+    const login = await fetch(`${worker.origin}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'other@example.com', password: 'other-password-1234' }) });
+    const other = withSessionToken(await login.json(), login).token;
+    const theirs = await fetch(`${worker.origin}/api/deleted-items/undo`, { method: 'POST', headers: { Authorization: `Bearer ${other}`, 'Content-Type': 'application/json' }, body: JSON.stringify(undo.body) });
+    assert.equal(theirs.status, 404, 'someone else’s delete is not theirs to undo');
+
+    assert.equal((await api('/deleted-items/undo', undo)).status, 200);
+    assert.ok((await contacts()).some(x => x.id === 'cont_undo'));
+    assert.equal((await api('/deleted-items/undo', undo)).status, 404, 'undone once');
+    assert.equal((await api('/deleted-items/undo', { method: 'POST', body: { entity: 'user', entityId: 'x' } })).status, 400);
 });
 
 test('deleting a contact frees its numbers and does not bring it back', async () => {

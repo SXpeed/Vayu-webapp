@@ -51,7 +51,7 @@ const ThreadRows: React.FC<{ threads: ReplyThread[]; onOpen: (phone: string) => 
                                 <span className={`text-[14px] truncate text-gray-900 dark:text-white ${t.unread ? 'font-semibold' : ''}`}>{t.name || `+${t.phone}`}</span>
                                 {t.rsvp && <Badge className={t.rsvp === 'yes' ? TONE.approved : ''}>{t.rsvp === 'yes' ? 'Coming' : 'Not coming'}</Badge>}
                             </span>
-                            <span className={`block text-[12.5px] truncate ${t.unread ? 'text-gray-900 dark:text-white' : 'text-[var(--neu-text-dim)]'}`}>{t.lastDir === 'out' ? 'You: ' : ''}{shown(t.lastText)}</span>
+                            <span className={`block text-[13px] truncate ${t.unread ? 'text-gray-900 dark:text-white' : 'text-[var(--neu-text-dim)]'}`}>{t.lastDir === 'out' ? 'You: ' : ''}{shown(t.lastText)}</span>
                             <span className="block text-[11px] text-[var(--neu-text-dim)] truncate">
                                 {t.inviteName}{windowNote(t)}
                             </span>
@@ -90,7 +90,7 @@ export const RepliesTab: React.FC<{ waReady: boolean; onOpen: (phone: string) =>
     const match = (t: ReplyThread, s: Show) => s === 'all' || (s === 'unread' ? t.unread > 0 : t.lastDir === 'in');
     const shown = all.filter(t => match(t, show));
     const emailNote = (
-        <p className="px-3 text-[11.5px] text-[var(--neu-text-dim)] flex items-start gap-1.5">
+        <p className="px-3 text-[12px] text-[var(--neu-text-dim)] flex items-start gap-1.5">
             <Mail size={12} className="mt-0.5 shrink-0" aria-hidden />
             {data?.replyTo
                 ? <span>Answers to email invites go to <a href={`mailto:${data.replyTo}`} className="underline">{data.replyTo}</a>; RSVP and unsubscribe still record here.</span>
@@ -100,7 +100,7 @@ export const RepliesTab: React.FC<{ waReady: boolean; onOpen: (phone: string) =>
 
     let body: React.ReactNode = spinner;
     if (!waReady) {
-        body = <EmptyState icon={<MessageCircle size={22} strokeWidth={1.5} />} title="Connect WhatsApp first" message="Replies show here once your MSG91 WhatsApp number is connected and its delivery updates address is set." />;
+        body = <EmptyState icon={<MessageCircle size={24} />} title="Connect WhatsApp first" message="Replies show here once your MSG91 WhatsApp number is connected and its delivery updates address is set." />;
     } else if (failed) {
         body = <EmptyState title="Replies didn’t load" message="Check your connection and try again." action={<Button onClick={() => { void load(); }}>Try again</Button>} />;
     } else if (data) {
@@ -108,10 +108,10 @@ export const RepliesTab: React.FC<{ waReady: boolean; onOpen: (phone: string) =>
             <div className="space-y-3">
                 <div className="flex items-center gap-2">
                     <div className="relative flex-1 min-w-0">
-                        <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)] pointer-events-none" aria-hidden />
+                        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)] pointer-events-none" aria-hidden />
                         <Input type="text" aria-label="Search replies" placeholder="Search a name, number or message" value={query} onChange={e => setQuery(e.target.value)} className="!pl-10" />
                     </div>
-                    <GhostIconButton label="Refresh" onClick={() => { void load(); }} icon={<RefreshCw size={15} className="text-brand-900 dark:text-gold-400" />} />
+                    <GhostIconButton label="Refresh" onClick={() => { void load(); }} icon={<RefreshCw size={16} className="text-brand-900 dark:text-gold-400" />} />
                 </div>
                 <div className="flex flex-wrap gap-2">
                     {([['all', 'All'], ['unread', 'Unread'], ['waiting', 'Needs a reply']] as [Show, string][]).map(([k, label]) => (
@@ -120,9 +120,9 @@ export const RepliesTab: React.FC<{ waReady: boolean; onOpen: (phone: string) =>
                 </div>
                 {shown.length
                     ? <ThreadRows threads={shown} onOpen={onOpen} />
-                    : <EmptyState icon={<MessageCircle size={22} strokeWidth={1.5} />} title={data.threads.length ? 'Nothing here' : 'No replies yet'}
+                    : <EmptyState icon={<MessageCircle size={24} />} title={data.threads.length ? 'Nothing here' : 'No replies yet'}
                         message={data.threads.length ? 'Try another filter or search.' : 'When someone answers a WhatsApp invite, the conversation shows here.'} />}
-                <p className="px-3 text-[11.5px] text-[var(--neu-text-dim)]">“STOP” switches that person off and RSVP answers fill in by themselves; they still show here.</p>
+                <p className="px-3 text-[12px] text-[var(--neu-text-dim)]">“STOP” switches that person off and RSVP answers fill in by themselves; they still show here.</p>
             </div>
         );
     }
@@ -159,7 +159,7 @@ const Media: React.FC<{ media: NonNullable<ReplyMessage['media']>; caption: stri
     const [open, setOpen] = useState(false);
     const name = media.name || 'WhatsApp file';
     const link = 'mt-1 mb-1 flex items-center gap-2 text-[13px] underline text-brand-900 dark:text-gold-400';
-    if (media.type === 'location') return <a href={media.url} target="_blank" rel="noopener noreferrer" className={link}><MapPin size={15} aria-hidden />Open location in Maps</a>;
+    if (media.type === 'location') return <a href={media.url} target="_blank" rel="noopener noreferrer" className={link}><MapPin size={16} aria-hidden />Open location in Maps</a>;
     if (media.type.startsWith('image')) return (
         <>
             <button type="button" onClick={() => setOpen(true)} className="block mb-1 -mx-1 active-scale" aria-label="Open photo">
@@ -170,7 +170,7 @@ const Media: React.FC<{ media: NonNullable<ReplyMessage['media']>; caption: stri
     );
     if (media.type.startsWith('video')) return <video src={media.url} controls preload="metadata" className="mb-1 rounded-xl max-h-72 max-w-full"><track kind="captions" /></video>;
     if (media.type.startsWith('audio') || media.type === 'voice') return <audio src={media.url} controls preload="metadata" className="mb-1 max-w-full"><track kind="captions" /></audio>;
-    return <button type="button" onClick={() => { void saveMedia(media.url, name); }} className={link}><FileText size={15} aria-hidden />{name}<Download size={14} aria-hidden /></button>;
+    return <button type="button" onClick={() => { void saveMedia(media.url, name); }} className={link}><FileText size={16} aria-hidden />{name}<Download size={14} aria-hidden /></button>;
 };
 
 const Bubble: React.FC<{ m: ReplyMessage }> = ({ m }) => {
@@ -179,11 +179,11 @@ const Bubble: React.FC<{ m: ReplyMessage }> = ({ m }) => {
     const words = m.media && /^\[\w+\]$/.test(m.body) ? '' : shown(m.body);
     return (
         <li className={`flex ${ours ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-[85%] sm:max-w-[70%] rounded-2xl px-3 py-2 text-[13.5px] ${ours ? 'bg-gold-500/15 rounded-br-sm text-gray-900 dark:text-white' : 'neu-card rounded-bl-sm'}`}>
-                {(m.dir === 'invite' || m.template) && <p className="mb-1 text-[10.5px] uppercase tracking-wider text-[var(--neu-text-dim)]">{m.dir === 'invite' ? 'Invite' : 'Template'}{m.template ? ` · ${m.template}` : ''}</p>}
+            <div className={`max-w-[85%] sm:max-w-[70%] rounded-2xl px-3 py-2 text-[14px] ${ours ? 'bg-gold-500/15 rounded-br-sm text-gray-900 dark:text-white' : 'neu-card rounded-bl-sm'}`}>
+                {(m.dir === 'invite' || m.template) && <p className="mb-1 text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)]">{m.dir === 'invite' ? 'Invite' : 'Template'}{m.template ? ` · ${m.template}` : ''}</p>}
                 {m.media && <Media media={m.media} caption={time(m.at)} />}
                 {words && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{words}</p>}
-                <p className="mt-1 text-right text-[10.5px] text-[var(--neu-text-dim)]">{m.byName ? `${m.byName} · ` : ''}{time(m.at)}{m.status ? ` · ${tick(m.status)}` : ''}</p>
+                <p className="mt-1 text-right text-[11px] text-[var(--neu-text-dim)]">{m.byName ? `${m.byName} · ` : ''}{time(m.at)}{m.status ? ` · ${tick(m.status)}` : ''}</p>
             </div>
         </li>
     );
@@ -208,7 +208,7 @@ const TemplateReply: React.FC<{ phone: string; name: string; onSent: () => void 
         try { await socialService.reply(phone, { templateId: t.id, values, imageUrl: media[0] ?? '' }); toast.success('Sent'); setId(''); setValues({}); setMedia([]); onSent(); } catch (e) { setProblem(message(e)); } finally { setBusy(false); }
     };
     if (!templates) return <div className="py-2 flex justify-center text-[var(--neu-text-dim)]"><Loader2 size={16} className="animate-spin" /></div>;
-    if (!templates.length) return <p className="text-[12.5px] text-[var(--neu-text-dim)]">No approved WhatsApp template yet. Make one under Templates.</p>;
+    if (!templates.length) return <p className="text-[13px] text-[var(--neu-text-dim)]">No approved WhatsApp template yet. Make one under Templates.</p>;
     return (
         <div className="space-y-3">
             <Field label="Approved template" htmlFor="rt-template">
@@ -220,7 +220,7 @@ const TemplateReply: React.FC<{ phone: string; name: string; onSent: () => void 
             {t && <SlotInputs template={t} values={values} onChange={setValues} />}
             {t && MEDIA_HEADERS.has(t.header) && <MediaPicker kind={t.header} urls={media} onChange={setMedia} onUploadingChange={setUploading} />}
             <Problem>{problem}</Problem>
-            <Button variant="primary" block disabled={!t || busy || uploading} onClick={() => { void send(); }} icon={busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}>
+            <Button variant="primary" block disabled={!t || busy || uploading} onClick={() => { void send(); }} icon={busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}>
                 Send to {firstName(name || 'them')}
             </Button>
         </div>
@@ -268,11 +268,11 @@ const FreeReply: React.FC<{ phone: string; left: number; onSent: () => Promise<v
     };
     return (
         <>
-            <p className="text-[12px] text-[var(--neu-text-dim)] flex items-center gap-1.5"><Clock size={13} aria-hidden />You can reply freely for {hours} more hour{hours === 1 ? '' : 's'}.</p>
+            <p className="text-[12px] text-[var(--neu-text-dim)] flex items-center gap-1.5"><Clock size={14} aria-hidden />You can reply freely for {hours} more hour{hours === 1 ? '' : 's'}.</p>
             <Textarea aria-label="Your reply" rows={2} maxLength={4096} value={text} onChange={e => setText(e.target.value)} placeholder={file ? 'Add a caption (optional)…' : 'Type a reply…'}
                 onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void send(); } }} />
             {file && (
-                <p className="flex items-center gap-2 text-[12.5px] text-[var(--neu-text)] min-w-0">
+                <p className="flex items-center gap-2 text-[13px] text-[var(--neu-text)] min-w-0">
                     <FileText size={14} className="shrink-0 text-[var(--neu-text-dim)]" aria-hidden />
                     <span className="flex-1 min-w-0 truncate">{file.name}</span>
                     <GhostIconButton label="Remove the file" onClick={() => setFile(null)} icon={<X size={14} />} />
@@ -282,9 +282,9 @@ const FreeReply: React.FC<{ phone: string; left: number; onSent: () => Promise<v
             <div className="flex items-center gap-2">
                 <input ref={input} type="file" accept={ATTACH_ACCEPT} className="sr-only" tabIndex={-1} onChange={e => { void attach(e.target.files?.[0]); e.target.value = ''; }} />
                 <GhostIconButton label="Add a photo, video or PDF" disabled={uploading || busy} onClick={() => input.current?.click()}
-                    icon={uploading ? <Loader2 size={15} className="animate-spin" /> : <Paperclip size={15} />} />
-                <span className="flex-1 min-w-0 text-[11.5px] text-[var(--neu-text-dim)] truncate">Photo, video or PDF · sent from your WhatsApp number</span>
-                <Button variant="primary" disabled={busy || uploading || (!text.trim() && !file)} onClick={() => { void send(); }} icon={busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}>Send</Button>
+                    icon={uploading ? <Loader2 size={16} className="animate-spin" /> : <Paperclip size={16} />} />
+                <span className="flex-1 min-w-0 text-[12px] text-[var(--neu-text-dim)] truncate">Photo, video or PDF · sent from your WhatsApp number</span>
+                <Button variant="primary" disabled={busy || uploading || (!text.trim() && !file)} onClick={() => { void send(); }} icon={busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}>Send</Button>
             </div>
         </>
     );
@@ -293,13 +293,13 @@ const FreeReply: React.FC<{ phone: string; left: number; onSent: () => Promise<v
 /** What can be sent now: nothing (they said STOP), free text (within 24 hours), or an approved template. */
 const Composer: React.FC<{ phone: string; name: string; optedOut: boolean; lastInAt: number; left: number; onSent: () => Promise<void> }> = ({ phone, name, optedOut, lastInAt, left, onSent }) => {
     if (optedOut) {
-        return <p className="text-[13px] text-[var(--neu-text-dim)] flex items-start gap-2"><UserX size={15} className="mt-0.5 shrink-0" />{firstName(name)} replied STOP, so they can’t be messaged.</p>;
+        return <p className="text-[13px] text-[var(--neu-text-dim)] flex items-start gap-2"><UserX size={16} className="mt-0.5 shrink-0" />{firstName(name)} replied STOP, so they can’t be messaged.</p>;
     }
     if (left > 0) return <FreeReply phone={phone} left={left} onSent={onSent} />;
     const why = lastInAt ? `It has been over 24 hours since ${firstName(name)} wrote.` : `${firstName(name)} hasn’t written yet.`;
     return (
         <>
-            <p className="text-[12.5px] text-gold-700 dark:text-gold-300 flex items-start gap-1.5">
+            <p className="text-[13px] text-gold-700 dark:text-gold-300 flex items-start gap-1.5">
                 <AlertCircle size={14} className="mt-0.5 shrink-0" />
                 {why} WhatsApp only allows an approved template now; free replies open again when they answer.
             </p>
@@ -330,8 +330,8 @@ export const ThreadPage: React.FC<{ phone: string; canSend: boolean; onBack: () 
         <PageRoot>
             <PageHeader title={name} subtitle={`WhatsApp · +${phone}`} onBack={onBack}
                 actions={<>
-                    {data?.contactId && <GhostIconButton label="Open contact" onClick={() => onContact(data.contactId)} icon={<UserRound size={15} className="text-brand-900 dark:text-gold-400" />} />}
-                    <GhostIconButton label="Refresh" onClick={() => { void load(); }} icon={<RefreshCw size={15} className="text-brand-900 dark:text-gold-400" />} />
+                    {data?.contactId && <GhostIconButton label="Open contact" onClick={() => onContact(data.contactId)} icon={<UserRound size={16} className="text-brand-900 dark:text-gold-400" />} />}
+                    <GhostIconButton label="Refresh" onClick={() => { void load(); }} icon={<RefreshCw size={16} className="text-brand-900 dark:text-gold-400" />} />
                 </>} />
             <PageBody>
                 {!data && !failed && spinner}
@@ -349,7 +349,7 @@ export const ThreadPage: React.FC<{ phone: string; canSend: boolean; onBack: () 
                                 <Composer phone={phone} name={name} optedOut={data.optedOut} lastInAt={data.lastInAt} left={left} onSent={load} />
                             </Card>
                         )}
-                        <p className="px-3 text-[11.5px] text-[var(--neu-text-dim)] flex items-center gap-1.5"><CheckCheck size={12} aria-hidden />Read ticks show for people who keep read receipts on.</p>
+                        <p className="px-3 text-[12px] text-[var(--neu-text-dim)] flex items-center gap-1.5"><CheckCheck size={12} aria-hidden />Read ticks show for people who keep read receipts on.</p>
                     </div>
                 )}
             </PageBody>

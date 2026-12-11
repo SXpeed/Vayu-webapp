@@ -40,11 +40,6 @@ export async function originalSignInOpen(db: D1Database | undefined): Promise<bo
   return open;
 }
 
-/** Test hook. */
-export function resetOriginalSignInCache(): void {
-  cached = null;
-}
-
 export interface OriginalSignInStatus {
   open: boolean;
   /** The organization that owns the original app's data, if one does. */

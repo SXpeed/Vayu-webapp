@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vayu-design-v14';
+const CACHE_NAME = 'vayu-design-v15';
 // Small records shared with the app, kept across updates (see activate):
 // who is signed in (pushService.setIdentity) and a notification tap the app
 // has yet to act on.
@@ -58,7 +58,8 @@ globalThis.addEventListener('fetch', (event) => {
       const cached = await caches.match(event.request);
       if (cached) return cached;
       const response = await fetch(event.request);
-      if (response?.ok) void keepCopy(event.request, response.clone());
+      // Never keep a page (a missing file answered with the app's HTML) as a script.
+      if (response?.ok && !(response.headers.get('Content-Type') ?? '').includes('text/html')) void keepAsset(event.request, response.clone());
       return response;
     })());
     return;
@@ -79,6 +80,19 @@ globalThis.addEventListener('fetch', (event) => {
     }
   })());
 });
+
+/** Build files kept on the device; each deploy adds new names, so the oldest go first. */
+const ASSET_LIMIT = 400;
+
+/** keepCopy for a build file, then drops the oldest build files over the limit (cache keys come back oldest first). */
+async function keepAsset(request, response) {
+  await keepCopy(request, response);
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    const assets = (await cache.keys()).filter(r => new URL(r.url).pathname.startsWith('/assets/'));
+    await Promise.all(assets.slice(0, Math.max(0, assets.length - ASSET_LIMIT)).map(r => cache.delete(r)));
+  } catch { /* storage unavailable */ }
+}
 
 /** Saves a copy of a response for offline use; a failed save just means no copy. */
 async function keepCopy(request, response) {

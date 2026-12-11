@@ -1,11 +1,11 @@
-// UI size: Small shows the app at 85%, Default at 90%, Large at 95%. Kept per device,
+// UI size: Small shows the app at 90%, Default at 100%, Large at 110%. Kept per device,
 // like the theme. index.html applies the saved choice before first paint by
 // setting --ui-zoom on <html>; index.css zooms <body> by it.
 
 export type UiSize = 'small' | 'default' | 'large';
 
 const KEY = 'vayu_ui_size';
-export const UI_ZOOM: Record<UiSize, number> = { small: 0.85, default: 0.9, large: 0.95 };
+export const UI_ZOOM: Record<UiSize, number> = { small: 0.9, default: 1, large: 1.1 };
 
 export function getUiSize(): UiSize {
     try {

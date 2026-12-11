@@ -46,7 +46,7 @@ html[data-skin='lite'] .neu-dock-well {
     background: var(--lite-ink);
     /* Its own "transform 0.45s, opacity 0.25s", in the order of the Lite
      * property list below (opacity, then transform). */
-    transition-duration: 0.25s, 0.45s !important; /* NOSONAR: pairs with that !important list */
+    transition-duration: var(--dur-panel), var(--dur-slow) !important; /* NOSONAR: pairs with that !important list */
 }
 
 html[data-skin='lite'] .neu-dock-item[aria-current='page'] {
@@ -84,7 +84,7 @@ html[data-skin='lite'] *::after {
 /* Screen changes: a short cross-fade, nothing else (appStyle.ts starts it). */
 html[data-skin='lite']::view-transition-old(root),
 html[data-skin='lite']::view-transition-new(root) {
-    animation-duration: 0.16s;
+    animation-duration: var(--dur-micro);
     animation-timing-function: ease-out;
 }
 
@@ -96,7 +96,7 @@ html[data-skin='lite'] :is(.neu-scrim, .neu-portal-scrim) {
     background: color-mix(in srgb, var(--neu-bg) 85%, transparent);
 }
 
-/* ── OLED: pure black dark mode, any style ────────────────────────────── */
+/* ── OLED: pure black dark mode, Lite only (data-oled is never on under Atelier; appStyle.ts) ─────────────────────────────── */
 /* Black page, near-black cards, no shadows (they don't show on black). */
 html.dark[data-oled='on'] {
     --neu-bg: #000000;

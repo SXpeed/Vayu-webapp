@@ -58,7 +58,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ value, onChange, placehold
                     aria-label="Clear search"
                     className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full neu-raised-sm text-gray-700 dark:text-gray-200 flex items-center justify-center active-scale"
                 >
-                    <X size={11} strokeWidth={2.5} />
+                    <X size={12} />
                 </button>
             )}
         </div>

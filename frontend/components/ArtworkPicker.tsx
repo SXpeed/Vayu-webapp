@@ -71,7 +71,7 @@ export const ArtworkPicker: React.FC<ArtworkPickerProps> = ({
                 ))}
                 {onAddMany && (
                     <button type="button" onClick={() => onAddMany(notYetChosen)} disabled={notYetChosen.length === 0}
-                        className="ml-auto shrink-0 pl-2 text-[10.5px] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300 disabled:opacity-40 active-scale">
+                        className="ml-auto shrink-0 pl-2 text-[11px] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300 disabled:opacity-40 active-scale">
                         Add all shown
                     </button>
                 )}
@@ -96,19 +96,19 @@ export const ArtworkPicker: React.FC<ArtworkPickerProps> = ({
                                             {art.imageUrls?.[0] ? (
                                                 <img src={getThumbUrl(art.imageUrls[0])} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain p-1.5" />
                                             ) : (
-                                                <span className="w-full h-full flex items-center justify-center tile-backdrop-icon"><ImageIcon size={18} strokeWidth={1} /></span>
+                                                <span className="w-full h-full flex items-center justify-center tile-backdrop-icon"><ImageIcon size={18} /></span>
                                             )}
                                             <span className={`absolute top-1 right-1 w-5 h-5 rounded-full flex items-center justify-center ${on ? 'neu-accent' : 'bg-black/25'}`}>
-                                                {on && <Check size={11} strokeWidth={3} className="text-white" />}
+                                                {on && <Check size={12} className="text-white" />}
                                             </span>
                                         </span>
                                         <span className="mt-1 block px-0.5 text-[11px] leading-tight truncate text-[var(--neu-text)]">{art.title}</span>
-                                        <span className="block px-0.5 text-[9.5px] uppercase tracking-wider truncate text-[var(--neu-text-dim)]">{line}</span>
+                                        <span className="block px-0.5 text-[11px] uppercase tracking-wider truncate text-[var(--neu-text-dim)]">{line}</span>
                                     </button>
                                     {onInfo && (
                                         <button type="button" onClick={() => onInfo(art)} aria-label={`Details of ${art.title}`} title="Details"
                                             className="absolute top-2.5 left-2.5 w-5 h-5 rounded-full bg-black/35 text-white flex items-center justify-center active-scale">
-                                            <Info size={11} />
+                                            <Info size={12} />
                                         </button>
                                     )}
                                 </div>

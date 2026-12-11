@@ -82,6 +82,12 @@ const subscribe = (l: () => void) => {
     return () => { listeners.delete(l); };
 };
 
+/** The billing setup as it is now, fetched first if this visit hasn't yet (for decisions outside a screen). */
+export async function billingSettingsNow(): Promise<BillingSettings> {
+    await refreshBillingSettings();
+    return current().settings;
+}
+
 /** The billing setup, refreshed from the server the first time a screen asks for it. */
 export function useBillingSettings(): BillingSettings {
     useEffect(() => { void refreshBillingSettings(); }, []);

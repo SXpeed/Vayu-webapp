@@ -23,6 +23,13 @@ test('home, trailing slashes and unknown addresses', () => {
     assert.equal(viewOfPath('/join/abc'), null);
 });
 
+test('addresses screens had before still lead to them', () => {
+    assert.equal(viewOfPath('/social'), 'social');
+    assert.equal(viewOfPath('/inquiry'), 'inquiry');
+    assert.equal(pathOfView('social'), '/invites');
+    assert.equal(pathOfView('inquiry'), '/inquiries');
+});
+
 test('no screen appears twice in the navigation', () => {
     const ids = NAV_GROUPS.flatMap(g => g.items.map(i => i.id));
     assert.equal(new Set(ids).size, ids.length);

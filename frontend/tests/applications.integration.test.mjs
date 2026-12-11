@@ -216,6 +216,10 @@ test('only platform owners manage administrators, and the last owner stays', asy
     const support = h.browser();
     await post(support, '/auth/sign-in/email', { email: 'third@example.com', password: PASSWORD });
     assert.equal((await post(support, '/admin/admins', { email: 'asha@example.com', role: 'owner' })).body.code, 'owner_only');
+    // Support may look at plans and billing, not change where money goes.
+    assert.equal((await support.call('/admin/plans')).status, 200);
+    assert.equal((await post(support, '/admin/plans', { name: 'Free for me', isPublic: true })).status, 403);
+    assert.equal((await support.call('/admin/billing/razorpay', { method: 'PUT', body: { keyId: 'rzp_live_x', keySecret: 'y' } })).status, 403);
 
     assert.equal((await admin.call('/admin/admins/admin-1', { method: 'PATCH', body: { role: 'admin' } })).body.code, 'self');
 });

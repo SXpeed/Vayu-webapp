@@ -388,7 +388,7 @@ function ShippingSection({ ed }: Readonly<{ ed: Editor }>) {
 function ItemsSection({ ed }: Readonly<{ ed: Editor }>) {
     const { d, setLine, setLines, totals, mode, isNote, selectedArt, toggleArtwork, addLine, pickable, setUploading, errors } = ed;
     return (
-        <CardSection title="Items" actions={<span className="text-[11px] neu-inset px-2 py-0.5 rounded-[3px] text-gray-600 dark:text-gray-300 uppercase tracking-wider">{d.lines.length} lines</span>}>
+        <CardSection title="Items" actions={<span className="text-[11px] neu-inset px-2 py-0.5 rounded text-gray-600 dark:text-gray-300 uppercase tracking-wider">{d.lines.length} lines</span>}>
             {!isNote && (
                 <ArtworkPicker artworks={pickable} selected={selectedArt} onToggle={toggleArtwork} scroll statusFilters={false}
                     searchPlaceholder="Search available pieces…" detail={a => `₹${a.price.toLocaleString('en-IN')}${a.plusGst ? ' + GST' : ''}`} />
@@ -512,7 +512,7 @@ function ChecklistSection({ ed }: Readonly<{ ed: Editor }>) {
     return (
             <CardSection title={d.kind === 'proforma' ? 'Before saving' : 'Before issuing'}>
                 <ul className="space-y-1.5 text-[12px] text-gray-700 dark:text-gray-300">
-                    {unplaced.map(p => <li key={p} className="flex gap-2"><AlertTriangle size={13} className="text-gold-600 shrink-0 mt-0.5" />{p}</li>)}
+                    {unplaced.map(p => <li key={p} className="flex gap-2"><AlertTriangle size={14} className="text-gold-600 shrink-0 mt-0.5" />{p}</li>)}
                 </ul>
                 {unplaced.includes('Finish billing setup first.') && <Button type="button" onClick={() => onSetup('business')}>Open billing setup</Button>}
             </CardSection>
@@ -530,7 +530,7 @@ function EditorFooter({ ed }: Readonly<{ ed: Editor }>) {
             {/* Total and the one main button stay in reach while scrolling. Negative bottom cancels the sheet's bottom padding, so the bar meets the screen edge. */}
             <div className="sticky bottom-[calc(-6rem-var(--safe-bottom-ui))] lg:-bottom-8 z-10 -mx-3 lg:-mx-6 px-3 lg:px-6 py-3 bg-[var(--neu-bg)] border-t border-[var(--neu-line)] flex items-center gap-3">
                 <div className="min-w-0 flex-1">
-                    <p className="text-[10px] uppercase tracking-widest text-gray-600 dark:text-gray-400">{left ? `Total · ${left} to fill` : 'Total'}</p>
+                    <p className="text-[11px] uppercase tracking-widest text-gray-600 dark:text-gray-400">{left ? `Total · ${left} to fill` : 'Total'}</p>
                     <p className="font-serif text-lg text-brand-900 dark:text-gold-400 truncate">{rupeesText(totals.total)}</p>
                 </div>
                 <Button variant="primary" disabled={busy} onClick={() => save(issuable)} className="shrink-0">

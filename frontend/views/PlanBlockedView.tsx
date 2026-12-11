@@ -34,7 +34,7 @@ export const PlanBlockedView: React.FC = () => {
                         <PlanPanel onActive={reopen} />
                     ) : (
                         <EmptyState
-                            icon={<CreditCard size={22} strokeWidth={1.5} />}
+                            icon={<CreditCard size={24} />}
                             title="The plan needs renewing"
                             message="Everything is kept safe. The workspace opens again as soon as an owner or admin renews its plan in the app."
                             action={<Button onClick={reopen}>Try again</Button>}

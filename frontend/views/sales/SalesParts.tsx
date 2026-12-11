@@ -14,32 +14,33 @@ import { CountUp } from '../../components/CountUp';
 
 export const sameTag = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
-const chip = 'inline-flex items-center gap-1 rounded-full neu-inset px-2 py-0.5 text-[10.5px] leading-4 text-[var(--neu-text)]';
+const chip = 'inline-flex items-center gap-1 rounded-full neu-inset px-2 py-0.5 text-[11px] leading-4 text-[var(--neu-text)]';
 
 /** A sale's tags as small chips. */
 export const TagChips: React.FC<{ tags: string[]; className?: string }> = ({ tags, className = 'mt-1 flex flex-wrap gap-1' }) => {
     if (!tags.length) return null;
-    return <span className={className}>{tags.map(t => <span key={t} className={chip}><Tag size={9} aria-hidden="true" />{t}</span>)}</span>;
+    return <span className={className}>{tags.map(t => <span key={t} className={chip}><Tag size={12} aria-hidden="true" />{t}</span>)}</span>;
 };
 
 /** The item's photo, or what stands in for it: a piece since deleted, or one never in the inventory. */
 export const ItemThumb: React.FC<{ sale: Pick<Sale, 'artworkId' | 'inInventory' | 'imageUrl'>; size?: string }> = ({ sale, size = 'w-11 h-11' }) => {
     let inner: React.ReactNode;
     if (sale.imageUrl) inner = <img src={getThumbUrl(sale.imageUrl)} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain p-0.5" />;
-    else if (sale.artworkId && !sale.inInventory) inner = <PackageX size={16} strokeWidth={1.5} aria-hidden="true" />;
-    else inner = sale.artworkId ? <ImageIcon size={16} strokeWidth={1.25} aria-hidden="true" /> : <ReceiptText size={16} strokeWidth={1.5} aria-hidden="true" />;
+    else if (sale.artworkId && !sale.inInventory) inner = <PackageX size={16} aria-hidden="true" />;
+    else inner = sale.artworkId ? <ImageIcon size={16} aria-hidden="true" /> : <ReceiptText size={16} aria-hidden="true" />;
     return <span className={`neu-inset tile-backdrop shrink-0 ${size} rounded-xl overflow-hidden flex items-center justify-center text-[var(--neu-text-dim)]`}>{inner}</span>;
 };
 
 /** "Removed from inventory" / "Not in inventory", under the item's title. */
 export const ItemNote: React.FC<{ sale: Pick<Sale, 'artworkId' | 'inInventory'> }> = ({ sale }) => {
-    if (sale.artworkId && !sale.inInventory) return <span className="block text-[11.5px] sr-open-text">Removed from inventory</span>;
-    if (!sale.artworkId) return <span className="block text-[11.5px] text-[var(--neu-text-dim)]">Not in inventory</span>;
+    if (sale.artworkId && !sale.inInventory) return <span className="block text-[12px] sr-open-text">Removed from inventory</span>;
+    if (!sale.artworkId) return <span className="block text-[12px] text-[var(--neu-text-dim)]">Not in inventory</span>;
     return null;
 };
 
 /** "Not in inventory" as a short note for the list's meta line, or null. */
-function itemNoteText(sale: Pick<Sale, 'artworkId' | 'inInventory'>): string | null {
+function itemNoteText(sale: Pick<Sale, 'artworkId' | 'inInventory' | 'invoiceId' | 'referenceNo'>): string | null {
+    if (sale.invoiceId) return `Invoice ${sale.referenceNo}`;
     if (sale.artworkId && !sale.inInventory) return 'Removed from inventory';
     return sale.artworkId ? null : 'Not in inventory';
 }
@@ -49,7 +50,7 @@ const MetaLine: React.FC<{ sale: Sale; number?: boolean }> = ({ sale, number = t
     const note = itemNoteText(sale);
     const removed = !!sale.artworkId && !sale.inInventory;
     return (
-        <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11.5px] text-[var(--neu-text-dim)]">
+        <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] text-[var(--neu-text-dim)]">
             {number && <span className="tabular-nums">{sale.saleNumber}</span>}
             {number && note && <span aria-hidden="true">·</span>}
             {note && <span className={removed ? 'sr-open-text' : ''}>{note}</span>}
@@ -97,7 +98,7 @@ const DayHeading: React.FC<{ group: DayGroup; today: string }> = ({ group, today
 /** One sale on a phone: item, buyer and mode, and the amount. */
 const EditButton: React.FC<{ sale: Sale; onEdit: (s: Sale) => void }> = ({ sale, onEdit }) => (
     <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(sale); }} aria-label={`Edit ${sale.saleNumber}`} title="Edit"
-        className="neu-icon-btn-sm active-scale shrink-0"><Pencil size={13} /></button>
+        className="neu-icon-btn-sm active-scale shrink-0"><Pencil size={14} /></button>
 );
 
 const PhoneRow: React.FC<{ sale: Sale; onOpen: (s: Sale) => void; onEdit?: (s: Sale) => void }> = ({ sale: s, onOpen, onEdit }) => (
@@ -112,10 +113,10 @@ const PhoneRow: React.FC<{ sale: Sale; onOpen: (s: Sale) => void; onEdit?: (s: S
             </span>
             <span className="shrink-0 text-right">
                 <span className="block font-semibold tabular-nums text-[var(--neu-gold)]">{rupees(s.amount)}</span>
-                <span className="block text-[10.5px] tabular-nums text-[var(--neu-text-dim)]">{s.saleNumber}</span>
+                <span className="block text-[11px] tabular-nums text-[var(--neu-text-dim)]">{s.saleNumber}</span>
             </span>
         </button>
-        {onEdit && <EditButton sale={s} onEdit={onEdit} />}
+        {onEdit && !s.invoiceId && <EditButton sale={s} onEdit={onEdit} />}
     </li>
 );
 
@@ -133,14 +134,14 @@ const TableRow: React.FC<{ sale: Sale; onOpen: (s: Sale) => void; onEdit?: (s: S
         </td>
         <td className="px-2 py-2.5">
             <span className="block truncate">{s.buyerName}</span>
-            {s.buyerPhone && <span className="block truncate text-[11.5px] text-[var(--neu-text-dim)]">{s.buyerPhone}</span>}
+            {s.buyerPhone && <span className="block truncate text-[12px] text-[var(--neu-text-dim)]">{s.buyerPhone}</span>}
         </td>
         <td className="px-2 py-2.5">
             <span className="block whitespace-nowrap">{s.paymentMode}</span>
-            {s.referenceNo && <span className="block truncate text-[11.5px] text-[var(--neu-text-dim)]">{s.referenceNo}</span>}
+            {s.referenceNo && <span className="block truncate text-[12px] text-[var(--neu-text-dim)]">{s.referenceNo}</span>}
         </td>
         <td className="pl-2 pr-2 py-2.5 text-right font-semibold tabular-nums text-[var(--neu-gold)] whitespace-nowrap">{rupees(s.amount)}</td>
-        <td className="pr-3 py-2.5 text-right">{onEdit && <EditButton sale={s} onEdit={onEdit} />}</td>
+        <td className="pr-3 py-2.5 text-right">{onEdit && !s.invoiceId && <EditButton sale={s} onEdit={onEdit} />}</td>
     </tr>
 );
 
@@ -173,7 +174,7 @@ export const SalesList: React.FC<{ sales: Sale[]; phone: boolean; today: string;
                     <col className="w-12" />
                 </colgroup>
                 <thead>
-                    <tr className="text-left text-[10.5px] uppercase tracking-widest text-[var(--neu-text-dim)]">
+                    <tr className="text-left text-[11px] uppercase tracking-widest text-[var(--neu-text-dim)]">
                         <th scope="col" className="pl-4 pr-2 py-3 font-semibold">Item</th>
                         <th scope="col" className="px-2 py-3 font-semibold">Buyer</th>
                         <th scope="col" className="px-2 py-3 font-semibold">Payment</th>
@@ -197,7 +198,7 @@ export const SalesList: React.FC<{ sales: Sale[]; phone: boolean; today: string;
 };
 
 const MODE_COLOR: Record<PaymentMode, string> = {
-    Cash: 'bg-emerald-500',
+    Cash: 'bg-green-500',
     UPI: 'bg-violet-500',
     Card: 'bg-sky-500',
     'Bank transfer': 'bg-amber-500',
@@ -213,7 +214,7 @@ const ModeSplit: React.FC<{ summary: SalesSummary }> = ({ summary }) => {
     const total = summary.totalAmount;
     return (
         <div className="min-w-0 col-span-2 sm:col-span-3 lg:col-span-1">
-            <span className="flex items-center h-4 text-[10.5px] font-semibold uppercase tracking-widest text-gray-700 dark:text-gray-300">By payment mode</span>
+            <span className="flex items-center h-4 text-[11px] font-semibold uppercase tracking-widest text-gray-700 dark:text-gray-300">By payment mode</span>
             {rows.length === 0 ? <p className="mt-1.5 text-[12px] text-[var(--neu-text-dim)]">No sales match.</p> : (
                 <>
                     <span className="mt-2 flex h-2 gap-0.5 rounded-full overflow-hidden neu-inset" aria-hidden="true">
@@ -274,7 +275,7 @@ export const TagFilterBar: React.FC<{ byTag: TagTotal[]; allCount: number; activ
         <Pill active={activeTag === null} onClick={onAll} className="shrink-0">All sales <span className="opacity-70 tabular-nums">{allCount}</span></Pill>
         {byTag.map(r => (
             <Pill key={r.tag || '(untagged)'} active={activeTag !== null && sameTag(activeTag, r.tag)} onClick={() => onPick(r.tag)} className="shrink-0">
-                {r.tag ? <Tag size={11} aria-hidden="true" /> : null}{r.tag || 'Untagged'}
+                {r.tag ? <Tag size={12} aria-hidden="true" /> : null}{r.tag || 'Untagged'}
                 <span className="opacity-70 tabular-nums">{r.count} · {rupees(r.amount)}</span>
             </Pill>
         ))}
@@ -342,7 +343,8 @@ export const SaleDetails: React.FC<{ sale: Sale; today: string; onClose: () => v
                         {s.notes && <DetailRow label="Notes"><span className="whitespace-pre-wrap">{s.notes}</span></DetailRow>}
                         {s.createdByName && <DetailRow label="Recorded by">{s.createdByName}</DetailRow>}
                     </dl>
-                    {onEdit && (
+                    {s.invoiceId && <p className="mt-4 text-[13px] text-[var(--neu-text-dim)]">Recorded from tax invoice {s.referenceNo}. To change it, edit or cancel the invoice in Billing.</p>}
+                    {onEdit && !s.invoiceId && (
                         <Button variant="primary" onClick={() => onEdit(s)} icon={<Pencil size={14} />} className="mt-4 w-full justify-center">Edit sale</Button>
                     )}
                 </div>

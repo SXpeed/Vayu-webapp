@@ -97,9 +97,9 @@ const RosterNav: React.FC<{ view: View; layout: 'grid' | 'day'; tabs: [Tab, stri
         </div>
         {view !== 'requests' && (
             <div className="flex items-center gap-1 ml-auto max-sm:w-full">
-                <button type="button" onClick={() => onMove(-1)} aria-label={view === 'month' ? 'Previous month' : 'Previous week'} className="neu-icon-btn-sm active-scale"><ChevronLeft size={15} /></button>
+                <button type="button" onClick={() => onMove(-1)} aria-label={view === 'month' ? 'Previous month' : 'Previous week'} className="neu-icon-btn-sm active-scale"><ChevronLeft size={16} /></button>
                 <span className="min-w-0 flex-1 sm:flex-none sm:w-[11.5rem] truncate text-center text-[13px] font-semibold tabular-nums text-[var(--neu-text)]" aria-live="polite">{navLabel(view, weekStart)}</span>
-                <button type="button" onClick={() => onMove(1)} aria-label={view === 'month' ? 'Next month' : 'Next week'} className="neu-icon-btn-sm active-scale"><ChevronRight size={15} /></button>
+                <button type="button" onClick={() => onMove(1)} aria-label={view === 'month' ? 'Next month' : 'Next week'} className="neu-icon-btn-sm active-scale"><ChevronRight size={16} /></button>
                 <button type="button" onClick={onToday} className="neu-pill shrink-0 ml-1">Today</button>
             </div>
         )}
@@ -148,7 +148,7 @@ const RosterFilters: React.FC<{
             <option value="all">All roles</option>
             {titles.map(t => <option key={t} value={t}>{t}</option>)}
         </Select>
-        {onCopy && <GhostIconButton onClick={onCopy} label="Copy last week" icon={<CopyPlus size={15} />} />}
+        {onCopy && <GhostIconButton onClick={onCopy} label="Copy last week" text="Copy week" icon={<CopyPlus size={16} />} />}
         {/* Phones: the two lists share a row, search the next. */}
         <div className="basis-full h-0 sm:hidden" aria-hidden="true" />
         <SearchBar value={filters.q} onChange={q => onFilters({ q })} placeholder="Search people" className="flex-[1_1_12rem] sm:max-w-xs" />
@@ -179,7 +179,7 @@ const RosterLegend: React.FC<{
         {manage && (
             <span className="inline-flex items-center gap-2 text-[var(--neu-text-dim)]"><Toggle checked={notify} onChange={() => onNotify(!notify)} label="Notify staff when publishing" />Notify staff when publishing</span>
         )}
-        <p className="basis-full text-[11.5px] text-[var(--neu-text-dim)]">
+        <p className="basis-full text-[12px] text-[var(--neu-text-dim)]">
             {manage ? <>Status: <strong className="text-[var(--neu-text)]">{STATUS_TEXT[status]}</strong>. </> : null}
             Hours are paid hours: shift length minus the unpaid break (60 min on shifts of 6 hours or more, else 30 min, unless changed). Weeks over 48 paid hours are marked.
         </p>
@@ -189,8 +189,8 @@ const RosterLegend: React.FC<{
 /** Managers: fill a week fast from last week's plan (import and export are in the header). */
 const PlanToolbar: React.FC<{ onCopy: () => void }> = ({ onCopy }) => (
     <fieldset className="flex flex-wrap items-center gap-2" aria-label="Plan faster">
-        <Button onClick={onCopy} icon={<CopyPlus size={15} />}>Copy last week</Button>
-        <p className="hidden lg:block ml-auto text-[11.5px] text-[var(--neu-text-dim)]">Tip: drag a shift to another person or day to move it; hold Ctrl to copy.</p>
+        <Button onClick={onCopy} icon={<CopyPlus size={16} />}>Copy last week</Button>
+        <p className="hidden lg:block ml-auto text-[12px] text-[var(--neu-text-dim)]">Tip: drag a shift to another person or day to move it; hold Ctrl to copy.</p>
     </fieldset>
 );
 
@@ -403,11 +403,11 @@ export const StaffRosterView: React.FC<{ initialView?: View; onBack?: () => void
 
     const common = data && d ? weekViewProps({ data, d, dates, filters }, manage, isPhone, { edit, newShift, moveShift }) : null;
     const openDayView = (date: string) => { setWeekStart(mondayOf(date)); setDayIdx(weekdayIdx(date)); setView('week'); setLayout('day'); };
-    let body: React.ReactNode = <div className="py-20 flex justify-center text-[var(--neu-text-dim)]"><Loader2 size={22} className="animate-spin" /></div>;
+    let body: React.ReactNode = <div className="py-20 flex justify-center text-[var(--neu-text-dim)]"><Loader2 size={24} className="animate-spin" /></div>;
     // Requests waits for its own range: another tab's data holds different leave.
     const shown = view !== 'requests' || loadedKey === rangeKey;
     if (error && (!data || !shown)) {
-        body = <EmptyState icon={<CalendarClock size={22} strokeWidth={1.5} />} title="The roster didn’t load" message={error} action={<Button onClick={() => { void load(); }}>Try again</Button>} />;
+        body = <EmptyState icon={<CalendarClock size={24} />} title="The roster didn’t load" message={error} action={<Button onClick={() => { void load(); }}>Try again</Button>} />;
     } else if (common && shown) {
         body = <RosterBody view={view} layout={layout} isPhone={isPhone} common={common} dayIdx={dayIdx} weekStart={weekStart}
             onDay={setDayIdx} onOpenDay={i => { setDayIdx(i); setLayout('day'); }} onPickDay={openDayView}
@@ -422,12 +422,12 @@ export const StaffRosterView: React.FC<{ initialView?: View; onBack?: () => void
                 onBack={onBack}
                 actions={manage ? (
                     <>
-                        <output className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-semibold ${STATUS_CLS[status]}`}>
+                        <output className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold ${STATUS_CLS[status]}`}>
                             <span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />{STATUS_TEXT[status]}
                         </output>
-                        <HeaderAction phone={isPhone} label="Import roster" short="Import" onClick={() => setOverlay({ kind: 'import' })} icon={<FileUp size={15} className="text-brand-900 dark:text-gold-400" />} />
-                        <HeaderAction phone={isPhone} label="Export this week" short="Export" onClick={() => setOverlay({ kind: 'export' })} icon={<Download size={15} className="text-brand-900 dark:text-gold-400" />} />
-                        <GhostIconButton onClick={() => setOverlay({ kind: 'publish' })} label="Publish roster" icon={<Send size={15} className="text-brand-900 dark:text-gold-400" />} />
+                        <HeaderAction phone={isPhone} label="Import roster" short="Import" onClick={() => setOverlay({ kind: 'import' })} icon={<FileUp size={16} className="text-brand-900 dark:text-gold-400" />} />
+                        <HeaderAction phone={isPhone} label="Export this week" short="Export" onClick={() => setOverlay({ kind: 'export' })} icon={<Download size={16} className="text-brand-900 dark:text-gold-400" />} />
+                        <GhostIconButton onClick={() => setOverlay({ kind: 'publish' })} label="Publish roster" text="Publish" icon={<Send size={16} className="text-brand-900 dark:text-gold-400" />} />
                         <PrimaryIconButton onClick={addAnywhere} label="Add shift" icon={<Plus size={16} />} />
                     </>
                 ) : undefined}

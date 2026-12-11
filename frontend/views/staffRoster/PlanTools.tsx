@@ -94,14 +94,14 @@ export const CopyWeekPanel: React.FC<{ data: StaffRosterData; weekStart: string;
                 </Button>
             </>
         }>
-            <p className="text-[12.5px] text-[var(--neu-text-dim)]">From {rangeLabel(from)} into {rangeLabel(weekStart)}, same days and times. It stays a draft until you publish.</p>
+            <p className="text-[13px] text-[var(--neu-text-dim)]">From {rangeLabel(from)} into {rangeLabel(weekStart)}, same days and times. It stays a draft until you publish.</p>
             {problem && <Msg kind="error">{problem}</Msg>}
             {!plan && !problem && (
-                <p className="flex items-center gap-2 text-[12.5px] text-[var(--neu-text-dim)]"><Loader2 size={14} className="animate-spin" />Loading last week…</p>
+                <p className="flex items-center gap-2 text-[13px] text-[var(--neu-text-dim)]"><Loader2 size={14} className="animate-spin" />Loading last week…</p>
             )}
             {plan && (
                 <>
-                    <dl className="neu-inset rounded-2xl p-3.5 grid grid-cols-[1fr_auto] gap-y-2 text-[13.5px]">
+                    <dl className="neu-inset rounded-2xl p-3.5 grid grid-cols-[1fr_auto] gap-y-2 text-[14px]">
                         <dt className="text-[var(--neu-text-dim)]">Shifts to add</dt><dd className="font-semibold text-right tabular-nums">{shifts}</dd>
                         <dt className="text-[var(--neu-text-dim)]">Days off to add</dt><dd className="font-semibold text-right tabular-nums">{offs}</dd>
                         <dt className="text-[var(--neu-text-dim)]">Already in this week</dt><dd className="font-semibold text-right tabular-nums">{plan.repeats}</dd>
@@ -186,7 +186,7 @@ export const ImportPanel: React.FC<{ data: StaffRosterData; onClose: () => void;
                 </Button>
             </>
         }>
-            <p className="text-[12.5px] text-[var(--neu-text-dim)]">
+            <p className="text-[13px] text-[var(--neu-text-dim)]">
                 A CSV with the export&apos;s columns: Date, Employee, Job title, Store, Start, End, Break (min), Status, Note. Names must match the roster;
                 an empty Employee makes an open shift, and &quot;Day off&quot; in Status marks a day off. Rows already planned are skipped, so importing twice is safe.
             </p>
@@ -195,19 +195,19 @@ export const ImportPanel: React.FC<{ data: StaffRosterData; onClose: () => void;
                 <span className="flex-1 min-w-0 text-[13px] font-semibold truncate">{fileName || 'Choose a CSV file'}</span>
                 <input type="file" accept=".csv,text/csv" className="sr-only" onChange={e => { void pick(e); }} />
             </label>
-            <details className="text-[12.5px]">
+            <details className="text-[13px]">
                 <summary className="cursor-pointer text-[var(--neu-text-dim)]">Or paste the rows</summary>
                 <label htmlFor="import-text" className="sr-only">CSV rows</label>
                 <textarea id="import-text" value={text} onChange={e => { setText(e.target.value); setFileName(''); }} placeholder={TEMPLATE}
-                    className="neu-field w-full min-h-[160px] mt-2 font-mono text-[11.5px] whitespace-pre" />
+                    className="neu-field w-full min-h-[160px] mt-2 font-mono text-[12px] whitespace-pre" />
             </details>
             {read?.problem && <Msg kind="error">{read.problem}</Msg>}
             {tooLong && <Msg kind="error">The rows span more than {MAX_SPAN_DAYS} days. Import a month at a time.</Msg>}
             {read && !read.problem && !tooLong && (
                 checking || !plan ? (
-                    good.length > 0 && <p className="flex items-center gap-2 text-[12.5px] text-[var(--neu-text-dim)]"><Loader2 size={14} className="animate-spin" />Checking the rows…</p>
+                    good.length > 0 && <p className="flex items-center gap-2 text-[13px] text-[var(--neu-text-dim)]"><Loader2 size={14} className="animate-spin" />Checking the rows…</p>
                 ) : (
-                    <dl className="neu-inset rounded-2xl p-3.5 grid grid-cols-[1fr_auto] gap-y-2 text-[13.5px]">
+                    <dl className="neu-inset rounded-2xl p-3.5 grid grid-cols-[1fr_auto] gap-y-2 text-[14px]">
                         <dt className="text-[var(--neu-text-dim)]">Ready to add</dt><dd className="font-semibold text-right tabular-nums">{plan.add.length}</dd>
                         <dt className="text-[var(--neu-text-dim)]">Already planned (skipped)</dt><dd className="font-semibold text-right tabular-nums">{plan.repeats}</dd>
                         {plan.offClashes > 0 && <><dt className="text-[var(--neu-text-dim)]">Days off on a working day (skipped)</dt><dd className="font-semibold text-right tabular-nums">{plan.offClashes}</dd></>}

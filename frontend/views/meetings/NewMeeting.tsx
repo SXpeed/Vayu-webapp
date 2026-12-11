@@ -261,13 +261,13 @@ const RecordPanel: React.FC<{
             {phase === 'paused' && <p className="text-center text-[12px] text-[var(--neu-text-dim)]">Paused</p>}
             {phase === 'form' && mic === 'prompt' && <p className="text-[12px] text-[var(--neu-text-dim)]">Your browser will ask for the microphone. Choose <b>Allow on every visit</b> (or <b>Allow</b>) and it won’t ask again.</p>}
             {phase === 'form' && mic === 'denied' && <p className="text-[12px] text-red-600 dark:text-red-400">{MIC_BLOCKED}</p>}
-            {phase === 'form' && <Button type="button" variant="primary" block icon={<Mic size={15} />} onClick={onStart}>Start recording</Button>}
+            {phase === 'form' && <Button type="button" variant="primary" block icon={<Mic size={16} />} onClick={onStart}>Start recording</Button>}
             {recording && (
                 <div className="flex gap-2">
                     {phase === 'recording'
-                        ? <Button type="button" block icon={<Pause size={15} />} onClick={onPause}>Pause</Button>
-                        : <Button type="button" block icon={<Play size={15} />} onClick={onResume}>Resume</Button>}
-                    <Button type="button" variant="primary" block icon={<Square size={15} />} onClick={onStop}>Stop and save</Button>
+                        ? <Button type="button" block icon={<Pause size={16} />} onClick={onPause}>Pause</Button>
+                        : <Button type="button" block icon={<Play size={16} />} onClick={onResume}>Resume</Button>}
+                    <Button type="button" variant="primary" block icon={<Square size={16} />} onClick={onStop}>Stop and save</Button>
                 </div>
             )}
             {phase === 'saving' && <p className="flex items-center justify-center gap-2 text-[13px]"><Loader2 size={16} className="animate-spin" />Saving the last part…</p>}
@@ -283,7 +283,7 @@ const RecordPanel: React.FC<{
                     {live || `Live text appears here every ${PART_SECONDS / 60} minutes.`}
                 </div>
             )}
-            <p className="text-center text-[11.5px] text-[var(--neu-text-dim)]">Up to {MAX_RECORD_MINUTES / 60} hours. Saved every {PART_SECONDS / 60} minutes as you go.</p>
+            <p className="text-center text-[12px] text-[var(--neu-text-dim)]">Up to {MAX_RECORD_MINUTES / 60} hours. Saved every {PART_SECONDS / 60} minutes as you go.</p>
         </div>
     );
 };
@@ -294,11 +294,11 @@ const UploadPanel: React.FC<{ busy: boolean; waiting: number; onFile: (f: File) 
             <p className="flex items-center justify-center gap-2 text-[13px]"><Loader2 size={16} className="animate-spin" />Uploading the recording…</p>
         ) : (
             <label className="neu-button neu-button-primary w-full cursor-pointer">
-                <Upload size={15} />Choose a recording
+                <Upload size={16} />Choose a recording
                 <input type="file" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.ogg,.webm" className="sr-only" onChange={e => { const f = e.target.files?.[0]; if (f) onFile(f); }} />
             </label>
         )}
         <Waiting n={waiting} />
-        <p className="text-[11.5px] text-[var(--neu-text-dim)]">A voice memo or any audio file. Long ones are split automatically.</p>
+        <p className="text-[12px] text-[var(--neu-text-dim)]">A voice memo or any audio file. Long ones are split automatically.</p>
     </div>
 );

@@ -16,7 +16,7 @@ import { getStockHistory, saveInventorySettings, useInventorySettings, type Stoc
 
 export const STATUS_TEXT: Record<StatusColor, string> = {
     green: 'text-green-700 dark:text-green-400',
-    amber: 'text-yellow-700 dark:text-yellow-400',
+    amber: 'text-amber-700 dark:text-amber-400',
     red: 'text-red-700 dark:text-red-400',
     blue: 'text-blue-700 dark:text-blue-400',
     violet: 'text-violet-700 dark:text-violet-400',
@@ -193,7 +193,7 @@ function HistoryList({ history, name }: Readonly<{ history: StockHistoryEntry[] 
     return (
         <ul className="space-y-2">
             {history.map(h => (
-                <li key={`${h.at}|${h.note}|${JSON.stringify(h.change)}`} className="text-[12.5px] text-[var(--neu-text)]">
+                <li key={`${h.at}|${h.note}|${JSON.stringify(h.change)}`} className="text-[13px] text-[var(--neu-text)]">
                     <span className="tabular-nums">{Object.entries(h.change).map(([id, n]) => `${n > 0 ? '+' : ''}${n} ${name(id)}`).join(', ')}</span>
                     {h.note && <span className="text-[var(--neu-text-dim)]"> · {h.note}</span>}
                     <span className="block text-[11px] text-[var(--neu-text-dim)]">{when(h.at)}{h.byName ? ` · ${h.byName}` : ''}</span>
@@ -243,7 +243,7 @@ export function StockPanel({ artwork, onUpdateArtwork }: Readonly<{ artwork: Art
                     </ul>
                 )}
             {can('costs') && (artwork.costPrice ?? 0) > 0 && (
-                <p className="text-[12.5px] text-[var(--neu-text-dim)]">
+                <p className="text-[13px] text-[var(--neu-text-dim)]">
                     Cost {rupees(artwork.costPrice!)}{margin && <> · margin {rupees(margin.amount)} ({margin.percent}%)</>}
                 </p>
             )}
@@ -271,7 +271,7 @@ export function BulkMoveModal({ count, onClose, onMove }: Readonly<{ count: numb
     return (
         <Modal title={`Move ${count} ${count === 1 ? 'piece' : 'pieces'}`} onClose={onClose}
             footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" disabled={!to} onClick={() => onMove(to)}>Move</Button></>}>
-            <p className="text-[12.5px] text-[var(--neu-text-dim)]">Every unit of each piece goes to this location.</p>
+            <p className="text-[13px] text-[var(--neu-text-dim)]">Every unit of each piece goes to this location.</p>
             <Field label="To" htmlFor="bulk-move-to">
                 <Select id="bulk-move-to" value={to} onChange={e => setTo(e.target.value)}>
                     {active.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
@@ -294,8 +294,8 @@ export function BulkStatusModal({ count, onClose, onSet }: Readonly<{ count: num
                     {choices.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </Select>
             </Field>
-            {chosen?.behaves === 'Sold' && <p className="text-[12.5px] text-[var(--neu-text-dim)]">Their stock goes to 0.</p>}
-            {chosen?.behaves === 'Available' && <p className="text-[12.5px] text-[var(--neu-text-dim)]">Pieces with nothing in stock are left as they are.</p>}
+            {chosen?.behaves === 'Sold' && <p className="text-[13px] text-[var(--neu-text-dim)]">Their stock goes to 0.</p>}
+            {chosen?.behaves === 'Available' && <p className="text-[13px] text-[var(--neu-text-dim)]">Pieces with nothing in stock are left as they are.</p>}
         </Modal>
     );
 }

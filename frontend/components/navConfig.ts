@@ -28,7 +28,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
         title: 'Clients',
         items: [
             { id: 'contacts', label: 'Contacts', icon: Users },
-            { id: 'inquiry', label: 'Inquiry', icon: Inbox },
+            { id: 'inquiry', label: 'Inquiries', icon: Inbox },
             { id: 'messaging', label: 'Messages', icon: MessageCircle },
             { id: 'social', label: 'Invites', icon: Megaphone },
         ],
@@ -56,7 +56,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
 /** Each screen's own address, so a page can be refreshed, bookmarked and shared. */
 const VIEW_PATHS: Record<ViewState, string> = {
     login: '/', home: '/', artworks: '/inventory', collections: '/collections', catalogs: '/catalogs',
-    assistant: '/ask', contacts: '/contacts', inquiry: '/inquiry', messaging: '/messages', social: '/social',
+    assistant: '/ask', contacts: '/contacts', inquiry: '/inquiries', messaging: '/messages', social: '/invites',
     sales: '/sales', invoice: '/billing', payments: '/payment-links', calendar: '/calendar',
     attendance: '/attendance', schedule: '/roster', meetings: '/meetings', myspace: '/my-space',
     profile: '/profile', activity: '/activity',
@@ -64,10 +64,14 @@ const VIEW_PATHS: Record<ViewState, string> = {
 
 export const pathOfView = (view: ViewState): string => VIEW_PATHS[view];
 
+/** Addresses screens had before, so old bookmarks keep working. */
+const OLD_PATHS: Record<string, ViewState> = { '/social': 'social', '/inquiry': 'inquiry' };
+
 /** The screen an address names; null for `/` and unknown paths. */
 export const viewOfPath = (path: string): ViewState | null => {
     const clean = path.replace(/\/+$/, '') || '/';
     if (clean === '/') return null;
+    if (OLD_PATHS[clean]) return OLD_PATHS[clean];
     const hit = (Object.keys(VIEW_PATHS) as ViewState[]).find(v => VIEW_PATHS[v] === clean);
     return hit ?? null;
 };

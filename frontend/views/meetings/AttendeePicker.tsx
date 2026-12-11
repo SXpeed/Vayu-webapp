@@ -17,7 +17,7 @@ export const AttendeePicker: React.FC<{ team: Member[]; value: Attendee[]; onCha
             <legend className="mb-2 text-[13px] font-medium">People in the meeting</legend>
             <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
                 className="w-full flex items-center gap-2 rounded-xl neu-inset px-3 py-2.5 text-left text-[13px] active-scale">
-                <Users size={15} className="shrink-0 text-[var(--neu-text-dim)]" />
+                <Users size={16} className="shrink-0 text-[var(--neu-text-dim)]" />
                 <span className="flex-1 min-w-0 truncate">{summary}</span>
                 <span className="text-[12px] text-gold-700 dark:text-gold-400">{open ? 'Done' : 'Choose'}</span>
             </button>

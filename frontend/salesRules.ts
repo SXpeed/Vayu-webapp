@@ -29,6 +29,8 @@ export interface Sale {
     qty: number;
     /** The stock location the units came from (an inventory piece). */
     locationId?: string | null;
+    /** The tax invoice this sale came from; it changes only with that invoice. */
+    invoiceId?: string | null;
     contactId: string | null;
     buyerName: string;
     buyerPhone: string;

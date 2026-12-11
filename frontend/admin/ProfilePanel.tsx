@@ -76,7 +76,7 @@ export const ProfilePanel: React.FC<{
                         <StatusPill tone={twoFactor ? 'ok' : 'warn'}>{twoFactor ? '2FA on' : '2FA off'}</StatusPill>
                         <span className="text-[11px] font-light text-gray-600 dark:text-gray-400">
                             Signs in with {account.loginMethods.map(m => (m === 'credential' ? 'password' : m[0].toUpperCase() + m.slice(1))).join(' and ') || 'password'}
-                            {' · '}joined {new Date(account.user.created_at).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}
+                            {' · '}joined {new Date(account.user.created_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}
                         </span>
                     </div>
                 </div>
@@ -314,13 +314,13 @@ const TwoFactorCard: React.FC<{ on: boolean; dialogs: ReturnType<typeof useDialo
                         </Field>
                     )}
                     <div className="flex flex-wrap gap-2.5">
-                        <Button onClick={newCodes} disabled={busy} icon={<ShieldCheck size={15} />}>New backup codes</Button>
+                        <Button onClick={newCodes} disabled={busy} icon={<ShieldCheck size={16} />}>New backup codes</Button>
                         <Button variant="danger" onClick={turnOff} disabled={busy}>Turn off</Button>
                     </div>
                 </div>
             )}
             {!setup && !on && (
-                <Button variant="primary" onClick={start} disabled={busy} icon={<ShieldCheck size={15} />}>Set up two-factor</Button>
+                <Button variant="primary" onClick={start} disabled={busy} icon={<ShieldCheck size={16} />}>Set up two-factor</Button>
             )}
         </Section>
     );
@@ -338,7 +338,7 @@ const CopyValue: React.FC<{ value: string; mono?: boolean; multiline?: boolean }
             <p className={`neu-value flex-1 min-w-0 select-all break-all ${mono ? 'font-mono text-[13px]' : ''} ${multiline ? 'whitespace-pre-wrap' : ''}`}>{value}</p>
             <button type="button" onClick={copy} aria-label="Copy" title="Copy"
                 className="w-9 h-9 shrink-0 neu-raised-sm neu-btn rounded-full flex items-center justify-center active-scale text-gray-700 dark:text-gray-200">
-                {copied ? <Check size={15} className="text-[var(--ac-ok)]" /> : <Copy size={15} />}
+                {copied ? <Check size={16} className="text-[var(--ac-ok)]" /> : <Copy size={16} />}
             </button>
         </div>
     );

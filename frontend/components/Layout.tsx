@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useMemo, createContext, useContext } from 'react';
-import Lenis from 'lenis';
 import { BottomNav } from '../components/BottomNav';
 import { Sidebar } from '../components/Sidebar';
 import { AdminPanel } from '../components/AdminPanel';
@@ -10,30 +9,6 @@ import type { AccessLevel, SectionId } from '../permissions';
 import type { EventsAdminProps } from '../views/EventsAdmin';
 import type { SectionId as AdminSectionId } from './AdminPanel';
 
-/** Smooth (Lenis) scrolling on the main content scroller. Wheel/desktop only —
- * touch stays native so iOS momentum scrolling is untouched. Nested scrollable
- * elements (chat lists, modals) keep native behavior via the prevent check. */
-const useSmoothScroll = (ref: React.RefObject<HTMLElement | null>) => {
-    useEffect(() => {
-        const wrapper = ref.current;
-        if (!wrapper) return;
-        if (globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-        const lenis = new Lenis({
-            wrapper,
-            content: wrapper,
-            autoRaf: true,
-            duration: 0.9,
-            prevent: (node) =>
-                node !== wrapper &&
-                node instanceof HTMLElement &&
-                node.scrollHeight > node.clientHeight &&
-                /(auto|scroll)/.test(getComputedStyle(node).overflowY),
-        });
-
-        return () => lenis.destroy();
-    }, [ref]);
-};
 
 /* ------------------------------------------------------------------ */
 /*  App chrome context                                                 */
@@ -86,7 +61,6 @@ const Layout: React.FC<{
   const isAdmin = userProfile?.role === 'admin';
   const can = useMemo(() => makeCan(permissionsOf(userProfile)), [userProfile]);
   const mainRef = useRef<HTMLElement>(null);
-  useSmoothScroll(mainRef);
 
   // Rail vs. full sidebar — remembered per browser, like a desktop app.
   const [collapsed, setCollapsed] = useState(() => {
@@ -116,7 +90,7 @@ const Layout: React.FC<{
         <div
           id="app-shell"
           // An open product page (z-60) would cover the sidebar's collapse button, which rides over the content's edge.
-          className="w-full h-full bg-[var(--neu-bg)] relative overflow-hidden flex flex-col lg:flex-row transition-colors duration-500 lg:rounded-[1.5rem] lg:ring-1 lg:ring-gray-900/5 dark:lg:ring-white/5 [&:has([data-artwork-detail])>[data-app-sidebar]]:z-[61]"
+          className="w-full h-full bg-[var(--neu-bg)] relative overflow-hidden flex flex-col lg:flex-row transition-colors duration-500 lg:rounded-3xl lg:ring-1 lg:ring-gray-900/5 dark:lg:ring-white/5 [&:has([data-artwork-detail])>[data-app-sidebar]]:z-[61]"
           style={{ boxShadow: '0 30px 70px -24px var(--neu-shadow-dark), 0 4px 14px var(--neu-shadow-light)' }}
         >
           {/* Desktop sidebar navigation (hidden below lg). Sole owner of the

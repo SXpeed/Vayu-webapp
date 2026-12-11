@@ -285,8 +285,12 @@ export function amountInWords(paise: number): string {
 export const formatPaise = (paise: number): string =>
     (paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-/** Paise as "₹1,23,456.50" for the screen. */
-export const rupeesText = (paise: number): string => `${paise < 0 ? '−' : ''}₹${formatPaise(Math.abs(paise))}`;
+/** Paise as "₹1,23,456.50" for the screen; whole rupees without ".00", as everywhere else in the app (documents keep paise). */
+export const rupeesText = (paise: number): string => {
+    const abs = Math.abs(paise);
+    const shown = abs % 100 ? formatPaise(abs) : (abs / 100).toLocaleString('en-IN');
+    return `${paise < 0 ? '−' : ''}₹${shown}`;
+};
 
 /** A rupee amount typed by a person, as paise; NaN when it isn't a number. */
 export const toPaise = (rupees: string | number): number => {

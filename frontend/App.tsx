@@ -36,6 +36,12 @@ import { useBranding } from './useBranding';
 import { labelOfView, pathOfView, viewOfPath } from './components/navConfig';
 import { authClient, currentWorkspace, refreshCurrentWorkspace } from './services/workspace';
 import { emailChangeLanding } from './services/emailChange';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { AppSearch, SEARCH_EVENT } from './components/AppSearch';
+import { handoff } from './services/handoff';
+import { HIT_VIEW, type Hit } from './appSearch';
+import { billingSettingsNow } from './services/invoiceService';
+import { setupProblems } from './invoicing';
 
 /** Views a push-notification click may deep-link into. */
 const PUSH_VIEWS = ['messaging', 'inquiry', 'payments', 'schedule', 'social'] as const;
@@ -64,7 +70,9 @@ function pushTargetFrom(raw: Record<string, unknown> | null | undefined): PushTa
 /** Requested by a notification tap that launched the app (e.g. /?view=messaging&conversation=…). */
 const getPushLaunchTarget = (): PushTarget | null => {
     const q = new URLSearchParams(globalThis.location.search);
-    return pushTargetFrom({ view: q.get('view'), conversationId: q.get('conversation'), inquiryId: q.get('inquiry'), chat: q.get('chat') === '1' });
+    // A page address with ?inquiry= (copied while one was open) works like a notification's link.
+    const view = q.get('view') ?? (q.get('inquiry') ? viewOfPath(globalThis.location.pathname) : null);
+    return pushTargetFrom({ view, conversationId: q.get('conversation'), inquiryId: q.get('inquiry'), chat: q.get('chat') === '1' });
 };
 
 /**
@@ -203,7 +211,7 @@ const App: React.FC = () => {
     // ── Navigation ─────────────────────────────────────────────────────────
     const {
         currentView, setCurrentView, selectedArtwork, setSelectedArtwork,
-        navigateTo, handleArtworkClick, handleCloseArtwork,
+        navigateTo, handleArtworkClick, handleCloseArtwork, findArtwork,
     } = useNavigation();
 
     // ── Auth ───────────────────────────────────────────────────────────────
@@ -227,12 +235,84 @@ const App: React.FC = () => {
         contacts, setContacts,
         loadData, syncAll, loadTeamMembers, migrateLocalToD1,
     } = useEntityData(authUser, authUserRef, currentView);
+    findArtwork.current = id => artworks.find(a => a.id === id);
+
+    // A link to one piece (/inventory?piece=…): opened once the inventory has loaded.
+    const pieceFromLink = useRef(new URLSearchParams(globalThis.location.search).get('piece'));
+    useEffect(() => {
+        const id = pieceFromLink.current;
+        const art = id && authUser ? artworks.find(a => a.id === id) : undefined;
+        if (!art) return;
+        pieceFromLink.current = null;
+        handleArtworkClick(art);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [artworks, authUser]);
+
+    /** "Duplicate" on a piece: the same details and photos as a new, available piece with one unit; opens the copy. */
+    const duplicatePiece = async (art: Artwork) => {
+        const { id: _id, createdAt: _at, stock: _stock, stockSeen: _seen, costPrice, ...rest } = art;
+        const copy = await handlers.handleAddArtwork({
+            ...rest,
+            ...(can('costs', 'edit') && costPrice !== undefined ? { costPrice } : {}),
+            title: `${art.title} (copy)`,
+            customId: art.customId ? `${art.customId}-copy` : '',
+            status: 'Available', statusLabel: undefined, quantity: 1,
+            edition: art.edition ? { ...art.edition, number: '' } : undefined,
+        });
+        setSelectedArtwork(copy);
+        // The open piece's step and address now name the copy.
+        globalThis.history.replaceState({ ...globalThis.history.state, artworkId: copy.id }, '', `${globalThis.location.pathname}?piece=${encodeURIComponent(copy.id)}`);
+        toast.success('Copy made. Edit it to change the details.');
+    };
+
+    /** Open inquiries whose follow-up day has come (to the end of today), oldest first. */
+    const followUpsDue = useMemo(() => {
+        const endOfToday = new Date().setHours(23, 59, 59, 999);
+        return inquiries
+            .filter(i => i.followUpAt !== undefined && i.followUpAt <= endOfToday && i.status !== 'Closed' && i.status !== 'Converted')
+            .sort((a, b) => a.followUpAt! - b.followUpAt!);
+    }, [inquiries]);
+
+    /** A search result: open the record itself where the screen allows it, else its screen. */
+    const openHit = (hit: Hit) => {
+        setSearchOpen(false);
+        if (hit.kind === 'artwork') {
+            const art = artworks.find(a => a.id === hit.id);
+            if (art) handleArtworkClick(art);
+            return;
+        }
+        if (hit.kind === 'inquiry') setPushTarget({ view: 'inquiry', inquiryId: hit.id });
+        if (hit.kind === 'contact') handoff.contactId = hit.id;
+        if (hit.kind === 'invoice') handoff.docId = hit.id;
+        setHandoffKey(k => k + 1);
+        navigateTo(HIT_VIEW[hit.kind]);
+    };
+
+    /** "Sell" on a piece: a tax invoice once billing is set up, else a quick sale in Sales. Back returns to the piece. */
+    const sellPiece = async (art: Artwork) => {
+        const ready = can('invoices', 'edit') && setupProblems(await billingSettingsNow()).length === 0;
+        setSellArtwork(art);
+        navigateTo(ready || !can('sales', 'edit') ? 'invoice' : 'sales', true);
+    };
 
     // ── Handlers ──────────────────────────────────────────────────────────
     /** The chat or inquiry a notification tap asked for, until its page has opened it. */
     const [pushTarget, setPushTarget] = useState<PushTarget | null>(null);
     // A piece picked with "Sell" on its page, waiting for Billing to start its invoice.
     const [sellArtwork, setSellArtwork] = useState<Artwork | null>(null);
+    // App-wide search: the sidebar, the More sheet and Ctrl/⌘+K open it.
+    const [searchOpen, setSearchOpen] = useState(false);
+    /** Changes when search hands a record to Contacts or Billing, so the open screen picks it up too. */
+    const [handoffKey, setHandoffKey] = useState(0);
+    useEffect(() => {
+        const open = () => setSearchOpen(true);
+        const onKey = (e: KeyboardEvent) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); }
+        };
+        globalThis.addEventListener(SEARCH_EVENT, open);
+        globalThis.addEventListener('keydown', onKey);
+        return () => { globalThis.removeEventListener(SEARCH_EVENT, open); globalThis.removeEventListener('keydown', onKey); };
+    }, []);
     /**
      * A tap that launched the app, read once at start. Sign-in also honours
      * it: the sign-in screen shows briefly at start and, finding the person
@@ -301,6 +381,9 @@ const App: React.FC = () => {
                 setPushTarget(launch);
             }
             const view = launch?.view || viewOfPath(globalThis.location.pathname) || 'home';
+            if (!launch && globalThis.location.pathname !== '/' && !viewOfPath(globalThis.location.pathname)) {
+                toast('That page doesn’t exist, so here’s Home.', { id: 'unknown-page', duration: 5000 });
+            }
             setCurrentView(view);
             globalThis.history.pushState({ view }, '', pathOfView(view));
         };
@@ -521,7 +604,8 @@ const App: React.FC = () => {
             case 'login':
                 return <LoginView onLogin={handleLogin} />;
             case 'home':
-                return userProfile ? <HomeView artworks={artworks} events={events} teamMembers={teamMembers} onNavigate={navigateTo} userProfile={userProfile} onUpdateEvent={handlers.handleUpdateEvent} /> : null;
+                return userProfile ? <HomeView artworks={artworks} events={events} teamMembers={teamMembers} onNavigate={navigateTo} userProfile={userProfile} onUpdateEvent={handlers.handleUpdateEvent}
+                    followUps={can('inquiries') ? followUpsDue : []} onOpenInquiry={id => { setPushTarget({ view: 'inquiry', inquiryId: id }); navigateTo('inquiry'); }} /> : null;
             case 'artworks':
                 return <ArtworksView artworks={artworks} onAddArtwork={handlers.handleAddArtwork} onUpdateArtwork={handlers.handleUpdateArtwork} onArtworkClick={handleArtworkClick}
                     onDeleteArtwork={handlers.handleDeleteArtwork} collections={collections} onUpdateCollection={handlers.handleUpdateCollection} />;
@@ -534,6 +618,7 @@ const App: React.FC = () => {
             case 'contacts':
                 return (
                     <ContactsView
+                        key={handoffKey}
                         contacts={contacts}
                         inquiries={inquiries}
                         onAddContact={handlers.handleAddContact}
@@ -547,7 +632,7 @@ const App: React.FC = () => {
             case 'attendance':
                 return authUser ? <AttendanceView authUser={authUser} canManage={can('attendance', 'edit')} /> : null;
             case 'invoice':
-                return <BillingScreen docs={invoices} artworks={artworks} contacts={contacts} handlers={handlers} onArtworkClick={handleArtworkClick} onCollectPayment={() => navigateTo('payments')} sell={sellArtwork} onSellStarted={() => setSellArtwork(null)} />;
+                return <BillingScreen key={handoffKey} docs={invoices} artworks={artworks} contacts={contacts} handlers={handlers} onArtworkClick={handleArtworkClick} onCollectPayment={() => navigateTo('payments')} sell={sellArtwork} onSellStarted={() => setSellArtwork(null)} />;
             case 'inquiry':
                 return (
                     <InquiryView
@@ -598,7 +683,7 @@ const App: React.FC = () => {
             case 'payments':
                 return <PaymentsView invoices={invoices} contacts={contacts} />;
             case 'sales':
-                return <SalesView artworks={artworks} contacts={contacts} />;
+                return <SalesView artworks={artworks} contacts={contacts} sell={sellArtwork} onSellStarted={() => setSellArtwork(null)} />;
             case 'myspace':
                 return <MySpaceView events={events} teamMembers={teamMembers} currentUserId={userProfile?.id || authUser?.id || ''} userName={userProfile?.name || authUser?.name || ''} onUpdateEvent={handlers.handleUpdateEvent} />;
             case 'social':
@@ -629,15 +714,22 @@ const App: React.FC = () => {
         <Layout currentView={currentView} onNavigate={navigateTo} userProfile={authUser}
             events={{ events, teamMembers, onAddEvent: handlers.handleAddEvent, onUpdateEvent: handlers.handleUpdateEvent, onDeleteEvent: handlers.handleDeleteEvent }}>
             <Toaster position="top-center" />
+            {searchOpen && (
+                <AppSearch data={{ artworks, contacts, inquiries, invoices, collections, catalogs }}
+                    mayOpen={view => canOpenView(can, view)} onPick={openHit} onClose={() => setSearchOpen(false)} />
+            )}
+            <ErrorBoundary resetKey={currentView}>
             <Suspense fallback={<ViewFallback />}>
                 {renderView()}
                 {selectedArtwork && (
                     <ArtworkDetailView artwork={selectedArtwork} onClose={handleCloseArtwork} onUpdateArtwork={handlers.handleUpdateArtwork} onDeleteArtwork={handlers.handleDeleteArtwork}
                         collections={collections} onUpdateCollection={handlers.handleUpdateCollection}
-                        onSell={a => { setSellArtwork(a); setSelectedArtwork(null); navigateTo('invoice'); }}
+                        onSell={a => { void sellPiece(a); }}
+                        onDuplicate={can('inventory', 'edit') ? a => { void duplicatePiece(a); } : undefined}
                         dock={<div className="lg:hidden"><BottomNav currentView={currentView} onChangeView={navigateTo} can={can} /></div>} />
                 )}
             </Suspense>
+            </ErrorBoundary>
         </Layout>
         </InboxContext.Provider>
     );

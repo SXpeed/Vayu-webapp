@@ -167,6 +167,7 @@ export function rowToInquiry(row: Record<string, unknown>): any {
     imageUrls: row.image_urls ? JSON.parse(row.image_urls as string) : [],
     contactId: (row.contact_id as string) || undefined,
     contactMatches: parseList(row.contact_matches),
+    followUpAt: row.follow_up_at == null ? undefined : Number(row.follow_up_at),
   };
 }
 

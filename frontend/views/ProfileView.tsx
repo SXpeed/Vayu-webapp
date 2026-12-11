@@ -4,10 +4,10 @@ import { UserProfile } from '../types';
 import { Moon, Sun, LogOut, Loader2, Check, Bell, BellOff, Pencil, X, Type, Image as ImageIcon, Palette, Contrast } from 'lucide-react';
 import { pushService } from '../services/pushService';
 import { MyDevicesCard } from '../components/MyDevicesCard';
-import { EmailCard, PasswordCard, WorkspaceCard } from '../components/AccountCards';
+import { EmailCard, MyDataCard, PasswordCard, WorkspaceCard } from '../components/AccountCards';
 import { getUiSize, setUiSize, type UiSize } from '../uiSize';
 import { TILE_BACKDROPS, getTileBackdrop, setTileBackdrop, type TileBackdrop } from '../tileBackdrop';
-import { APP_STYLES, getAppStyle, setAppStyle, getOled, setOled, type AppStyle } from '../appStyle';
+import { APP_STYLES, getAppStyle, setAppStyle as saveAppStyle, getOled, setOled, type AppStyle } from '../appStyle';
 import {
     PageRoot, PageHeader, PageBody, Card, SectionTitle, Field, Input, Textarea,
     ReadOnlyValue, ToggleRow, Button, Divider, Pill,
@@ -25,6 +25,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, onUpdateProfi
     const [formData, setFormData] = useState<UserProfile>(profile);
     const [isEditing, setIsEditing] = useState(false);
     const [signingOut, setSigningOut] = useState(false);
+    const [appStyle, setAppStyle] = useState<AppStyle>(getAppStyle);
     const signOut = async () => {
         setSigningOut(true);
         try { await onLogout(); } finally { setSigningOut(false); }
@@ -132,11 +133,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, onUpdateProfi
                         onChange={onToggleTheme}
                     />
 
-                    {theme === 'dark' && <OledRow />}
+                    {/* Atelier keeps its own dark colours: pure black is a Lite option. */}
+                    {theme === 'dark' && appStyle === 'lite' && <OledRow />}
 
                     <Divider />
 
-                    <AppStyleRow />
+                    <AppStyleRow style={appStyle} onChange={next => { saveAppStyle(next); setAppStyle(next); }} />
 
                     <Divider />
 
@@ -175,6 +177,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, onUpdateProfi
                 <EmailCard />
                 <PasswordCard />
                 <MyDevicesCard />
+                <MyDataCard />
 
                 {/* Logout */}
                 <Button
@@ -248,12 +251,7 @@ const OledRow: React.FC = () => {
 };
 
 /** Lite (flat, light motion: the default) or Atelier (flat warm surfaces and motion) — this device only, like the theme. */
-const AppStyleRow: React.FC = () => {
-    const [style, setStyle] = useState<AppStyle>(getAppStyle);
-    const choose = (next: AppStyle) => {
-        setAppStyle(next);
-        setStyle(next);
-    };
+const AppStyleRow: React.FC<{ style: AppStyle; onChange: (next: AppStyle) => void }> = ({ style, onChange: choose }) => {
     return (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-1.5">
             <div className="flex items-center gap-3 min-w-0 text-gray-700 dark:text-gray-200">
@@ -273,12 +271,12 @@ const AppStyleRow: React.FC = () => {
 };
 
 const UI_SIZES: { value: UiSize; label: string }[] = [
-    { value: 'small', label: 'Small · 85%' },
-    { value: 'default', label: 'Default · 90%' },
-    { value: 'large', label: 'Large · 95%' },
+    { value: 'small', label: 'Small · 90%' },
+    { value: 'default', label: 'Default · 100%' },
+    { value: 'large', label: 'Large · 110%' },
 ];
 
-/** Small (85%), Default (90%) or Large (95%) — this device only, like the theme. */
+/** Small (90%), Default (100%) or Large (110%) — this device only, like the theme. */
 const UiSizeRow: React.FC = () => {
     const [size, setSize] = useState<UiSize>(getUiSize);
     const choose = (next: UiSize) => {
@@ -294,7 +292,7 @@ const UiSizeRow: React.FC = () => {
                     <p className="text-[11px] text-gray-600 dark:text-gray-400 font-light">On this device</p>
                 </div>
             </div>
-            <fieldset aria-label="UI size" className="flex gap-2 shrink-0">
+            <fieldset aria-label="UI size" className="flex flex-wrap gap-2 min-w-0">
                 {UI_SIZES.map(o => (
                     <Pill key={o.value} active={size === o.value} onClick={() => choose(o.value)}>{o.label}</Pill>
                 ))}

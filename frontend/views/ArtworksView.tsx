@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Plus, Image as ImageIcon, X, Trash2, Loader2, Camera, Folder, Download, Upload, CheckSquare, Check } from 'lucide-react';
+import { askConfirm } from '../components/askConfirm';
+import { Plus, Image as ImageIcon, X, Trash2, Loader2, Camera, Folder, CheckSquare, Check, FileDown, FileUp } from 'lucide-react';
 import { SearchBar } from '../components/SearchBar';
 import { PageRoot, PageHeader, PageBody, PrimaryIconButton, GhostIconButton, EmptyState, Button, Select, Pill } from '../components/ui';
 import { Artwork, Collection, Edition, stockOf } from '../types';
@@ -52,6 +53,8 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
     const [pendingImport, setPendingImport] = useState<PendingImport | null>(null);
     const importInputRef = useRef<HTMLInputElement>(null);
     const [searchQuery, setSearchQuery] = useState('');
+    /** Pieces whose first photo failed to load: shown with a placeholder instead of an empty box. */
+    const [brokenPhotos, setBrokenPhotos] = useState<Set<string>>(new Set());
     const [statusFilter, setStatusFilter] = useState('All');
     const [locationFilter, setLocationFilter] = useState('All');
     const [sort, setSort] = useState<SortKey>('newest');
@@ -89,7 +92,7 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
                 return;
             }
             const existing = updates.length === 1 ? 'artwork' : 'artworks';
-            if (!globalThis.confirm(`Add ${adds.length} new and update ${updates.length} existing ${existing}?${note}`)) return;
+            if (!(await askConfirm(`Add ${adds.length} new and update ${updates.length} existing ${existing}?${note}`))) return;
             for (const row of adds) await onAddArtwork({ ...row, imageUrls: [] }); // NOSONAR: in file order
             for (const art of updates) await onUpdateArtwork(art); // NOSONAR
             toast.success(`Imported: ${adds.length} added, ${updates.length} updated`);
@@ -209,10 +212,10 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
                 // Pieces first: on a phone the four header buttons leave room for about one figure.
                 subtitle={`${filteredArtworks.length} ${filteredArtworks.length === 1 ? 'piece' : 'pieces'} · ${unitsShown} units`}
                 actions={<>
-                    <GhostIconButton onClick={handleExport} label="Export these artworks as CSV" icon={<Download size={16} />} disabled={filteredArtworks.length === 0} />
+                    <GhostIconButton onClick={handleExport} label="Export these artworks as CSV" text="Export" icon={<FileDown size={16} />} disabled={filteredArtworks.length === 0} />
                     <IfCan section="inventory">
-                        <GhostIconButton onClick={() => (selecting ? endSelect() : setSelecting(true))} label={selecting ? 'Stop selecting' : 'Select artworks to edit together'} icon={<CheckSquare size={16} />} />
-                        <GhostIconButton onClick={() => importInputRef.current?.click()} label="Import artworks from CSV or Excel (.xlsx, with photos)" icon={isImporting ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />} disabled={isImporting} />
+                        <GhostIconButton onClick={() => (selecting ? endSelect() : setSelecting(true))} label={selecting ? 'Stop selecting' : 'Select artworks to edit together'} text={selecting ? 'Done' : 'Select'} icon={<CheckSquare size={16} />} />
+                        <GhostIconButton onClick={() => importInputRef.current?.click()} label="Import artworks from CSV or Excel (.xlsx, with photos)" text="Import" icon={isImporting ? <Loader2 size={16} className="animate-spin" /> : <FileUp size={16} />} disabled={isImporting} />
                         <input ref={importInputRef} type="file" accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden" aria-label="CSV or Excel file to import" onChange={e => { void handleImport(e); }} />
                         <PrimaryIconButton onClick={() => setIsAdding(true)} label="Add artwork" icon={<Plus size={16} />} />
                     </IfCan>
@@ -221,12 +224,12 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
                 <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Search title, artist, code…" />
                 <div className="flex items-center gap-2">
                     <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} aria-label="Filter by status" className="flex-1 min-w-0 sm:flex-none sm:!w-44 !text-[13px] !py-2">
-                        <option value="All">Any status</option>
+                        <option value="All">Status</option>
                         {settings.statuses.filter(s => !s.archived).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                     </Select>
                     {activeLocations.length > 1 && (
                         <Select value={locationFilter} onChange={e => setLocationFilter(e.target.value)} aria-label="Filter by location" className="flex-1 min-w-0 sm:flex-none sm:!w-44 !text-[13px] !py-2">
-                            <option value="All">Any place</option>
+                            <option value="All">Place</option>
                             {activeLocations.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
                         </Select>
                     )}
@@ -256,12 +259,14 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
                             style={{ animationDelay: `${Math.min(index, 12) * 45}ms` }}
                         >
                             {/* Photo, set into the card */}
-                            <div className="neu-picture-well neu-picture-well-sm tile-backdrop w-full aspect-[4/3] rounded-[1rem]">
-                                {imageCount > 0 ? (
-                                    <img data-art-thumb={artwork.id} loading="lazy" decoding="async" src={getThumbUrl(artwork.imageUrls[0])} alt={artwork.title} className="w-full h-full object-contain p-2" />
+                            <div className="neu-picture-well neu-picture-well-sm tile-backdrop w-full aspect-[4/3] rounded-2xl">
+                                {imageCount > 0 && !brokenPhotos.has(artwork.id) ? (
+                                    <img data-art-thumb={artwork.id} loading="lazy" decoding="async" src={getThumbUrl(artwork.imageUrls[0])} alt={artwork.title} className="w-full h-full object-contain p-2"
+                                        onError={() => setBrokenPhotos(prev => new Set(prev).add(artwork.id))} />
                                 ) : (
-                                    <div className="w-full h-full flex items-center justify-center text-[var(--neu-text-dim)]">
-                                        <ImageIcon size={28} strokeWidth={1} />
+                                    <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-[var(--tile-icon)]">
+                                        <ImageIcon size={28} aria-hidden="true" />
+                                        <span className="text-[11px]">{imageCount > 0 ? 'Photo didn’t load' : 'No photo'}</span>
                                     </div>
                                 )}
                                 <span className={`neu-chip-float top-2 left-2 ${STATUS_TEXT[status.color]}`}>
@@ -276,21 +281,21 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
                                 <span className="neu-chip-float bottom-2 left-2 text-[var(--neu-text)] tracking-normal tabular-nums">Qty {stockOf(artwork)}</span>
                                 {imageCount > 1 && (
                                     <span className="neu-chip-float bottom-2 right-2 text-[var(--neu-text)] tracking-normal">
-                                        <ImageIcon size={11} /> {imageCount}
+                                        <ImageIcon size={12} /> {imageCount}
                                     </span>
                                 )}
                             </div>
 
                             <div className="flex-1 flex flex-col px-1.5 pt-3 pb-1 min-w-0">
                                 <h3 className="font-serif text-[15px] leading-snug text-[var(--neu-text)] line-clamp-2">{artwork.title}</h3>
-                                {meta && <p className="mt-1 text-[10.5px] uppercase tracking-wider text-[var(--neu-text-dim)] truncate">{meta}</p>}
-                                {where && <p className="mt-0.5 text-[10.5px] text-[var(--neu-text-dim)] truncate">{where}</p>}
+                                {meta && <p className="mt-1 text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)] truncate">{meta}</p>}
+                                {where && <p className="mt-0.5 text-[11px] text-[var(--neu-text-dim)] truncate">{where}</p>}
                                 <div className="mt-auto pt-2.5 flex items-baseline justify-between gap-2">
                                     <p className="text-sm font-semibold text-[var(--neu-gold)] whitespace-nowrap">
                                         ₹{artwork.price.toLocaleString('en-IN')}
-                                        {artwork.plusGst && <span className="ml-1 text-[10px] font-medium text-[var(--neu-text-dim)]">+GST</span>}
+                                        {artwork.plusGst && <span className="ml-1 text-[11px] font-medium text-[var(--neu-text-dim)]">+GST</span>}
                                     </p>
-                                    {artwork.dimensions && <p className="text-[10.5px] text-[var(--neu-text-dim)] truncate min-w-0">{artwork.dimensions}</p>}
+                                    {artwork.dimensions && <p className="text-[11px] text-[var(--neu-text-dim)] truncate min-w-0">{artwork.dimensions}</p>}
                                 </div>
                             </div>
                         </button>
@@ -300,7 +305,7 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
                 {selecting && <div className="col-span-full h-36" aria-hidden="true" />}
                 {filteredArtworks.length === 0 && (
                     <EmptyState
-                        icon={<ImageIcon size={22} strokeWidth={1.25} />}
+                        icon={<ImageIcon size={24} />}
                         title="No artworks found"
                         message={artworks.length === 0 ? 'Add your first artwork with the + button above.' : 'Try another search or filter.'}
                     />
@@ -596,14 +601,14 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
                                         <X size={14} />
                                     </button>
                                     {idx === 0 ? (
-                                        <div className="absolute bottom-1.5 left-1.5 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded-[3px] backdrop-blur-sm uppercase tracking-wider">
+                                        <div className="absolute bottom-1.5 left-1.5 bg-black/60 text-white text-[11px] px-1.5 py-0.5 rounded backdrop-blur-sm uppercase tracking-wider">
                                             Cover
                                         </div>
                                     ) : (
                                         <button
                                             type="button"
                                             onClick={() => handleSetAsCover(idx)}
-                                            className="absolute bottom-1.5 left-1.5 bg-black/40 hover:bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded-[3px] backdrop-blur-sm uppercase tracking-wider transition-colors active-scale"
+                                            className="absolute bottom-1.5 left-1.5 bg-black/40 hover:bg-black/60 text-white text-[11px] px-1.5 py-0.5 rounded backdrop-blur-sm uppercase tracking-wider transition-colors active-scale"
                                         >
                                             Set Cover
                                         </button>
@@ -619,12 +624,12 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
                             >
                                 {isUploading ? (
                                     <>
-                                        <Loader2 size={24} className="mb-1 animate-spin" strokeWidth={1.5} />
+                                        <Loader2 size={24} className="mb-1 animate-spin" />
                                         <span className="text-[11px] font-medium uppercase tracking-wider">Uploading...</span>
                                     </>
                                 ) : (
                                     <>
-                                        <Plus size={24} className="mb-1" strokeWidth={1.5} />
+                                        <Plus size={24} className="mb-1" />
                                         <span className="text-[11px] font-medium uppercase tracking-wider">{dragging ? 'Drop here' : 'Add Photo'}</span>
                                     </>
                                 )}
@@ -632,7 +637,7 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
                         </div>
                     </div>
 
-                    <div className="space-y-5 neu-card p-5 animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+                    <div className="space-y-5 neu-card p-5 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
                         <div>
                             <label htmlFor="artwork-title" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Title *</label>
                             <input id="artwork-title" required name="title" value={formData.title} onChange={handleChange} className="neu-field text-base font-serif" placeholder="e.g. Starry Night" />
@@ -789,7 +794,7 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
                                 className="w-full flex items-center gap-3 p-3 rounded-lg neu-inset hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors active-scale border border-gray-100 dark:border-gray-700"
                             >
                                 <div className="text-brand-900 dark:text-gold-400">
-                                    <Camera size={24} strokeWidth={1.5} />
+                                    <Camera size={24} />
                                 </div>
                                 <span className="font-medium text-gray-900 dark:text-white text-sm tracking-wide">Take Photo</span>
                             </button>
@@ -800,7 +805,7 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
                                 className="w-full flex items-center gap-3 p-3 rounded-lg neu-inset hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors active-scale border border-gray-100 dark:border-gray-700"
                             >
                                 <div className="text-brand-900 dark:text-gold-400">
-                                    <ImageIcon size={24} strokeWidth={1.5} />
+                                    <ImageIcon size={24} />
                                 </div>
                                 <span className="font-medium text-gray-900 dark:text-white text-sm tracking-wide">Choose from Gallery</span>
                             </button>
@@ -811,7 +816,7 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
                                 className="w-full flex items-center gap-3 p-3 rounded-lg neu-inset hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors active-scale border border-gray-100 dark:border-gray-700"
                             >
                                 <div className="text-brand-900 dark:text-gold-400">
-                                    <Folder size={24} strokeWidth={1.5} />
+                                    <Folder size={24} />
                                 </div>
                                 <span className="font-medium text-gray-900 dark:text-white text-sm tracking-wide">Browse Files</span>
                             </button>

@@ -43,7 +43,7 @@ export const AccountsPanel: React.FC<{ reauth: Reauth; routeId?: string; go: (se
             <PageHeader title="Accounts" description="Everyone who can sign in" />
             <Section>
                 <div className="relative mb-4 md:max-w-sm">
-                    <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 ac-faint pointer-events-none" />
+                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 ac-faint pointer-events-none" />
                     <Input className="!pl-9" placeholder="Search by name or email…" value={q} onChange={e => setQ(e.target.value)} />
                 </div>
                 {!rows && <SkeletonRows rows={7} />}
@@ -139,11 +139,11 @@ const AccountDrawer: React.FC<{ id?: string; reauth: Reauth; onClose: () => void
             subtitle={d?.user.email}
             footer={d ? (
                 <>
-                    <button type="button" className="neu-button" onClick={signOutAll}><LogOut size={15} /> Sign out everywhere</button>
-                    <button type="button" className="neu-button" onClick={reset}><KeyRound size={15} /> Reset password</button>
-                    <button type="button" className="neu-button" onClick={changeEmail}><AtSign size={15} /> Change email</button>
+                    <button type="button" className="neu-button" onClick={signOutAll}><LogOut size={16} /> Sign out everywhere</button>
+                    <button type="button" className="neu-button" onClick={reset}><KeyRound size={16} /> Reset password</button>
+                    <button type="button" className="neu-button" onClick={changeEmail}><AtSign size={16} /> Change email</button>
                     <button type="button" className={`neu-button ${disabled ? 'neu-button-primary' : 'neu-button-danger'}`} onClick={toggle}>
-                        {disabled ? <><UserCheck size={15} /> Enable</> : <><UserX size={15} /> Disable</>}
+                        {disabled ? <><UserCheck size={16} /> Enable</> : <><UserX size={16} /> Disable</>}
                     </button>
                 </>
             ) : undefined}>
@@ -192,7 +192,7 @@ const AccountDrawer: React.FC<{ id?: string; reauth: Reauth; onClose: () => void
                                     const dv = device(s.user_agent);
                                     return (
                                         <li key={`${s.created_at}-${s.user_agent}`} className="flex items-center gap-3">
-                                            <span className="w-9 h-9 rounded-[12px] neu-inset flex items-center justify-center ac-muted shrink-0">{dv.phone ? <Smartphone size={16} /> : <Monitor size={16} />}</span>
+                                            <span className="w-9 h-9 rounded-xl neu-inset flex items-center justify-center ac-muted shrink-0">{dv.phone ? <Smartphone size={16} /> : <Monitor size={16} />}</span>
                                             <span className="min-w-0 flex-1">
                                                 <span className="block text-sm truncate">{dv.label}</span>
                                                 <span className="block text-[12px] ac-faint truncate">{[s.ip || null, `active ${timeAgo(s.last_active)}`, `since ${timeAgo(s.created_at)}`].filter(Boolean).join(' · ')}</span>

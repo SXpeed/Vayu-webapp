@@ -26,20 +26,25 @@ export function getAppStyle(): AppStyle {
     }
 }
 
-/** Pure black in dark mode (theme-lite.css), for OLED screens. This device only. */
+/** Pure black in dark mode (theme-lite.css), for OLED screens. This device only.
+ *  Lite only: Atelier keeps its own dark colours; the choice stays saved for when Lite is picked again. */
 export function getOled(): boolean {
     try { return localStorage.getItem(OLED_KEY) === 'on'; } catch { return false; }
 }
 
+/** What <html data-oled> says: the saved choice, under Lite only (index.html does the same before first paint). */
+const oledShown = (style: AppStyle, on: boolean) => (style === 'lite' && on ? 'on' : 'off');
+
 export function setOled(on: boolean): void {
     try { localStorage.setItem(OLED_KEY, on ? 'on' : 'off'); } catch { /* private mode: applies to this visit only */ }
-    document.documentElement.dataset.oled = on ? 'on' : 'off';
+    document.documentElement.dataset.oled = oledShown(getAppStyle(), on);
     syncThemeColor();
 }
 
 export function setAppStyle(value: AppStyle): void {
     try { localStorage.setItem(KEY, value); } catch { /* private mode: applies to this visit only */ }
     document.documentElement.dataset.skin = value;
+    document.documentElement.dataset.oled = oledShown(value, getOled());
     syncThemeColor();
 }
 
@@ -74,8 +79,11 @@ const canTransition = (): boolean => motionIn('atelier', 'lite') && typeof docum
  */
 export function withViewTransition(update: () => void): void {
     if (!canTransition()) { update(); return; }
-    document.startViewTransition(() => flushSync(update));
+    quiet(document.startViewTransition(() => flushSync(update)));
 }
+
+/** A transition cut short by the next tap rejects `ready`: expected, the update itself still ran. */
+const quiet = (t: ViewTransition) => { t.ready.catch(() => undefined); return t; };
 
 /**
  * Like withViewTransition, with one element morphing between the screens:
@@ -87,11 +95,11 @@ export function withSharedElement(update: () => void, ends: { from?: HTMLElement
     if (!canTransition()) { update(); return; }
     const { from, to } = ends;
     if (from) from.style.viewTransitionName = 'at-art';
-    const t = document.startViewTransition(() => {
+    const t = quiet(document.startViewTransition(() => {
         if (from) from.style.viewTransitionName = '';
         flushSync(update);
         if (to) to.style.viewTransitionName = 'at-art';
-    });
+    }));
     const clear = () => {
         if (from) from.style.viewTransitionName = '';
         if (to) to.style.viewTransitionName = '';

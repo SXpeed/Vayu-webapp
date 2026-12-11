@@ -139,7 +139,7 @@ export const RolesPanel: React.FC = () => {
                 <div className="flex items-center justify-between px-1">
                     <h3 className="neu-label !mb-0">{roles.length} roles</h3>
                     <button type="button" onClick={startNew} className="neu-raised-sm neu-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--neu-gold)] active-scale">
-                        <Plus size={13} /> New role
+                        <Plus size={14} /> New role
                     </button>
                 </div>
                 <div className="neu-card px-1.5 py-1">
@@ -161,7 +161,7 @@ export const RolesPanel: React.FC = () => {
                                     <span className="flex-1 min-w-0">
                                         <span className="flex items-center gap-1.5 text-sm font-medium text-[var(--neu-text)]">
                                             <span className="truncate">{r.name}</span>
-                                            {r.builtIn && <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--neu-text-dim)]">Built-in</span>}
+                                            {r.builtIn && <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--neu-text-dim)]">Built-in</span>}
                                         </span>
                                         <span className="block text-[11px] text-[var(--neu-text-dim)] truncate">
                                             {r.id === ADMIN_ROLE_ID ? 'Everything, plus users, roles and the archive' : summarize(r.permissions)}
@@ -205,7 +205,7 @@ export const RolesPanel: React.FC = () => {
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="neu-label !mb-0 mr-1">Set all</span>
                             {([['edit', 'Full access'], ['view', 'View only'], ['none', 'Nothing']] as const).map(([lvl, label]) => (
-                                <button key={lvl} type="button" onClick={() => setDraft(fill(lvl))} className="neu-raised-sm neu-btn rounded-full px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--neu-text)] active-scale">
+                                <button key={lvl} type="button" onClick={() => setDraft(fill(lvl))} className="neu-raised-sm neu-btn rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--neu-text)] active-scale">
                                     {label}
                                 </button>
                             ))}
@@ -237,7 +237,7 @@ export const RolesPanel: React.FC = () => {
                                                     aria-checked={on}
                                                     disabled={isAdminRole}
                                                     onClick={() => setDraft(d => ({ ...d, [section.id]: level }))}
-                                                    className={`flex-1 rounded-full py-1.5 text-[10.5px] font-bold uppercase tracking-wider transition-colors disabled:cursor-default ${levelButtonClass(on, level)}`}
+                                                    className={`flex-1 rounded-full py-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors disabled:cursor-default ${levelButtonClass(on, level)}`}
                                                 >
                                                     {label}
                                                 </button>

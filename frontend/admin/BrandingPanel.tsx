@@ -177,15 +177,15 @@ export const BrandingPanel: React.FC = () => {
                         />
                         <div className="flex flex-wrap items-center gap-2">
                             <Button type="button" onClick={() => fileInput.current?.click()} disabled={busy}>
-                                <ImageUp size={15} /> {staged ? 'Choose another' : 'Upload a new logo'}
+                                <ImageUp size={16} /> {staged ? 'Choose another' : 'Upload a new logo'}
                             </Button>
                             {staged && (
                                 <>
                                     <Button type="button" variant="primary" onClick={applyStaged} disabled={busy}>
-                                        <Check size={15} /> {busy ? 'Applying…' : 'Apply logo'}
+                                        <Check size={16} /> {busy ? 'Applying…' : 'Apply logo'}
                                     </Button>
                                     <Button type="button" onClick={() => setStaged(null)} disabled={busy}>
-                                        <X size={15} /> Cancel
+                                        <X size={16} /> Cancel
                                     </Button>
                                 </>
                             )}

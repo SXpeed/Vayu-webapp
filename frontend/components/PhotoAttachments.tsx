@@ -67,7 +67,7 @@ export const PhotoAttachments: React.FC<PhotoAttachmentsProps> = ({ urls, onAdd,
                                     className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center active-scale"
                                     aria-label={`Remove photo ${index + 1}`}
                                 >
-                                    <X size={11} />
+                                    <X size={12} />
                                 </button>
                             )}
                         </div>
@@ -86,14 +86,14 @@ export const PhotoAttachments: React.FC<PhotoAttachmentsProps> = ({ urls, onAdd,
                     onClick={openCamera}
                     className="flex items-center justify-center gap-2 py-2.5 rounded-lg neu-raised-sm neu-btn text-gold-700 dark:text-gold-300 text-[11px] font-bold uppercase tracking-widest active-scale"
                 >
-                    <Camera size={15} /> Take Photo
+                    <Camera size={16} /> Take Photo
                 </button>
                 <button
                     type="button"
                     onClick={openGallery}
                     className="flex items-center justify-center gap-2 py-2.5 rounded-lg neu-inset text-gray-700 dark:text-gray-200 text-[11px] font-bold uppercase tracking-widest active-scale border border-gray-200 dark:border-gray-700"
                 >
-                    <ImageIcon size={15} /> Gallery
+                    <ImageIcon size={16} /> Gallery
                 </button>
             </div>
             <p className="text-[11px] text-gray-600 dark:text-gray-300 mt-2">

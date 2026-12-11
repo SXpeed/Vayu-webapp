@@ -71,7 +71,7 @@ const relTime = (ms: number): string => {
     if (diff < 60_000) return 'just now';
     if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;
     if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;
-    return new Date(ms).toLocaleDateString([], { day: 'numeric', month: 'short' });
+    return new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 };
 
 const Spinner = () => (
@@ -92,11 +92,11 @@ const SectionRow: React.FC<{ section: Section; active?: boolean; compact?: boole
                 className={`w-full flex items-center gap-3 text-left rounded-2xl active-scale transition-colors ${compact ? 'px-2.5 py-2' : 'px-2 py-3'} ${active ? 'neu-inset' : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'}`}
             >
                 <span className={`shrink-0 rounded-full flex items-center justify-center ${compact ? 'w-8 h-8' : 'w-10 h-10'} ${active ? 'text-gold-700 dark:text-gold-300' : 'neu-inset text-brand-900 dark:text-gold-400'}`}>
-                    <Icon size={compact ? 15 : 18} strokeWidth={1.5} />
+                    <Icon size={compact ? 15 : 18} />
                 </span>
                 <span className="flex-1 min-w-0">
-                    <span className={`block truncate ${compact ? 'text-[13.5px] font-medium' : 'font-serif text-[15.5px] leading-snug'} ${active ? 'text-gold-700 dark:text-gold-300' : 'text-gray-900 dark:text-white'}`}>{label}</span>
-                    {!compact && <span className="block mt-0.5 text-[11.5px] text-[var(--neu-text-dim)] truncate">{line}</span>}
+                    <span className={`block truncate ${compact ? 'text-[14px] font-medium' : 'font-serif text-[16px] leading-snug'} ${active ? 'text-gold-700 dark:text-gold-300' : 'text-gray-900 dark:text-white'}`}>{label}</span>
+                    {!compact && <span className="block mt-0.5 text-[12px] text-[var(--neu-text-dim)] truncate">{line}</span>}
                 </span>
                 {!compact && <ChevronRight size={16} className="shrink-0 text-[var(--neu-text-dim)]" aria-hidden />}
             </button>
@@ -194,7 +194,7 @@ const DeletedItems: React.FC = () => {
                             return (
                                 <div key={item.id} className="neu-card p-3 flex items-center gap-3 animate-fade-in-up">
                                     <span className="w-10 h-10 rounded-full neu-inset flex items-center justify-center shrink-0 text-[var(--neu-text-dim)]">
-                                        <Icon size={15} />
+                                        <Icon size={16} />
                                     </span>
                                     <div className="flex-1 min-w-0">
                                         <p className="text-[13px] text-[var(--neu-text)] font-medium line-clamp-2">{item.summary || `${label} ${item.entityId}`}</p>
@@ -211,7 +211,7 @@ const DeletedItems: React.FC = () => {
                                         title="Undo — put this item back"
                                         className="neu-icon-btn neu-btn active-scale text-gold-700 dark:text-gold-300 disabled:opacity-40"
                                     >
-                                        {restoringId === item.id ? <Loader2 size={15} className="animate-spin" /> : <Undo2 size={15} />}
+                                        {restoringId === item.id ? <Loader2 size={16} className="animate-spin" /> : <Undo2 size={16} />}
                                     </button>
                                     <button
                                         type="button"
@@ -221,7 +221,7 @@ const DeletedItems: React.FC = () => {
                                         title="Delete permanently"
                                         className="neu-icon-btn neu-btn active-scale text-red-600 dark:text-red-400 disabled:opacity-40"
                                     >
-                                        <Trash2 size={15} />
+                                        <Trash2 size={16} />
                                     </button>
                                 </div>
                             );
@@ -232,7 +232,7 @@ const DeletedItems: React.FC = () => {
             {!error && items.length === 0 && (
                 <div className="neu-card text-center py-12 px-6 max-w-xl mx-auto">
                     <span className="w-14 h-14 rounded-full neu-inset mx-auto mb-4 flex items-center justify-center text-[var(--neu-gold)]">
-                        <Archive size={22} strokeWidth={1.5} />
+                        <Archive size={24} />
                     </span>
                     <p className="text-base font-serif text-[var(--neu-text)] mb-1.5">Nothing deleted yet</p>
                     <p className="text-xs text-[var(--neu-text-dim)] leading-relaxed">

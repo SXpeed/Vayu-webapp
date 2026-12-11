@@ -23,12 +23,12 @@ export const NotesView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
     if (editing) return <NoteForm note={editing === 'new' ? null : editing} onDone={() => { setEditing(null); void load(); }} />;
 
-    let body: React.ReactNode = <div className="py-16 flex justify-center text-[var(--neu-text-dim)]"><Loader2 size={22} className="animate-spin" /></div>;
+    let body: React.ReactNode = <div className="py-16 flex justify-center text-[var(--neu-text-dim)]"><Loader2 size={24} className="animate-spin" /></div>;
     if (failed) {
-        body = <EmptyState icon={<NotebookPen size={22} strokeWidth={1.5} />} title="Notes didn’t load" message="Check your connection and try again." action={<Button onClick={() => { void load(); }}>Try again</Button>} />;
+        body = <EmptyState icon={<NotebookPen size={24} />} title="Notes didn’t load" message="Check your connection and try again." action={<Button onClick={() => { void load(); }}>Try again</Button>} />;
     } else if (notes?.length === 0) {
-        body = <EmptyState icon={<NotebookPen size={22} strokeWidth={1.5} />} title="No notes yet" message="Only you can see your notes, not even admins."
-            action={<Button variant="primary" icon={<Plus size={15} />} onClick={() => setEditing('new')}>New note</Button>} />;
+        body = <EmptyState icon={<NotebookPen size={24} />} title="No notes yet" message="Only you can see your notes, not even admins."
+            action={<Button variant="primary" icon={<Plus size={16} />} onClick={() => setEditing('new')}>New note</Button>} />;
     } else if (notes) {
         body = (
             <ul className="neu-card px-2 py-1">
@@ -37,7 +37,7 @@ export const NotesView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         <button type="button" onClick={() => setEditing(n)} className="w-full flex items-center gap-3 px-2 py-3 text-left rounded-xl active-scale">
                             <span className="flex-1 min-w-0">
                                 <span className="block font-serif text-[15px] text-gray-900 dark:text-white truncate">{n.title || firstLine(n.body)}</span>
-                                <span className="block mt-0.5 text-[11.5px] text-[var(--neu-text-dim)] truncate">
+                                <span className="block mt-0.5 text-[12px] text-[var(--neu-text-dim)] truncate">
                                     {when(n.updatedAt)}{n.title && n.body.trim() ? ` · ${firstLine(n.body)}` : ''}
                                 </span>
                             </span>
@@ -110,7 +110,7 @@ const NoteForm: React.FC<{ note: Note | null; onDone: () => void }> = ({ note, o
                     {problem && <p role="alert" className="text-[13px] text-red-600 dark:text-red-400">{problem}</p>}
                     <Button type="submit" variant="primary" block disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button>
                     {note && (
-                        <Button type="button" variant="danger" block disabled={busy} icon={<Trash2 size={15} />} onClick={() => { void remove(); }}>
+                        <Button type="button" variant="danger" block disabled={busy} icon={<Trash2 size={16} />} onClick={() => { void remove(); }}>
                             {confirmDelete ? 'Tap again to delete' : 'Delete note'}
                         </Button>
                     )}

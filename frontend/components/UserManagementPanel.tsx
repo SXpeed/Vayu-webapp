@@ -9,7 +9,7 @@ import { apiCall } from '../services/apiClient';
 import { ADMIN_ROLE_ID, BUILT_IN_ROLES, type RoleDef } from '../permissions';
 import { DeviceList, DEFAULT_MAX_DEVICES, deviceCountText, type DeviceInfo } from './DeviceList';
 import { InvitePanel } from './InvitePanel';
-import { isPlatformSession } from '../services/workspace';
+import { currentWorkspace, isPlatformSession } from '../services/workspace';
 
 /**
  * A person's devices with admin sign-out: one device, or all of them (asks
@@ -61,7 +61,7 @@ const AdminDeviceControls: React.FC<{
     <div className="space-y-3">
       <DeviceList devices={devices} emptyText="Not signed in anywhere." onSignOut={signOutOne} busyId={busyId} />
       {removable > 0 && (
-        <Button type="button" variant="danger" block onClick={signOutAll} disabled={busyId !== null} icon={<LogOut size={13} />}>
+        <Button type="button" variant="danger" block onClick={signOutAll} disabled={busyId !== null} icon={<LogOut size={14} />}>
           {allLabel}
         </Button>
       )}
@@ -137,14 +137,20 @@ const DeviceSettings: React.FC<{
 );
 
 /** Team members and the add-user form — the Admin sheet's Users tab. */
+// The last list this admin saw in this workspace: reopening Admin shows it at once and refreshes quietly
+// (it used to pop in from "loading" every time). Keyed by who and where, so it never shows to anyone else.
+let lastSeen: { key: string; users: AuthUser[]; roles: RoleDef[] } | null = null;
+
 const UserManagementPanel: React.FC<Props> = ({ currentUserId }) => {
+  const seenKey = `${currentWorkspace()?.id ?? 'original'}|${currentUserId}`;
+  const seen = lastSeen?.key === seenKey ? lastSeen : null;
   // Inside a workspace, people have their own platform accounts: they join by
   // invitation and manage their own email and password. Admins still see
   // (and can sign out) the devices they are signed in on.
   const platform = isPlatformSession();
   const deleteLabel = platform ? 'Remove from the team' : 'Delete user';
-  const [users, setUsers] = useState<AuthUser[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [users, setUsers] = useState<AuthUser[]>(seen?.users ?? []);
+  const [loading, setLoading] = useState(!seen);
   const [error, setError] = useState('');
 
   const [name, setName] = useState('');
@@ -174,11 +180,11 @@ const UserManagementPanel: React.FC<Props> = ({ currentUserId }) => {
 
   // Roles for the pickers. A server from before roles existed has no
   // /auth/roles, so fall back to the two built-ins.
-  const [roles, setRoles] = useState<RoleDef[]>(BUILT_IN_ROLES);
+  const [roles, setRoles] = useState<RoleDef[]>(seen?.roles ?? BUILT_IN_ROLES);
   const roleName = (id: string) => roles.find(r => r.id === id)?.name ?? 'Unknown role';
 
   const loadUsers = useCallback(async () => {
-    setLoading(true);
+    if (lastSeen?.key !== seenKey) setLoading(true);
     setError('');
     try {
       const [list, roleList] = await Promise.all([
@@ -187,12 +193,13 @@ const UserManagementPanel: React.FC<Props> = ({ currentUserId }) => {
       ]);
       setUsers(list);
       setRoles(roleList);
+      lastSeen = { key: seenKey, users: list, roles: roleList };
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [seenKey]);
 
   useEffect(() => { void loadUsers(); }, [loadUsers]);
 
@@ -364,7 +371,7 @@ const UserManagementPanel: React.FC<Props> = ({ currentUserId }) => {
                       </Button>
                     </div>
                     {u.id !== currentUserId && (
-                      <Button type="button" variant="danger" block onClick={() => setDeleteTarget(u)} disabled={removingId === u.id} icon={<Trash2 size={13} />}>
+                      <Button type="button" variant="danger" block onClick={() => setDeleteTarget(u)} disabled={removingId === u.id} icon={<Trash2 size={14} />}>
                         {deleteLabel}
                       </Button>
                     )}
@@ -377,7 +384,7 @@ const UserManagementPanel: React.FC<Props> = ({ currentUserId }) => {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-[var(--neu-text)] truncate flex items-center gap-1.5">
                         {u.name}
-                        {u.id === currentUserId && <span className="text-[10px] font-normal text-[var(--neu-text-dim)]">(you)</span>}
+                        {u.id === currentUserId && <span className="text-[11px] font-normal text-[var(--neu-text-dim)]">(you)</span>}
                         {u.notificationsEnabled ? (
                           <span title="Notifications enabled" className="shrink-0 inline-flex"><Bell size={12} className="text-gold-500" aria-hidden="true" /><span className="sr-only">Notifications enabled</span></span>
                         ) : (
@@ -397,12 +404,12 @@ const UserManagementPanel: React.FC<Props> = ({ currentUserId }) => {
                               : 'text-[var(--neu-text-dim)]'
                           }`}
                         >
-                          <Smartphone size={11} aria-hidden="true" />
+                          <Smartphone size={12} aria-hidden="true" />
                           {deviceCountText(u.devices.length, u.deviceLimit)}
                         </button>
                       )}
                     </div>
-                    <span className={`neu-status text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 shrink-0 ${u.role === ADMIN_ROLE_ID ? 'text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>
+                    <span className={`neu-status text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 shrink-0 ${u.role === ADMIN_ROLE_ID ? 'text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>
                       {roleName(u.role)}
                     </span>
                     <button
@@ -433,7 +440,7 @@ const UserManagementPanel: React.FC<Props> = ({ currentUserId }) => {
         <form onSubmit={handleAdd} className="neu-card p-4 space-y-4">
           <div className="flex items-center gap-3">
             <span className="w-10 h-10 rounded-full neu-inset flex items-center justify-center shrink-0 text-[var(--neu-gold)]">
-              <UserPlus size={17} />
+              <UserPlus size={18} />
             </span>
             <p className="text-xs text-[var(--neu-text-dim)] leading-relaxed">They sign in with this email and the temporary password, then change it.</p>
           </div>
@@ -470,7 +477,7 @@ const UserManagementPanel: React.FC<Props> = ({ currentUserId }) => {
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)] hover:text-[var(--neu-text)]"
               >
-                {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
           </div>

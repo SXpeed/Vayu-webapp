@@ -55,7 +55,7 @@ const CardMenu: React.FC<{ name: string; items: { label: string; icon: React.Rea
         <div className="relative z-[3] ml-auto">
             <button type="button" onClick={e => { e.stopPropagation(); setOpen(o => !o); }} aria-haspopup="menu" aria-expanded={open}
                 aria-label={`More for ${name}`} title="More" className="neu-icon-btn neu-btn active-scale">
-                <MoreVertical size={15} />
+                <MoreVertical size={16} />
             </button>
             {open && (
                 <>
@@ -316,19 +316,19 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                                 type="button"
                                 onClick={() => { setFormCatalog(catalog); setShowForm(true); }}
                                 aria-label={`Edit catalog ${catalog.name}`}
-                                className="absolute inset-0 z-[1] w-full h-full rounded-[1.4rem] cursor-pointer"
+                                className="absolute inset-0 z-[1] w-full h-full rounded-3xl cursor-pointer"
                             />
-                            <div className="neu-picture-well neu-picture-well-sm w-full aspect-[4/3] rounded-[1rem]">
+                            <div className="neu-picture-well neu-picture-well-sm w-full aspect-[4/3] rounded-2xl">
                                 <CatalogCover catalog={catalog} artworks={artworks} />
                                 {catalog.pdfUrl && (
                                     <span className="neu-chip-float top-2 left-2 text-[var(--neu-gold)]">
-                                        <FileText size={11} /> PDF saved
+                                        <FileText size={12} /> PDF saved
                                     </span>
                                 )}
                             </div>
                             <div className="flex-1 flex flex-col px-1.5 pt-3 pb-1 min-w-0">
                                 <h3 className="font-serif text-[15px] leading-snug text-[var(--neu-text)] line-clamp-2 min-h-[2.75em]">{catalog.name}</h3>
-                                <p className="mt-1 text-[10.5px] uppercase tracking-wider text-[var(--neu-text-dim)]">
+                                <p className="mt-1 text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)]">
                                     {catalog.artworkIds.length} {catalog.artworkIds.length === 1 ? 'artwork' : 'artworks'}
                                 </p>
                                 {catalog.description && (
@@ -342,7 +342,7 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                                         title="Open PDF generator"
                                         className="relative z-[2] neu-raised-sm neu-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300 active-scale disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
-                                        <Download size={13} /> Make PDF
+                                        <Download size={14} /> Make PDF
                                     </button>
                                 </div>
                             </div>
@@ -350,7 +350,7 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                     ))}
                     {editableCatalogs.length === 0 && (
                         <EmptyState
-                            icon={<BookOpen size={22} strokeWidth={1.25} />}
+                            icon={<BookOpen size={24} />}
                             title="No catalogs yet"
                             message="Tap the + button above to create your first one."
                         />
@@ -369,17 +369,17 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                             type="button"
                             onClick={() => setViewing(catalog)}
                             aria-label={`Open catalog PDF ${catalog.name}`}
-                            className="absolute inset-0 z-[1] w-full h-full rounded-[1.4rem] cursor-pointer"
+                            className="absolute inset-0 z-[1] w-full h-full rounded-3xl cursor-pointer"
                         />
-                        <div className="neu-picture-well neu-picture-well-sm w-full aspect-[4/3] rounded-[1rem]">
+                        <div className="neu-picture-well neu-picture-well-sm w-full aspect-[4/3] rounded-2xl">
                             <CatalogCover catalog={catalog} artworks={artworks} />
                             <span className="neu-chip-float top-2 left-2 text-[var(--neu-gold)]">
-                                <FileText size={11} /> PDF
+                                <FileText size={12} /> PDF
                             </span>
                         </div>
                         <div className="flex-1 flex flex-col px-1.5 pt-3 pb-1 min-w-0">
                             <h3 className="font-serif text-[15px] leading-snug text-[var(--neu-text)] line-clamp-2 min-h-[2.75em]">{catalog.name}</h3>
-                            <p className="mt-1 text-[10.5px] uppercase tracking-wider text-[var(--neu-text-dim)]">
+                            <p className="mt-1 text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)]">
                                 {catalog.source === 'uploaded' ? 'Uploaded' : artworkCount(catalog.artworkIds.length)}
                             </p>
                             {catalog.description && (
@@ -411,7 +411,7 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                 ))}
                 {pdfCatalogs.length === 0 && (
                     <EmptyState
-                        icon={<FileText size={22} strokeWidth={1.25} />}
+                        icon={<FileText size={24} />}
                         title="No catalog PDFs yet"
                         message='Upload a PDF, or build one from the "Create Catalog" tab — generated PDFs are saved here automatically.'
                     />
@@ -635,7 +635,7 @@ export const CatalogFormModal: React.FC<CatalogFormModalProps> = ({ initialData,
                             title="Save and open the PDF generator"
                             className="text-brand-900 dark:text-gold-400 font-medium px-2 py-2 uppercase tracking-wider text-xs active-scale flex items-center gap-1"
                         >
-                            <Download size={13} /> PDF
+                            <Download size={14} /> PDF
                         </button>
                     )}
                     <button onClick={handleSubmit} className="text-gold-700 dark:text-gold-300 font-medium px-2 py-2 uppercase tracking-wider text-xs active-scale">
@@ -645,7 +645,7 @@ export const CatalogFormModal: React.FC<CatalogFormModalProps> = ({ initialData,
             </div>
 
             <div className="flex-1 overflow-y-auto p-3 pb-[calc(6rem+var(--safe-bottom-ui))] lg:pb-3 no-scrollbar flex flex-col gap-6">
-                <div className="space-y-5 neu-card p-5 animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+                <div className="space-y-5 neu-card p-5 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
                     <div>
                         <label htmlFor="catalog-name" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Catalog Name *</label>
                         <input
@@ -669,7 +669,7 @@ export const CatalogFormModal: React.FC<CatalogFormModalProps> = ({ initialData,
                     </div>
                 </div>
 
-                <div className="animate-fade-in-up" style={{ animationDelay: '200ms' }}>
+                <div className="animate-fade-in-up" style={{ animationDelay: '120ms' }}>
                     <div className="flex justify-between items-end mb-3">
                         <h3 className="font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest text-[11px]">Select Artworks</h3>
                         <span className="text-[11px] text-gray-700 dark:text-gray-300 uppercase tracking-wider">{selectedArtworks.size} selected</span>

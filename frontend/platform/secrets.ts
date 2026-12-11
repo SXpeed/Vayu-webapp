@@ -106,11 +106,6 @@ export function secretsConfigured(env: Env): boolean {
   try { keyRing(env); return true; } catch { return false; }
 }
 
-/** The active key id, or null when storage isn't configured. */
-export function activeKid(env: Env): string | null {
-  try { return keyRing(env).active; } catch { return null; }
-}
-
 const v2Aad = (kid: string, context: string) => new TextEncoder().encode(`v2|${kid}|${context}`);
 
 export async function encryptSecret(env: Env, context: string, plaintext: string): Promise<string> {

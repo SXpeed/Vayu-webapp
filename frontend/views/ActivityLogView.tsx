@@ -22,7 +22,7 @@ const dayLabel = (ts: number): string => {
     yesterday.setDate(today.getDate() - 1);
     if (date.toDateString() === today.toDateString()) return 'Today';
     if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
-    return date.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+    return date.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 };
 
 const getActionColor = (action: string): string => {
@@ -52,6 +52,8 @@ export function ActivityLogView({ onBack, embedded = false }: ActivityLogViewPro
     const [error, setError] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [actionFilter, setActionFilter] = useState<string>('all');
+    const [personFilter, setPersonFilter] = useState<string>('all');
+    const [entityFilter, setEntityFilter] = useState<string>('all');
 
     const loadLogs = useCallback(async () => {
         setIsLoading(true);
@@ -73,6 +75,8 @@ export function ActivityLogView({ onBack, embedded = false }: ActivityLogViewPro
 
     // Derive unique action types for the filter dropdown
     const actionTypes = Array.from(new Set(logs.map((l) => l.action))).sort((a, b) => a.localeCompare(b));
+    const people = Array.from(new Set(logs.map((l) => l.userName).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+    const entityTypes = Array.from(new Set(logs.map((l) => l.entity).filter(Boolean))).sort((a, b) => a.localeCompare(b));
 
     const filteredLogs = logs.filter((log) => {
         const matchesSearch =
@@ -84,7 +88,9 @@ export function ActivityLogView({ onBack, embedded = false }: ActivityLogViewPro
 
         const matchesAction = actionFilter === 'all' || log.action === actionFilter;
 
-        return matchesSearch && matchesAction;
+        return matchesSearch && matchesAction
+            && (personFilter === 'all' || log.userName === personFilter)
+            && (entityFilter === 'all' || log.entity === entityFilter);
     });
 
     // Logs arrive newest first, so consecutive runs of the same day form the groups.
@@ -111,12 +117,22 @@ export function ActivityLogView({ onBack, embedded = false }: ActivityLogViewPro
                 aria-label="Filter by action"
                 className="neu-field flex-1 sm:flex-none sm:w-auto text-xs py-2"
             >
-                <option value="all" className="dark:bg-gray-800">All Actions</option>
+                <option value="all" className="dark:bg-gray-800">All actions</option>
                 {actionTypes.map((action) => (
                     <option key={action} value={action} className="dark:bg-gray-800">
                         {action}
                     </option>
                 ))}
+            </select>
+            <select value={personFilter} onChange={(e) => setPersonFilter(e.target.value)} aria-label="Filter by person"
+                className="neu-field flex-1 sm:flex-none sm:w-auto text-xs py-2">
+                <option value="all" className="dark:bg-gray-800">Everyone</option>
+                {people.map(p => <option key={p} value={p} className="dark:bg-gray-800">{p}</option>)}
+            </select>
+            <select value={entityFilter} onChange={(e) => setEntityFilter(e.target.value)} aria-label="Filter by record type"
+                className="neu-field flex-1 sm:flex-none sm:w-auto text-xs py-2 capitalize">
+                <option value="all" className="dark:bg-gray-800">All records</option>
+                {entityTypes.map(t => <option key={t} value={t} className="dark:bg-gray-800">{t}</option>)}
             </select>
             {extra}
         </div>
@@ -146,7 +162,7 @@ export function ActivityLogView({ onBack, embedded = false }: ActivityLogViewPro
         body = (
             <div className="neu-card flex flex-col items-center justify-center py-12 px-6 text-center">
                 <span className="w-14 h-14 rounded-full neu-inset mb-4 flex items-center justify-center text-[var(--neu-gold)]">
-                    <History size={22} strokeWidth={1.5} />
+                    <History size={24} />
                 </span>
                 <p className="text-xs text-[var(--neu-text-dim)]">
                     {logs.length === 0 ? 'No activity logged yet.' : 'No results match your search.'}
@@ -173,7 +189,7 @@ export function ActivityLogView({ onBack, embedded = false }: ActivityLogViewPro
                                         {index > 0 && <div className="neu-divider mx-2.5" />}
                                         <div className="flex items-start gap-3 px-2.5 py-3">
                                             <span className={`w-9 h-9 rounded-full neu-inset flex items-center justify-center shrink-0 ${color}`}>
-                                                <Icon size={15} strokeWidth={2} />
+                                                <Icon size={16} />
                                             </span>
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-baseline justify-between gap-3">

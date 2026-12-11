@@ -463,13 +463,21 @@ test('email: an invite goes to tagged contacts with an address, with their own l
     assert.equal(await report(hookUrl, { eventName: 'Failed', recipient: 'kabir@example.com', reason: '550 mailbox not found' }), 200);
     const yes = new URL(meera.variables.rsvp_yes_url);
     assert.equal((await fetch(`${worker.origin}${yes.pathname.replace(/\/[a-f0-9]{32}\//, `/${'1'.repeat(32)}/`)}`)).status, 404);
+    // Opening a link (as mail scanners do) records nothing; only the page's button does.
     const page = await fetch(`${worker.origin}${yes.pathname}`);
     assert.equal(page.status, 200);
-    assert.match(await page.text(), /coming/);
+    assert.match(await page.text(), /method="post"/);
+    assert.deepEqual((await detail()).body.recipients.map(r => r.rsvp), ['', '']);
+    const answered = await fetch(`${worker.origin}${yes.pathname}`, { method: 'POST' });
+    assert.equal(answered.status, 200);
+    assert.match(await answered.text(), /coming/);
     const after = (await detail()).body;
     assert.deepEqual(after.recipients.map(r => [r.phone, r.status, r.rsvp]), [['kabir@example.com', 'failed', ''], ['meera@example.com', 'read', 'yes']]);
 
-    assert.equal((await fetch(`${worker.origin}${new URL(meera.variables.unsubscribe_url).pathname}`)).status, 200);
+    const unsubscribe = `${worker.origin}${new URL(meera.variables.unsubscribe_url).pathname}`;
+    assert.equal((await fetch(unsubscribe)).status, 200);
+    assert.deepEqual((await ownerA.call(app(orgA, `/social/audience?channel=email&tags=${tag}`))).body.optedOut, 0);
+    assert.equal((await fetch(unsubscribe, { method: 'POST' })).status, 200);
     const later = await ownerA.call(app(orgA, `/social/audience?channel=email&tags=${tag}`));
     assert.deepEqual([later.body.reachable, later.body.optedOut], [1, 1]);
 });

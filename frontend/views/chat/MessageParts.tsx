@@ -18,7 +18,7 @@ export const TAG_COLORS: Record<MessageTag, string> = {
     'Urgent': 'neu-inset text-red-600 dark:text-red-400',
     'Follow-up': 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
     'Artwork': 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400',
-    'Inquiry': 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 dark:text-yellow-400',
+    'Inquiry': 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400',
     'Invoice': 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
 };
 
@@ -60,7 +60,7 @@ export const DownloadBar: React.FC<{ progress: Download }> = ({ progress: { done
     const total = done <= size ? size : 0;
     return (
     <output className="block">
-        <span className="block text-[10px] text-[var(--neu-text-dim)]">
+        <span className="block text-[11px] text-[var(--neu-text-dim)]">
             Downloading {total ? `${Math.floor((done / total) * 100)}% of ${mb(total)}` : mb(done)}
         </span>
         <span className="block h-1 mt-1 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
@@ -131,7 +131,7 @@ const FileCard: React.FC<{ file: MessageAttachment; onOpen: () => void; progress
             {ext === 'pdf' && (
                 page?.objectUrl
                     ? <img src={page.objectUrl} alt="" className="block w-full h-32 object-cover object-top bg-white" />
-                    : <span className={`flex w-full h-32 items-center justify-center text-[var(--neu-text-dim)] ${page ? '' : 'animate-pulse'}`}><FileText size={28} strokeWidth={1.25} /></span>
+                    : <span className={`flex w-full h-32 items-center justify-center text-[var(--neu-text-dim)] ${page ? '' : 'animate-pulse'}`}><FileText size={28} /></span>
             )}
             <span className="flex items-center gap-2 p-2">
                 <FileText size={18} className="text-gold-700 dark:text-gold-300 shrink-0" />
@@ -139,7 +139,7 @@ const FileCard: React.FC<{ file: MessageAttachment; onOpen: () => void; progress
                     <span className="block text-[11px] truncate">{file.name}</span>
                     {progress
                         ? <DownloadBar progress={progress} />
-                        : <span className="block text-[10px] uppercase tracking-wider text-[var(--neu-text-dim)]">{ext || 'File'}</span>}
+                        : <span className="block text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)]">{ext || 'File'}</span>}
                 </span>
             </span>
         </button>
@@ -172,7 +172,7 @@ export const MessageBubble: React.FC<{
     if (msg.deletedAt) return (
         <div className={`px-3.5 py-2.5 ${isMe ? 'neu-bubble-out' : 'neu-bubble-in'}`}>
             {name}
-            <p className="text-[13px] italic text-[var(--neu-text-dim)] flex items-center gap-1.5"><Ban size={13} /> {deletedLabel(msg, isMe)}</p>
+            <p className="text-[13px] italic text-[var(--neu-text-dim)] flex items-center gap-1.5"><Ban size={14} /> {deletedLabel(msg, isMe)}</p>
             <div className="flex justify-end mt-1.5">{meta}</div>
         </div>
     );
@@ -181,7 +181,7 @@ export const MessageBubble: React.FC<{
         {file.viewer}
         {name}
         {msg.forwarded && (
-            <p className="text-[11px] italic text-[var(--neu-text-dim)] mb-1 flex items-center gap-1"><Forward size={11} /> Forwarded</p>
+            <p className="text-[11px] italic text-[var(--neu-text-dim)] mb-1 flex items-center gap-1"><Forward size={12} /> Forwarded</p>
         )}
         {msg.replyTo && (
             <button
@@ -213,7 +213,7 @@ export const MessageBubble: React.FC<{
             {msg.tags.length > 0 && (
                 <div className="flex gap-1 flex-wrap">
                     {msg.tags.map(tag => (
-                        <span key={tag} className={`text-[7px] px-1.5 py-0.5 rounded-[3px] font-bold uppercase tracking-wider ${TAG_COLORS[tag]}`}>{tag}</span>
+                        <span key={tag} className={`text-[11px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider ${TAG_COLORS[tag]}`}>{tag}</span>
                     ))}
                 </div>
             )}
@@ -417,11 +417,11 @@ export const ChatComposer: React.FC<{
                         {attachments.map(attachment => (
                             <div key={attachment.url} className="relative shrink-0">
                                 {attachment.type === 'image' ? (
-                                    <img loading="lazy" decoding="async" src={getThumbUrl(attachment.url)} alt={attachment.name} className="w-12 h-12 rounded-[4px] object-cover" />
+                                    <img loading="lazy" decoding="async" src={getThumbUrl(attachment.url)} alt={attachment.name} className="w-12 h-12 rounded object-cover" />
                                 ) : (
-                                    <div className="w-12 h-12 rounded-[4px] neu-inset flex flex-col items-center justify-center text-gray-700 dark:text-gray-300 px-1">
+                                    <div className="w-12 h-12 rounded neu-inset flex flex-col items-center justify-center text-gray-700 dark:text-gray-300 px-1">
                                         <Paperclip size={14} />
-                                        <span className="text-[7px] truncate w-full text-center mt-0.5">{attachment.name}</span>
+                                        <span className="text-[11px] truncate w-full text-center mt-0.5">{attachment.name}</span>
                                     </div>
                                 )}
                                 <button
@@ -430,12 +430,12 @@ export const ChatComposer: React.FC<{
                                     aria-label={`Remove ${attachment.name}`}
                                     className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-black/70 text-white flex items-center justify-center active-scale"
                                 >
-                                    <X size={9} />
+                                    <X size={12} />
                                 </button>
                             </div>
                         ))}
                         {Array.from({ length: uploadingCount }, (_, i) => (
-                            <div key={`uploading-${i}`} className="w-12 h-12 rounded-[4px] neu-inset flex items-center justify-center text-gray-400 shrink-0">
+                            <div key={`uploading-${i}`} className="w-12 h-12 rounded neu-inset flex items-center justify-center text-gray-400 shrink-0">
                                 <Loader2 size={14} className="animate-spin" />
                             </div>
                         ))}
@@ -462,9 +462,9 @@ export const ChatComposer: React.FC<{
                 {selectedTags.size > 0 && (
                     <div className="flex gap-1 mb-2 flex-wrap">
                         {Array.from(selectedTags).map(tag => (
-                            <span key={tag} className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider flex items-center gap-1 ${TAG_COLORS[tag]}`}>
+                            <span key={tag} className={`text-[11px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider flex items-center gap-1 ${TAG_COLORS[tag]}`}>
                                 {tag}
-                                <button onClick={() => toggleTag(tag)} aria-label={`Remove tag ${tag}`} className="hover:opacity-70"><X size={8} /></button>
+                                <button onClick={() => toggleTag(tag)} aria-label={`Remove tag ${tag}`} className="hover:opacity-70"><X size={12} /></button>
                             </span>
                         ))}
                     </div>

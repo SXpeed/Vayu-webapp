@@ -1,7 +1,7 @@
 import { getThumbUrl } from '../services/storageService';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { Plus, X, MessageCircle, Search, ArrowLeft, Edit2, Trash2, Phone, Mail, Image as ImageIcon, User, Clock, Tag, BookOpen, CheckCircle2, XCircle, Check, CheckCheck, Reply, Camera, MapPin, FileText, MailWarning } from 'lucide-react';
+import { CalendarClock, Plus, X, MessageCircle, Search, ArrowLeft, Edit2, Trash2, Phone, Mail, Image as ImageIcon, User, Clock, Tag, BookOpen, CheckCircle2, XCircle, Check, CheckCheck, Reply, Camera, MapPin, FileText, MailWarning } from 'lucide-react';
 import { SearchBar } from '../components/SearchBar';
 import { ArtworkPicker } from '../components/ArtworkPicker';
 import { ContactSuggest } from '../components/ContactSuggest';
@@ -33,7 +33,7 @@ import { Holdable, MessageActionMenu, ReactionChips, ReactionsSheet } from './ch
 const renderArtworkStatusColor = (status: string) => {
     if (status === 'Available') return 'bg-green-500';
     if (status === 'Sold') return 'bg-red-500';
-    return 'bg-yellow-500';
+    return 'bg-amber-500';
 };
 
 // lucide has no WhatsApp brand icon — inline glyph, colored via currentColor.
@@ -74,7 +74,7 @@ interface InquiryViewProps {
 const STATUS_COLORS: Record<Inquiry['status'], string> = {
     'New': 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400',
     'Contacted': 'bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-400',
-    'Interested': 'neu-status text-yellow-700 dark:text-yellow-400',
+    'Interested': 'neu-status text-amber-700 dark:text-amber-400',
     'Converted': 'neu-status text-green-700 dark:text-green-400',
     'Closed': 'neu-status text-gray-700 dark:text-gray-400',
 };
@@ -87,9 +87,15 @@ const TAB_FILTERS = {
     closed: (i: Inquiry) => i.status === 'Closed',
 };
 const TAB_KEYS = Object.keys(TAB_FILTERS) as (keyof typeof TAB_FILTERS)[];
+const TAB_HELP: Record<keyof typeof TAB_FILTERS, string> = {
+    active: 'Still open: new, contacted or interested.',
+    converted: 'Turned into a sale or invoice.',
+    shared: 'A catalog has been sent to the client.',
+    closed: 'Marked closed without a sale.',
+};
 
 const SOURCE_COLORS: Record<Inquiry['source'], string> = {
-    'Walk-in': 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400',
+    'Walk-in': 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400',
     'Phone': 'bg-sky-50 dark:bg-sky-900/20 text-sky-700 dark:text-sky-400',
     'Email': 'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-400',
     'Social Media': 'bg-pink-50 dark:bg-pink-900/20 text-pink-700 dark:text-pink-400',
@@ -98,10 +104,13 @@ const SOURCE_COLORS: Record<Inquiry['source'], string> = {
     'Other': 'neu-status text-gray-700 dark:text-gray-400',
 };
 
+/** A status or source the lists above don't know (imported or older data): readable in light and dark. */
+const UNKNOWN_TAG = 'neu-status text-gray-700 dark:text-gray-300';
+
 const ARTWORK_STATUS_BADGE: Record<Artwork['status'], string> = {
     'Available': 'neu-status text-green-700 dark:text-green-400',
     'Sold': 'neu-status text-red-700 dark:text-red-400',
-    'Reserved': 'neu-status text-yellow-700 dark:text-yellow-400',
+    'Reserved': 'neu-status text-amber-700 dark:text-amber-400',
 };
 
 /** "29 Nov", or "29 Nov 2025" outside this year. */
@@ -156,6 +165,13 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
         if (onScreenId && unreadInquiryIds.has(onScreenId) && document.visibilityState === 'visible') setInquiryRead(onScreenId, true);
     }, [onScreenId, unreadInquiryIds, setInquiryRead]);
 
+    // The open inquiry in the address (history entry unchanged), so a refresh or a copied link reopens it.
+    const openId = selectedInquiry?.id;
+    useEffect(() => {
+        const url = openId ? `${location.pathname}?inquiry=${encodeURIComponent(openId)}` : location.pathname;
+        if (url !== location.pathname + location.search) globalThis.history.replaceState(globalThis.history.state, '', url);
+    }, [openId]);
+
     const handleCloseModal = () => {
         if (globalThis.history.state?.modal === 'inquiry') {
             globalThis.history.back();
@@ -189,7 +205,7 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
     return (
         <PageRoot>
             <PageHeader
-                title="Inquiry"
+                title="Inquiries"
                 actions={<IfCan section="inquiries"><PrimaryIconButton onClick={() => setIsAdding(true)} label="New inquiry" icon={<Plus size={16} />} /></IfCan>}
             >
                 <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Search inquiries..." />
@@ -197,12 +213,12 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
 
             <PageBody space="md">
                 {/* Filter Buttons */}
-                <div className="flex gap-2 lg:w-fit overflow-x-auto no-scrollbar neu-scroll-x-fade -mx-1 px-1 py-1 animate-fade-in-up" style={{ animationDelay: '50ms' }}>
+                <div className="flex gap-2 lg:w-fit overflow-x-auto no-scrollbar neu-scroll-x-fade -mx-1 px-1 py-1 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
                     {TAB_KEYS.map(t => (
                         <button
                             key={t}
                             onClick={() => setFilterTab(t)}
-                            className={`flex-1 lg:flex-none px-3 lg:px-6 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest whitespace-nowrap transition-colors active-scale ${filterTab === t
+                            className={`flex-1 lg:flex-none px-3 lg:px-6 py-2.5 rounded-full text-[12px] font-semibold capitalize whitespace-nowrap transition-colors active-scale ${filterTab === t
                                 ? 'neu-inset text-gold-700 dark:text-gold-300'
                                 : 'neu-raised-sm neu-btn text-gray-700 dark:text-gray-300'
                                 }`}
@@ -211,6 +227,7 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
                         </button>
                     ))}
                 </div>
+                <p className="-mt-1 px-1 text-[12px] text-[var(--neu-text-dim)]">{TAB_HELP[filterTab]}</p>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 md:space-y-0">
                     {filteredInquiries.map((inquiry, index) => {
@@ -224,7 +241,7 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
                             <div
                                 key={inquiry.id}
                                 className={`relative w-full text-left neu-raised rounded-2xl p-3 border animate-fade-in-up active-scale ${inquiry.status === 'Closed' ? 'border-gray-200 dark:border-gray-800 opacity-70' : 'border-gray-100 dark:border-gray-800'
-                                    } ${unread ? 'ring-2 ring-emerald-500/70 dark:ring-emerald-400/70' : ''}`}
+                                    } ${unread ? 'ring-2 ring-green-500/70 dark:ring-green-400/70' : ''}`}
                                 style={{ animationDelay: `${250 + index * 50}ms` }}
                             >
                                 {/* Whole-card tap target behind the content. The content ignores
@@ -238,33 +255,33 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
                                 />
                                 <div className="relative pointer-events-none">
                                 {/* Top Row: Avatar + Name + Status */}
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-3">
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-3 flex-1 min-w-0">
                                         {coverImage ? (
-                                            <img loading="lazy" decoding="async" src={getThumbUrl(coverImage)} alt={inquiry.customerName} className="w-10 h-10 rounded-full object-cover" />
+                                            <img loading="lazy" decoding="async" src={getThumbUrl(coverImage)} alt={inquiry.customerName} className="w-10 h-10 shrink-0 rounded-full object-cover" />
                                         ) : (
-                                            <div className="neu-inset p-2.5 rounded-full text-brand-900 dark:text-gold-400">
-                                                <User size={18} strokeWidth={1.5} />
+                                            <div className="neu-inset p-2.5 shrink-0 rounded-full text-brand-900 dark:text-gold-400">
+                                                <User size={18} />
                                             </div>
                                         )}
                                         <div className="min-w-0">
                                             <h3 className={`font-serif text-gray-900 dark:text-gray-100 text-sm flex items-center gap-1.5 ${unread ? 'font-semibold' : ''}`}>
-                                                {unread && <span aria-hidden="true" className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-500 shrink-0" />}
-                                                {inquiry.customerName}
+                                                {unread && <span aria-hidden="true" className="w-2 h-2 rounded-full bg-green-600 dark:bg-green-500 shrink-0" />}
+                                                <span className="truncate">{inquiry.customerName}</span>
                                             </h3>
                                             {/* One line: the date drops its year within this year (it used to wrap onto a line of its own). */}
                                             <p className="text-[11px] text-gray-700 dark:text-gray-300 tracking-wide mt-0.5 whitespace-nowrap">
                                                 {inquiry.inquiryNumber} · {shortDay(inquiry.date)}
                                             </p>
                                             {addedBy(inquiry) && (
-                                                <p className="text-[11px] text-gray-700 dark:text-gray-300 mt-0.5">
+                                                <p className="text-[11px] text-gray-700 dark:text-gray-300 mt-0.5 truncate">
                                                     Added by <span className="font-medium text-gray-700 dark:text-gray-300">{addedBy(inquiry)}</span>
                                                 </p>
                                             )}
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-1.5 shrink-0">
-                                        <span className={`text-[10px] px-1.5 py-0.5 rounded-[3px] font-medium uppercase tracking-wider inline-block ${STATUS_COLORS[inquiry.status]}`}>
+                                        <span className={`text-[11px] px-1.5 py-0.5 rounded font-medium uppercase tracking-wider inline-block ${STATUS_COLORS[inquiry.status] ?? UNKNOWN_TAG}`}>
                                             {inquiry.status}
                                         </span>
                                         <button
@@ -289,7 +306,7 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
                                                     className="pointer-events-auto flex items-center gap-1 -my-2 py-2 pr-1 hover:text-gold-600 dark:hover:text-gold-400 active-scale"
                                                     aria-label={`Call ${inquiry.customerPhone}`}
                                                 >
-                                                    <Phone size={11} /> {inquiry.customerPhone}
+                                                    <Phone size={12} /> {inquiry.customerPhone}
                                                 </a>
                                                 <a
                                                     href={waHref(inquiry.customerPhone)}
@@ -302,17 +319,17 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
                                                 </a>
                                             </span>
                                         )}
-                                        <span className={`text-[10px] px-1.5 py-0.5 rounded-[3px] font-medium uppercase tracking-wider ${SOURCE_COLORS[inquiry.source]}`}>
+                                        <span className={`text-[11px] px-1.5 py-0.5 rounded font-medium uppercase tracking-wider ${SOURCE_COLORS[inquiry.source] ?? UNKNOWN_TAG}`}>
                                             {inquiry.source}
                                         </span>
                                         {inquiry.catalogShared && (
-                                            <span className="text-[10px] px-1.5 py-0.5 rounded-[3px] font-medium uppercase tracking-wider bg-gold-500/10 dark:bg-gold-900/20 text-gold-700 dark:text-gold-400 flex items-center gap-1">
-                                                <BookOpen size={9} /> Catalog Sent
+                                            <span className="text-[11px] px-1.5 py-0.5 rounded font-medium uppercase tracking-wider bg-gold-500/10 dark:bg-gold-900/20 text-gold-700 dark:text-gold-400 flex items-center gap-1">
+                                                <BookOpen size={12} /> Catalog Sent
                                             </span>
                                         )}
                                         {photoCount > 0 && (
-                                            <span className="text-[10px] px-1.5 py-0.5 rounded-[3px] font-medium uppercase tracking-wider neu-inset text-gray-600 dark:text-gray-300 flex items-center gap-1">
-                                                <Camera size={9} /> {photoCount}
+                                            <span className="text-[11px] px-1.5 py-0.5 rounded font-medium uppercase tracking-wider neu-inset text-gray-600 dark:text-gray-300 flex items-center gap-1">
+                                                <Camera size={12} /> {photoCount}
                                             </span>
                                         )}
                                     </div>
@@ -476,7 +493,7 @@ const InquiryChatModal: React.FC<InquiryChatModalProps> = ({ inquiry, messages, 
                 </button>
                 <button type="button" onClick={() => setShowMedia(true)} aria-label="Media and docs in this chat" className="flex-1 min-w-0 flex items-center gap-3 text-left active-scale">
                 <div className="w-9 h-9 rounded-full neu-inset flex items-center justify-center text-brand-900 dark:text-gold-400 shrink-0">
-                    <User size={16} strokeWidth={1.5} />
+                    <User size={16} />
                 </div>
                 <div className="flex-1 min-w-0">
                     <h2 className="text-sm font-serif text-gray-900 dark:text-white truncate">{inquiry.customerName}</h2>
@@ -598,6 +615,37 @@ interface InquiryDetailModalProps {
     onArtworkClick: (artwork: Artwork) => void;
 }
 
+/** Mid-morning of the day `days` from today, local time. */
+const dayFromNow = (days: number) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(10, 0, 0, 0); return d.getTime(); };
+const isoDay = (ms: number) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+/** "Follow up": when to get back to the client. Quick picks, any date, or none. */
+const FollowUpRow: React.FC<{ value?: number; onChange: (at: number | undefined) => void }> = ({ value, onChange }) => {
+    const due = value !== undefined && value <= dayFromNow(0) + 14 * 3_600_000;
+    const chip = 'neu-pill !text-[12px] !py-1.5';
+    return (
+        <div className="flex items-start gap-3 text-sm text-gray-600 dark:text-gray-400">
+            <CalendarClock size={14} className="text-gold-500 mt-1 shrink-0" />
+            <div className="flex-1 min-w-0 space-y-2">
+                <p>
+                    Follow up: {value === undefined
+                        ? <span className="text-[var(--neu-text-dim)]">not set</span>
+                        : <span className={`font-medium ${due ? 'text-red-700 dark:text-red-400' : 'text-gray-900 dark:text-gray-200'}`}>{new Date(value).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}{due ? ' · due' : ''}</span>}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                    <button type="button" className={chip} onClick={() => onChange(dayFromNow(1))}>Tomorrow</button>
+                    <button type="button" className={chip} onClick={() => onChange(dayFromNow(3))}>In 3 days</button>
+                    <button type="button" className={chip} onClick={() => onChange(dayFromNow(7))}>Next week</button>
+                    <input type="date" aria-label="Pick a follow-up date" className="neu-inset rounded-full px-3 py-1 max-w-[11rem] bg-transparent"
+                        value={value ? isoDay(value) : ''}
+                        onChange={e => { if (e.target.value) onChange(new Date(`${e.target.value}T10:00`).getTime()); }} />
+                    {value !== undefined && <button type="button" className={chip} onClick={() => onChange(undefined)}>Clear</button>}
+                </div>
+            </div>
+        </div>
+    );
+};
+
 const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contacts, addedBy, artworks, proformas, onClose, onMarkUnread, onUpdateInquiry, onDeleteInquiry, onArtworkClick }) => {
     const [isEditing, setIsEditing] = useState(false);
     const [isCreatingProforma, setIsCreatingProforma] = useState(false);
@@ -684,7 +732,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
 
             <div className="flex-1 overflow-y-auto p-4 lg:p-6 no-scrollbar pb-20 lg:pb-8">
                 {/* Action row — Close / Share / Proforma (catalog pill style, single line) */}
-                <div className="flex gap-1.5 mb-4 animate-fade-in-up" style={{ animationDelay: '50ms' }}>
+                <div className="flex gap-1.5 mb-4 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
                     <button
                         onClick={handleToggleStatus}
                         className={`flex-1 min-w-0 flex items-center justify-center gap-1 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest transition-colors active-scale whitespace-nowrap ${inquiry.status === 'Closed'
@@ -694,13 +742,13 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                     >
                         {inquiry.status === 'Closed' ? (
                             <>
-                                <CheckCircle2 size={12} strokeWidth={2.5} />
+                                <CheckCircle2 size={12} />
                                 Reopen
                             </>
                         ) : (
                             <>
-                                <XCircle size={12} strokeWidth={2.5} />
-                                Close
+                                <XCircle size={12} />
+                                Mark closed
                             </>
                         )}
                     </button>
@@ -712,7 +760,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                             : 'neu-raised-sm neu-btn text-gray-700 dark:text-gray-300 hover:text-gold-600 dark:hover:text-gold-400'
                             }`}
                     >
-                        <BookOpen size={12} strokeWidth={2.5} />
+                        <BookOpen size={12} />
                         {inquiry.catalogShared ? 'Sent' : 'Share'}
                     </button>
 
@@ -721,13 +769,13 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                         onClick={() => setIsCreatingProforma(true)}
                         className="flex-1 min-w-0 flex items-center justify-center gap-1 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest active-scale shadow-sm whitespace-nowrap neu-raised-sm neu-btn text-gold-700 dark:text-gold-300"
                     >
-                        <FileText size={12} strokeWidth={2.5} />
+                        <FileText size={12} />
                         Proforma
                     </button>
                 </div>
 
                 {/* Customer Info Card */}
-                <div className="neu-raised p-6 rounded-lg shadow-sm mb-4 animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+                <div className="neu-raised p-6 rounded-lg shadow-sm mb-4 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
                     <div className="flex justify-between items-start mb-6">
                         <div>
                             <h3 className="text-[11px] font-bold text-gray-700 dark:text-gray-300 uppercase tracking-widest mb-1">Customer</h3>
@@ -735,7 +783,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                         </div>
                         <div className="text-right">
                             <h3 className="text-[11px] font-bold text-gray-700 dark:text-gray-300 uppercase tracking-widest mb-1">Status</h3>
-                            <span className={`text-[11px] px-2 py-1 rounded-[3px] font-medium uppercase tracking-wider inline-block ${STATUS_COLORS[inquiry.status]}`}>
+                            <span className={`text-[11px] px-2 py-1 rounded font-medium uppercase tracking-wider inline-block ${STATUS_COLORS[inquiry.status] ?? UNKNOWN_TAG}`}>
                                 {inquiry.status}
                             </span>
                         </div>
@@ -760,7 +808,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                                     aria-label="Chat on WhatsApp"
                                     className="ml-auto w-7 h-7 rounded-full bg-green-500/10 text-green-600 dark:text-green-400 flex items-center justify-center active-scale"
                                 >
-                                    <WhatsAppIcon size={15} />
+                                    <WhatsAppIcon size={16} />
                                 </a>
                             </div>
                         )}
@@ -784,7 +832,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                         )}
                         <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
                             <Tag size={14} className="text-gold-500" />
-                            <span className={`text-[11px] px-2 py-0.5 rounded-[3px] font-medium uppercase tracking-wider ${SOURCE_COLORS[inquiry.source]}`}>{inquiry.source}</span>
+                            <span className={`text-[11px] px-2 py-0.5 rounded font-medium uppercase tracking-wider ${SOURCE_COLORS[inquiry.source] ?? UNKNOWN_TAG}`}>{inquiry.source}</span>
                         </div>
                         <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
                             <Clock size={14} className="text-gold-500" />
@@ -798,13 +846,14 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                         )}
                         <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
                             <BookOpen size={14} className="text-gold-500" />
-                            <span className={`text-[11px] px-2 py-0.5 rounded-[3px] font-medium uppercase tracking-wider ${inquiry.catalogShared
+                            <span className={`text-[11px] px-2 py-0.5 rounded font-medium uppercase tracking-wider ${inquiry.catalogShared
                                 ? 'bg-gold-500/10 dark:bg-gold-900/20 text-gold-700 dark:text-gold-400'
                                 : 'neu-inset text-gray-700 dark:text-gray-300'
                                 }`}>
                                 {inquiry.catalogShared ? 'Catalog Shared' : 'Not Shared'}
                             </span>
                         </div>
+                        <FollowUpRow value={inquiry.followUpAt} onChange={at => onUpdateInquiry({ ...inquiry, followUpAt: at })} />
                     </div>
 
                     {inquiry.notes && (
@@ -818,7 +867,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
 
                 {/* Proforma invoices from this inquiry */}
                 {proformas.length > 0 && (
-                    <div className="neu-raised p-6 rounded-lg shadow-sm mb-4 animate-fade-in-up" style={{ animationDelay: '115ms' }}>
+                    <div className="neu-raised p-6 rounded-lg shadow-sm mb-4 animate-fade-in-up" style={{ animationDelay: '120ms' }}>
                         <h3 className="text-[11px] font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest mb-4">Proforma Invoices ({proformas.length})</h3>
                         <div className="space-y-3">
                             {proformas.map(proforma => (
@@ -831,7 +880,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                                     </div>
                                     <button type="button" onClick={() => { void pdf(proforma); }}
                                         className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-widest active-scale neu-raised-sm neu-btn text-gold-700 dark:text-gold-300">
-                                        <FileText size={13} /> PDF
+                                        <FileText size={14} /> PDF
                                     </button>
                                 </div>
                             ))}
@@ -840,7 +889,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                 )}
 
                 {/* Photos */}
-                <div className="neu-raised p-6 rounded-lg shadow-sm mb-4 animate-fade-in-up" style={{ animationDelay: '125ms' }}>
+                <div className="neu-raised p-6 rounded-lg shadow-sm mb-4 animate-fade-in-up" style={{ animationDelay: '120ms' }}>
                     <h3 className="text-[11px] font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest mb-4">
                         Photos{inquiry.imageUrls?.length ? ` (${inquiry.imageUrls.length})` : ''}
                     </h3>
@@ -849,16 +898,16 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
 
                 {/* Interested Artworks */}
                 {linkedArtworks.length > 0 && (
-                    <div className="neu-raised p-6 rounded-lg shadow-sm animate-fade-in-up" style={{ animationDelay: '150ms' }}>
+                    <div className="neu-raised p-6 rounded-lg shadow-sm animate-fade-in-up" style={{ animationDelay: '120ms' }}>
                         <h3 className="text-[11px] font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest mb-4">Interested In ({linkedArtworks.length})</h3>
                         <div className="space-y-3">
                             {linkedArtworks.map((art) => (
                                 <div key={art.id} className="flex justify-between items-center">
                                     <div className="flex items-center gap-3">
                                         {art.imageUrls && art.imageUrls.length > 0 ? (
-                                            <img loading="lazy" decoding="async" src={getThumbUrl(art.imageUrls[0])} alt={art.title} className="w-10 h-10 rounded-[3px] object-contain p-0.5 tile-backdrop" />
+                                            <img loading="lazy" decoding="async" src={getThumbUrl(art.imageUrls[0])} alt={art.title} className="w-10 h-10 rounded object-contain p-0.5 tile-backdrop" />
                                         ) : (
-                                            <div className="w-10 h-10 rounded-[3px] neu-inset flex items-center justify-center text-gray-400">
+                                            <div className="w-10 h-10 rounded neu-inset flex items-center justify-center text-gray-400">
                                                 <ImageIcon size={14} />
                                             </div>
                                         )}
@@ -904,7 +953,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                         onClick={() => setSelectedArtworkForPopup(null)}
                         className="absolute inset-0 w-full h-full neu-scrim cursor-default"
                     />
-                    <div className="relative neu-raised rounded-[12px] w-full max-w-sm overflow-hidden shadow-2xl animate-scale-in">
+                    <div className="relative neu-raised rounded-xl w-full max-w-sm overflow-hidden shadow-2xl animate-scale-in">
                         <div className="relative h-48 tile-backdrop">
                             {selectedArtworkForPopup.imageUrls && selectedArtworkForPopup.imageUrls.length > 0 ? (
                                 <img loading="lazy" decoding="async" src={selectedArtworkForPopup.imageUrls[0]} alt={selectedArtworkForPopup.title} className="w-full h-full object-contain p-3" />
@@ -929,7 +978,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                             </div>
                             <div className="flex justify-between items-center pb-4">
                                 <span className="font-semibold text-gold-700 dark:text-gold-300">₹{selectedArtworkForPopup.price.toLocaleString('en-IN')}{selectedArtworkForPopup.plusGst ? ' + GST' : ''}</span>
-                                <span className={`text-[11px] px-2 py-1 rounded-[3px] font-medium uppercase tracking-wider ${ARTWORK_STATUS_BADGE[selectedArtworkForPopup.status]}`}>
+                                <span className={`text-[11px] px-2 py-1 rounded font-medium uppercase tracking-wider ${ARTWORK_STATUS_BADGE[selectedArtworkForPopup.status]}`}>
                                     {selectedArtworkForPopup.status}
                                 </span>
                             </div>
@@ -1078,7 +1127,7 @@ const InquiryFormModal: React.FC<InquiryFormModalProps> = ({ initialData, artwor
 
             <div className="flex-1 overflow-y-auto p-4 no-scrollbar flex flex-col gap-6">
                 {/* Customer Info */}
-                <div className="neu-card p-5 space-y-5 animate-fade-in-up" style={{ animationDelay: '50ms' }}>
+                <div className="neu-card p-5 space-y-5 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
                     <h3 className="font-bold text-gray-900 dark:text-gray-100 text-[11px] uppercase tracking-widest">Customer Details</h3>
                     <div>
                         <label htmlFor="customerName" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Name *</label>
@@ -1116,7 +1165,7 @@ const InquiryFormModal: React.FC<InquiryFormModalProps> = ({ initialData, artwor
                                 onClick={useSaved}
                                 className="mt-2 w-full flex items-center gap-2 rounded-xl neu-raised-sm neu-btn px-3 py-2 text-left text-[12px] text-gray-700 dark:text-gray-200 active-scale"
                             >
-                                <User size={13} className="shrink-0 text-gold-600 dark:text-gold-400" />
+                                <User size={14} className="shrink-0 text-gold-600 dark:text-gold-400" />
                                 <span className="flex-1 min-w-0 truncate">Saved contact: <span className="font-medium">{saved.name}</span></span>
                                 <span className="shrink-0 text-[11px] uppercase tracking-wider text-gold-700 dark:text-gold-300">Use</span>
                             </button>
@@ -1186,7 +1235,7 @@ const InquiryFormModal: React.FC<InquiryFormModalProps> = ({ initialData, artwor
                 </div>
 
                 {/* Notes */}
-                <div className="neu-card p-5 animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+                <div className="neu-card p-5 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
                     <h3 className="font-bold text-gray-900 dark:text-gray-100 text-[11px] uppercase tracking-widest mb-3">Notes</h3>
                     <textarea
                         value={notes}
@@ -1198,7 +1247,7 @@ const InquiryFormModal: React.FC<InquiryFormModalProps> = ({ initialData, artwor
                 </div>
 
                 {/* Photos */}
-                <div className="neu-card p-5 animate-fade-in-up" style={{ animationDelay: '125ms' }}>
+                <div className="neu-card p-5 animate-fade-in-up" style={{ animationDelay: '120ms' }}>
                     <h3 className="font-bold text-gray-900 dark:text-gray-100 text-[11px] uppercase tracking-widest mb-3">Photos</h3>
                     <PhotoAttachments
                         urls={imageUrls}
@@ -1209,10 +1258,10 @@ const InquiryFormModal: React.FC<InquiryFormModalProps> = ({ initialData, artwor
                 </div>
 
                 {/* Select Artworks: search, filters and a tall grid (ArtworkPicker) */}
-                <div className="neu-card p-4 lg:p-5 animate-fade-in-up" style={{ animationDelay: '150ms' }}>
+                <div className="neu-card p-4 lg:p-5 animate-fade-in-up" style={{ animationDelay: '120ms' }}>
                     <div className="flex justify-between items-center mb-4">
                         <h3 className="font-bold text-gray-900 dark:text-gray-100 text-[11px] uppercase tracking-widest">Interested Artworks</h3>
-                        <span className="text-[11px] neu-inset px-2 py-0.5 rounded-[3px] text-gray-600 dark:text-gray-300 uppercase tracking-wider">{selectedArtworkIds.size} selected</span>
+                        <span className="text-[11px] neu-inset px-2 py-0.5 rounded text-gray-600 dark:text-gray-300 uppercase tracking-wider">{selectedArtworkIds.size} selected</span>
                     </div>
 
                     <ArtworkPicker artworks={artworks} selected={selectedArtworkIds} onToggle={toggleArtwork} onInfo={onArtworkClick} scroll />

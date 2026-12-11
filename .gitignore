@@ -41,3 +41,9 @@ npm-debug.log*
 !.dev.vars.example
 .env*
 !.env.example
+
+# Private working notes, never pushed
+*.local.md
+.tmp-almas-photos/
+.archify/
+ponytail/

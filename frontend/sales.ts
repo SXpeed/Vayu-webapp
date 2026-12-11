@@ -88,6 +88,8 @@ const ADDED_COLUMNS: Record<string, string> = {
     photo_urls: "TEXT NOT NULL DEFAULT '[]'",
     qty: 'INTEGER NOT NULL DEFAULT 1',
     location_id: 'TEXT',
+    /** The tax invoice this sale was recorded from (invoices.ts); such a sale changes only with its invoice. */
+    invoice_id: 'TEXT',
 };
 
 // ── Rows ────────────────────────────────────────────────────────────────────
@@ -117,6 +119,7 @@ function rowToSale(r: Record<string, unknown>): Sale {
         itemPrice: Number(r.item_price) || 0,
         qty: Number(r.qty) || 1,
         locationId: text(r.location_id) || null,
+        invoiceId: text(r.invoice_id) || null,
         contactId: text(r.contact_id) || null,
         buyerName: text(r.buyer_name),
         buyerPhone: text(r.buyer_phone),
@@ -152,6 +155,41 @@ function summaryOf(rows: Record<string, unknown>[]): SalesSummary {
 // ── Routes ──────────────────────────────────────────────────────────────────
 
 type Handler = (ctx: Ctx) => Promise<Response>;
+const FROM_INVOICE = 'This sale comes from a tax invoice. Change or cancel the invoice in Billing.';
+
+/** Indian date of a moment, as the sales ledger stores days. */
+const istDay = (ms: number) => new Date(ms + 330 * 60_000).toISOString().slice(0, 10);
+
+/**
+ * The sales an issued tax invoice records: one per line, amounts with tax, in
+ * rupees. Stock is NOT taken here (the invoice takes it). Any earlier sales of
+ * the same invoice are archived first, so issuing twice can't double them.
+ * Call ensureSalesTable first; then signal { entity: 'sales' } so screens refresh.
+ */
+export function invoiceSaleStmts(db: D1Database, session: SessionData,
+    doc: { id: string; number: string; date: number; party: { name: string; phone: string }; lines: { artworkId: string; description: string; qty: number; ratePaise: number }[] },
+    lineTotalsPaise: number[]): D1PreparedStatement[] {
+    const now = Date.now();
+    const day = istDay(doc.date);
+    return [
+        invoiceSaleRemoveStmt(db, session, doc.id),
+        ...doc.lines.map((line, i) => db.prepare(
+            `INSERT INTO sales (id, seq, sale_number, artwork_id, item_title, item_price, contact_id, buyer_name, buyer_phone,
+                sale_date, recorded_at, amount, payment_mode, reference_no, notes, tags, photo_urls, created_by, created_by_name, updated_at, updated_by, qty, location_id, invoice_id)
+             SELECT ?, n, printf('SAL-%03d', n), ?, ?, ?, NULL, ?, ?, ?, ?, ?, 'Other', ?, ?, '[]', '[]', ?, ?, ?, ?, ?, NULL, ?
+             FROM (SELECT COALESCE(MAX(seq), 0) + 1 AS n FROM sales)`,
+        ).bind(`inv_${doc.id}_${now}_${i}`, line.artworkId || null, line.description.slice(0, 200) || 'Item', line.ratePaise / 100,
+            doc.party.name.slice(0, 120), doc.party.phone.slice(0, 40), day, now, (lineTotalsPaise[i] ?? 0) / 100, doc.number,
+            `From tax invoice ${doc.number}`, session.userId, session.name, now, session.userId, Math.max(1, Math.round(line.qty)), doc.id)),
+    ];
+}
+
+/** Archives the sales a tax invoice recorded (when it is cancelled, or before re-recording them). */
+export function invoiceSaleRemoveStmt(db: D1Database, session: SessionData, invoiceId: string): D1PreparedStatement {
+    return db.prepare('UPDATE sales SET deleted_at = ?, deleted_by = ?, deleted_by_name = ? WHERE invoice_id = ? AND deleted_at IS NULL')
+        .bind(Date.now(), session.userId, session.name, invoiceId);
+}
+
 export interface SalesRoute { method: string; match: (path: string) => boolean; handler: Handler }
 
 /** What these routes borrow from worker.ts. */
@@ -321,6 +359,25 @@ export function salesRoutes(deps: SalesDeps): SalesRoute[] {
         deps.notify(ctx, [{ entity: 'sales', id, op: 'put' }, ...(artworkId ? [{ entity: 'artwork', id: artworkId, op: 'put' as const }] : [])]);
 
     /** GET /sales?from=&to= — the sales in a date range (the day of the sale), their totals, and every tag in use. */
+    /** GET /sales/monthly — the last 12 months' totals (with this one), for the trend chart. */
+    const monthly: Handler = async (ctx) => {
+        const session = await caller(ctx);
+        if (session instanceof Response) return session;
+        const db = ctx.env.VAYU_DB;
+        await ensureSalesTable(db);
+        const now = new Date(Date.now() + 330 * 60_000);
+        const months = Array.from({ length: 12 }, (_, i) => {
+            const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11 + i, 1));
+            return d.toISOString().slice(0, 7);
+        });
+        const rows = await db.prepare(
+            `SELECT substr(sale_date, 1, 7) AS month, COUNT(*) AS count, COALESCE(SUM(amount), 0) AS amount
+             FROM sales WHERE deleted_at IS NULL AND sale_date >= ? GROUP BY month`,
+        ).bind(`${months[0]}-01`).all<{ month: string; count: number; amount: number }>();
+        const by = new Map((rows.results || []).map(r => [r.month, r]));
+        return json(months.map(m => ({ month: m, count: Number(by.get(m)?.count ?? 0), amount: Number(by.get(m)?.amount ?? 0) })));
+    };
+
     const list: Handler = async (ctx) => {
         const session = await caller(ctx);
         if (session instanceof Response) return session;
@@ -388,6 +445,7 @@ export function salesRoutes(deps: SalesDeps): SalesRoute[] {
         const id = SALE_PATH.exec(ctx.path)?.[1];
         const existing = id ? await loadSale(db, id) : null;
         if (!id || !existing) return err('That sale no longer exists.', 404);
+        if (existing.invoiceId) return err(FROM_INVOICE, 409);
         const raw = await body(ctx);
         if (!raw) return err('Invalid request body');
         const input = readInput(raw);
@@ -418,6 +476,8 @@ export function salesRoutes(deps: SalesDeps): SalesRoute[] {
         const id = SALE_PATH.exec(ctx.path)?.[1];
         const existing = id ? await loadSale(db, id) : null;
         if (!id || !existing) return err('That sale no longer exists.', 404);
+        // Its invoice took the stock: deleting here would put it back a second time.
+        if (existing.invoiceId) return err(FROM_INVOICE, 409);
         await ensureChangeLogTable(db);
         const stmts: D1PreparedStatement[] = [
             db.prepare('UPDATE sales SET deleted_at = ?, deleted_by = ?, deleted_by_name = ? WHERE id = ? AND deleted_at IS NULL')
@@ -443,6 +503,7 @@ export function salesRoutes(deps: SalesDeps): SalesRoute[] {
 
     return [
         { method: 'GET', match: p => p === '/sales', handler: list },
+        { method: 'GET', match: p => p === '/sales/monthly', handler: monthly },
         { method: 'POST', match: p => p === '/sales', handler: create },
         { method: 'PUT', match: p => SALE_PATH.test(p), handler: update },
         { method: 'DELETE', match: p => SALE_PATH.test(p), handler: remove },

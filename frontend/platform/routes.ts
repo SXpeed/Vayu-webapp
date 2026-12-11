@@ -52,6 +52,8 @@
 //   GET             /api/v2/me/orgs                          my organizations
 //   GET             /api/v2/me/sessions                      my signed-in devices
 //   POST            /api/v2/me/sessions/signout { id? }      sign out one other device, or all of them
+//   GET             /api/v2/me/export                        download my account data (JSON)
+//   POST            /api/v2/me/delete { password }           delete my account
 //   /api/v2/apply*                                           my business application (applyRoutes.ts)
 //   /api/v2/admin/{overview,applications,accounts,admins,notifications,health}  (centerRoutes.ts)
 //
@@ -66,6 +68,7 @@ import {
   parseLoginMethods, rememberLoginMethods, saveLoginMethodsStmt, validateLoginMethods, type LoginMethods,
 } from './settings';
 import { auditStmt } from './audit';
+import { deleteMyAccount, exportMyData } from './myAccount';
 import {
   OrgError, addMember, createOrganization, createUserAccount, getOrganization,
   listOrganizations, setOrganizationStatus, updateMember, type Actor,
@@ -176,10 +179,16 @@ function findAdminRoute(table: AdminRoute[], path: string, method: string): { ro
   return null;
 }
 
+/** Where money goes and what customers pay: the support role may look, not change (payment rechecks stay open). */
+const MONEY_PATH = /^\/admin\/(billing\/|plans(\/|$)|orgs\/[^/]+\/(payments\/|subscription|entitlements))/;
+const supportBlocked = (c: AdminCtx) =>
+  c.admin.role === 'support' && c.method !== 'GET' && MONEY_PATH.test(c.path) && !c.path.endsWith('/recheck');
+
 /** Runs a table's matching route, turning expected errors into replies. Null when no route matches. */
 async function runAdminTable(table: AdminRoute[], c: AdminCtx): Promise<Response | null> {
   const found = findAdminRoute(table, c.path, c.method);
   if (!found) return null;
+  if (supportBlocked(c)) return fail(403, 'forbidden', 'Only platform owners and admins can change billing, plans and payments.');
   if (found.route.fresh && !c.fresh) return needFresh();
   try {
     return await found.route.run(c, found.match);
@@ -567,7 +576,7 @@ async function handlePublic(env: Env, db: D1Database, request: Request, path: st
 }
 
 /** The signed-in person's own things: their organizations and their devices. */
-async function handleMe(db: D1Database, auth: PlatformAuth, request: Request, path: string): Promise<Response | null> {
+async function handleMe(env: Env, db: D1Database, auth: PlatformAuth, request: Request, path: string): Promise<Response | null> {
   try {
     if (path === '/me/orgs' && request.method === 'GET') {
       const organizations = await listMyOrganizations(db, auth, request) as { id: string }[];
@@ -575,6 +584,8 @@ async function handleMe(db: D1Database, auth: PlatformAuth, request: Request, pa
       return reply({ organizations: organizations.map(o => ({ ...o, logoUrl: logos.get(o.id) ?? null })) });
     }
     if (path === '/me/sessions' && request.method === 'GET') return reply({ sessions: await listMySessions(db, auth, request) });
+    if (path === '/me/export' && request.method === 'GET') return await exportMyData(db, auth, request);
+    if (path === '/me/delete' && request.method === 'POST') return reply(await deleteMyAccount(db, auth, request, await jsonBody(request), env.LOGIN_EMAIL_LIMITER));
     if (path === '/me/sessions/signout' && request.method === 'POST') {
       const b = await jsonBody(request);
       const id = typeof b.id === 'string' && b.id ? b.id : undefined;
@@ -599,7 +610,7 @@ async function handleSignedInArea(env: Env, db: D1Database, request: Request, ur
   if (apply) return apply;
   const invitation = await handleInvitationRoute(env, db, auth, request, path);
   if (invitation) return invitation;
-  return (await handleMe(db, auth, request, path)) ?? fail(404, 'not_found', 'Not found');
+  return (await handleMe(env, db, auth, request, path)) ?? fail(404, 'not_found', 'Not found');
 }
 
 async function routePlatformRequest(request: Request, env: Env, hooks: PlatformHooks): Promise<Response | null> {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 /**
@@ -14,7 +14,8 @@ import { createPortal } from 'react-dom';
 export const FullScreenPortal: React.FC<{ readonly children: React.ReactNode }> = ({ children }) => {
     const [container, setContainer] = useState<HTMLDivElement | null>(null);
 
-    useEffect(() => {
+    // Before the first paint: with useEffect the blurred backdrop showed alone for a frame (a flicker).
+    useLayoutEffect(() => {
         const shell = document.getElementById('app-shell');
         if (!shell) return;
 
@@ -25,7 +26,7 @@ export const FullScreenPortal: React.FC<{ readonly children: React.ReactNode }> 
         el.style.zIndex = '50';
         // On desktop the sheets inside are centred dialogs rather than
         // full-screen, so the wrapper supplies the backdrop behind them.
-        el.className = 'neu-portal-scrim';
+        el.className = 'neu-portal-scrim animate-fade-in';
         shell.append(el);
         setContainer(el);
 

@@ -2,6 +2,7 @@
 // WhatsApp and by email, filters for who got it, who hasn't yet and who it
 // failed for, sending it again (to one person or everyone in a filter), and the
 // automatic resend settings. Server: socialInbox.ts.
+import { askConfirm } from '../components/askConfirm';
 import React, { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { AlertCircle, CheckCheck, ChevronDown, Clock, Loader2, RotateCcw, Search, Send, UserX } from 'lucide-react';
@@ -52,7 +53,7 @@ const StatusBadge: React.FC<{ channel: Channel; latest: LatestInvite | null }> =
     const Icon = CHANNEL_ICON[channel];
     return (
         <Badge className={latest ? TONE[latest.status] ?? '' : 'opacity-60'}>
-            <Icon size={11} className="inline -mt-0.5 mr-1" aria-label={CHANNEL_NAME[channel]} />
+            <Icon size={12} className="inline -mt-0.5 mr-1" aria-label={CHANNEL_NAME[channel]} />
             {latest ? statusLabel(channel, latest.status) : 'Not sent'}
         </Badge>
     );
@@ -89,7 +90,7 @@ const AutoResendCard: React.FC<{ settings: ResendSettings; isAdmin: boolean; onC
                 </div>
             )}
             {settings.on && (
-                <p className="text-[11.5px] text-[var(--neu-text-dim)]">
+                <p className="text-[12px] text-[var(--neu-text-dim)]">
                     Same channel, same message. Never to anyone who got it, answered the RSVP or opted out, and only for invites from the last 7 days.
                     “Not delivered” counts only when MSG91 reports deliveries for that invite (see Setup and keys → Delivery updates). Each WhatsApp message is charged again.
                 </p>
@@ -105,10 +106,10 @@ const History: React.FC<{ person: PersonTrack }> = ({ person }) => {
     return (
         <ul className="space-y-1.5 text-[var(--neu-text)]">
             {rows.map(h => (
-                <li key={h.recipientId} className="flex items-center gap-2 text-[12.5px] min-w-0">
+                <li key={h.recipientId} className="flex items-center gap-2 text-[13px] min-w-0">
                     {React.createElement(CHANNEL_ICON[h.channel], { size: 13, className: 'shrink-0 text-[var(--neu-text-dim)]', 'aria-label': CHANNEL_NAME[h.channel] })}
                     <span className="flex-1 min-w-0 truncate">{h.inviteName}{h.auto ? ' · automatic' : ''}</span>
-                    <span className="hidden sm:inline text-[11.5px] text-[var(--neu-text-dim)] whitespace-nowrap">{when(h.at)}</span>
+                    <span className="hidden sm:inline text-[12px] text-[var(--neu-text-dim)] whitespace-nowrap">{when(h.at)}</span>
                     {h.rsvp && <Badge className={h.rsvp === 'yes' ? TONE.approved : ''}>{h.rsvp === 'yes' ? 'Coming' : 'Not coming'}</Badge>}
                     <Badge className={TONE[h.status] ?? ''}>{statusLabel(h.channel, h.status)}</Badge>
                 </li>
@@ -127,7 +128,7 @@ const PersonRow: React.FC<{ p: PersonTrack; open: boolean; onToggle: () => void;
             <button type="button" aria-expanded={open} onClick={onToggle} className="w-full flex items-center gap-3 px-2 py-2.5 text-left rounded-xl active-scale">
                 <span className="flex-1 min-w-0">
                     <span className="block text-[14px] truncate text-gray-900 dark:text-white">{p.name || latest?.address}</span>
-                    <span className="block text-[11.5px] text-[var(--neu-text-dim)] truncate">
+                    <span className="block text-[12px] text-[var(--neu-text-dim)] truncate">
                         {latest ? `${latest.inviteName} · ${when(latest.at)}` : ''}{p.rsvp ? ` · ${rsvpLabel(p.rsvp)}` : ''}
                     </span>
                 </span>
@@ -138,7 +139,7 @@ const PersonRow: React.FC<{ p: PersonTrack; open: boolean; onToggle: () => void;
             </button>
             {open && (
                 <div className="px-3 pb-3 space-y-3">
-                    {failedReason && <p className="text-[12px] text-red-700 dark:text-red-400 flex items-start gap-1.5"><AlertCircle size={13} className="mt-0.5 shrink-0" />{failedReason}</p>}
+                    {failedReason && <p className="text-[12px] text-red-700 dark:text-red-400 flex items-start gap-1.5"><AlertCircle size={14} className="mt-0.5 shrink-0" />{failedReason}</p>}
                     <History person={p} />
                     {canSend && again.length > 0 && (
                         <div className="flex flex-wrap gap-2">
@@ -153,7 +154,7 @@ const PersonRow: React.FC<{ p: PersonTrack; open: boolean; onToggle: () => void;
                             })}
                         </div>
                     )}
-                    {CHANNELS.some(c => p[c]?.resent) && <p className="text-[11.5px] text-[var(--neu-text-dim)]">Already sent again; its result shows as their latest.</p>}
+                    {CHANNELS.some(c => p[c]?.resent) && <p className="text-[12px] text-[var(--neu-text-dim)]">Already sent again; its result shows as their latest.</p>}
                 </div>
             )}
         </li>
@@ -164,7 +165,7 @@ const PersonRow: React.FC<{ p: PersonTrack; open: boolean; onToggle: () => void;
 const BulkResend: React.FC<{ count: number; busy: boolean; onSend: () => void }> = ({ count, busy, onSend }) => (
     <Card className="flex flex-col sm:flex-row sm:items-center gap-3 !py-3">
         <p className="flex-1 text-[13px] text-[var(--neu-text-dim)]">{count === 1 ? '1 invite here' : `${count} invites here`} didn’t reach them. Send the same message again?</p>
-        <Button variant="primary" disabled={busy} onClick={onSend} icon={busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}>Send again to all</Button>
+        <Button variant="primary" disabled={busy} onClick={onSend} icon={busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}>Send again to all</Button>
     </Card>
 );
 
@@ -176,13 +177,13 @@ const PeopleList: React.FC<{
     open: string; onToggle: (key: string) => void; canSend: boolean; onResend: (ids: string[], what: string) => Promise<void>; onInvite: (ids: string[]) => void;
 }> = ({ filter, shown, never, anyone, limit, open, onToggle, canSend, onResend, onInvite }) => {
     if (filter === 'never') {
-        if (!never.length) return <EmptyState icon={<UserX size={22} strokeWidth={1.5} />} title="Everyone was invited" message="Every contact with a number or address has been sent at least one invite." />;
+        if (!never.length) return <EmptyState icon={<UserX size={24} />} title="Everyone was invited" message="Every contact with a number or address has been sent at least one invite." />;
         return (
             <div className="space-y-3">
                 {canSend && (
                     <Card className="flex flex-col sm:flex-row sm:items-center gap-3 !py-3">
                         <p className="flex-1 text-[13px] text-[var(--neu-text-dim)]">{never.length === 1 ? '1 contact here has' : `${never.length} contacts here have`} never been sent an invite.</p>
-                        <Button variant="primary" icon={<Send size={15} />} onClick={() => onInvite(never.map(c => c.contactId))}>Invite them</Button>
+                        <Button variant="primary" icon={<Send size={16} />} onClick={() => onInvite(never.map(c => c.contactId))}>Invite them</Button>
                     </Card>
                 )}
                 <ul className="neu-card px-2 py-1">
@@ -193,8 +194,8 @@ const PeopleList: React.FC<{
     }
     if (!shown.length) {
         return anyone
-            ? <EmptyState icon={<CheckCheck size={22} strokeWidth={1.5} />} title="Nobody here" message="Try another filter or search." />
-            : <EmptyState icon={<CheckCheck size={22} strokeWidth={1.5} />} title="No invites sent yet" message="Once invites go out, each person’s delivery shows here." />;
+            ? <EmptyState icon={<CheckCheck size={24} />} title="Nobody here" message="Try another filter or search." />
+            : <EmptyState icon={<CheckCheck size={24} />} title="No invites sent yet" message="Once invites go out, each person’s delivery shows here." />;
     }
     return (
         <ul className="neu-card px-2 py-1">
@@ -235,7 +236,7 @@ export const PeopleTab: React.FC<{ canSend: boolean; isAdmin: boolean; onInvite:
     const shown = filter === 'never' ? [] : people.filter(p => filter === 'all' || matches(p, filter));
     const bulkIds = filter === 'failed' || filter === 'waiting' ? shown.flatMap(p => resendable(p).map(l => l.recipientId)) : [];
     const sendAll = async () => {
-        if (!globalThis.confirm(`Send the same message again to ${bulkIds.length}? Each WhatsApp message is charged again.`)) return;
+        if (!(await askConfirm(`Send the same message again to ${bulkIds.length}? Each WhatsApp message is charged again.`))) return;
         setBusyAll(true);
         await resend(bulkIds, 'Sent again');
         setBusyAll(false);
@@ -254,7 +255,7 @@ export const PeopleTab: React.FC<{ canSend: boolean; isAdmin: boolean; onInvite:
             <section className="space-y-3">
                 <SectionTitle className="px-3">People</SectionTitle>
                 <div className="relative">
-                    <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)] pointer-events-none" aria-hidden />
+                    <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)] pointer-events-none" aria-hidden />
                     <Input type="text" aria-label="Search people" placeholder="Search a name, number or address" value={query} onChange={e => { setQuery(e.target.value); setLimit(PAGE); }} className="!pl-10" />
                 </div>
                 <div className="-mx-4 px-4 overflow-x-auto [scrollbar-width:none]">

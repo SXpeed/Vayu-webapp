@@ -51,16 +51,6 @@ const Breakdown: React.FC<{ rows: BreakdownRow[]; total: number; compact?: boole
     );
 };
 
-/**
- * Takings per tag (an event, say), with untagged sales last. Tapping a row
- * shows only those sales. A sale with two tags counts under both.
- */
-export const TagBreakdown: React.FC<{ rows: TagTotal[]; total: number; active?: string; onPick?: (tag: string) => void }> = ({ rows, total, active, onPick }) => (
-    <Breakdown
-        rows={rows.map(r => ({ key: r.tag, label: r.tag || 'Untagged', count: r.count, amount: r.amount }))}
-        total={total} label="By tag" active={active} onPick={onPick}
-    />
-);
 
 /** The first day of the current month, as YYYY-MM-01. */
 export const currentMonth = (): string => monthRange(todayIso())[0];

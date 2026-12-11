@@ -120,7 +120,7 @@ const PdfBody: React.FC<{ error: string | null; total: number; pages: string[]; 
             {pages.map((src, i) => <img key={src} src={src} alt={`Page ${i + 1}`} className="w-full bg-white shadow-lg" />)}
             {Array.from({ length: total - pages.length }, (_, i) => (
                 <div key={i} /* NOSONAR: placeholders for pages not drawn yet; only their position matters */ className="w-full bg-white/5 flex items-center justify-center text-white/50" style={{ aspectRatio: `1 / ${aspect}` }}>
-                    {i === 0 && <Loader2 size={22} className="animate-spin" />}
+                    {i === 0 && <Loader2 size={24} className="animate-spin" />}
                 </div>
             ))}
         </div>

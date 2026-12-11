@@ -711,14 +711,17 @@ interface Route {
 
 // ── Auth route handlers ─────────────────────────────────────────────────────
 
+/** Whether any account exists. Not the auth:count counter: concurrent adds lose increments, so it can read 0 while an admin exists. */
+async function hasAnyUser(kv: KVNamespace): Promise<boolean> {
+  return (await kv.list({ prefix: 'auth:user:', limit: 1 })).keys.length > 0;
+}
+
 async function handleAuthStatus(ctx: Ctx): Promise<Response> {
-  const count = await ctx.env.VAYU_KV.get('auth:count');
-  return json({ needsSetup: !count || Number.parseInt(count, 10) === 0 });
+  return json({ needsSetup: !(await hasAnyUser(ctx.env.VAYU_KV)) });
 }
 
 async function handleAuthSetup(ctx: Ctx): Promise<Response> {
-  const count = await ctx.env.VAYU_KV.get('auth:count');
-  if (count && Number.parseInt(count, 10) > 0) return err('Setup already complete', 403);
+  if (await hasAnyUser(ctx.env.VAYU_KV)) return err('Setup already complete', 403);
   const body = await ctx.request.json();
   const { name, email, password } = body as { name?: string; email?: string; password?: string };
   if (!name || !email || !password) return err('name, email and password are required');
@@ -2054,6 +2057,8 @@ const COLUMN_MIGRATIONS = {
     created_by: "TEXT DEFAULT ''",
     created_by_name: "TEXT DEFAULT ''",
     image_urls: "TEXT DEFAULT '[]'",
+    /** When to get back to the client (ms); null when none is set. */
+    follow_up_at: 'INTEGER',
   },
 } as const;
 
@@ -2258,6 +2263,41 @@ async function handleDeletedItemsRestore(ctx: Ctx): Promise<Response> {
 
   await ctx.env.VAYU_DB.prepare('DELETE FROM deleted_items WHERE id = ?').bind(id).run();
   logEntityChange(ctx, session, 'updated', entity, text(payload.id) || id, `Restored deleted ${entity} from archive`);
+  return json({ success: true });
+}
+
+/** How long the person who deleted something can undo it themselves. */
+const UNDO_WINDOW_MS = 10 * 60_000;
+/** What each undoable record needs: edit access to its section. */
+const UNDO_SECTION: Partial<Record<string, SectionId>> = {
+  artwork: 'inventory', collection: 'collections', catalog: 'catalogs', inquiry: 'inquiries', event: 'calendar', contact: 'contacts',
+};
+
+/**
+ * POST /deleted-items/undo { entity, entityId } — the "Undo" after a delete:
+ * only the person who deleted it, only within UNDO_WINDOW_MS, and only while
+ * they may still edit that section. Older ones stay for an admin to restore.
+ */
+async function handleDeletedItemsUndo(ctx: Ctx): Promise<Response> {
+  const session = await getSession(ctx.request, ctx.env.VAYU_KV);
+  if (!session) return err('Unauthorized', 401);
+  const body = await ctx.request.json().catch(() => null) as { entity?: unknown; entityId?: unknown } | null;
+  const entity = typeof body?.entity === 'string' ? body.entity : '';
+  const entityId = typeof body?.entityId === 'string' ? body.entityId.slice(0, 200) : '';
+  const section = UNDO_SECTION[entity];
+  if (!section || !entityId) return err('This can’t be undone here.');
+  if (!(await sessionCan(ctx, session, section, 'edit'))) return err("Your role doesn't have access to this", 403);
+  await ensureDeletedItemsTable(ctx.env.VAYU_DB);
+  const row = await ctx.env.VAYU_DB.prepare(
+    'SELECT * FROM deleted_items WHERE entity = ? AND entity_id = ? AND deleted_by = ? AND deleted_at > ? ORDER BY deleted_at DESC LIMIT 1',
+  ).bind(entity, entityId, session.userId, Date.now() - UNDO_WINDOW_MS).first();
+  if (!row) return err('It’s too late to undo this here. An admin can still restore it from Deleted items.', 404);
+  const payload = archivedPayload(row);
+  if (!payload) return err('Archived item has no restorable snapshot');
+  const refused = await restoreArchivedRow(ctx, session, entity, payload);
+  if (refused) return refused;
+  await ctx.env.VAYU_DB.prepare('DELETE FROM deleted_items WHERE id = ?').bind(row.id).run();
+  logEntityChange(ctx, session, 'updated', entity, entityId, `Undid deleting ${entity}`);
   return json({ success: true });
 }
 
@@ -2687,6 +2727,10 @@ function inquiryLabel(inq: { inquiryNumber?: string; customerName?: string; id?:
   return inq.customerName ? `${number} (${inq.customerName})` : number;
 }
 
+/** A follow-up time from the app: a sensible moment in ms, else none. */
+const followUpOf = (v: unknown): number | null =>
+  typeof v === 'number' && Number.isSafeInteger(v) && v > 946_684_800_000 && v < 4_102_444_800_000 ? v : null;
+
 async function handleInquiriesCreate(ctx: Ctx): Promise<Response> {
   const session = await getSession(ctx.request, ctx.env.VAYU_KV);
   if (!session) return err('Unauthorized', 401);
@@ -2709,8 +2753,8 @@ async function handleInquiriesCreate(ctx: Ctx): Promise<Response> {
       `INSERT OR REPLACE INTO inquiries
        (id, inquiry_number, customer_name, customer_phone, customer_email, customer_address,
         artwork_ids, notes, source, status, catalog_shared, date,
-        created_by, created_by_name, image_urls, contact_id, contact_matches)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        created_by, created_by_name, image_urls, contact_id, contact_matches, follow_up_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(
       inq.id,
       inq.inquiryNumber || '',
@@ -2728,7 +2772,8 @@ async function handleInquiriesCreate(ctx: Ctx): Promise<Response> {
       createdByName,
       JSON.stringify(inq.imageUrls || []),
       existing?.contact_id ?? null,
-      existing?.contact_matches ?? '[]'
+      existing?.contact_matches ?? '[]',
+      followUpOf(inq.followUpAt)
     ),
     changeLogStmt(ctx.env.VAYU_DB, ctx.env, 'inquiry', inq.id, 'put', { actorId: session.userId }),
   ]);
@@ -2765,7 +2810,7 @@ async function handleInquiriesUpdate(ctx: Ctx): Promise<Response> {
       `UPDATE inquiries SET
          inquiry_number = ?, customer_name = ?, customer_phone = ?,
          customer_email = ?, customer_address = ?, artwork_ids = ?, notes = ?, source = ?,
-         status = ?, catalog_shared = ?, image_urls = ?
+         status = ?, catalog_shared = ?, image_urls = ?, follow_up_at = ?
        WHERE id = ?`
     ).bind(
       inq.inquiryNumber || '',
@@ -2779,6 +2824,7 @@ async function handleInquiriesUpdate(ctx: Ctx): Promise<Response> {
       inq.status || 'New',
       inq.catalogShared ? 1 : 0,
       JSON.stringify(inq.imageUrls || []),
+      followUpOf(inq.followUpAt),
       inqId
     ),
     changeLogStmt(ctx.env.VAYU_DB, ctx.env, 'inquiry', inqId, 'put', { actorId: session.userId }),
@@ -4097,8 +4143,11 @@ async function dispatch(ctx: Ctx, env: Env, orgUser: string | null | undefined):
   const route = (env.ORG_ID ? orgAppRoutes : routes).find(r => r.method === ctx.method && r.match(ctx.path));
   if (!route) return json({ error: 'Not found' }, 404);
   // Floods and enumeration from one device: far above normal use.
-  const device = bearerToken(ctx.request) ?? orgUser;
-  if (device && !(await underLimit(env.API_LIMITER, `device:${device.slice(0, 32)}`))) {
+  // A sign-in token is cut short (no secret in the limiter); a workspace key ("<org>:<session>") is kept
+  // whole: cut to 32 characters it was only the organization's id, so a whole team shared one limit.
+  const token = bearerToken(ctx.request);
+  const device = token ? token.slice(0, 32) : orgUser?.slice(0, 128);
+  if (device && !(await underLimit(env.API_LIMITER, `device:${device}`))) {
     return tooMany('Too many requests. Slow down and try again in a minute.');
   }
   const denied = await checkAccess(ctx) ?? await costlyLimit(ctx, env);
@@ -4288,6 +4337,7 @@ const routes: Route[] = [
 
   // Deleted items archive (admin)
   { method: 'GET', match: isExact('/deleted-items'), handler: handleDeletedItemsList },
+  { method: 'POST', match: isExact('/deleted-items/undo'), handler: handleDeletedItemsUndo },
   { method: 'POST', match: isPrefix('/deleted-items/'), handler: handleDeletedItemsRestore },
   { method: 'DELETE', match: isPrefix('/deleted-items'), handler: handleDeletedItemsPurge },
 
@@ -4588,7 +4638,9 @@ async function organizationScope(request: Request, env: Env): Promise<Response |
   inner.pathname = `/api${orgMatch[2] ?? '/'}`;
   const scoped = new Request(inner, request);
   primeSession(scoped, opened.session);
-  return { request: scoped, env: opened.env, orgUser: opened.session ? `${opened.orgId}:${opened.session.userId}` : null };
+  // Keyed by the signed-in device (its session), so someone's phone and laptop don't share one request limit.
+  const device = opened.session ? opened.session.platformSessionId ?? opened.session.userId : null;
+  return { request: scoped, env: opened.env, orgUser: device ? `${opened.orgId}:${device}` : null };
 }
 
 /**

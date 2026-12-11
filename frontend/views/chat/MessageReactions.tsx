@@ -216,7 +216,7 @@ export const MessageActionMenu: React.FC<MenuProps> = ({ anchor, isMe, myReactio
                                 </button>
                             ))}
                             <button type="button" onClick={() => setMore(m => !m)} aria-label={more ? 'Fewer emoji' : 'More emoji'} aria-expanded={more}
-                                className="w-9 h-9 shrink-0 rounded-full neu-raised-sm flex items-center justify-center text-[var(--neu-text-dim)] active-scale">
+                                className="w-10 h-10 shrink-0 rounded-full neu-raised-sm flex items-center justify-center text-[var(--neu-text-dim)] active-scale">
                                 {more ? <X size={16} /> : <Plus size={16} />}
                             </button>
                         </div>
@@ -320,7 +320,7 @@ const when = (ms: number): string => {
     const yesterday = new Date(today);
     yesterday.setDate(today.getDate() - 1);
     if (d.toDateString() === yesterday.toDateString()) return `Yesterday, ${time}`;
-    return `${d.toLocaleDateString([], { day: 'numeric', month: 'short' })}, ${time}`;
+    return `${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, ${time}`;
 };
 
 /** Pick the chat to forward a message to. */

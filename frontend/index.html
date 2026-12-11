@@ -47,7 +47,7 @@
         (function () {
             let size = 'default';
             try { size = localStorage.getItem('vayu_ui_size') || size; } catch { /* private mode */ }
-            const zoom = { small: 0.85, default: 0.9, large: 0.95 }[size] || 0.9; // keep in step with UI_ZOOM in uiSize.ts
+            const zoom = { small: 0.9, default: 1, large: 1.1 }[size] || 1; // keep in step with UI_ZOOM in uiSize.ts
             document.documentElement.style.setProperty('--ui-zoom', String(zoom));
         })();
         // Product tile backdrop, before first paint (tileBackdrop.ts, ".tile-backdrop" in index.css).
@@ -62,7 +62,8 @@
             let skin = 'lite', oled = 'off';
             try {
                 if (localStorage.getItem('vayu_app_style') === 'atelier') skin = 'atelier';
-                if (localStorage.getItem('vayu_oled') === 'on') oled = 'on';
+                // Pure black is a Lite option: Atelier keeps its own dark colours.
+                if (skin === 'lite' && localStorage.getItem('vayu_oled') === 'on') oled = 'on';
             } catch { /* private mode */ }
             const html = document.documentElement;
             html.dataset.skin = skin;

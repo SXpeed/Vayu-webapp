@@ -78,7 +78,7 @@ export const InvitePanel: React.FC<{ roles: RoleDef[]; RoleSelect: React.FC<{ va
                 <form onSubmit={send} className="neu-card p-4 space-y-4">
                     <div className="flex items-center gap-3">
                         <span className="w-10 h-10 rounded-full neu-inset flex items-center justify-center shrink-0 text-[var(--neu-gold)]">
-                            <MailPlus size={17} />
+                            <MailPlus size={18} />
                         </span>
                         <p className="text-xs text-[var(--neu-text-dim)] leading-relaxed">We email them a link. They choose their own password or use Google.</p>
                     </div>
@@ -91,7 +91,7 @@ export const InvitePanel: React.FC<{ roles: RoleDef[]; RoleSelect: React.FC<{ va
                                     : `Email isn't set up yet, so send ${manualLink.email} this link yourself:`}
                             </p>
                             <p className="text-[11px] font-mono break-all select-all text-[var(--neu-text-dim)]">{manualLink.link}</p>
-                            <Button type="button" onClick={() => copy(manualLink.link)} icon={<Copy size={13} />}>Copy link</Button>
+                            <Button type="button" onClick={() => copy(manualLink.link)} icon={<Copy size={14} />}>Copy link</Button>
                         </div>
                     )}
                     <div>
@@ -102,7 +102,7 @@ export const InvitePanel: React.FC<{ roles: RoleDef[]; RoleSelect: React.FC<{ va
                         <label htmlFor="inv-role" className="neu-label">Role</label>
                         <RoleSelect id="inv-role" value={role} roles={roles} onChange={setRole} />
                     </div>
-                    <Button type="submit" variant="primary" block disabled={busy} icon={<Send size={15} />}>
+                    <Button type="submit" variant="primary" block disabled={busy} icon={<Send size={16} />}>
                         {busy ? 'Sending…' : 'Send invitation'}
                     </Button>
                 </form>

@@ -7,6 +7,7 @@ import App from './App';
 import { APP_ORIGIN, LEGACY_APP_HOSTS, MOVED_NOTICE } from './brand';
 import { MovedNotice } from './components/MovedNotice';
 import { JoinView } from './views/JoinView';
+import { ErrorBoundary, reloadForStaleChunk } from './components/ErrorBoundary';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -24,6 +25,9 @@ function page() {
     return <App />;
 }
 
+// A preloaded screen file missing after a deploy: reload once onto the new version.
+globalThis.addEventListener('vite:preloadError', (e) => { if (reloadForStaleChunk((e as Event & { payload?: unknown }).payload)) e.preventDefault(); });
+
 if (onOldAddress && !installed) {
     // A browser tab: just go to the new address, keeping the path.
     // Not an open redirect: the host is the fixed APP_ORIGIN and pathname always starts with '/'.
@@ -31,7 +35,7 @@ if (onOldAddress && !installed) {
 } else {
     ReactDOM.createRoot(rootElement).render(
         <React.StrictMode>
-            {page()}
+            <ErrorBoundary fullScreen>{page()}</ErrorBoundary>
         </React.StrictMode>
     );
 }

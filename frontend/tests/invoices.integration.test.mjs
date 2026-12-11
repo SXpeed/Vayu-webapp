@@ -262,8 +262,18 @@ test('issuing, cancelling and returns move inventory on the server', async () =>
     assert.equal(await statusOf('art_sold'), 'Available', 'a draft moves nothing');
     await issue(sale.id);
     assert.equal(await statusOf('art_sold'), 'Sold');
+    // The issued invoice is in the Sales ledger once, with tax, and changes only with its invoice.
+    const ist = (ms) => new Date(ms + 330 * 60_000).toISOString().slice(0, 10);
+    const salesNow = async () => (await api(owner, `/sales?from=${ist(Date.now() - 300 * 86_400_000)}&to=${ist(Date.now() + 30 * 86_400_000)}`)).body.sales.filter(x => x.invoiceId === sale.id);
+    const [recorded, ...extra] = await salesNow();
+    assert.equal(extra.length, 0);
+    assert.deepEqual([recorded.artworkId, recorded.amount, recorded.qty], ['art_sold', 105000, 1]);
+    assert.equal((await api(owner, `/sales/${recorded.id}`, { method: 'DELETE' })).status, 409, 'deleting it in Sales would return the stock twice');
+    assert.equal((await api(owner, `/sales/${recorded.id}`, { method: 'PUT', body: { ...recorded, amount: 1 } })).status, 409);
+    assert.equal(await statusOf('art_sold'), 'Sold');
     assert.equal((await api(owner, `/invoices/${sale.id}/cancel`, { method: 'POST', body: { reason: 'Wrong piece' } })).status, 200);
     assert.equal(await statusOf('art_sold'), 'Available', 'cancelling frees it');
+    assert.equal((await salesNow()).length, 0, 'and takes it out of Sales');
 
     const approval = draft('challan', { lines: [line(100000, { artworkId: 'art_out' })] });
     await save(approval);
