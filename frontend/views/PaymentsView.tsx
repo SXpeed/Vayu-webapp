@@ -362,7 +362,7 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
                     <div className="space-y-4 lg:sticky lg:top-0">
                         {!showForm && (
                             <button type="button" onClick={() => setFormOpen(true)}
-                                className="w-full neu-card p-4 flex items-center gap-3 text-left active-scale animate-fade-in-up">
+                                className="w-full neu-card p-4 lg:p-5 flex items-center gap-3 text-left active-scale animate-fade-in-up">
                                 <span className="w-10 h-10 shrink-0 rounded-full neu-accent flex items-center justify-center"><IndianRupee size={16} /></span>
                                 <span className="flex-1 min-w-0">
                                     <span className="block text-[14px] font-medium text-[var(--neu-text)]">New payment link</span>

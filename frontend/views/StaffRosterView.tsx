@@ -160,7 +160,7 @@ const RosterLegend: React.FC<{
     stores: { id: string; name: string }[]; storeClass: (id: string) => string; needCover: number; manage: boolean; status: WeekStatus;
     notify: boolean; onNotify: (v: boolean) => void; onReviewOpen: () => void;
 }> = ({ stores, storeClass, needCover, manage, status, notify, onNotify, onReviewOpen }) => (
-    <div className="neu-card p-3.5 flex flex-wrap items-center gap-x-5 gap-y-3 text-[12px]">
+    <div className="neu-card p-4 lg:p-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-[12px]">
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[var(--neu-text-dim)]" aria-label="Legend">
             {stores.map(s => (
                 <span key={s.id} className="inline-flex items-center gap-1.5"><i className={`w-5 h-3.5 rounded border ${storeClass(s.id)}`} aria-hidden="true" />{s.name}</span>
@@ -438,7 +438,7 @@ export const StaffRosterView: React.FC<{ initialView?: View; onBack?: () => void
 
             <PageBody space="md" className="text-[var(--neu-text)]">
                 {manage && data?.stores.length === 0 && (
-                    <div className="neu-card p-4 flex flex-wrap items-center gap-3">
+                    <div className="neu-card p-4 lg:p-5 flex flex-wrap items-center gap-3">
                         <StoreIcon size={18} className="text-[var(--neu-gold)]" />
                         <p className="flex-1 min-w-[12rem] text-[13px]">Add your stores first: shifts are planned per store. Stores are set up under Attendance → Stores.</p>
                         {can('attendance', 'edit') && <Button onClick={() => navigate('attendance')}>Open Attendance</Button>}

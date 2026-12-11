@@ -129,13 +129,13 @@ export const MeetingDetail: React.FC<MeetingDetailProps> = ({ initial, autoRun, 
                     {m.status === 'recording' && <p className="neu-card p-3 text-[13px]">Still recording on another device, or the recording was cut off. What arrived so far is here.</p>}
                     {m.parts.length > 0 && <PartsPlayer m={m} />}
                     {working && busyLabel[working] && (
-                        <output className="neu-card p-4 flex items-center gap-3 text-[13px]">
+                        <output className="neu-card p-4 lg:p-5 flex items-center gap-3 text-[13px]">
                             <Loader2 size={18} className="animate-spin shrink-0" />{busyLabel[working]}{progress && ` ${progress}`}
                         </output>
                     )}
                     {problem && <p role="alert" className="text-[13px] text-red-600 dark:text-red-400">{problem}</p>}
 
-                    <div className="neu-card p-4 space-y-3">
+                    <div className="neu-card p-4 lg:p-5 space-y-3">
                         <div className="flex gap-2 flex-wrap">
                             {tabs.map(([t, label]) => <Pill key={t} active={tab === t} onClick={() => setTab(t)}>{label}</Pill>)}
                         </div>
@@ -179,7 +179,7 @@ const PartsPlayer: React.FC<{ m: Meeting }> = ({ m }) => {
     };
     if (index < 0) {
         return (
-            <div className="neu-card p-4">
+            <div className="neu-card p-4 lg:p-5">
                 <Button block icon={loading ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />} disabled={loading} onClick={() => { void play(0); }}>
                     Play recording{m.durationSec ? ` (${clock(m.durationSec)})` : ''}
                 </Button>
@@ -187,7 +187,7 @@ const PartsPlayer: React.FC<{ m: Meeting }> = ({ m }) => {
         );
     }
     return (
-        <div className="neu-card p-4 space-y-1">
+        <div className="neu-card p-4 lg:p-5 space-y-1">
             <AudioBar src={src} onEnded={() => { void play(index + 1); }} />
             {m.parts.length > 1 && <p className="text-[12px] text-[var(--neu-text-dim)]">Part {index + 1} of {m.parts.length}. The next one plays on its own.</p>}
         </div>
@@ -328,7 +328,7 @@ const ShareBar: React.FC<{ m: Meeting; team: Member[] }> = ({ m, team }) => {
     };
     const canShare = typeof navigator.share === 'function';
     return (
-        <div className="neu-card p-4 flex gap-2 flex-wrap">
+        <div className="neu-card p-4 lg:p-5 flex gap-2 flex-wrap">
             {canShare && <Button icon={<Share2 size={16} />} onClick={() => { void share(); }}>Share</Button>}
             <a className="neu-button" href={whatsappUrl(textOut)} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} />WhatsApp</a>
             <a className="neu-button" href={mailtoUrl(emails, m.title, textOut)}><Mail size={16} />Email{emails.length ? ` ${emails.length}` : ''}</a>
@@ -346,7 +346,7 @@ const AiCard: React.FC<{
     const [source, setSource] = useState<Source>('summary');
     const [confirmDelete, setConfirmDelete] = useState(false);
     return (
-        <div className="neu-card p-4 space-y-3">
+        <div className="neu-card p-4 lg:p-5 space-y-3">
             <AttendeePicker team={team} value={m.attendees} onChange={onAttendees} />
             {!ai.text && <p className="text-[13px] text-[var(--neu-text-dim)]">AI isn’t set up yet, so summaries, speakers, questions and translation are off. Everything else works.</p>}
             <Button block variant={m.summary ? 'default' : 'primary'} icon={<Sparkles size={16} />} disabled={busy || !ai.text || !m.transcript.trim()} onClick={onSummarize}>

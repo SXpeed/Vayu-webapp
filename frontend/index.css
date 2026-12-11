@@ -193,7 +193,7 @@ body,
 }
 
 /* UI size (Profile → App Settings). The org app zooms <body> by --ui-zoom,
-   set in index.html from the saved choice: 0.9 Small, 1 Default, 1.1 Large.
+   set in index.html from the saved choice: 0.81 Small, 0.9 Default, 0.99 Large.
    Zoom scales every length inside body — viewport units, px custom
    properties and safe-area insets included — so anything that must match
    the physical screen is divided back by it (--app-h, --safe-top,

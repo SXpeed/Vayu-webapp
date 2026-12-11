@@ -62,7 +62,7 @@ export const ByStoreView: React.FC<{ data: StaffRosterData; d: Derived; weekStar
                 const week = data.shifts.filter(s => s.kind === 'shift' && s.storeId === store.id && dates.includes(s.date));
                 const open = week.filter(s => !s.employeeId).length;
                 return (
-                    <section key={store.id} className="neu-card p-4" aria-labelledby={`store-${store.id}`}>
+                    <section key={store.id} className="neu-card p-4 lg:p-5" aria-labelledby={`store-${store.id}`}>
                         <h2 id={`store-${store.id}`} className="font-serif text-lg text-gray-900 dark:text-white flex items-center gap-2">
                             <span className={`w-3.5 h-3.5 rounded border ${d.storeClass(store.id)}`} aria-hidden="true" />{store.name}
                         </h2>
@@ -141,7 +141,7 @@ export const RequestsView: React.FC<{ data: StaffRosterData; d: Derived; onChang
         const affText = aff.map(s => `${DOW[weekdayIdx(s.date)]} ${dm(s.date)} ${d.storeName(s.storeId)}`).join('; ');
         const mine = l.employeeId === data.me;
         return (
-            <article key={l.id} className="neu-card p-4 space-y-2.5">
+            <article key={l.id} className="neu-card p-4 lg:p-5 space-y-2.5">
                 <div className="flex items-center gap-3">
                     <div className="min-w-0 flex-1">
                         <p className="font-semibold text-[14px] truncate">{who?.name ?? former ?? 'Former team member'}{mine && <span className="font-normal text-[var(--neu-text-dim)]"> (you)</span>}</p>
@@ -180,7 +180,7 @@ export const RequestsView: React.FC<{ data: StaffRosterData; d: Derived; onChang
 
     return (
         <div className="space-y-5">
-            <form onSubmit={submit} className="neu-card p-4 space-y-3" aria-labelledby="leave-form-title">
+            <form onSubmit={submit} className="neu-card p-4 lg:p-5 space-y-3" aria-labelledby="leave-form-title">
                 <h2 id="leave-form-title" className="font-serif text-lg text-gray-900 dark:text-white flex items-center gap-2"><Leaf size={16} className="text-[var(--neu-gold)]" />{data.canManage ? 'Ask for or record leave' : 'Ask for leave'}</h2>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-end">
                     {data.canManage && (
@@ -204,7 +204,7 @@ export const RequestsView: React.FC<{ data: StaffRosterData; d: Derived; onChang
 
             <section className="space-y-2.5">
                 <h2 className="px-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text-dim)]">{data.canManage ? 'Waiting for a decision' : 'Your requests waiting'} · {pending.length}</h2>
-                {pending.length ? <div className={grid}>{pending.map(card)}</div> : <p className="neu-card p-4 text-[13px] text-[var(--neu-text-dim)]">Nothing is waiting.</p>}
+                {pending.length ? <div className={grid}>{pending.map(card)}</div> : <p className="neu-card p-4 lg:p-5 text-[13px] text-[var(--neu-text-dim)]">Nothing is waiting.</p>}
             </section>
             {decided.length > 0 && (
                 <section className="space-y-2.5">

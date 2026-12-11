@@ -1207,7 +1207,7 @@ const ColourPicker: React.FC<{
 /* ------------------------------------------------------------------ */
 
 const StudioSection: React.FC<{ title: string; hint?: string; children?: React.ReactNode }> = ({ title, hint, children }) => (
-    <section className="neu-card p-4">
+    <section className="neu-card p-4 lg:p-5">
         <div className="mb-3">
             <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-800 dark:text-gray-100">{title}</h3>
             {hint && <p className="mt-0.5 text-[11px] text-gray-600 dark:text-gray-400 font-light truncate">{hint}</p>}

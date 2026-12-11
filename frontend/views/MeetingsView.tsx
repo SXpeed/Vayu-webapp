@@ -97,7 +97,7 @@ const AskAll: React.FC<{ ai: MeetingList['ai']; onBack: () => void; onOpen: (id:
     <PageRoot>
         <PageHeader title="Ask your meetings" subtitle="Answers from what was said" onBack={onBack} />
         <PageBody>
-            <div className="neu-card p-4">
+            <div className="neu-card p-4 lg:p-5">
                 <AskPanel enabled={ai.text} placeholder="e.g. What did we decide about the monsoon show?" onOpenSource={onOpen}
                     ask={(q, h) => meetingService.askAll(q, h)} />
             </div>

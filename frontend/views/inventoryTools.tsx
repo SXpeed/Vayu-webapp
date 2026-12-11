@@ -62,7 +62,7 @@ export function InventorySettingsPanel() {
     const archived = draft.locations.filter(l => l.archived);
     return (
         <div className="space-y-3 animate-fade-in">
-            <section className="neu-card p-4 space-y-3">
+            <section className="neu-card p-4 lg:p-5 space-y-3">
                 <SectionTitle actions={<Button icon={<Plus size={14} />} onClick={() => change(d => ({ ...d, locations: [...d.locations, { id: newLocationId(), name: '' }] }))}>Add</Button>}>
                     Stock locations
                 </SectionTitle>
@@ -88,7 +88,7 @@ export function InventorySettingsPanel() {
                 )}
             </section>
 
-            <section className="neu-card p-4 space-y-3">
+            <section className="neu-card p-4 lg:p-5 space-y-3">
                 <SectionTitle actions={<Button icon={<Plus size={14} />} onClick={() => change(d => ({ ...d, statuses: [...d.statuses, { id: newStatusId(), name: '', behaves: 'Reserved', color: 'blue' }] }))}>Add</Button>}>
                     Statuses
                 </SectionTitle>

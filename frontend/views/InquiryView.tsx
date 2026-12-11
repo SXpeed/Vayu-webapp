@@ -1127,7 +1127,7 @@ const InquiryFormModal: React.FC<InquiryFormModalProps> = ({ initialData, artwor
 
             <div className="flex-1 overflow-y-auto p-4 no-scrollbar flex flex-col gap-6">
                 {/* Customer Info */}
-                <div className="neu-card p-5 space-y-5 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
+                <div className="neu-card p-5 lg:p-6 space-y-5 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
                     <h3 className="font-bold text-gray-900 dark:text-gray-100 text-[11px] uppercase tracking-widest">Customer Details</h3>
                     <div>
                         <label htmlFor="customerName" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Name *</label>
@@ -1235,7 +1235,7 @@ const InquiryFormModal: React.FC<InquiryFormModalProps> = ({ initialData, artwor
                 </div>
 
                 {/* Notes */}
-                <div className="neu-card p-5 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
+                <div className="neu-card p-5 lg:p-6 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
                     <h3 className="font-bold text-gray-900 dark:text-gray-100 text-[11px] uppercase tracking-widest mb-3">Notes</h3>
                     <textarea
                         value={notes}
@@ -1247,7 +1247,7 @@ const InquiryFormModal: React.FC<InquiryFormModalProps> = ({ initialData, artwor
                 </div>
 
                 {/* Photos */}
-                <div className="neu-card p-5 animate-fade-in-up" style={{ animationDelay: '120ms' }}>
+                <div className="neu-card p-5 lg:p-6 animate-fade-in-up" style={{ animationDelay: '120ms' }}>
                     <h3 className="font-bold text-gray-900 dark:text-gray-100 text-[11px] uppercase tracking-widest mb-3">Photos</h3>
                     <PhotoAttachments
                         urls={imageUrls}

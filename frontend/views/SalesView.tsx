@@ -80,7 +80,7 @@ const hasTag = (s: Pick<Sale, 'tags'>, tag: string): boolean => (tag === '' ? s.
 const PendingSection: React.FC<{ pending: PendingSale[]; artworks: Artwork[]; canRecord: boolean; onRetry: (p: PendingSale) => void; onDiscard: (p: PendingSale) => void }> = ({ pending, artworks, canRecord, onRetry, onDiscard }) => {
     if (!pending.length) return null;
     return (
-        <section className="neu-card p-3.5 space-y-2.5" aria-label="Waiting to upload">
+        <section className="neu-card p-4 lg:p-5 space-y-2.5" aria-label="Waiting to upload">
             <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-[var(--neu-text-dim)]"><CloudOff size={14} /> Waiting to upload</h2>
             {pending.map(p => (
                 <div key={p.id} className="flex flex-wrap items-center gap-3 text-[13px]">

@@ -47,7 +47,7 @@
         (function () {
             let size = 'default';
             try { size = localStorage.getItem('vayu_ui_size') || size; } catch { /* private mode */ }
-            const zoom = { small: 0.9, default: 1, large: 1.1 }[size] || 1; // keep in step with UI_ZOOM in uiSize.ts
+            const zoom = { small: 0.81, default: 0.9, large: 0.99 }[size] || 0.9; // keep in step with UI_ZOOM in uiSize.ts
             document.documentElement.style.setProperty('--ui-zoom', String(zoom));
         })();
         // Product tile backdrop, before first paint (tileBackdrop.ts, ".tile-backdrop" in index.css).

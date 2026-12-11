@@ -108,7 +108,7 @@ export const StoresPanel: React.FC<StoresPanelProps> = ({ stores, team, onChange
                 {stores.map(s => {
                     const people = assigned(s.id);
                     return (
-                        <div key={s.id} className="neu-card p-4">
+                        <div key={s.id} className="neu-card p-4 lg:p-5">
                             <div className="flex items-start gap-3">
                                 <span className="w-10 h-10 rounded-full neu-inset flex items-center justify-center shrink-0 text-[var(--neu-gold)]">
                                     <StoreIcon size={16} />
@@ -145,7 +145,7 @@ export const StoresPanel: React.FC<StoresPanelProps> = ({ stores, team, onChange
 
             {/* Add / edit */}
             {editing !== null && (
-                <section className="neu-card p-4 space-y-4 lg:sticky lg:top-0">
+                <section className="neu-card p-4 lg:p-5 space-y-4 lg:sticky lg:top-0">
                     <h3 className="neu-label !mb-0">{editing === 'new' ? 'New store' : `Edit ${editing.name}`}</h3>
                     <div>
                         <label htmlFor="store-name" className="neu-label">Name</label>

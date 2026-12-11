@@ -75,7 +75,7 @@ export const InvitePanel: React.FC<{ roles: RoleDef[]; RoleSelect: React.FC<{ va
         <section className="lg:sticky lg:top-0 space-y-6">
             <div>
                 <h3 className="neu-label px-1">Invite someone</h3>
-                <form onSubmit={send} className="neu-card p-4 space-y-4">
+                <form onSubmit={send} className="neu-card p-4 lg:p-5 space-y-4">
                     <div className="flex items-center gap-3">
                         <span className="w-10 h-10 rounded-full neu-inset flex items-center justify-center shrink-0 text-[var(--neu-gold)]">
                             <MailPlus size={18} />

@@ -166,7 +166,7 @@ export function BillingView({ onCollectPayment, sell, onSellStarted }: { readonl
 
             <PageBody space="md">
                 {problems.length > 0 && (
-                    <div className="neu-card p-4 flex items-start gap-3 border-l-4 border-gold-500 animate-fade-in-up">
+                    <div className="neu-card p-4 lg:p-5 flex items-start gap-3 border-l-4 border-gold-500 animate-fade-in-up">
                         <AlertTriangle size={18} className="text-gold-600 dark:text-gold-400 shrink-0 mt-0.5" />
                         <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-gray-900 dark:text-gray-100">Finish billing setup to issue tax invoices and challans</p>

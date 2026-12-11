@@ -637,7 +637,7 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
                         </div>
                     </div>
 
-                    <div className="space-y-5 neu-card p-5 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
+                    <div className="space-y-5 neu-card p-5 lg:p-6 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
                         <div>
                             <label htmlFor="artwork-title" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Title *</label>
                             <input id="artwork-title" required name="title" value={formData.title} onChange={handleChange} className="neu-field text-base font-serif" placeholder="e.g. Starry Night" />

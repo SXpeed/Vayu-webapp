@@ -182,7 +182,7 @@ export const RolesPanel: React.FC = () => {
             {selectedId === null ? (
                 <p className="neu-card text-xs text-[var(--neu-text-dim)] text-center py-10 px-6">Pick a role to see or change what it can access, or create a new one.</p>
             ) : (
-                <section className="neu-card p-4 space-y-4 lg:sticky lg:top-0">
+                <section className="neu-card p-4 lg:p-5 space-y-4 lg:sticky lg:top-0">
                     <div>
                         <label htmlFor="role-name" className="neu-label">Role name</label>
                         <input

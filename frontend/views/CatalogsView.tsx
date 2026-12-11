@@ -645,7 +645,7 @@ export const CatalogFormModal: React.FC<CatalogFormModalProps> = ({ initialData,
             </div>
 
             <div className="flex-1 overflow-y-auto p-3 pb-[calc(6rem+var(--safe-bottom-ui))] lg:pb-3 no-scrollbar flex flex-col gap-6">
-                <div className="space-y-5 neu-card p-5 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
+                <div className="space-y-5 neu-card p-5 lg:p-6 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
                     <div>
                         <label htmlFor="catalog-name" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Catalog Name *</label>
                         <input

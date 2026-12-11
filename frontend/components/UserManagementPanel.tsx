@@ -437,7 +437,7 @@ const UserManagementPanel: React.FC<Props> = ({ currentUserId }) => {
       {platform ? <InvitePanel roles={roles} RoleSelect={RoleSelect} /> : (
       <section className="lg:sticky lg:top-0">
         <h3 className="neu-label px-1">Add user</h3>
-        <form onSubmit={handleAdd} className="neu-card p-4 space-y-4">
+        <form onSubmit={handleAdd} className="neu-card p-4 lg:p-5 space-y-4">
           <div className="flex items-center gap-3">
             <span className="w-10 h-10 rounded-full neu-inset flex items-center justify-center shrink-0 text-[var(--neu-gold)]">
               <UserPlus size={18} />
