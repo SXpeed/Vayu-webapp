@@ -5,6 +5,8 @@ import { HandCoins, Eye, EyeOff, ChevronLeft, Palette, CalendarDays, Check, Chev
 import { PageRoot, PageHeader, PageBody, GhostIconButton } from '../components/ui';
 import { BellButton, PushNudge } from '../components/NotificationBell';
 import { useAppChrome } from '../components/Layout';
+import { NAV_GROUPS } from '../components/navConfig';
+import { canOpenView } from '../access';
 import { HIDDEN_AMOUNT, currentMonth, itemsText, rupees, useMonthSales, type MonthSales } from '../components/SalesSummary';
 import { shiftMonth } from '../salesRules';
 import { TaskBoard } from './tasks/TaskList';
@@ -81,6 +83,10 @@ interface HomeViewProps {
     followUps?: Inquiry[];
     onOpenInquiry?: (id: string) => void;
 }
+
+/** Quick access: every section except Home and the four screens on the phone dock (BottomNav). */
+const DOCKED = new Set<ViewState>(['home', 'artworks', 'collections', 'messaging', 'inquiry']);
+const QUICK_ACCESS = NAV_GROUPS.flatMap(g => g.items).filter(i => !DOCKED.has(i.id));
 
 const MONTHS_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
@@ -240,6 +246,23 @@ export const HomeView: React.FC<HomeViewProps> = ({ artworks, events, teamMember
             <PushNudge className="mt-4" />
 
             <div className="mt-6 lg:mt-8 space-y-8 w-full lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-8 lg:space-y-0 lg:items-start">
+                {/* Quick access: every screen the dock doesn't hold, all in one view (phones; the desktop sidebar lists them). */}
+                <section className="lg:hidden animate-fade-in-up space-y-3" style={{ animationDelay: '150ms' }}>
+                    <h2 className="text-xs font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest px-3">Quick access</h2>
+                    <div className="grid grid-cols-4 gap-2">
+                        {QUICK_ACCESS.filter(i => canOpenView(can, i.id)).map(({ id, label, icon: Icon }) => (
+                        <button
+                            key={id}
+                            onClick={() => onNavigate(id)}
+                            className="neu-card min-w-0 h-[68px] px-1 flex flex-col items-center justify-center gap-1.5 hover:border-gold-500 dark:hover:border-gold-500 transition-colors active-scale"
+                        >
+                            <span className="shrink-0 text-brand-900 dark:text-gold-400"><Icon size={18} /></span>
+                            <span className="min-w-0 max-w-full text-[11px] font-medium text-gray-600 dark:text-gray-300 text-center leading-tight line-clamp-2">{label}</span>
+                        </button>
+                        ))}
+                    </div>
+                </section>
+
                 {/* Follow-ups due: clients someone promised to get back to, today or earlier. */}
                 {followUps.length > 0 && onOpenInquiry && (
                     <section className="animate-fade-in-up lg:col-span-2" aria-labelledby="home-followups">
