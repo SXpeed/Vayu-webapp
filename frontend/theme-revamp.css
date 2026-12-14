@@ -181,3 +181,70 @@ html[data-skin] .art-frame::after {
     pointer-events: none;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
+
+/* ── Unread badges and dots: glowing green, like a progress bar ─────────── */
+/* A plain green dot got lost on busy or green-tinted icons; the gradient,
+ * halo and moving shine make it stand out in both themes. */
+.unread-glow {
+    background: linear-gradient(180deg, #4ade80 0%, #16a34a 55%, #15803d 100%);
+    color: #fff;
+    text-shadow: 0 1px 1px rgba(0, 60, 20, 0.45);
+    box-shadow: 0 0 0 2px var(--neu-bg), 0 0 10px 2px rgba(34, 197, 94, 0.65);
+    overflow: hidden;
+    isolation: isolate;
+}
+.unread-glow:not(.absolute) { position: relative; }
+html.dark .unread-glow {
+    background: linear-gradient(180deg, #86efac 0%, #22c55e 55%, #16a34a 100%);
+    box-shadow: 0 0 0 2px var(--neu-bg), 0 0 12px 3px rgba(74, 222, 128, 0.55);
+}
+/* The shine: a light band sweeping across, moved with transform (cheap, and allowed by the Lite skin). */
+.unread-glow::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 55%;
+    z-index: -1;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.5) 50%, transparent 100%);
+    transform: translateX(-110%);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .unread-glow::after { animation: unread-shine 2.4s ease-in-out infinite; }
+    .unread-glow { animation: unread-pulse 2.4s ease-in-out infinite; }
+}
+@keyframes unread-shine {
+    0%, 35% { transform: translateX(-110%); }
+    85%, 100% { transform: translateX(200%); }
+}
+@keyframes unread-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.85; }
+}
+
+/* ── Unread card (Inquiries): the inside of the card glows green, a band sweeps across ── */
+/* All of the glow stays inside the card's edge: an inner border and an inner glow, nothing spills out. */
+.unread-card {
+    box-shadow: inset 0 0 0 1.5px rgba(34, 197, 94, 0.75), inset 0 0 18px rgba(34, 197, 94, 0.3), 0 6px 20px rgba(0, 0, 0, 0.06);
+}
+html.dark .unread-card {
+    box-shadow: inset 0 0 0 1.5px rgba(74, 222, 128, 0.7), inset 0 0 20px rgba(74, 222, 128, 0.22), 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+/* Tint plus the moving band, under the content (which is position: relative) and the tap button. */
+.unread-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+        linear-gradient(100deg, transparent 35%, rgba(74, 222, 128, 0.28) 50%, transparent 65%) 0 0 / 250% 100% no-repeat,
+        linear-gradient(135deg, rgba(74, 222, 128, 0.16), rgba(22, 163, 74, 0.06));
+    background-position: -20% 0, 0 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .unread-card::before { animation: unread-card-sweep 3.2s ease-in-out infinite; }
+}
+@keyframes unread-card-sweep {
+    0%, 20% { background-position: -20% 0, 0 0; }
+    80%, 100% { background-position: 120% 0, 0 0; }
+}

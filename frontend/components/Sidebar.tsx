@@ -75,7 +75,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </span>
             {!collapsed && <span className="flex-1 min-w-0 text-[13.5px] leading-[1.35] truncate">{label}</span>}
             {count > 0 && (collapsed
-                ? <span aria-label={`${count} unread`} className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-green-600 dark:bg-green-500 ring-2 ring-[var(--neu-bg)]" />
+                ? <span aria-label={`${count} unread`} className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full unread-glow" />
                 : <CountBadge count={count} className="shrink-0" />)}
         </button>
     );
