@@ -221,19 +221,21 @@ html.dark .unread-glow {
     50% { opacity: 0.85; }
 }
 
-/* ── Unread card (Inquiries): the inside of the card glows green, a band sweeps across ── */
-/* All of the glow stays inside the card's edge: an inner border and an inner glow, nothing spills out. */
+/* ── Unread card (Inquiries, Messages): the inside of the card glows green, a band sweeps across ── */
+/* All of the glow stays inside the card's edge. !important: the skin card shadows (html[data-skin] .neu-raised) are more specific. */
 .unread-card {
-    box-shadow: inset 0 0 0 1.5px rgba(34, 197, 94, 0.75), inset 0 0 18px rgba(34, 197, 94, 0.3), 0 6px 20px rgba(0, 0, 0, 0.06);
+    box-shadow: inset 0 0 0 1.5px rgba(34, 197, 94, 0.75), inset 0 0 18px rgba(34, 197, 94, 0.3), 0 6px 20px rgba(0, 0, 0, 0.06) !important;
 }
 html.dark .unread-card {
-    box-shadow: inset 0 0 0 1.5px rgba(74, 222, 128, 0.7), inset 0 0 20px rgba(74, 222, 128, 0.22), 0 6px 20px rgba(0, 0, 0, 0.3);
+    box-shadow: inset 0 0 0 1.5px rgba(74, 222, 128, 0.7), inset 0 0 20px rgba(74, 222, 128, 0.22), 0 6px 20px rgba(0, 0, 0, 0.3) !important;
 }
-/* Tint plus the moving band, under the content (which is position: relative) and the tap button. */
+/* Tint plus the moving band, painted above the card's own background but under all of its content. */
+.unread-card { isolation: isolate; }
 .unread-card::before {
     content: '';
     position: absolute;
     inset: 0;
+    z-index: -1;
     border-radius: inherit;
     pointer-events: none;
     background:

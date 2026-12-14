@@ -194,7 +194,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
         return (
             <div key={conv.id} className="relative">
                 <div
-                    className={`relative w-full text-left rounded-2xl p-3 flex items-center gap-2 animate-fade-in-up cursor-pointer active-scale ${isSelected ? 'neu-inset' : 'neu-raised'} ${unread && !isSelected ? 'ring-2 ring-green-500/70 dark:ring-green-400/70' : ''}`}
+                    className={`relative w-full text-left rounded-2xl p-3 flex items-center gap-2 animate-fade-in-up cursor-pointer active-scale ${isSelected ? 'neu-inset' : 'neu-raised'} ${unread && !isSelected ? 'unread-card' : ''}`}
                     style={{ animationDelay: `${index * 45}ms` }}
                 >
                     {isSelected && (
@@ -305,7 +305,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
                             const unread = unreadChats.get(group.id) ?? 0;
                             const isSelected = isDesktop && selectedConv?.id === group.id;
                             return (
-                            <li key={group.id} className={`relative border-b border-[var(--neu-line)] last:border-b-0 ${isSelected ? 'neu-inset rounded-xl' : ''}`}>
+                            <li key={group.id} className={`relative border-b border-[var(--neu-line)] last:border-b-0 ${isSelected ? 'neu-inset rounded-xl' : ''} ${unread && !isSelected ? 'unread-card rounded-xl' : ''}`}>
                                 <div className="relative w-full px-2 py-2.5 flex items-center gap-3 text-left cursor-pointer">
                                     {/* Row tap target; inner action buttons sit above it (z-[2]). */}
                                     <button
