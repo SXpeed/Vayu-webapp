@@ -723,7 +723,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
 
     return (
         <div className="neu-sheet z-50 animate-fade-in-up lg:!h-auto lg:max-h-[92%]">
-            <div className="flex items-center gap-2 px-3.5 lg:px-5 pt-[calc(0.75rem+var(--safe-top))] lg:pt-3 pb-1.5">
+            <div className="flex items-center gap-2 px-3 lg:px-5 pt-[calc(0.75rem+var(--safe-top))] lg:pt-3 pb-1.5">
                 <button onClick={onClose} aria-label="Back" className={roundBtn}><ArrowLeft size={17} /></button>
                 <p className="flex-1 min-w-0 text-[13px] text-[var(--neu-text-dim)] truncate">{inquiry.inquiryNumber}</p>
                 <button onClick={onMarkUnread} aria-label="Mark unread" title="Mark unread" className={roundBtn}><MailWarning size={16} /></button>
@@ -732,7 +732,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                 </IfCan>
             </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-3.5 lg:px-5 pt-1 pb-24 lg:pb-5">
+            <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-3 lg:px-5 pt-1 pb-24 lg:pb-5">
                 <div className="home-glass rounded-2xl overflow-hidden animate-fade-in-up">
                     {/* Who, how to reach them, where it stands */}
                     <div className="px-3.5 pt-3.5 pb-3">

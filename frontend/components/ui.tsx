@@ -57,7 +57,7 @@ export const useHeaderTools = () => useContext(HeaderToolsContext);
 /** Horizontal gutters — one rhythm for header and body so they align. Phone
  *  gets 20px (not 16px): the scroller clips overflow on both axes, and the
  *  card shadows (9px offset + 22px blur) visibly shear at 16px. */
-const GUTTER = 'px-3.5 md:px-6 lg:px-8';
+const GUTTER = 'px-3 md:px-6 lg:px-8';
 
 /** Phones — below Tailwind's `md`. Tablets and up keep the full header. */
 const PHONE_QUERY = '(max-width: 767px)';

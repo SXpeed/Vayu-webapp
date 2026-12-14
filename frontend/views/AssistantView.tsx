@@ -353,7 +353,7 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
             <div className="flex-1 min-h-0 flex text-[var(--neu-text)]">
                 {/* Past chats: beside the chat on desktop, in its place on a phone. */}
                 <aside aria-label="Past chats" className={`${showHistory ? 'flex' : 'hidden'} lg:flex flex-col w-full lg:w-72 shrink-0 min-h-0 lg:border-r border-black/5 dark:border-white/10`}>
-                    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-3.5 lg:px-4 pt-2 pb-[calc(6rem+var(--safe-bottom-ui))] lg:pb-4 space-y-4">
+                    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-3 lg:px-4 pt-2 pb-[calc(6rem+var(--safe-bottom-ui))] lg:pb-4 space-y-4">
                         {!chats.length && <p className="text-[13px] text-[var(--neu-text-dim)] px-2 pt-2">Your chats will show here.</p>}
                         {groups.map(([label, list]) => (
                             <section key={label}>
@@ -377,7 +377,7 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
                 </aside>
 
                 <section aria-label="Chat" className={`${showHistory ? 'hidden' : 'flex'} lg:flex flex-1 min-w-0 min-h-0 flex-col`}>
-                    <div ref={scrollerRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar neu-scroll-fade px-3.5 lg:px-4 pt-3">
+                    <div ref={scrollerRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar neu-scroll-fade px-3 lg:px-4 pt-3">
                         <div ref={contentRef} className="max-w-3xl mx-auto space-y-5 pb-4" aria-busy={busy}>
                             {opening && <p className="flex justify-center pt-10"><Loader2 size={20} className="animate-spin text-[var(--neu-text-dim)]" aria-label="Opening the chat" /></p>}
                             {!opening && !turns.length && (
@@ -435,7 +435,7 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
                         </div>
                     </div>
 
-                    <div className="px-3.5 lg:px-4 pt-1.5 pb-[calc(6rem+var(--safe-bottom-ui))] lg:pb-3">
+                    <div className="px-3 lg:px-4 pt-1.5 pb-[calc(6rem+var(--safe-bottom-ui))] lg:pb-3">
                         {voice ? (
                             <div role="status" aria-live="polite" className="max-w-3xl mx-auto flex items-center gap-2 rounded-3xl home-glass pl-4 pr-1.5 py-1.5">
                                 <AudioLines size={18} className={voice === 'listening' ? 'text-red-600 animate-pulse' : 'text-[var(--neu-text-dim)]'} aria-hidden />
