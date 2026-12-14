@@ -12,6 +12,7 @@ import { TypeDeleteDialog } from '../components/TypeDeleteDialog';
 import { downloadCsv } from './attendance/attendanceUtils';
 import { inventoryRows, planImport, readInventoryCsv, readInventoryTable, skippedNote, type ImportedArtwork } from './inventoryCsv';
 import { readXlsx } from './inventoryXlsx';
+import { useDragSelect } from '../hooks/useDragSelect';
 import { useBackClose } from '../hooks/useBackClose';
 import { useInventorySettings } from '../services/inventorySettingsService';
 import { defaultLocation, marginOf, syncCollections, statusOf, stockByLocation, stockLabel, totalOf, type StatusDef } from '../inventoryRules';
@@ -162,6 +163,11 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
 
     // ── Bulk edit: each piece goes through the same save as an edit ────────
     const endSelect = () => { setSelecting(false); setSelected(new Set()); setDialog(null); };
+    // Long press starts selecting; in select mode, slide across tiles to pick many (hooks/useDragSelect.ts).
+    const dragPick = useDragSelect('inventory', {
+        selecting, selected, setSelected,
+        onLongPress: id => { setSelecting(true); setSelected(new Set([id])); },
+    });
     const toggle = (id: string) => setSelected(prev => {
         const next = new Set(prev);
         if (next.has(id)) next.delete(id);
@@ -248,15 +254,17 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
                     const meta = [artwork.artist, artwork.customId, artwork.medium].filter(Boolean).join(' · ');
                     const imageCount = artwork.imageUrls.length;
                     const isPicked = selected.has(artwork.id);
+                    const pick = dragPick(artwork.id);
 
                     return (
                         <button
                             key={artwork.id}
+                            {...pick}
                             type="button"
                             onClick={() => (selecting ? toggle(artwork.id) : onArtworkClick(artwork))}
                             aria-pressed={selecting ? isPicked : undefined}
                             className={`neu-tile neu-tile-interactive w-full animate-fade-in-up cursor-pointer active-scale ${isPicked ? 'ring-2 ring-[var(--neu-gold)]' : ''}`}
-                            style={{ animationDelay: `${Math.min(index, 12) * 45}ms` }}
+                            style={{ ...pick.style, animationDelay: `${Math.min(index, 12) * 45}ms` }}
                         >
                             {/* Photo, set into the card */}
                             <div className="neu-picture-well neu-picture-well-sm tile-backdrop w-full aspect-[4/3] rounded-2xl">

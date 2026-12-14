@@ -17,6 +17,7 @@ import { handoff } from '../services/handoff';
 import { saveBlobNow } from '../services/saveFile';
 import { useBackClose } from '../hooks/useBackClose';
 import { useIsDesktop } from '../hooks/useMediaQuery';
+import { useDragSelect } from '../hooks/useDragSelect';
 
 interface ContactsViewProps {
     contacts: Contact[];
@@ -246,6 +247,11 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
 
     useEffect(() => setShown(PAGE), [query, source, tagFilter, sort]);
 
+    // Long press starts selecting (editors only, like the Select button); in select mode, slide down the list to pick many.
+    const dragPick = useDragSelect('contacts', {
+        selecting, selected, setSelected,
+        onLongPress: canEdit ? id => { setSelecting(true); setSelected(new Set([id])); } : undefined,
+    });
     const toggle = (set: Set<string>, id: string) => {
         const next = new Set(set);
         if (next.has(id)) next.delete(id); else next.add(id);
@@ -427,7 +433,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                         return (
                             <React.Fragment key={contact.id}>
                             {heading && <li aria-hidden className="px-3 pt-2.5 pb-1 text-[11px] font-semibold tracking-[0.14em] text-[var(--neu-gold)]">{heading}</li>}
-                            <li className={`relative flex items-center gap-3 min-h-[60px] ${isDesktop ? 'neu-raised rounded-2xl p-3' : 'px-2.5 py-2 border-b border-[var(--neu-line)] last:border-b-0'}`}>
+                            <li {...dragPick(contact.id)} className={`relative flex items-center gap-3 min-h-[60px] ${isDesktop ? 'neu-raised rounded-2xl p-3' : 'px-2.5 py-2 border-b border-[var(--neu-line)] last:border-b-0'}`}>
                                 <button
                                     type="button"
                                     onClick={() => (selecting ? setSelected(prev => toggle(prev, contact.id)) : setOpen(contact))}
