@@ -25,7 +25,7 @@ export const ArtworkTile: React.FC<{ art: Artwork; onOpen: () => void; index?: n
         className="w-full text-left rounded-2xl p-1.5 neu-raised-sm active-scale animate-fade-in-up"
         style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}
     >
-        <span className="relative block aspect-square rounded-xl overflow-hidden tile-backdrop">
+        <span className="art-frame relative block aspect-square rounded-xl overflow-hidden tile-backdrop">
             {art.imageUrls?.[0] ? (
                 <img src={getThumbUrl(art.imageUrls[0])} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain p-1.5" />
             ) : (

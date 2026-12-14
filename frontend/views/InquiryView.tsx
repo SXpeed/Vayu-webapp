@@ -1,7 +1,7 @@
 import { getThumbUrl } from '../services/storageService';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { CalendarClock, Plus, X, MessageCircle, Search, ArrowLeft, Edit2, Trash2, Phone, Mail, Image as ImageIcon, User, Clock, Tag, BookOpen, CheckCircle2, XCircle, Check, CheckCheck, Reply, Camera, MapPin, FileText, MailWarning } from 'lucide-react';
+import { Plus, X, MessageCircle, Search, ArrowLeft, Edit2, Trash2, Phone, Mail, Image as ImageIcon, User, BookOpen, CheckCircle2, XCircle, Check, CheckCheck, Reply, Camera, FileText, MailWarning } from 'lucide-react';
 import { SearchBar } from '../components/SearchBar';
 import { ArtworkPicker } from '../components/ArtworkPicker';
 import { ContactSuggest } from '../components/ContactSuggest';
@@ -22,19 +22,13 @@ import { BillingProvider, useBilling, type BillingHandlers } from './billing/bil
 import { DocEditor, artworkLine } from './billing/DocEditor';
 import { docTotals, newDoc, type BillingDoc } from '../invoicing';
 import { rupeesText } from '../gstRules';
-import { IfCan } from '../components/Layout';
+import { IfCan, useAppChrome } from '../components/Layout';
 import { useInbox } from '../hooks/useInbox';
 import { chatDayLabel, withDayDividers } from './chat/DayDivider';
 import { ImageViewer, type ViewedImage } from './chat/ImageViewer';
 import { MediaSheet } from './chat/MediaSheet';
 import { ChatComposer, MessageBubble, messagePreview, messageTime } from './chat/MessageParts';
 import { Holdable, MessageActionMenu, ReactionChips, ReactionsSheet } from './chat/MessageReactions';
-
-const renderArtworkStatusColor = (status: string) => {
-    if (status === 'Available') return 'bg-green-500';
-    if (status === 'Sold') return 'bg-red-500';
-    return 'bg-amber-500';
-};
 
 // lucide has no WhatsApp brand icon — inline glyph, colored via currentColor.
 const WhatsAppIcon: React.FC<{ size?: number; className?: string }> = ({ size = 14, className }) => (
@@ -78,6 +72,9 @@ const STATUS_COLORS: Record<Inquiry['status'], string> = {
     'Converted': 'home-tint-green',
     'Closed': 'home-tint-gray',
 };
+
+/** The way an open inquiry moves forward (Closed is a separate action). */
+const STATUS_STEPS = ['New', 'Contacted', 'Interested', 'Converted'] as const;
 
 /** List tabs, in display order. Active leaves out the finished ones. */
 const TAB_FILTERS = {
@@ -258,9 +255,9 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
                                 <div className="flex items-center justify-between gap-2">
                                     <div className="flex items-center gap-3 flex-1 min-w-0">
                                         {coverImage ? (
-                                            <img loading="lazy" decoding="async" src={getThumbUrl(coverImage)} alt={inquiry.customerName} className="w-10 h-10 shrink-0 rounded-full object-cover" />
+                                            <img loading="lazy" decoding="async" src={getThumbUrl(coverImage)} alt={inquiry.customerName} className="w-11 h-11 shrink-0 rounded-xl object-contain p-0.5 tile-backdrop ring-1 ring-[var(--neu-line)]" />
                                         ) : (
-                                            <div className="home-tint-gold p-2.5 shrink-0 rounded-full">
+                                            <div className="home-tint-gold w-11 h-11 shrink-0 rounded-xl flex items-center justify-center">
                                                 <User size={18} />
                                             </div>
                                         )}
@@ -622,26 +619,26 @@ const isoDay = (ms: number) => { const d = new Date(ms); return `${d.getFullYear
 /** "Follow up": when to get back to the client. Quick picks, any date, or none. */
 const FollowUpRow: React.FC<{ value?: number; onChange: (at: number | undefined) => void }> = ({ value, onChange }) => {
     const due = value !== undefined && value <= dayFromNow(0) + 14 * 3_600_000;
-    const chip = 'neu-pill !text-[12px] !py-1.5';
+    const chip = 'home-tile rounded-full px-2 py-0.5 text-[12px] font-medium text-[var(--neu-text)] active-scale';
     return (
-        <div className="flex items-start gap-3 text-sm text-gray-600 dark:text-gray-400">
-            <CalendarClock size={14} className="text-rose-600 dark:text-rose-400 mt-1 shrink-0" />
-            <div className="flex-1 min-w-0 space-y-2">
-                <p>
-                    Follow up: {value === undefined
-                        ? <span className="text-[var(--neu-text-dim)]">not set</span>
-                        : <span className={`font-medium ${due ? 'text-red-700 dark:text-red-400' : 'text-gray-900 dark:text-gray-200'}`}>{new Date(value).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}{due ? ' · due' : ''}</span>}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                    <button type="button" className={chip} onClick={() => onChange(dayFromNow(1))}>Tomorrow</button>
-                    <button type="button" className={chip} onClick={() => onChange(dayFromNow(3))}>In 3 days</button>
-                    <button type="button" className={chip} onClick={() => onChange(dayFromNow(7))}>Next week</button>
-                    <input type="date" aria-label="Pick a follow-up date" className="neu-inset rounded-full px-3 py-1 max-w-[11rem] bg-transparent"
-                        value={value ? isoDay(value) : ''}
-                        onChange={e => { if (e.target.value) onChange(new Date(`${e.target.value}T10:00`).getTime()); }} />
-                    {value !== undefined && <button type="button" className={chip} onClick={() => onChange(undefined)}>Clear</button>}
-                </div>
-            </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+            {value !== undefined && (
+                <span className={`mr-1 font-medium ${due ? 'text-red-700 dark:text-red-400' : 'text-[var(--neu-text)]'}`}>
+                    {new Date(value).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}{due ? ' · due' : ''}
+                </span>
+            )}
+            <button type="button" className={chip} onClick={() => onChange(dayFromNow(1))}>Tomorrow</button>
+            <button type="button" className={chip} onClick={() => onChange(dayFromNow(3))}>3 days</button>
+            <button type="button" className={chip} onClick={() => onChange(dayFromNow(7))}>Week</button>
+            {/* A chip that opens the date picker; the field itself stays out of sight (it can't be made small on phones). */}
+            <label className={`${chip} relative cursor-pointer`}>
+                <span>Pick date</span>
+                <input type="date" aria-label="Pick a follow-up date" className="absolute inset-0 opacity-0 cursor-pointer"
+                    value={value ? isoDay(value) : ''}
+                    onClick={e => { try { e.currentTarget.showPicker(); } catch { /* older browsers open it on tap anyway */ } }}
+                    onChange={e => { if (e.target.value) onChange(new Date(`${e.target.value}T10:00`).getTime()); }} />
+            </label>
+            {value !== undefined && <button type="button" className={chip} onClick={() => onChange(undefined)}>Clear</button>}
         </div>
     );
 };
@@ -711,222 +708,158 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
         onUpdateInquiry(updated);
     };
 
+    const { can } = useAppChrome();
+    const canEdit = can('inquiries', 'edit');
+    const coverImage = linkedArtworks.find(a => a.imageUrls?.length)?.imageUrls?.[0] ?? inquiry.imageUrls?.[0];
+    const initials = inquiry.customerName.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?';
+    const received = new Date(inquiry.date);
+    const stepAt = STATUS_STEPS.indexOf(inquiry.status as typeof STATUS_STEPS[number]);
+    const roundBtn = 'w-9 h-9 shrink-0 home-glass rounded-full flex items-center justify-center text-[var(--neu-text)] active-scale';
+    const reach = 'w-9 h-9 shrink-0 rounded-full flex items-center justify-center active-scale';
+    // One surface: parts are split by a hairline, never by separate boxes.
+    const part = 'px-3.5 py-3 border-t border-[var(--neu-line)]';
+    const label = 'w-[5.5rem] shrink-0 text-[12.5px] text-[var(--neu-text-dim)]';
+    const row = 'flex items-start gap-2 py-1.5 text-[13.5px] text-[var(--neu-text)]';
+
     return (
-        <div className="neu-sheet z-50 animate-fade-in-up">
-            <div className="flex justify-between items-center p-3 pt-[calc(1.75rem+var(--safe-top))] z-10">
-                <button onClick={onClose} className="neu-icon-btn w-auto px-3 gap-2 text-gray-700 dark:text-gray-300 active-scale">
-                    <ArrowLeft size={20} />
-                </button>
-                <h2 className="text-base font-serif text-gray-900 dark:text-white truncate px-3">{inquiry.inquiryNumber}</h2>
-                <div className="flex items-center gap-2">
-                    <button onClick={onMarkUnread} aria-label="Mark unread" title="Mark unread" className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale">
-                        <MailWarning size={18} />
-                    </button>
-                    <IfCan section="inquiries">
-                        <button onClick={() => setIsEditing(true)} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale">
-                            <Edit2 size={18} />
-                        </button>
-                    </IfCan>
-                </div>
+        <div className="neu-sheet z-50 animate-fade-in-up lg:!h-auto lg:max-h-[92%]">
+            <div className="flex items-center gap-2 px-3.5 lg:px-5 pt-[calc(0.75rem+var(--safe-top))] lg:pt-3 pb-1.5">
+                <button onClick={onClose} aria-label="Back" className={roundBtn}><ArrowLeft size={17} /></button>
+                <p className="flex-1 min-w-0 text-[13px] text-[var(--neu-text-dim)] truncate">{inquiry.inquiryNumber}</p>
+                <button onClick={onMarkUnread} aria-label="Mark unread" title="Mark unread" className={roundBtn}><MailWarning size={16} /></button>
+                <IfCan section="inquiries">
+                    <button onClick={() => setIsEditing(true)} aria-label="Edit inquiry" title="Edit" className={roundBtn}><Edit2 size={16} /></button>
+                </IfCan>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 lg:p-6 no-scrollbar pb-20 lg:pb-8">
-                {/* Action row — Close / Share / Proforma (catalog pill style, single line) */}
-                <div className="flex gap-1.5 mb-4 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
-                    <button
-                        onClick={handleToggleStatus}
-                        className={`flex-1 min-w-0 flex items-center justify-center gap-1 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest transition-colors active-scale whitespace-nowrap ${inquiry.status === 'Closed'
-                            ? 'neu-inset text-gold-700 dark:text-gold-300'
-                            : 'neu-raised-sm neu-btn text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400'
-                            }`}
-                    >
+            <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-3.5 lg:px-5 pt-1 pb-24 lg:pb-5">
+                <div className="home-glass rounded-2xl overflow-hidden animate-fade-in-up">
+                    {/* Who, how to reach them, where it stands */}
+                    <div className="px-3.5 pt-3.5 pb-3">
+                        <div className="flex items-center gap-2.5">
+                            {coverImage
+                                ? <img loading="lazy" decoding="async" src={getThumbUrl(coverImage)} alt="" className="w-11 h-11 shrink-0 rounded-xl object-contain p-0.5 tile-backdrop ring-1 ring-[var(--neu-line)]" />
+                                : <span className="w-11 h-11 shrink-0 rounded-xl home-tint-blue flex items-center justify-center text-[15px] font-semibold">{initials}</span>}
+                            <div className="min-w-0 flex-1">
+                                <h2 className="text-[17px] font-semibold leading-tight text-[var(--neu-text)] truncate">{inquiry.customerName}</h2>
+                                <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-[var(--neu-text-dim)] min-w-0">
+                                    <span className="truncate">{received.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, {received.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                    <span className={`shrink-0 text-[11px] px-1.5 py-px rounded-full font-medium ${SOURCE_COLORS[inquiry.source] ?? UNKNOWN_TAG}`}>{inquiry.source}</span>
+                                </p>
+                            </div>
+                            {inquiry.customerPhone && <a href={telHref(inquiry.customerPhone)} aria-label={`Call ${inquiry.customerPhone}`} className={`${reach} home-tint-green`}><Phone size={16} /></a>}
+                            {inquiry.customerPhone && <a href={waHref(inquiry.customerPhone)} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" className={`${reach} home-tint-teal`}><WhatsAppIcon size={16} /></a>}
+                            {inquiry.customerEmail && <a href={`mailto:${inquiry.customerEmail}`} aria-label={`Email ${inquiry.customerEmail}`} className={`${reach} home-tint-blue`}><Mail size={16} /></a>}
+                        </div>
+                        {/* Status: tap a step to move it along. Closed shows as a tag instead. */}
                         {inquiry.status === 'Closed' ? (
-                            <>
-                                <CheckCircle2 size={12} />
-                                Reopen
-                            </>
+                            <p className="mt-3"><span className={`text-[12px] px-2 py-0.5 rounded-full font-medium ${STATUS_COLORS.Closed}`}>Closed</span></p>
                         ) : (
-                            <>
-                                <XCircle size={12} />
-                                Mark closed
-                            </>
+                            <div className="mt-3 grid grid-cols-4 gap-1" aria-label="Status">
+                                {STATUS_STEPS.map((step, i) => (
+                                    <button key={step} type="button" disabled={!canEdit || step === inquiry.status} aria-pressed={step === inquiry.status}
+                                        onClick={() => onUpdateInquiry({ ...inquiry, status: step })}
+                                        className="flex flex-col items-center gap-1 disabled:cursor-default active-scale">
+                                        <span className={`h-1 w-full rounded-full ${i <= stepAt ? 'bg-gold-500' : 'bg-[var(--neu-line)]'}`} />
+                                        <span className={`text-[11px] ${step === inquiry.status ? 'font-semibold text-[var(--neu-text)]' : 'text-[var(--neu-text-dim)]'}`}>{step}</span>
+                                    </button>
+                                ))}
+                            </div>
                         )}
-                    </button>
-
-                    <button
-                        onClick={handleToggleCatalogShared}
-                        className={`flex-1 min-w-0 flex items-center justify-center gap-1 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest transition-colors active-scale whitespace-nowrap ${inquiry.catalogShared
-                            ? 'neu-inset text-gold-700 dark:text-gold-300'
-                            : 'neu-raised-sm neu-btn text-gray-700 dark:text-gray-300 hover:text-gold-600 dark:hover:text-gold-400'
-                            }`}
-                    >
-                        <BookOpen size={12} />
-                        {inquiry.catalogShared ? 'Sent' : 'Share'}
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => setIsCreatingProforma(true)}
-                        className="flex-1 min-w-0 flex items-center justify-center gap-1 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest active-scale shadow-sm whitespace-nowrap neu-raised-sm neu-btn text-gold-700 dark:text-gold-300"
-                    >
-                        <FileText size={12} />
-                        Proforma
-                    </button>
-                </div>
-
-                {/* Customer Info Card */}
-                <div className="neu-raised p-6 rounded-lg shadow-sm mb-4 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
-                    <div className="flex justify-between items-start mb-6">
-                        <div>
-                            <h3 className="text-[11px] font-bold text-gray-700 dark:text-gray-300 uppercase tracking-widest mb-1">Customer</h3>
-                            <p className="font-serif text-lg text-gray-900 dark:text-white">{inquiry.customerName}</p>
-                        </div>
-                        <div className="text-right">
-                            <h3 className="text-[11px] font-bold text-gray-700 dark:text-gray-300 uppercase tracking-widest mb-1">Status</h3>
-                            <span className={`text-[12px] px-2 py-0.5 rounded-full font-medium inline-block ${STATUS_COLORS[inquiry.status] ?? UNKNOWN_TAG}`}>
-                                {inquiry.status}
-                            </span>
-                        </div>
                     </div>
 
-                    <div className="space-y-3 mb-6">
+                    {/* Facts, one per line; the ones you act on act in place. */}
+                    <div className={part}>
+                        <div className={row}>
+                            <span className={label}>Follow up</span>
+                            <div className="flex-1 min-w-0"><FollowUpRow value={inquiry.followUpAt} onChange={at => onUpdateInquiry({ ...inquiry, followUpAt: at })} /></div>
+                        </div>
+                        <div className={row}>
+                            <span className={label}>Catalog</span>
+                            <button type="button" onClick={handleToggleCatalogShared} aria-pressed={!!inquiry.catalogShared}
+                                className={`text-[12.5px] px-2.5 py-0.5 rounded-full font-medium active-scale ${inquiry.catalogShared ? 'home-tint-green' : 'home-tile text-[var(--neu-text)]'}`}>
+                                {inquiry.catalogShared ? 'Shared ✓' : 'Not shared · mark shared'}
+                            </button>
+                        </div>
                         <ContactLink inquiry={inquiry} contacts={contacts} />
-                        {inquiry.customerPhone && (
-                            <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
-                                <a
-                                    href={telHref(inquiry.customerPhone)}
-                                    className="flex items-center gap-3 hover:text-gold-600 dark:hover:text-gold-400 active-scale"
-                                    aria-label={`Call ${inquiry.customerPhone}`}
-                                >
-                                    <Phone size={14} className="text-green-600 dark:text-green-400" />
-                                    <span>{inquiry.customerPhone}</span>
-                                </a>
-                                <a
-                                    href={waHref(inquiry.customerPhone)}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label="Chat on WhatsApp"
-                                    className="ml-auto w-7 h-7 rounded-full bg-green-500/10 text-green-600 dark:text-green-400 flex items-center justify-center active-scale"
-                                >
-                                    <WhatsAppIcon size={16} />
-                                </a>
-                            </div>
-                        )}
-                        {inquiry.customerEmail && (
-                            <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
-                                <a
-                                    href={`mailto:${inquiry.customerEmail}`}
-                                    className="flex items-center gap-3 hover:text-gold-600 dark:hover:text-gold-400 active-scale"
-                                    aria-label={`Email ${inquiry.customerEmail}`}
-                                >
-                                    <Mail size={14} className="text-sky-600 dark:text-sky-400" />
-                                    <span>{inquiry.customerEmail}</span>
-                                </a>
-                            </div>
-                        )}
-                        {inquiry.customerAddress && (
-                            <div className="flex items-start gap-3 text-sm text-gray-600 dark:text-gray-400">
-                                <MapPin size={14} className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-                                <span className="whitespace-pre-line">{inquiry.customerAddress}</span>
-                            </div>
-                        )}
-                        <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
-                            <Tag size={14} className="text-blue-600 dark:text-blue-400" />
-                            <span className={`text-[12px] px-2 py-0.5 rounded-full font-medium ${SOURCE_COLORS[inquiry.source] ?? UNKNOWN_TAG}`}>{inquiry.source}</span>
-                        </div>
-                        <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
-                            <Clock size={14} className="text-amber-600 dark:text-amber-400" />
-                            <span>{new Date(inquiry.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} at {new Date(inquiry.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                        </div>
-                        {addedBy && (
-                            <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
-                                <User size={14} className="text-violet-600 dark:text-violet-400" />
-                                <span>Added by <span className="font-medium text-gray-900 dark:text-gray-200">{addedBy}</span></span>
-                            </div>
-                        )}
-                        <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
-                            <BookOpen size={14} className="text-teal-600 dark:text-teal-400" />
-                            <span className={`text-[12px] px-2 py-0.5 rounded-full font-medium ${inquiry.catalogShared
-                                ? 'bg-gold-500/10 dark:bg-gold-900/20 text-gold-700 dark:text-gold-400'
-                                : 'neu-inset text-gray-700 dark:text-gray-300'
-                                }`}>
-                                {inquiry.catalogShared ? 'Catalog Shared' : 'Not Shared'}
-                            </span>
-                        </div>
-                        <FollowUpRow value={inquiry.followUpAt} onChange={at => onUpdateInquiry({ ...inquiry, followUpAt: at })} />
+                        {inquiry.customerPhone && <div className={row}><span className={label}>Phone</span><span className="tabular-nums">{inquiry.customerPhone}</span></div>}
+                        {inquiry.customerEmail && <div className={row}><span className={label}>Email</span><span className="min-w-0 truncate">{inquiry.customerEmail}</span></div>}
+                        {inquiry.customerAddress && <div className={row}><span className={label}>Address</span><span className="min-w-0 whitespace-pre-line">{inquiry.customerAddress}</span></div>}
+                        {addedBy && <div className={row}><span className={label}>Added by</span><span>{addedBy}</span></div>}
                     </div>
 
                     {inquiry.notes && (
-                        <>
-                            <div className="neu-divider w-full mb-4"></div>
-                            <h3 className="text-[11px] font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest mb-2">Notes</h3>
-                            <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{inquiry.notes}</p>
-                        </>
+                        <div className={part}>
+                            <p className="text-[12.5px] text-[var(--neu-text-dim)]">Notes</p>
+                            <p className="mt-0.5 text-[13.5px] leading-relaxed text-[var(--neu-text)] whitespace-pre-line">{inquiry.notes}</p>
+                        </div>
                     )}
-                </div>
 
-                {/* Proforma invoices from this inquiry */}
-                {proformas.length > 0 && (
-                    <div className="neu-raised p-6 rounded-lg shadow-sm mb-4 animate-fade-in-up" style={{ animationDelay: '120ms' }}>
-                        <h3 className="text-[11px] font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest mb-4">Proforma Invoices ({proformas.length})</h3>
-                        <div className="space-y-3">
-                            {proformas.map(proforma => (
-                                <div key={proforma.id} className="flex items-center justify-between gap-2">
-                                    <div className="min-w-0">
-                                        <p className="text-sm font-serif text-gray-900 dark:text-white truncate">{proforma.number || 'Draft'}</p>
-                                        <p className="text-[11px] text-gray-700 dark:text-gray-300 uppercase tracking-wider">
-                                            {rupeesText(docTotals(proforma, billing.settings).total)} • {proforma.lines.length} {proforma.lines.length === 1 ? 'item' : 'items'} • {proforma.status}
-                                        </p>
-                                    </div>
-                                    <button type="button" onClick={() => { void pdf(proforma); }}
-                                        className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-widest active-scale neu-raised-sm neu-btn text-gold-700 dark:text-gold-300">
-                                        <FileText size={14} /> PDF
-                                    </button>
-                                </div>
-                            ))}
+                    {/* The pieces they asked about */}
+                    {linkedArtworks.length > 0 && (
+                        <div className={part}>
+                            <p className="text-[12.5px] text-[var(--neu-text-dim)]">Interested in · {linkedArtworks.length}</p>
+                            <ul className="mt-1">
+                                {linkedArtworks.map(art => (
+                                    <li key={art.id}>
+                                        <button type="button" onClick={() => setSelectedArtworkForPopup(art)} className="w-full flex items-center gap-2.5 py-1.5 text-left active-scale">
+                                            {art.imageUrls?.length
+                                                ? <img loading="lazy" decoding="async" src={getThumbUrl(art.imageUrls[0])} alt="" className="w-10 h-10 shrink-0 rounded-lg object-contain p-0.5 tile-backdrop" />
+                                                : <span className="w-10 h-10 shrink-0 rounded-lg tile-backdrop flex items-center justify-center text-gray-400"><ImageIcon size={14} /></span>}
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block text-[13.5px] font-medium text-[var(--neu-text)] truncate">{art.title}</span>
+                                                <span className="block text-[12px] text-[var(--neu-text-dim)] tabular-nums">₹{art.price.toLocaleString('en-IN')}</span>
+                                            </span>
+                                            <span className={`shrink-0 text-[11px] px-1.5 py-0.5 rounded-full font-medium ${ARTWORK_STATUS_BADGE[art.status]}`}>{art.status}</span>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+
+                    {/* Proformas made from this inquiry */}
+                    {proformas.length > 0 && (
+                        <div className={part}>
+                            <p className="text-[12.5px] text-[var(--neu-text-dim)]">Proformas · {proformas.length}</p>
+                            <ul className="mt-1">
+                                {proformas.map(proforma => (
+                                    <li key={proforma.id} className="flex items-center gap-2.5 py-1.5">
+                                        <FileText size={15} className="shrink-0 text-amber-600 dark:text-amber-400" />
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block text-[13.5px] font-medium text-[var(--neu-text)] truncate">{proforma.number || 'Draft'}</span>
+                                            <span className="block text-[12px] text-[var(--neu-text-dim)] truncate">
+                                                {rupeesText(docTotals(proforma, billing.settings).total)} · {proforma.lines.length} {proforma.lines.length === 1 ? 'item' : 'items'} · {proforma.status}
+                                            </span>
+                                        </span>
+                                        <button type="button" onClick={() => { void pdf(proforma); }} className="home-tile rounded-full px-2.5 py-1 text-[12px] font-medium text-gold-700 dark:text-gold-300 active-scale">PDF</button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+
+                    <div className={part}>
+                        <div className="flex items-start gap-2">
+                            <span className={`${label} pt-1`}>Photos{inquiry.imageUrls?.length ? ` · ${inquiry.imageUrls.length}` : ''}</span>
+                            <div className="flex-1 min-w-0"><PhotoAttachments urls={inquiry.imageUrls ?? []} onAdd={handleAddPhotos} /></div>
                         </div>
                     </div>
-                )}
 
-                {/* Photos */}
-                <div className="neu-raised p-6 rounded-lg shadow-sm mb-4 animate-fade-in-up" style={{ animationDelay: '120ms' }}>
-                    <h3 className="text-[11px] font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest mb-4">
-                        Photos{inquiry.imageUrls?.length ? ` (${inquiry.imageUrls.length})` : ''}
-                    </h3>
-                    <PhotoAttachments urls={inquiry.imageUrls ?? []} onAdd={handleAddPhotos} />
-                </div>
-
-                {/* Interested Artworks */}
-                {linkedArtworks.length > 0 && (
-                    <div className="neu-raised p-6 rounded-lg shadow-sm animate-fade-in-up" style={{ animationDelay: '120ms' }}>
-                        <h3 className="text-[11px] font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest mb-4">Interested In ({linkedArtworks.length})</h3>
-                        <div className="space-y-3">
-                            {linkedArtworks.map((art) => (
-                                <div key={art.id} className="flex justify-between items-center">
-                                    <div className="flex items-center gap-3">
-                                        {art.imageUrls && art.imageUrls.length > 0 ? (
-                                            <img loading="lazy" decoding="async" src={getThumbUrl(art.imageUrls[0])} alt={art.title} className="w-10 h-10 rounded object-contain p-0.5 tile-backdrop" />
-                                        ) : (
-                                            <div className="w-10 h-10 rounded neu-inset flex items-center justify-center text-gray-400">
-                                                <ImageIcon size={14} />
-                                            </div>
-                                        )}
-                                        <div>
-                                            <p className="font-serif text-sm text-gray-900 dark:text-white">{art.title}</p>
-                                            <button onClick={() => setSelectedArtworkForPopup(art)} className="text-[11px] text-gold-700 dark:text-gold-300 uppercase tracking-wider hover:underline">
-                                                View Details
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div className="text-right">
-                                        <p className="font-medium text-sm text-gray-900 dark:text-white">₹{art.price.toLocaleString('en-IN')}</p>
-                                        <div className={`w-1.5 h-1.5 rounded-full ml-auto mt-1 ${renderArtworkStatusColor(art.status)}`}></div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
+                    {/* What to do with it */}
+                    <div className="px-3.5 py-3 border-t border-[var(--neu-line)] flex gap-2">
+                        <button type="button" onClick={() => setIsCreatingProforma(true)}
+                            className="flex-1 h-10 rounded-full neu-accent flex items-center justify-center gap-1.5 text-[13px] font-semibold active-scale">
+                            <FileText size={15} /> Make proforma
+                        </button>
+                        <button type="button" onClick={handleToggleStatus}
+                            className={`flex-1 h-10 rounded-full flex items-center justify-center gap-1.5 text-[13px] font-semibold active-scale ${inquiry.status === 'Closed' ? 'home-tint-green' : 'home-tint-rose'}`}>
+                            {inquiry.status === 'Closed'
+                                ? <><CheckCircle2 size={15} /> Reopen</>
+                                : <><XCircle size={15} /> Close inquiry</>}
+                        </button>
                     </div>
-                )}
+                </div>
 
                 {isCreatingProforma && (
                     <DocEditor initial={startProforma()} onClose={() => setIsCreatingProforma(false)}
@@ -972,7 +905,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                         <div className="p-5 space-y-4">
                             <div>
                                 <h3 className="font-serif text-xl text-gray-900 dark:text-white leading-tight">{selectedArtworkForPopup.title}</h3>
-                                <p className="text-[11px] text-gray-700 dark:text-gray-300 uppercase tracking-widest mt-1">
+                                <p className="text-[12.5px] text-[var(--neu-text-dim)] mt-1">
                                     {selectedArtworkForPopup.artist && `${selectedArtworkForPopup.artist} • `}{selectedArtworkForPopup.customId}
                                 </p>
                             </div>
@@ -984,15 +917,15 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                             </div>
                             <div className="grid grid-cols-2 gap-3 text-xs">
                                 <div>
-                                    <span className="block text-[11px] text-gray-400 uppercase tracking-widest mb-0.5">Medium</span>
+                                    <span className="block text-[12px] text-[var(--neu-text-dim)] mb-0.5">Medium</span>
                                     <span className="text-gray-800 dark:text-gray-200">{selectedArtworkForPopup.medium || '-'}</span>
                                 </div>
                                 <div>
-                                    <span className="block text-[11px] text-gray-400 uppercase tracking-widest mb-0.5">Dimensions</span>
+                                    <span className="block text-[12px] text-[var(--neu-text-dim)] mb-0.5">Dimensions</span>
                                     <span className="text-gray-800 dark:text-gray-200">{selectedArtworkForPopup.dimensions || '-'}</span>
                                 </div>
                                 <div>
-                                    <span className="block text-[11px] text-gray-400 uppercase tracking-widest mb-0.5">Location</span>
+                                    <span className="block text-[12px] text-[var(--neu-text-dim)] mb-0.5">Location</span>
                                     <span className="text-gray-800 dark:text-gray-200">{selectedArtworkForPopup.location || '-'}</span>
                                 </div>
                             </div>
@@ -1012,9 +945,10 @@ const ContactLink: React.FC<{ inquiry: Inquiry; contacts: Contact[] }> = ({ inqu
     const linked = contacts.find(c => c.id === inquiry.contactId);
     if (linked) {
         return (
-            <p className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
-                <User size={14} className="text-violet-600 dark:text-violet-400" /> Saved contact: <span className="font-medium text-gray-800 dark:text-gray-200">{linked.name || linked.phone || linked.email}</span>
-            </p>
+            <div className="flex items-start gap-2 py-1.5 text-[13.5px] text-[var(--neu-text)]">
+                <span className="w-[5.5rem] shrink-0 text-[12.5px] text-[var(--neu-text-dim)]">Name</span>
+                <span className="min-w-0 truncate">{linked.name || linked.phone || linked.email}</span>
+            </div>
         );
     }
     const matches = (inquiry.contactMatches ?? []).map(id => contacts.find(c => c.id === id)).filter((c): c is Contact => !!c);

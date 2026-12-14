@@ -55,6 +55,9 @@ const groupInitials = (name: string): string => {
     return (words.length > 1 ? words[0].charAt(0) + words[1].charAt(0) : words[0].slice(0, 2)).toUpperCase();
 };
 
+/** ", 3 unread" for a label; nothing when all are read. */
+const unreadNote = (n: number): string => (n ? `, ${n} unread` : '');
+
 export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, messages, teamMembers, currentUserId, isAdmin = false, onSendMessage, onRetryMessage, onReactToMessage, onChangeMessage, onMarkMessagesRead, openConversationId, onOpenedConversation, onCreateConversation, onCreateGroup, onUpdateConversationDetails, onUpdateGroup, onTogglePinConversation, onToggleArchiveConversation, onDeleteConversation }) => {
     // Desktop shows the thread inline beside the list; phones open it as a
     // full-screen overlay. That's a choice of component, not just of styling.
@@ -236,33 +239,33 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
                     </button>
                 </div>
                 {isMenuOpen && (
-                    <div className="absolute right-10 top-1/2 -translate-y-1/2 z-20 neu-raised-sm overflow-hidden animate-scale-in flex flex-col min-w-[110px]">
+                    <div className="absolute right-10 top-1/2 -translate-y-1/2 z-20 rounded-2xl p-1.5 bg-[var(--neu-bg-hi)] border border-[var(--home-glass-line)] shadow-[0_16px_40px_-12px_rgba(0,0,0,0.3)] animate-scale-in flex flex-col min-w-[170px]">
                         {conv.isGroup && onUpdateGroup && (
                             <button
                                 onClick={(e) => { e.stopPropagation(); setOpenMenuId(null); setEditingGroup(conv); }}
-                                className="w-full flex items-center gap-2 px-2 py-1.5 text-[11px] text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors whitespace-nowrap"
+                                className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl text-[13.5px] font-medium text-[var(--neu-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap"
                             >
-                                <Edit2 size={12} /> Edit Group
+                                <span className="w-7 h-7 shrink-0 rounded-lg home-tint-blue flex items-center justify-center"><Edit2 size={14} /></span> Edit group
                             </button>
                         )}
                         <button
                             onClick={(e) => { e.stopPropagation(); onTogglePinConversation(conv.id); setOpenMenuId(null); }}
-                            className="w-full flex items-center gap-2 px-2 py-1.5 text-[11px] text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors whitespace-nowrap"
+                            className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl text-[13.5px] font-medium text-[var(--neu-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap"
                         >
-                            <Pin size={12} /> {conv.isPinned ? 'Unpin' : 'Pin'}
+                            <span className="w-7 h-7 shrink-0 rounded-lg home-tint-amber flex items-center justify-center"><Pin size={14} /></span> {conv.isPinned ? 'Unpin' : 'Pin'}
                         </button>
                         <button
                             onClick={(e) => { e.stopPropagation(); onToggleArchiveConversation(conv.id); setOpenMenuId(null); }}
-                            className="w-full flex items-center gap-2 px-2 py-1.5 text-[11px] text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors whitespace-nowrap"
+                            className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl text-[13.5px] font-medium text-[var(--neu-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap"
                         >
-                            <Archive size={12} /> {conv.isArchived ? 'Unarchive' : 'Archive'}
+                            <span className="w-7 h-7 shrink-0 rounded-lg home-tint-violet flex items-center justify-center"><Archive size={14} /></span> {conv.isArchived ? 'Unarchive' : 'Archive'}
                         </button>
                         {conv.isArchived && onDeleteConversation && (
                             <button
                                 onClick={(e) => { e.stopPropagation(); setDeleteConvId(conv.id); setOpenMenuId(null); }}
-                                className="w-full flex items-center gap-2 px-2 py-1.5 text-[11px] text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors whitespace-nowrap"
+                                className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl text-[13.5px] font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors whitespace-nowrap"
                             >
-                                <Trash2 size={12} /> Delete
+                                <span className="w-7 h-7 shrink-0 rounded-lg home-tint-rose flex items-center justify-center"><Trash2 size={14} /></span> Delete
                             </button>
                         )}
                     </div>
@@ -308,7 +311,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
                                     <button
                                         type="button"
                                         onClick={() => { setOpenMenuId(null); handleConvClick(group); }}
-                                        aria-label={`Open ${group.isPrivate ? 'private room' : 'group'} ${name}${unread ? `, ${unread} unread` : ''}`}
+                                        aria-label={`Open ${group.isPrivate ? 'private room' : 'group'} ${name}${unreadNote(unread)}`}
                                         className="absolute inset-0 z-[1] w-full h-full rounded-xl cursor-pointer"
                                     />
                                     <span className="relative w-11 h-11 shrink-0 rounded-full neu-inset flex items-center justify-center font-serif text-[15px] text-[var(--neu-text)]">
@@ -340,21 +343,21 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
                                     )}
                                 </div>
                                 {openMenuId === group.id && canManage(group) && (
-                                    <div className="absolute right-10 top-1/2 -translate-y-1/2 z-20 neu-raised-sm overflow-hidden animate-scale-in flex flex-col min-w-[120px]">
+                                    <div className="absolute right-10 top-1/2 -translate-y-1/2 z-20 rounded-2xl p-1.5 bg-[var(--neu-bg-hi)] border border-[var(--home-glass-line)] shadow-[0_16px_40px_-12px_rgba(0,0,0,0.3)] animate-scale-in flex flex-col min-w-[170px]">
                                         {onUpdateGroup && (
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); setOpenMenuId(null); setEditingGroup(group); }}
-                                                className="w-full flex items-center gap-2 px-3 py-2.5 text-[12px] text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors whitespace-nowrap"
+                                                className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl text-[13.5px] font-medium text-[var(--neu-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap"
                                             >
-                                                <Edit2 size={14} /> {group.isPrivate ? 'Edit room' : 'Edit group'}
+                                                <span className="w-7 h-7 shrink-0 rounded-lg home-tint-blue flex items-center justify-center"><Edit2 size={14} /></span> {group.isPrivate ? 'Edit room' : 'Edit group'}
                                             </button>
                                         )}
                                         {onDeleteConversation && (
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); setDeleteConvId(group.id); setOpenMenuId(null); }}
-                                                className="w-full flex items-center gap-2 px-3 py-2.5 text-[12px] text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors whitespace-nowrap"
+                                                className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl text-[13.5px] font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors whitespace-nowrap"
                                             >
-                                                <Trash2 size={14} /> Delete
+                                                <span className="w-7 h-7 shrink-0 rounded-lg home-tint-rose flex items-center justify-center"><Trash2 size={14} /></span> Delete
                                             </button>
                                         )}
                                     </div>
@@ -595,6 +598,18 @@ interface ChatDetailModalProps {
     inline?: boolean;
 }
 
+/** The line under a chat's name: who is typing, else Online / Offline / how many members. */
+function chatStatus(conversation: Conversation, isOnline: boolean, typingNames: string[]): { text: string; color: string } {
+    if (typingNames.length > 0) {
+        let text = 'typing…';
+        if (conversation.isGroup) text = typingNames.length === 1 ? `${typingNames[0]} is typing…` : `${typingNames.length} people are typing…`;
+        return { text, color: 'text-gold-700 dark:text-gold-300' };
+    }
+    const color = isOnline ? 'text-green-500' : 'text-gray-600 dark:text-gray-300';
+    if (conversation.isGroup) return { text: `${conversation.participantIds.length} members`, color };
+    return { text: isOnline ? 'Online' : 'Offline', color };
+}
+
 const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, messages, resolveName, currentUserId, otherParticipant, isOnline, onClose, onSendMessage, onRetryMessage, onReactToMessage, onChangeMessage, forwardTargets, isAdmin = false, onMarkMessagesRead, onUpdateConversationDetails, inline = false }) => {
     // Quoted replies store the sender's name at reply time; resolve it through
     // the original message so placeholders and renames show correctly.
@@ -642,7 +657,13 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
     // Their message arriving ends their typing.
     const lastSender = messages.at(-1)?.senderId;
     useEffect(() => {
-        if (lastSender) setTypers(t => { if (!(lastSender in t)) return t; const { [lastSender]: _, ...rest } = t; return rest; });
+        if (!lastSender) return;
+        setTypers(t => {
+            if (!(lastSender in t)) return t;
+            const rest = { ...t };
+            delete rest[lastSender];
+            return rest;
+        });
     }, [lastSender, messages.length]);
     const lastTypingSent = useRef(0);
     const sendTyping = () => {
@@ -726,18 +747,7 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
         return messages.filter(m => m.text.toLowerCase().includes(q));
     }, [messages, chatSearchQuery]);
 
-    let statusTextColor = 'text-gray-600 dark:text-gray-300';
-    if (isOnline) statusTextColor = 'text-green-500';
-
-    let statusText = 'Offline';
-    if (conversation.isGroup) statusText = `${conversation.participantIds.length} members`;
-    else if (isOnline) statusText = 'Online';
-    const typingNames = Object.keys(typers).map(id => resolveName(id));
-    if (typingNames.length > 0) {
-        statusTextColor = 'text-gold-700 dark:text-gold-300';
-        if (!conversation.isGroup) statusText = 'typing…';
-        else statusText = typingNames.length === 1 ? `${typingNames[0]} is typing…` : `${typingNames.length} people are typing…`;
-    }
+    const { text: statusText, color: statusTextColor } = chatStatus(conversation, isOnline, Object.keys(typers).map(id => resolveName(id)));
 
     // Rows are memoised so typing in the message box (state on this
     // component) doesn't rebuild every bubble of a long thread per keystroke.

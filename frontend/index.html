@@ -47,7 +47,7 @@
         try {
             const accent = (JSON.parse(localStorage.getItem('ac.branding') || '{}') || {}).accentColor;
             if (/^#[0-9a-fA-F]{6}$/.test(accent || '')) {
-                const h = document.documentElement, n = [1, 3, 5].map(i => parseInt(accent.slice(i, i + 2), 16));
+                const h = document.documentElement, n = [1, 3, 5].map(i => Number.parseInt(accent.slice(i, i + 2), 16));
                 h.dataset.accent = '';
                 h.style.setProperty('--accent', accent);
                 h.style.setProperty('--accent-ink', 0.299 * n[0] + 0.587 * n[1] + 0.114 * n[2] > 150 ? '#1c1606' : '#ffffff');

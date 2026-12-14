@@ -166,6 +166,8 @@ const tintOf = (c: Contact): string => {
     for (const ch of displayName(c)) h = (h * 31 + (ch.codePointAt(0) ?? 0)) >>> 0;
     return AVATAR_TINTS[h % AVATAR_TINTS.length];
 };
+/** "1 duplicate", "3 duplicates". */
+const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
 const dateText = (at?: number) => (at ? new Date(at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 const copy = (text: string, what: string) => {
@@ -284,7 +286,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                 return;
             }
             const { imported, duplicates: dups } = await onImportContacts(list);
-            const skippedNote = dups.length ? `, skipped ${dups.length} duplicate${dups.length === 1 ? '' : 's'}` : '';
+            const skippedNote = dups.length ? `, skipped ${plural(dups.length, 'duplicate')}` : '';
             toast.success(`Imported ${imported} contact${imported === 1 ? '' : 's'}${skippedNote}`);
             if (dups.length) setDuplicates(dups);
         } catch (err) {

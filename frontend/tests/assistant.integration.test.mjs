@@ -71,7 +71,8 @@ before(async () => {
                         { tool_calls: [{ index, function: { arguments: c.function.arguments.slice(half) } }] }];
                 })
                 : msg.content.match(/.{1,7}/gs).map(content => ({ content }));
-            res.end(`${deltas.map(d => `data: ${JSON.stringify({ choices: [{ delta: d }] })}\n\n`).join(': keep-alive\n\n')}data: [DONE]\n\n`);
+            const frames = deltas.map(d => `data: ${JSON.stringify({ choices: [{ delta: d }] })}\n\n`).join(': keep-alive\n\n');
+            res.end(frames + 'data: [DONE]\n\n');
         });
     });
     await new Promise(r => ai.listen(0, '127.0.0.1', r));

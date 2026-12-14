@@ -485,7 +485,7 @@ interface IconButtonProps {
 
 /** Gold-gradient primary action (the header "+"). The round 36px + on phones,
  *  "+ Add artwork" where there's room, on every page alike; pass a 16px icon. */
-export const PrimaryIconButton: React.FC<IconButtonProps> = ({ onClick, label, icon, disabled = false }) => (
+export const PrimaryIconButton: React.FC<Omit<IconButtonProps, 'text'>> = ({ onClick, label, icon, disabled = false }) => (
     <button
         onClick={onClick}
         aria-label={label}

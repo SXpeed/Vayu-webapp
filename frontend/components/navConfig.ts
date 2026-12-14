@@ -76,17 +76,20 @@ const OLD_PATHS: Record<string, ViewState> = { '/social': 'social', '/inquiry': 
 
 /** The screen an address names; null for `/` and unknown paths. */
 export const viewOfPath = (path: string): ViewState | null => {
-    const clean = path.replace(/\/+$/, '') || '/';
+    let clean = path;
+    while (clean.length > 1 && clean.endsWith('/')) clean = clean.slice(0, -1);
     if (clean === '/') return null;
     if (OLD_PATHS[clean]) return OLD_PATHS[clean];
     const hit = (Object.keys(VIEW_PATHS) as ViewState[]).find(v => VIEW_PATHS[v] === clean);
     return hit ?? null;
 };
 
-const LABELS: Partial<Record<ViewState, string>> = Object.fromEntries(
-    NAV_GROUPS.flatMap(g => g.items).map(i => [i.id, i.label]),
-);
+const LABELS: Partial<Record<ViewState, string>> = {
+    ...Object.fromEntries(NAV_GROUPS.flatMap(g => g.items).map(i => [i.id, i.label])),
+    profile: 'Profile',
+    activity: 'Activity',
+};
 
 /** The tab title's page name. */
 export const labelOfView = (view: ViewState): string =>
-    LABELS[view] ?? (view === 'profile' ? 'Profile' : view === 'activity' ? 'Activity' : 'Sign in');
+    LABELS[view] ?? 'Sign in';

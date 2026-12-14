@@ -593,6 +593,11 @@ const App: React.FC = () => {
         ? (m: Parameters<typeof tasksEventFor>[0]) => handlers.handleAddEvent(tasksEventFor(m, teamMembers, Date.now()))
         : undefined;
 
+    // What a tapped notification asks to open, worked out once for the screens below.
+    const openInquiry = pushTarget?.view === 'inquiry' && pushTarget.inquiryId ? { id: pushTarget.inquiryId, chat: !!pushTarget.chat } : undefined;
+    const openConversationId = pushTarget?.view === 'messaging' ? pushTarget.conversationId : undefined;
+    const myId = userProfile?.id || authUser?.id || '';
+
     const renderView = () => {
         // Role gate: a screen this role can't open (via a notification link,
         // say, or a role changed while the app was open) explains itself.
@@ -635,7 +640,7 @@ const App: React.FC = () => {
             case 'inquiry':
                 return (
                     <InquiryView
-                        openInquiry={pushTarget?.view === 'inquiry' && pushTarget.inquiryId ? { id: pushTarget.inquiryId, chat: !!pushTarget.chat } : undefined}
+                        openInquiry={openInquiry}
                         onOpenedInquiry={() => setPushTarget(null)}
                         inquiries={inquiries}
                         artworks={artworks}
@@ -647,7 +652,7 @@ const App: React.FC = () => {
                         invoices={invoices}
                         billingHandlers={handlers}
                         teamMembers={teamMembers}
-                        currentUserId={userProfile?.id || authUser?.id || ''}
+                        currentUserId={myId}
                         onSendInquiryMessage={handlers.handleSendInquiryMessage}
                         onReactToInquiryMessage={handlers.handleReactToInquiryMessage}
                         contacts={contacts}
@@ -659,13 +664,13 @@ const App: React.FC = () => {
                         conversations={conversations}
                         messages={allMessages}
                         teamMembers={teamMembers}
-                        currentUserId={userProfile?.id || authUser?.id || ''}
+                        currentUserId={myId}
                         isAdmin={authUser?.role === 'admin'}
                         onSendMessage={handlers.handleSendMessage}
                         onRetryMessage={handlers.handleRetryMessage}
                         onReactToMessage={handlers.handleReactToMessage}
                         onChangeMessage={handlers.handleChangeMessage}
-                        openConversationId={pushTarget?.view === 'messaging' ? pushTarget.conversationId : undefined}
+                        openConversationId={openConversationId}
                         onOpenedConversation={() => setPushTarget(null)}
                         onMarkMessagesRead={handlers.handleMarkMessagesRead}
                         onCreateConversation={handlers.handleCreateConversation}

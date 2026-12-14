@@ -122,7 +122,7 @@ export const CollectionsView: React.FC<CollectionsViewProps> = ({ collections, a
                                     <p className="mt-1 text-[11px] text-[var(--neu-text-dim)] line-clamp-2">{collection.description}</p>
                                 )}
                                 <div className="mt-auto pt-2.5">
-                                    <span className="neu-status px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--neu-gold)]">
+                                    <span className="home-tint-gold inline-flex rounded-full px-2 py-0.5 text-[12px] font-medium">
                                         {count} {count === 1 ? 'artwork' : 'artworks'}
                                     </span>
                                 </div>
@@ -294,7 +294,7 @@ export const CollectionDetailModal: React.FC<CollectionDetailModalProps> = ({ co
 
                 <div className="p-4 bg-[var(--neu-bg)] relative z-20 min-h-[50dvh] flex flex-col gap-3">
                     <div className="flex justify-between items-center mb-3">
-                        <h3 className="font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest text-[11px]">Artworks in Collection ({collectionArtworks.length})</h3>
+                        <h3 className="font-semibold text-[15px] text-[var(--neu-text)]">Artworks in collection ({collectionArtworks.length})</h3>
                         <button
                             onClick={() => setIsAddingProduct(true)}
                             className="neu-raised-sm neu-btn text-gold-700 dark:text-gold-300 p-1.5 rounded-full shadow-md transition-colors active-scale"

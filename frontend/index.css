@@ -594,12 +594,9 @@ html {
     background: rgba(212, 175, 55, 0.28);
 }
 
-/* Digits sit on the line (the serif's old-style figures made 0 read as "o"). */
 body {
+    /* Digits sit on the line (the serif's old-style figures made 0 read as "o"). */
     font-feature-settings: "lnum" 1;
-}
-
-body {
     /* UI size — see "UI size" near the top of this file. */
     zoom: var(--ui-zoom, 1);
     -webkit-font-smoothing: antialiased;
@@ -1954,21 +1951,7 @@ svg.lucide {
     }
 }
 
-/* ── Phone Home (views/PhoneHome.tsx): glass cards over a warm glow ──────── */
-:root {
-    --home-glass: rgba(255, 255, 255, 0.62);
-    --home-glass-line: rgba(255, 255, 255, 0.9);
-    --home-tile: rgba(255, 255, 255, 0.7);
-    --home-glow-a: rgba(214, 170, 90, 0.22);
-    --home-glow-b: rgba(120, 150, 200, 0.18);
-}
-html.dark {
-    --home-glass: rgba(30, 32, 38, 0.72);
-    --home-glass-line: rgba(255, 255, 255, 0.07);
-    --home-tile: rgba(255, 255, 255, 0.04);
-    --home-glow-a: rgba(150, 90, 50, 0.28);
-    --home-glow-b: rgba(40, 70, 110, 0.3);
-}
+/* ── Glass cards over a warm glow (tokens in theme-revamp.css) ──────────── */
 .home-glow {
     background:
         radial-gradient(60% 40% at 0% 100%, var(--home-glow-a), transparent 70%),

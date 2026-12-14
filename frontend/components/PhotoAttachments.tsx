@@ -16,7 +16,7 @@ interface PhotoAttachmentsProps {
 }
 
 /**
- * Photo strip with "Take Photo" (opens the camera) and "Gallery" buttons.
+ * Photo strip: the photos, then small "Camera" and "Gallery" tiles to add more.
  * Photos upload as soon as they're captured; tap one to view it full screen.
  */
 export const PhotoAttachments: React.FC<PhotoAttachmentsProps> = ({ urls, onAdd, onRemove, onUploadingChange }) => {
@@ -46,59 +46,46 @@ export const PhotoAttachments: React.FC<PhotoAttachmentsProps> = ({ urls, onAdd,
 
     const { openCamera, openGallery, inputs } = usePhotoCapture((files) => { void uploadFiles(files); }, { multiple: true });
 
+    // One row: the photos, then two small tiles to add more (camera, or several from the gallery).
+    const tile = 'w-16 h-16 shrink-0 rounded-xl';
+    const addTile = `${tile} home-tile border border-dashed border-[var(--neu-line)] flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-[var(--neu-text)] active-scale`;
     return (
         <div>
-            {(urls.length > 0 || uploadingCount > 0) && (
-                <div className="flex gap-2 flex-wrap mb-3">
-                    {urls.map((url, index) => (
-                        <div key={url} className="relative w-16 h-16">
+            <div className="flex gap-2 flex-wrap">
+                {urls.map((url, index) => (
+                    <div key={url} className={`relative ${tile}`}>
+                        <button
+                            type="button"
+                            onClick={() => setPreviewUrl(url)}
+                            className="w-full h-full rounded-xl overflow-hidden ring-1 ring-[var(--neu-line)] active-scale"
+                            aria-label={`View photo ${index + 1}`}
+                        >
+                            <img loading="lazy" decoding="async" src={getThumbUrl(url)} alt="" className="w-full h-full object-cover" />
+                        </button>
+                        {onRemove && (
                             <button
                                 type="button"
-                                onClick={() => setPreviewUrl(url)}
-                                className="w-full h-full rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 active-scale"
-                                aria-label={`View photo ${index + 1}`}
+                                onClick={() => onRemove(url)}
+                                className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center active-scale"
+                                aria-label={`Remove photo ${index + 1}`}
                             >
-                                <img loading="lazy" decoding="async" src={getThumbUrl(url)} alt="" className="w-full h-full object-cover" />
+                                <X size={12} />
                             </button>
-                            {onRemove && (
-                                <button
-                                    type="button"
-                                    onClick={() => onRemove(url)}
-                                    className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center active-scale"
-                                    aria-label={`Remove photo ${index + 1}`}
-                                >
-                                    <X size={12} />
-                                </button>
-                            )}
-                        </div>
-                    ))}
-                    {Array.from({ length: uploadingCount }, (_, i) => (
-                        <div key={`uploading-${i}`} className="w-16 h-16 rounded-lg neu-inset flex items-center justify-center text-gray-400">
-                            <Loader2 size={18} className="animate-spin" />
-                        </div>
-                    ))}
-                </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-2">
-                <button
-                    type="button"
-                    onClick={openCamera}
-                    className="flex items-center justify-center gap-2 py-2.5 rounded-lg neu-raised-sm neu-btn text-gold-700 dark:text-gold-300 text-[11px] font-bold uppercase tracking-widest active-scale"
-                >
-                    <Camera size={16} /> Take Photo
+                        )}
+                    </div>
+                ))}
+                {Array.from({ length: uploadingCount }, (_, i) => (
+                    <div key={`uploading-${i}`} className={`${tile} home-tile flex items-center justify-center text-[var(--neu-text-dim)]`}>
+                        <Loader2 size={18} className="animate-spin" />
+                    </div>
+                ))}
+                <button type="button" onClick={openCamera} className={addTile} title="Take a photo (tap again for each shot)">
+                    <Camera size={18} className="text-blue-600 dark:text-blue-400" /> Camera
                 </button>
-                <button
-                    type="button"
-                    onClick={openGallery}
-                    className="flex items-center justify-center gap-2 py-2.5 rounded-lg neu-inset text-gray-700 dark:text-gray-200 text-[11px] font-bold uppercase tracking-widest active-scale border border-gray-200 dark:border-gray-700"
-                >
-                    <ImageIcon size={16} /> Gallery
+                <button type="button" onClick={openGallery} className={addTile} title="Pick one or several photos">
+                    <ImageIcon size={18} className="text-violet-600 dark:text-violet-400" /> Gallery
                 </button>
             </div>
-            <p className="text-[11px] text-gray-600 dark:text-gray-300 mt-2">
-                Add as many photos as you need — tap Take Photo again for each shot, or select several at once in Gallery.
-            </p>
             {inputs}
 
             {previewUrl && (

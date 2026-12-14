@@ -163,7 +163,9 @@ export const EventDetails: React.FC<{ ev: CalendarEvent }> = ({ ev }) => {
 /** "Good morning, Asha": the first name, by the time of day. */
 export const greeting = (name: string | undefined): string => {
     const h = new Date().getHours();
-    const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    let part = 'Good evening';
+    if (h < 12) part = 'Good morning';
+    else if (h < 17) part = 'Good afternoon';
     const first = (name ?? '').trim().split(/\s+/)[0];
     return first ? `${part}, ${first}` : part;
 };
@@ -181,6 +183,9 @@ const DesktopHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, u
     // for sections they can't see are left out, and editing needs edit access.
     const canEditEvents = can('calendar', 'edit');
     const { unreadInquiryIds, unreadChatTotal } = useInbox();
+    let followUpNote = '';
+    if (followUps.length === 1) followUpNote = ' · 1 follow-up due';
+    else if (followUps.length > 1) followUpNote = ` · ${followUps.length} follow-ups due`;
     const availableArtworks = useMemo(() => artworks.filter(a => a.status === 'Available').length, [artworks]);
 
     // Sales from the ledger, one month at a time. Amounts start hidden every
@@ -254,7 +259,7 @@ const DesktopHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, u
                     {can('inquiries') && (
                         <div className="hidden lg:block">
                             <StatTile icon={<span className="w-7 h-7 rounded-lg flex items-center justify-center home-tint-violet"><Inbox size={14} /></span>} label="Inquiries" onOpen={() => onNavigate('inquiry')}
-                                footer={<span className="block text-[11px] text-gray-600 dark:text-gray-400 truncate">unread{followUps.length ? ` · ${followUps.length} follow-up${followUps.length === 1 ? '' : 's'} due` : ''}</span>}>
+                                footer={<span className="block text-[11px] text-gray-600 dark:text-gray-400 truncate">unread{followUpNote}</span>}>
                                 <CountUp value={unreadInquiryIds.size} />
                             </StatTile>
                         </div>

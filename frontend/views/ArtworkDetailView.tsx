@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { PageRoot, PageHeader, PageBody, Card, SectionTitle, Button, GhostIconButton } from '../components/ui';
+import { PageRoot, PageHeader, PageBody, GhostIconButton } from '../components/ui';
 import { getThumbUrl } from '../services/storageService';
 import toast from 'react-hot-toast';
 import { Copy, Edit2, X, Image as ImageIcon, Library, Receipt, Share2 } from 'lucide-react';
@@ -83,6 +83,7 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
         { label: 'Medium', value: artwork.medium },
         { label: 'Dimensions', value: artwork.dimensions },
         { label: 'Edition', value: editionLabel(artwork.edition) },
+        { label: 'Location', value: where },
     ].filter(x => x.value?.trim());
 
     const priceText = `₹${artwork.price.toLocaleString('en-IN')}${artwork.plusGst ? ' + GST' : ''}`;
@@ -127,17 +128,16 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
         <div data-artwork-detail className="absolute inset-0 bg-[var(--neu-bg)] z-[60] flex flex-col animate-fade-in-up">
             <PageRoot width="wide">
                 <PageHeader title={artwork.title || 'Untitled'} subtitle={artistLine || undefined} onBack={onClose}
-                    actions={<>
-                        <GhostIconButton label="Share" onClick={() => { void handleShare(); }} icon={<Share2 size={18} />} />
+                    actions={
                         <IfCan section="inventory">
                             {onDuplicate && <GhostIconButton label="Duplicate this piece" onClick={() => onDuplicate(artwork)} icon={<Copy size={18} />} />}
                             <GhostIconButton label="Edit" onClick={() => setIsEditing(true)} icon={<Edit2 size={18} />} />
                         </IfCan>
-                    </>} />
-                <PageBody className="text-[var(--neu-text)] space-y-4 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1.4fr)_minmax(20rem,1fr)] lg:gap-8 lg:items-start">
+                    } />
+                <PageBody className="text-[var(--neu-text)] space-y-2.5 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1.4fr)_minmax(20rem,1fr)] lg:gap-6 lg:items-start">
                     {/* Photos: one frame, as tall as the screen allows on a computer; thumbnails under it */}
                     <div className="space-y-2.5 lg:sticky lg:top-0">
-                        <div className="relative neu-inset rounded-3xl overflow-hidden aspect-[4/5] max-h-[60dvh] sm:aspect-[4/3] lg:aspect-auto lg:max-h-none lg:h-[calc(100dvh-13rem)] lg:min-h-[22rem] w-full">
+                        <div className="relative home-glass rounded-2xl overflow-hidden aspect-[4/5] max-h-[60dvh] sm:aspect-[4/3] lg:aspect-auto lg:max-h-none lg:h-[calc(100dvh-13rem)] lg:min-h-[22rem] w-full">
                             {imageCount > 0 ? (
                                 <div
                                     ref={mainCarouselRef}
@@ -174,7 +174,7 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
                             )}
                             {imageCount > 0 && <PreviewOnlyNote src={shownUrl} />}
                             {imageCount > 1 && (
-                                <span className="absolute top-3 right-3 neu-status px-2.5 py-1 text-[11px] font-medium tabular-nums text-[var(--neu-text-dim)]" aria-hidden="true">
+                                <span className="absolute top-3 right-3 rounded-full bg-black/45 text-white px-2.5 py-1 text-[11px] font-medium tabular-nums" aria-hidden="true">
                                     {activeImageIndex + 1} / {imageCount}
                                 </span>
                             )}
@@ -188,7 +188,7 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
                                         onClick={() => goToImage(idx)}
                                         aria-label={`Image ${idx + 1} of ${imageCount}`}
                                         aria-current={idx === activeImageIndex ? 'true' : undefined}
-                                        className={`shrink-0 w-14 h-14 lg:w-16 lg:h-16 rounded-xl overflow-hidden neu-inset transition-opacity ${idx === activeImageIndex ? 'ring-2 ring-[var(--neu-gold)]' : 'opacity-60'}`}
+                                        className={`shrink-0 w-14 h-14 lg:w-16 lg:h-16 rounded-xl overflow-hidden tile-backdrop transition-opacity ${idx === activeImageIndex ? 'ring-2 ring-[var(--neu-gold)]' : 'opacity-60 ring-1 ring-[var(--neu-line)]'}`}
                                     >
                                         <img src={getThumbUrl(url)} alt="" loading="lazy" className="w-full h-full object-contain" />
                                     </button>
@@ -197,64 +197,70 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
                         )}
                     </div>
 
-                    <div className="space-y-3 lg:space-y-4">
-                        {/* Where it stands, what it costs, and selling it */}
-                        <Card>
-                            <div className="flex items-center justify-between gap-3">
-                                <span className={`neu-status inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px] font-medium ${statusClass}`}>
-                                    <span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />
-                                    {status.name}
-                                </span>
-                                {artwork.customId && <span className="text-[11px] uppercase tracking-[0.1em] text-[var(--neu-text-dim)] truncate">{artwork.customId}</span>}
+                    <div className="space-y-2.5">
+                        {/* One surface, like an inquiry: parts split by a hairline, facts one per line. */}
+                        <section className="home-glass rounded-2xl overflow-hidden animate-fade-in-up">
+                            <div className="px-3.5 pt-3.5 pb-3">
+                                <div className="flex items-center justify-between gap-3">
+                                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-medium neu-status ${statusClass}`}>
+                                        <span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />
+                                        {status.name}
+                                    </span>
+                                    {artwork.customId && <span className="text-[12px] text-[var(--neu-text-dim)] tabular-nums truncate">{artwork.customId}</span>}
+                                </div>
+                                <p className="mt-2.5 text-[1.75rem] leading-none font-semibold tabular-nums text-[var(--neu-gold)]">
+                                    ₹{artwork.price.toLocaleString('en-IN')}
+                                    {artwork.plusGst && <span className="ml-1.5 text-[12px] font-normal text-[var(--neu-text-dim)]">+ GST</span>}
+                                </p>
+                                <p className="mt-1.5 text-[13px] text-[var(--neu-text-dim)]">{stockLine}</p>
                             </div>
-                            <p className="mt-4 text-[2rem] leading-none font-semibold tabular-nums text-[var(--neu-gold)]">
-                                ₹{artwork.price.toLocaleString('en-IN')}
-                                {artwork.plusGst && <span className="ml-1.5 text-xs font-normal text-[var(--neu-text-dim)]">+ GST</span>}
-                            </p>
-                            <p className="mt-2 text-[13px] text-[var(--neu-text-dim)]">{stockLine}</p>
-                            {canSell && onSell && (
-                                <IfCan section="invoices">
-                                    <Button variant="primary" block className="mt-4" onClick={() => onSell(artwork)} icon={<Receipt size={16} />}>Sell</Button>
-                                </IfCan>
-                            )}
-                        </Card>
 
-                        {(details.length > 0 || inCollections.length > 0) && (
-                            <Card>
-                                {details.length > 0 && (
-                                    <>
-                                        <SectionTitle>Details</SectionTitle>
-                                        <dl className="divide-y divide-[var(--neu-line)]">
-                                            {details.map(d => (
-                                                <div key={d.label} className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
-                                                    <dt className="text-[13px] text-[var(--neu-text-dim)] shrink-0">{d.label}</dt>
-                                                    <dd className="text-[14px] font-medium text-right break-words min-w-0">{d.value}</dd>
-                                                </div>
-                                            ))}
-                                        </dl>
-                                    </>
-                                )}
-                                {inCollections.length > 0 && (
-                                    <div className={details.length > 0 ? 'mt-4' : ''}>
-                                        <SectionTitle>Collections</SectionTitle>
-                                        <div className="flex flex-wrap gap-2">
-                                            {inCollections.map(c => (
-                                                <span key={c.id} className="neu-pill inline-flex items-center gap-1.5"><Library size={12} aria-hidden="true" />{c.name}</span>
-                                            ))}
+                            {(details.length > 0 || inCollections.length > 0) && (
+                                <dl className="px-3.5 py-2 border-t border-[var(--neu-line)]">
+                                    {details.map(d => (
+                                        <div key={d.label} className="flex items-start gap-2 py-1.5 text-[13.5px]">
+                                            <dt className="w-[5.5rem] shrink-0 text-[12.5px] text-[var(--neu-text-dim)] pt-px">{d.label}</dt>
+                                            <dd className="min-w-0 break-words text-[var(--neu-text)]">{d.value}</dd>
                                         </div>
-                                    </div>
+                                    ))}
+                                    {inCollections.length > 0 && (
+                                        <div className="flex items-start gap-2 py-1.5 text-[13.5px]">
+                                            <dt className="w-[5.5rem] shrink-0 text-[12.5px] text-[var(--neu-text-dim)] pt-0.5">Collections</dt>
+                                            <dd className="min-w-0 flex flex-wrap gap-1.5">
+                                                {inCollections.map(c => (
+                                                    <span key={c.id} className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium home-tint-amber"><Library size={12} aria-hidden="true" />{c.name}</span>
+                                                ))}
+                                            </dd>
+                                        </div>
+                                    )}
+                                </dl>
+                            )}
+
+                            {artwork.description && (
+                                <div className="px-3.5 py-3 border-t border-[var(--neu-line)]">
+                                    <p className="text-[12.5px] text-[var(--neu-text-dim)]">{artwork.descriptionTitle || 'About this piece'}</p>
+                                    <p className="mt-0.5 text-[13.5px] leading-relaxed text-[var(--neu-text)] whitespace-pre-wrap">{artwork.description}</p>
+                                </div>
+                            )}
+
+                            {/* What to do with it */}
+                            <div className="px-3.5 py-3 border-t border-[var(--neu-line)] flex gap-2">
+                                {canSell && onSell && (
+                                    <IfCan section="invoices">
+                                        <button type="button" onClick={() => onSell(artwork)}
+                                            className="flex-1 h-10 rounded-full neu-accent flex items-center justify-center gap-1.5 text-[13px] font-semibold active-scale">
+                                            <Receipt size={15} /> Sell
+                                        </button>
+                                    </IfCan>
                                 )}
-                            </Card>
-                        )}
+                                <button type="button" onClick={() => { void handleShare(); }}
+                                    className="flex-1 h-10 rounded-full home-tint-blue flex items-center justify-center gap-1.5 text-[13px] font-semibold active-scale">
+                                    <Share2 size={15} /> Share
+                                </button>
+                            </div>
+                        </section>
 
                         <StockPanel artwork={artwork} onUpdateArtwork={onUpdateArtwork} />
-
-                        {artwork.description && (
-                            <Card>
-                                <SectionTitle>{artwork.descriptionTitle || 'About this piece'}</SectionTitle>
-                                <p className="text-sm leading-relaxed whitespace-pre-wrap">{artwork.description}</p>
-                            </Card>
-                        )}
                     </div>
                 </PageBody>
             </PageRoot>

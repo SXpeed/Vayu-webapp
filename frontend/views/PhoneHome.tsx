@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Eye, EyeOff, Settings, Wind, CalendarClock } from 'lucide-react';
 import type { CalendarEvent } from '../types';
+import type { NavItem } from '../components/navConfig';
 import { eventColor } from '../services/eventService';
 import { PageRoot, PageBody } from '../components/ui';
 import { BellButton, PushNudge } from '../components/NotificationBell';
@@ -36,11 +37,10 @@ const Sparkline: React.FC<{ points: number[] }> = ({ points }) => {
     );
 };
 
-export const PhoneHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, userProfile, onNavigate, onUpdateEvent, followUps = [], onOpenInquiry }) => {
-    const { isAdmin, openAdmin, can } = useAppChrome();
-    const canEditEvents = can('calendar', 'edit');
+const CHIP = 'px-2 py-0.5 rounded-full text-[12px] font-medium tabular-nums';
 
-    // ── Figures ──────────────────────────────────────────────────────────
+/** This month's sales, hidden until the eye is tapped; change against last month and a small trend line. */
+const SalesCard: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
     const month = currentMonth();
     const sales = useMonthSales(month);
     const lastMonth = useMonthSales(shiftMonth(month, -1));
@@ -58,16 +58,164 @@ export const PhoneHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembe
         let run = 0;
         return byDay.map(v => (run += v));
     }, [sales.data]);
+
+    let figure: React.ReactNode = '…';
+    if (total !== null) figure = hidden ? <span aria-label="Amount hidden">{HIDDEN_AMOUNT}</span> : <CountUp value={total} format={rupees} />;
+    const showChange = change !== null && !hidden;
+
+    return (
+        <div className="home-glass relative rounded-3xl p-3.5 flex flex-col min-h-[124px]">
+            <button type="button" onClick={onOpen} aria-label="Open Sales" className="absolute inset-0 rounded-[inherit] active-scale" />
+            <div className="flex items-center text-[13px] text-[var(--neu-text-dim)]">
+                <span className="flex-1 truncate">Sales · {monthName(month)}</span>
+                <button type="button" onClick={() => setHidden(h => !h)} aria-pressed={!hidden} aria-label={hidden ? 'Show sales amounts' : 'Hide sales amounts'}
+                    className="relative -m-2 w-9 h-9 flex items-center justify-center active-scale">
+                    {hidden ? <Eye size={16} /> : <EyeOff size={16} />}
+                </button>
+            </div>
+            <p className="mt-1.5 text-[22px] font-semibold tabular-nums text-[var(--neu-text)] truncate">{figure}</p>
+            <div className="mt-auto pt-2 flex items-end justify-between gap-2 text-gold-600 dark:text-gold-300">
+                {showChange
+                    ? <span className={`${CHIP} ${change >= 0 ? 'home-tint-green' : 'home-tint-rose'}`}>{change >= 0 ? '+' : ''}{change}% vs {monthName(shiftMonth(month, -1))}</span>
+                    : <span />}
+                {!hidden && <Sparkline points={spark} />}
+            </div>
+        </div>
+    );
+};
+
+/** One quick-action tile. */
+const ActionTile: React.FC<{ item: NavItem; onNavigate: (v: NavItem['id']) => void; grow?: boolean }> = ({ item: { id, label, icon: Icon, tint }, onNavigate, grow }) => (
+    <button type="button" onClick={() => onNavigate(id)}
+        className={`home-tile ${grow ? 'flex-1 w-full' : ''} min-w-0 rounded-2xl py-2.5 px-1 flex flex-col items-center gap-1.5 active-scale`}>
+        <span className={`w-10 h-10 rounded-full flex items-center justify-center ${tint}`}><Icon size={18} /></span>
+        <span className="max-w-full truncate text-[13px] text-[var(--neu-text)]">{label}</span>
+    </button>
+);
+
+/** The first four actions; "All" glides the rest open underneath (reveal-rows), each tile fading in after the last. */
+const QuickActions: React.FC<{ actions: NavItem[]; onNavigate: (v: NavItem['id']) => void }> = ({ actions, onNavigate }) => {
+    const [all, setAll] = useState(false);
+    const more = actions.length > 4;
+    return (
+        <section className="mt-5 animate-fade-in-up" aria-labelledby="home-actions">
+            <div className="flex items-center justify-between mb-2 px-1">
+                <h2 id="home-actions" className="text-[16px] font-semibold text-[var(--neu-text)]">Quick actions</h2>
+                {more && (
+                    <button type="button" onClick={() => setAll(v => !v)} aria-expanded={all}
+                        className="home-glass rounded-full px-3 py-1 text-[13px] font-medium text-gold-700 dark:text-gold-300 flex items-center gap-1 active-scale">
+                        {all ? 'Fewer' : `All ${actions.length}`} <ChevronDown size={14} className="transition-transform duration-300 ease-[var(--ease-out)]" style={{ transform: all ? 'rotate(180deg)' : 'none' }} />
+                    </button>
+                )}
+            </div>
+            <div className="home-glass rounded-3xl p-2">
+                <div className="grid grid-cols-4 gap-2">
+                    {actions.slice(0, 4).map(item => <ActionTile key={item.id} item={item} onNavigate={onNavigate} />)}
+                </div>
+                {more && (
+                    <div className="reveal-rows" data-open={all || undefined} inert={!all || undefined}>
+                        <div>
+                            <div className="grid grid-cols-4 gap-2 pt-2">
+                                {actions.slice(4).map((item, i) => (
+                                    <div key={item.id} className="home-pop min-w-0 flex" data-open={all || undefined} style={{ '--i': i } as React.CSSProperties}>
+                                        <ActionTile item={item} onNavigate={onNavigate} grow />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </div>
+        </section>
+    );
+};
+
+/** The event happening now, as one card that opens the calendar. */
+const LiveEvent: React.FC<{ ev: CalendarEvent; onOpen: () => void }> = ({ ev, onOpen }) => (
+    <button type="button" onClick={onOpen} className="home-live mt-4 w-full rounded-3xl p-3 flex items-center gap-3 text-left active-scale animate-fade-in-up">
+        <span className="w-14 h-14 shrink-0 rounded-2xl bg-rose-600 text-white flex flex-col items-center justify-center leading-none">
+            <span className="text-[13px] font-medium">{MONTHS_SHORT[new Date(ev.date).getMonth()]}</span>
+            <span className="text-[20px] font-semibold mt-0.5">{new Date(ev.date).getDate()}</span>
+        </span>
+        <span className="min-w-0 flex-1">
+            <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-medium home-tint-rose">
+                <span className="w-1.5 h-1.5 rounded-full bg-rose-600" aria-hidden /> Live
+            </span>
+            <span className="block mt-1 text-[16px] font-semibold text-[var(--neu-text)] truncate">{ev.title}</span>
+            <span className="block text-[13px] text-[var(--neu-text-dim)] truncate">{rangeText(ev)}{ev.locations?.[0] ? ` · ${ev.locations[0]}` : ''}</span>
+        </span>
+        <span className="w-10 h-10 shrink-0 rounded-full home-glass flex items-center justify-center text-[var(--neu-text)]"><ChevronRight size={18} /></span>
+    </button>
+);
+
+/** One upcoming event: tap to glide its details open. */
+const EventRow: React.FC<{ ev: CalendarEvent; open: boolean; late: boolean; onToggle: () => void }> = ({ ev, open, late, onToggle }) => {
+    const d = new Date(ev.date);
+    return (
+        <li className={`border-b border-[var(--neu-line)] last:border-b-0 ${late ? 'home-rise' : ''}`}>
+            <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={`event-${ev.id}`}
+                className="w-full flex items-center gap-3 px-4 py-3 text-left">
+                <span className="w-12 h-12 shrink-0 rounded-2xl flex flex-col items-center justify-center leading-none"
+                    style={{ backgroundColor: `color-mix(in srgb, ${eventColor(ev)} 22%, transparent)`, color: 'var(--neu-text)' }}>
+                    <span className="text-[12px] font-medium">{MONTHS_SHORT[d.getMonth()]}</span>
+                    <span className="text-[17px] font-semibold mt-0.5">{d.getDate()}</span>
+                </span>
+                <span className="min-w-0 flex-1">
+                    <span className={`block text-[16px] font-semibold text-[var(--neu-text)] ${open ? '' : 'truncate'}`}>{ev.title}</span>
+                    <span className="block text-[13px] text-[var(--neu-text-dim)] truncate">{rangeText(ev)}</span>
+                </span>
+                <ChevronDown size={18} aria-hidden className="shrink-0 text-[var(--neu-text-dim)] transition-transform duration-300 ease-[var(--ease-out)]" style={{ transform: open ? 'rotate(180deg)' : 'none' }} />
+            </button>
+            <div className="reveal-rows" data-open={open || undefined} inert={!open || undefined}>
+                <div><EventDetails ev={ev} /></div>
+            </div>
+        </li>
+    );
+};
+
+/** Upcoming events: the first five, the rest shown in place by "Show N more". */
+const UpcomingList: React.FC<{ upcoming: CalendarEvent[]; canEdit: boolean; onCalendar: () => void; onAddEvent: () => void }> = ({ upcoming, canEdit, onCalendar, onAddEvent }) => {
+    const [openId, setOpenId] = useState<string | null>(null);
+    const [all, setAll] = useState(false);
+    return (
+        <div className="home-glass mt-3 rounded-3xl overflow-hidden home-rise">
+            <div className="flex items-center justify-between px-4 pt-3 pb-2 border-b border-[var(--neu-line)]">
+                <span className="text-[14px] text-[var(--neu-text-dim)]">Calendar</span>
+                <button type="button" onClick={onCalendar} className="text-[14px] font-medium text-gold-700 dark:text-gold-300">View all</button>
+            </div>
+            {upcoming.length === 0 && (
+                <p className="px-4 py-5 text-[13px] text-[var(--neu-text-dim)] text-center">
+                    Nothing coming up.{canEdit && <> <button type="button" onClick={onAddEvent} className="font-medium text-gold-700 dark:text-gold-300">Add an event</button></>}
+                </p>
+            )}
+            <ul>
+                {(all ? upcoming : upcoming.slice(0, 5)).map((ev, i) => (
+                    <EventRow key={ev.id} ev={ev} open={openId === ev.id} late={i >= 5} onToggle={() => setOpenId(openId === ev.id ? null : ev.id)} />
+                ))}
+            </ul>
+            {upcoming.length > 5 && (
+                <button type="button" onClick={() => setAll(v => !v)} aria-expanded={all}
+                    className="w-full py-3 flex items-center justify-center gap-1 text-[13px] font-medium text-gold-700 dark:text-gold-300 border-t border-[var(--neu-line)]">
+                    {all ? 'Show fewer' : `Show ${upcoming.length - 5} more`}
+                    <ChevronDown size={15} className="transition-transform duration-300 ease-[var(--ease-out)]" style={{ transform: all ? 'rotate(180deg)' : 'none' }} />
+                </button>
+            )}
+        </div>
+    );
+};
+
+export const PhoneHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, userProfile, onNavigate, onUpdateEvent, followUps = [], onOpenInquiry }) => {
+    const { isAdmin, openAdmin, can } = useAppChrome();
+    const canEditEvents = can('calendar', 'edit');
+
     const available = useMemo(() => artworks.filter(a => a.status === 'Available').length, [artworks]);
     const availablePct = artworks.length ? Math.round((available / artworks.length) * 1000) / 10 : 0;
 
-    // ── Quick actions ────────────────────────────────────────────────────
     const actions = useMemo(() => {
         // Ask AI has its own button beside the dock.
         const list = QUICK_ACCESS.filter(i => i.id !== 'assistant' && canOpenView(can, i.id));
         return [...list].sort((a, b) => (FIRST.indexOf(a.id) + 1 || 99) - (FIRST.indexOf(b.id) + 1 || 99));
     }, [can]);
-    const [allActions, setAllActions] = useState(false);
 
     // ── Events: on now, and coming up ────────────────────────────────────
     const now = Date.now();
@@ -78,13 +226,7 @@ export const PhoneHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembe
         [events, live, startOfToday],
     );
     const [tab, setTab] = useState<'upcoming' | 'tasks'>('upcoming');
-    const [openEventId, setOpenEventId] = useState<string | null>(null);
-
-    let salesFigure: React.ReactNode = '…';
-    if (total !== null) salesFigure = hidden ? <span aria-label="Amount hidden">{HIDDEN_AMOUNT}</span> : <CountUp value={total} format={rupees} />;
-
     const initial = (userProfile.name ?? '').trim().charAt(0).toUpperCase() || '?';
-    const chip = 'px-2 py-0.5 rounded-full text-[12px] font-medium tabular-nums';
 
     return (
         <PageRoot>
@@ -113,32 +255,12 @@ export const PhoneHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembe
 
                 {/* Figures */}
                 <div className="mt-4 grid grid-cols-2 gap-3 animate-fade-in-up">
-                    {can('sales') && (
-                        <div className="home-glass relative rounded-3xl p-3.5 flex flex-col min-h-[124px]">
-                            <button type="button" onClick={() => onNavigate('sales')} aria-label="Open Sales" className="absolute inset-0 rounded-[inherit] active-scale" />
-                            <div className="flex items-center text-[13px] text-[var(--neu-text-dim)]">
-                                <span className="flex-1 truncate">Sales · {monthName(month)}</span>
-                                <button type="button" onClick={() => setHidden(h => !h)} aria-pressed={!hidden} aria-label={hidden ? 'Show sales amounts' : 'Hide sales amounts'}
-                                    className="relative -m-2 w-9 h-9 flex items-center justify-center active-scale">
-                                    {hidden ? <Eye size={16} /> : <EyeOff size={16} />}
-                                </button>
-                            </div>
-                            <p className="mt-1.5 text-[22px] font-semibold tabular-nums text-[var(--neu-text)] truncate">
-                                {salesFigure}
-                            </p>
-                            <div className="mt-auto pt-2 flex items-end justify-between gap-2 text-gold-600 dark:text-gold-300">
-                                {change !== null && !hidden
-                                    ? <span className={`${chip} ${change >= 0 ? 'home-tint-green' : 'home-tint-rose'}`}>{change >= 0 ? '+' : ''}{change}% vs {monthName(shiftMonth(month, -1))}</span>
-                                    : <span />}
-                                {!hidden && <Sparkline points={spark} />}
-                            </div>
-                        </div>
-                    )}
+                    {can('sales') && <SalesCard onOpen={() => onNavigate('sales')} />}
                     {can('inventory') && (
                         <button type="button" onClick={() => onNavigate('artworks')} className="home-glass rounded-3xl p-3.5 flex flex-col text-left min-h-[124px] active-scale">
                             <span className="w-full flex items-center justify-between gap-2 text-[13px] text-[var(--neu-text-dim)]">
-                                Available
-                                <span className={`${chip} home-tint-green`}>{availablePct}%</span>
+                                <span>Available</span>
+                                <span className={`${CHIP} home-tint-green`}>{availablePct}%</span>
                             </span>
                             <span className="mt-1.5 text-[22px] font-semibold tabular-nums text-[var(--neu-text)]">
                                 <CountUp value={available} />{' '}<span className="text-[14px] font-normal text-[var(--neu-text-dim)]">/ {artworks.length}</span>
@@ -152,68 +274,9 @@ export const PhoneHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembe
 
                 <PushNudge className="mt-3" />
 
-                {/* Quick actions */}
-                {actions.length > 0 && (
-                    <section className="mt-5 animate-fade-in-up" aria-labelledby="home-actions">
-                        <div className="flex items-center justify-between mb-2 px-1">
-                            <h2 id="home-actions" className="text-[16px] font-semibold text-[var(--neu-text)]">Quick actions</h2>
-                            {actions.length > 4 && (
-                                <button type="button" onClick={() => setAllActions(v => !v)} aria-expanded={allActions}
-                                    className="home-glass rounded-full px-3 py-1 text-[13px] font-medium text-gold-700 dark:text-gold-300 flex items-center gap-1 active-scale">
-                                    {allActions ? 'Fewer' : `All ${actions.length}`} <ChevronDown size={14} className="transition-transform duration-300 ease-[var(--ease-out)]" style={{ transform: allActions ? 'rotate(180deg)' : 'none' }} />
-                                </button>
-                            )}
-                        </div>
-                        {/* The rest glide open under the first four (reveal-rows: the height
-                            animates; each new tile fades and rises in a little after the last). */}
-                        <div className="home-glass rounded-3xl p-2">
-                            <div className="grid grid-cols-4 gap-2">
-                                {actions.slice(0, 4).map(({ id, label, icon: Icon, tint }) => (
-                                    <button key={id} type="button" onClick={() => onNavigate(id)}
-                                        className="home-tile min-w-0 rounded-2xl py-2.5 px-1 flex flex-col items-center gap-1.5 active-scale">
-                                        <span className={`w-10 h-10 rounded-full flex items-center justify-center ${tint}`}><Icon size={18} /></span>
-                                        <span className="max-w-full truncate text-[13px] text-[var(--neu-text)]">{label}</span>
-                                    </button>
-                                ))}
-                            </div>
-                            {actions.length > 4 && (
-                                <div className="reveal-rows" data-open={allActions || undefined} inert={!allActions || undefined}>
-                                    <div>
-                                        <div className="grid grid-cols-4 gap-2 pt-2">
-                                            {actions.slice(4).map(({ id, label, icon: Icon, tint }, i) => (
-                                                <div key={id} className="home-pop min-w-0 flex" data-open={allActions || undefined} style={{ '--i': i } as React.CSSProperties}>
-                                                    <button type="button" onClick={() => onNavigate(id)}
-                                                        className="home-tile flex-1 w-full min-w-0 rounded-2xl py-2.5 px-1 flex flex-col items-center gap-1.5 active-scale">
-                                                        <span className={`w-10 h-10 rounded-full flex items-center justify-center ${tint}`}><Icon size={18} /></span>
-                                                        <span className="max-w-full truncate text-[13px] text-[var(--neu-text)]">{label}</span>
-                                                    </button>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </section>
-                )}
+                {actions.length > 0 && <QuickActions actions={actions} onNavigate={onNavigate} />}
 
-                {/* On now */}
-                {live && can('calendar') && (
-                    <button type="button" onClick={() => onNavigate('calendar')} className="home-live mt-4 w-full rounded-3xl p-3 flex items-center gap-3 text-left active-scale animate-fade-in-up">
-                        <span className="w-14 h-14 shrink-0 rounded-2xl bg-rose-600 text-white flex flex-col items-center justify-center leading-none">
-                            <span className="text-[13px] font-medium">{MONTHS_SHORT[new Date(live.date).getMonth()]}</span>
-                            <span className="text-[20px] font-semibold mt-0.5">{new Date(live.date).getDate()}</span>
-                        </span>
-                        <span className="min-w-0 flex-1">
-                            <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-medium home-tint-rose">
-                                <span className="w-1.5 h-1.5 rounded-full bg-rose-600" aria-hidden /> Live
-                            </span>
-                            <span className="block mt-1 text-[16px] font-semibold text-[var(--neu-text)] truncate">{live.title}</span>
-                            <span className="block text-[13px] text-[var(--neu-text-dim)] truncate">{rangeText(live)}{live.locations?.[0] ? ` · ${live.locations[0]}` : ''}</span>
-                        </span>
-                        <span className="w-10 h-10 shrink-0 rounded-full home-glass flex items-center justify-center text-[var(--neu-text)]"><ChevronRight size={18} /></span>
-                    </button>
-                )}
+                {live && can('calendar') && <LiveEvent ev={live} onOpen={() => onNavigate('calendar')} />}
 
                 {/* Follow-ups due */}
                 {followUps.length > 0 && onOpenInquiry && (
@@ -249,58 +312,15 @@ export const PhoneHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembe
                                 </button>
                             ))}
                         </div>
-
-                        {tab === 'upcoming' ? (
-                            <div key="upcoming" className="home-glass mt-3 rounded-3xl overflow-hidden home-rise">
-                                <div className="flex items-center justify-between px-4 pt-3 pb-2 border-b border-[var(--neu-line)]">
-                                    <span className="text-[14px] text-[var(--neu-text-dim)]">Calendar</span>
-                                    <button type="button" onClick={() => onNavigate('calendar')} className="text-[14px] font-medium text-gold-700 dark:text-gold-300">View all</button>
+                        {tab === 'upcoming'
+                            ? <UpcomingList key="upcoming" upcoming={upcoming} canEdit={canEditEvents} onCalendar={() => onNavigate('calendar')} onAddEvent={() => openAdmin('events')} />
+                            : (
+                                <div key="tasks" className="mt-3 home-rise">
+                                    <TaskBoard events={events} teamMembers={teamMembers} currentUserId={userProfile.id} canEdit={canEditEvents} onUpdateEvent={onUpdateEvent} />
                                 </div>
-                                {upcoming.length === 0 && (
-                                    <p className="px-4 py-5 text-[13px] text-[var(--neu-text-dim)] text-center">
-                                        Nothing coming up.{canEditEvents && <> <button type="button" onClick={() => openAdmin('events')} className="font-medium text-gold-700 dark:text-gold-300">Add an event</button></>}
-                                    </p>
-                                )}
-                                <ul>
-                                    {upcoming.slice(0, 5).map(ev => {
-                                        const open = openEventId === ev.id;
-                                        const d = new Date(ev.date);
-                                        return (
-                                            <li key={ev.id} className="border-b border-[var(--neu-line)] last:border-b-0">
-                                                <button type="button" onClick={() => setOpenEventId(open ? null : ev.id)} aria-expanded={open} aria-controls={`event-${ev.id}`}
-                                                    className="w-full flex items-center gap-3 px-4 py-3 text-left">
-                                                    <span className="w-12 h-12 shrink-0 rounded-2xl flex flex-col items-center justify-center leading-none"
-                                                        style={{ backgroundColor: `color-mix(in srgb, ${eventColor(ev)} 22%, transparent)`, color: 'var(--neu-text)' }}>
-                                                        <span className="text-[12px] font-medium">{MONTHS_SHORT[d.getMonth()]}</span>
-                                                        <span className="text-[17px] font-semibold mt-0.5">{d.getDate()}</span>
-                                                    </span>
-                                                    <span className="min-w-0 flex-1">
-                                                        <span className={`block text-[16px] font-semibold text-[var(--neu-text)] ${open ? '' : 'truncate'}`}>{ev.title}</span>
-                                                        <span className="block text-[13px] text-[var(--neu-text-dim)] truncate">{rangeText(ev)}</span>
-                                                    </span>
-                                                    <ChevronDown size={18} aria-hidden className="shrink-0 text-[var(--neu-text-dim)] transition-transform duration-300 ease-[var(--ease-out)]" style={{ transform: open ? 'rotate(180deg)' : 'none' }} />
-                                                </button>
-                                                <div className="reveal-rows" data-open={open || undefined} inert={!open || undefined}>
-                                                    <div><EventDetails ev={ev} /></div>
-                                                </div>
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
-                                {upcoming.length > 5 && (
-                                    <button type="button" onClick={() => onNavigate('calendar')} className="w-full py-3 text-[13px] font-medium text-gold-700 dark:text-gold-300 border-t border-[var(--neu-line)]">
-                                        {upcoming.length - 5} more in the calendar
-                                    </button>
-                                )}
-                            </div>
-                        ) : (
-                            <div key="tasks" className="mt-3 home-rise">
-                                <TaskBoard events={events} teamMembers={teamMembers} currentUserId={userProfile.id} canEdit={canEditEvents} onUpdateEvent={onUpdateEvent} />
-                            </div>
-                        )}
+                            )}
                     </section>
                 )}
-
             </PageBody>
         </PageRoot>
     );
