@@ -206,18 +206,23 @@ type Editor = ReturnType<typeof useDocEditor>;
 
 export function DocEditor(props: Readonly<EditorProps>) {
     const ed = useDocEditor(props);
-    const { d, locked, issuable, busy, save, existing, title, onClose } = ed;
+    const { d, locked, issuable, busy, save, existing, title, onClose, totals } = ed;
     const verb = existing ? 'Edit' : 'New';
     const sheetTitle = locked ? d.number : `${verb} ${title.toLowerCase()}`;
+    // Save lives up here with the total, so nothing floats over the form; the full bar waits at the end.
     return (
-        <Sheet title={sheetTitle} subtitle={locked ? 'Issued: only these details can change' : undefined} onClose={onClose} close="close" z="z-[70]"
-            actions={issuable && (
-                <button type="button" onClick={() => save(false)} disabled={busy}
-                    className="text-gold-700 dark:text-gold-300 font-medium px-2 py-2 text-sm active-scale disabled:opacity-60 flex items-center gap-1">
-                    {busy && <Loader2 size={12} className="animate-spin" />}
-                    Save draft
-                </button>
-            )}>
+        <Sheet title={sheetTitle} subtitle={locked ? 'Issued: only these details can change' : `Total ${rupeesText(totals.total)}`} onClose={onClose} close="close" z="z-[70]"
+            actions={<>
+                {issuable && (
+                    <button type="button" onClick={() => save(false)} disabled={busy}
+                        className="hidden sm:inline-flex text-gold-700 dark:text-gold-300 font-medium px-2 py-2 text-sm active-scale disabled:opacity-60 items-center gap-1">
+                        Save draft
+                    </button>
+                )}
+                <Button variant="primary" onClick={() => save(issuable)} disabled={busy} className="!py-1.5 !px-4 text-xs">
+                    {busy && <Loader2 size={12} className="animate-spin" />}{issuable ? 'Issue' : 'Save'}
+                </Button>
+            </>}>
             {locked ? (
                 <div className="neu-inset rounded-2xl p-3 flex items-center gap-2 text-[12px] text-gray-700 dark:text-gray-300">
                     <Lock size={14} className="shrink-0" /> Issued documents can’t change their customer, items or amounts. Use a credit or debit note for that.
@@ -535,12 +540,13 @@ function EditorFooter({ ed }: Readonly<{ ed: Editor }>) {
     else if (!locked) label = `Save ${title.toLowerCase()}`;
     return (
         <>
-            {/* Total and the one main button float in reach while scrolling, above the phone's bottom menu. */}
-            <div className="sticky bottom-[calc(5.25rem+var(--safe-bottom-ui))] lg:bottom-3 z-10 neu-card !bg-[var(--neu-bg-hi)] rounded-2xl px-3.5 py-2.5 flex items-center gap-3 shadow-lg">
+            {/* The end of the form: total, and saving with its full label (Save draft, on phones, lives only here). */}
+            <div className="neu-card rounded-2xl px-3.5 py-3 flex flex-wrap items-center gap-3">
                 <div className="min-w-0 flex-1">
                     <p className="text-[12px] text-[var(--neu-text-dim)]">{left ? `Total · ${left} still to fill` : 'Total'}</p>
                     <p className="text-lg font-semibold tabular-nums text-[var(--neu-text)] truncate">{rupeesText(totals.total)}</p>
                 </div>
+                {issuable && <Button disabled={busy} onClick={() => save(false)} className="shrink-0">Save draft</Button>}
                 <Button variant="primary" disabled={busy} onClick={() => save(issuable)} className="shrink-0">
                     {busy ? <Loader2 size={14} className="animate-spin" /> : null} {label}
                 </Button>

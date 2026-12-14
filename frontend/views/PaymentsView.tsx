@@ -89,6 +89,15 @@ const validityText = (link: PaymentLink): string | null => {
 
 const isOpen = (link: PaymentLink) => link.status === 'created' || link.status === 'partially_paid';
 
+/** The icon tile's colour on each link's row. */
+const STATUS_TINT: Record<string, string> = {
+    paid: 'home-tint-green',
+    created: 'home-tint-gold',
+    partially_paid: 'home-tint-blue',
+    expired: 'home-tint-violet',
+    cancelled: 'home-tint-rose',
+};
+
 const STATUS_LABELS: Record<string, string> = {
     paid: 'Paid',
     created: 'Awaiting',
@@ -165,6 +174,8 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
     const [busyId, setBusyId] = useState<string | null>(null);
     /** Link whose payment details are open. */
     const [detailsId, setDetailsId] = useState<string | null>(null);
+    /** Link whose row is open to show its actions. */
+    const [actionsId, setActionsId] = useState<string | null>(null);
     /** Link whose validity is being changed, and the choice so far. */
     const [editingValidity, setEditingValidity] = useState<{ id: string; choice: string; date: string } | null>(null);
 
@@ -463,9 +474,12 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
                     </div>
 
                     {/* ── History ─────────────────────────────────────────── */}
-                    <section className="animate-fade-in-up">
+                    <section className="animate-fade-in-up space-y-3 min-w-0">
                         <SummaryStrip summary={summary} />
-                        <h2 className="px-1 mb-2 text-[13px] font-semibold text-[var(--neu-text)]">Recent links</h2>
+                        <div className="flex items-baseline justify-between px-1">
+                            <h2 className="text-[13px] font-semibold text-[var(--neu-text)]">Recent links</h2>
+                            {links.length > 0 && <span className="text-[12px] text-[var(--neu-text-dim)]">Tap a link for its actions</span>}
+                        </div>
                         {links.length === 0 && isLoadingLinks && (
                             <div className="flex justify-center py-16 text-[var(--neu-text-dim)]" role="status" aria-label="Loading payment links"><Loader2 size={20} className="animate-spin" /></div>
                         )}
@@ -473,117 +487,96 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
                             <EmptyState
                                 icon={<LinkIcon size={20} />}
                                 title="No payment links yet"
-                                message={isPhone ? "Tap New payment link above to make one." : "Create your first one with the form alongside."}
+                                message={isPhone ? 'Tap New payment link above to make one.' : 'Create your first one with the form alongside.'}
                             />
-                        ) : (
-                            <div className="space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 2xl:grid-cols-3">
-                                {links.map(link => (
-                                    <Card key={link.id}>
-                                        {/* Clicking the header is a mouse shortcut; the Payment details button does the same for keyboards and screen readers. */}
-                                        <div // NOSONAR
-                                            className={`flex justify-between items-start gap-2 ${link.status === 'paid' || link.status === 'partially_paid' ? 'cursor-pointer' : ''}`}
-                                            onClick={() => { if (link.status === 'paid' || link.status === 'partially_paid') setDetailsId(id => (id === link.id ? null : link.id)); }}
-                                        >
-                                            <div className="min-w-0">
-                                                <p className="font-serif text-base text-gray-900 dark:text-white truncate flex items-center gap-2"><span className="truncate">{link.customerName}</span><TestBadge mode={link.mode} /></p>
-                                                {link.description && (
-                                                    <p className="text-xs text-gray-700 dark:text-gray-300 mt-0.5 truncate">{link.description}</p>
-                                                )}
-                                            </div>
-                                            <Badge className={`shrink-0 ${STATUS_STYLES[link.status] || STATUS_STYLES.expired}`}>
-                                                {STATUS_LABELS[link.status] || link.status}
-                                            </Badge>
-                                        </div>
-                                        <div className="flex justify-between items-center mt-2 gap-2">
-                                            <span className="text-lg font-semibold tabular-nums text-[var(--neu-text)]">{formatRupees(link.amount)}</span>
-                                            <span className="text-[12px] text-[var(--neu-text-dim)]">
-                                                {link.status === 'paid' && link.paidAt ? `Paid ${formatDate(link.paidAt)}` : formatDate(link.createdAt)}
-                                            </span>
-                                        </div>
-                                        <div className="flex justify-between items-center mt-2 gap-2">
-                                            <span className={`text-[11px] leading-tight min-w-0 ${link.status === 'expired' ? 'text-gray-500 dark:text-gray-400' : 'text-gray-700 dark:text-gray-300'}`}>
-                                                {validityText(link) ?? ''}
-                                                <RefundNote link={link} />
-                                            </span>
-                                            <div className="flex items-center gap-2 shrink-0">
-                                                <button
-                                                    onClick={() => setDetailsId(id => (id === link.id ? null : link.id))}
-                                                    className={`neu-icon-btn-sm active-scale ${detailsId === link.id ? 'text-gold-700 dark:text-gold-300' : ''}`}
-                                                    title="Payment details"
-                                                    aria-label="Payment details"
-                                                    aria-expanded={detailsId === link.id}
-                                                >
-                                                    <Info size={14} />
-                                                </button>
-                                                {isOpen(link) && (
-                                                    <>
-                                                        <button onClick={() => copyLink(link)} className="neu-icon-btn-sm active-scale" title="Copy link" aria-label="Copy link">
-                                                            {copiedId === link.id ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
-                                                        </button>
-                                                        <button onClick={() => shareOnWhatsApp(link)} className="neu-icon-btn-sm active-scale" title="Share on WhatsApp" aria-label="Share on WhatsApp">
-                                                            <MessageCircle size={14} />
-                                                        </button>
-                                                        <IfCan section="payments">
-                                                            <button
-                                                                onClick={() => setEditingValidity(v => (v?.id === link.id ? null : { id: link.id, choice: DEFAULT_VALIDITY, date: dateTimeInputValue(Math.max(link.expiresAt ?? 0, Date.now()) + 7 * DAY_MS) }))}
-                                                                className="neu-icon-btn-sm active-scale"
-                                                                title="Change validity"
-                                                                aria-label="Change validity"
-                                                                aria-expanded={editingValidity?.id === link.id}
-                                                            >
-                                                                <CalendarClock size={14} />
-                                                            </button>
-                                                        </IfCan>
-                                                    </>
-                                                )}
-                                                {/* A paid link stays: it counts toward its invoice and the totals. */}
-                                                {link.status !== 'paid' && link.status !== 'partially_paid' && <IfCan section="payments">
-                                                    <button
-                                                        onClick={() => void deleteLink(link)}
-                                                        disabled={busyId === link.id}
-                                                        className={`neu-icon-btn-sm active-scale disabled:opacity-50 ${confirmDeleteId === link.id ? 'text-red-600 dark:text-red-400 ring-1 ring-red-500/60' : ''}`}
-                                                        title={binTitle(isOpen(link), confirmDeleteId === link.id)}
-                                                        aria-label={confirmDeleteId === link.id ? 'Tap again to confirm' : binLabel(isOpen(link))}
-                                                    >
-                                                        <Trash2 size={14} />
-                                                    </button>
-                                                </IfCan>}
-                                            </div>
-                                        </div>
-                                        {confirmDeleteId === link.id && (
-                                            <p className="mt-2 text-[11px] text-red-600 dark:text-red-400">
-                                                {isOpen(link)
-                                                    ? 'Tap the bin again: the link is cancelled so it can no longer be paid, then removed.'
-                                                    : removeNote(link.status === 'paid')}
-                                            </p>
-                                        )}
-                                        {detailsId === link.id && (
-                                            <PaymentDetailsPanel
-                                                link={link}
-                                                onUpdated={updated => setLinks(prev => prev.map(l => (l.id === updated.id ? updated : l)))}
-                                            />
-                                        )}
-                                        {editingValidity?.id === link.id && (
-                                            <div className="mt-3 pt-3 border-t border-gray-200/70 dark:border-white/10 space-y-2.5">
-                                                <ValidityPicker
-                                                    id={`validity-${link.id}`}
-                                                    choice={editingValidity.choice}
-                                                    date={editingValidity.date}
-                                                    onChoice={choice => setEditingValidity(v => (v ? { ...v, choice } : v))}
-                                                    onDate={date => setEditingValidity(v => (v ? { ...v, date } : v))}
-                                                    fromNow
-                                                />
-                                                <div className="flex gap-2">
-                                                    <Button variant="primary" onClick={() => void saveValidity()} disabled={busyId === link.id} className="flex-1">
-                                                        {busyId === link.id ? 'Saving…' : 'Save'}
-                                                    </Button>
-                                                    <Button onClick={() => setEditingValidity(null)} className="flex-1">Cancel</Button>
+                        ) : links.length > 0 && (
+                            <ul className="neu-card px-1.5 py-1 divide-y divide-[var(--neu-line)]">
+                                {links.map(link => {
+                                    const expanded = actionsId === link.id || detailsId === link.id || editingValidity?.id === link.id || confirmDeleteId === link.id;
+                                    const paid = link.status === 'paid' || link.status === 'partially_paid';
+                                    return (
+                                        <li key={link.id} className="py-0.5">
+                                            <button type="button" aria-expanded={expanded}
+                                                onClick={() => setActionsId(id => (id === link.id ? null : link.id))}
+                                                className="w-full flex items-center gap-3 px-2 py-2.5 text-left rounded-xl active-scale">
+                                                <span className={`w-9 h-9 rounded-xl ${STATUS_TINT[link.status] ?? 'home-tint-gold'} flex items-center justify-center shrink-0`} aria-hidden>
+                                                    {paid ? <Check size={16} /> : <LinkIcon size={16} />}
+                                                </span>
+                                                <span className="flex-1 min-w-0">
+                                                    <span className="flex items-center gap-1.5 min-w-0">
+                                                        <span className="font-medium text-[14px] text-[var(--neu-text)] truncate">{link.customerName}</span>
+                                                        <TestBadge mode={link.mode} />
+                                                    </span>
+                                                    <span className="block text-[12px] text-[var(--neu-text-dim)] truncate">
+                                                        {[link.description, link.status === 'paid' && link.paidAt ? `Paid ${formatDate(link.paidAt)}` : formatDate(link.createdAt)].filter(Boolean).join(' · ')}
+                                                    </span>
+                                                </span>
+                                                <span className="text-right shrink-0">
+                                                    <span className="block font-semibold text-[14px] tabular-nums text-[var(--neu-text)]">{formatRupees(link.amount)}</span>
+                                                    <Badge className={`!text-[11px] ${STATUS_STYLES[link.status] || STATUS_STYLES.expired}`}>{STATUS_LABELS[link.status] || link.status}</Badge>
+                                                </span>
+                                            </button>
+                                            {expanded && (
+                                                <div className="px-2 pb-3 space-y-2.5 animate-fade-in">
+                                                    {(validityText(link) || link.refundedPaise || link.refundPendingPaise) && (
+                                                        <p className={`text-[12px] ${link.status === 'expired' ? 'text-[var(--neu-text-dim)]' : 'text-[var(--neu-text)]'}`}>
+                                                            {validityText(link) ?? ''}
+                                                            <RefundNote link={link} />
+                                                        </p>
+                                                    )}
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {isOpen(link) && <>
+                                                            <Button onClick={() => copyLink(link)} icon={copiedId === link.id ? <Check size={14} className="text-green-600" /> : <Copy size={14} />} className="!py-1.5 !px-3 text-xs">{copiedId === link.id ? 'Copied' : 'Copy'}</Button>
+                                                            <Button onClick={() => shareOnWhatsApp(link)} icon={<MessageCircle size={14} />} className="!py-1.5 !px-3 text-xs">WhatsApp</Button>
+                                                            <IfCan section="payments">
+                                                                <Button onClick={() => setEditingValidity(v => (v?.id === link.id ? null : { id: link.id, choice: DEFAULT_VALIDITY, date: dateTimeInputValue(Math.max(link.expiresAt ?? 0, Date.now()) + 7 * DAY_MS) }))}
+                                                                    aria-expanded={editingValidity?.id === link.id} icon={<CalendarClock size={14} />} className="!py-1.5 !px-3 text-xs">Validity</Button>
+                                                            </IfCan>
+                                                        </>}
+                                                        <Button onClick={() => setDetailsId(id => (id === link.id ? null : link.id))} aria-expanded={detailsId === link.id}
+                                                            icon={<Info size={14} />} className="!py-1.5 !px-3 text-xs">Details</Button>
+                                                        {/* A paid link stays: it counts toward its invoice and the totals. */}
+                                                        {!paid && <IfCan section="payments">
+                                                            <Button variant={confirmDeleteId === link.id ? 'danger' : 'default'} onClick={() => void deleteLink(link)} disabled={busyId === link.id}
+                                                                title={binTitle(isOpen(link), confirmDeleteId === link.id)}
+                                                                aria-label={confirmDeleteId === link.id ? 'Tap again to confirm' : binLabel(isOpen(link))}
+                                                                icon={<Trash2 size={14} />} className="!py-1.5 !px-3 text-xs">{confirmDeleteId === link.id ? 'Tap again' : 'Delete'}</Button>
+                                                        </IfCan>}
+                                                    </div>
+                                                    {confirmDeleteId === link.id && (
+                                                        <p className="text-[12px] text-red-600 dark:text-red-400">
+                                                            {isOpen(link)
+                                                                ? 'Tap again: the link is cancelled so it can no longer be paid, then removed.'
+                                                                : removeNote(link.status === 'paid')}
+                                                        </p>
+                                                    )}
+                                                    {detailsId === link.id && (
+                                                        <PaymentDetailsPanel link={link} onUpdated={updated => setLinks(prev => prev.map(l => (l.id === updated.id ? updated : l)))} />
+                                                    )}
+                                                    {editingValidity?.id === link.id && (
+                                                        <div className="space-y-2.5">
+                                                            <ValidityPicker
+                                                                id={`validity-${link.id}`}
+                                                                choice={editingValidity.choice}
+                                                                date={editingValidity.date}
+                                                                onChoice={choice => setEditingValidity(v => (v ? { ...v, choice } : v))}
+                                                                onDate={date => setEditingValidity(v => (v ? { ...v, date } : v))}
+                                                                fromNow
+                                                            />
+                                                            <div className="flex gap-2">
+                                                                <Button variant="primary" onClick={() => void saveValidity()} disabled={busyId === link.id} className="flex-1">
+                                                                    {busyId === link.id ? 'Saving…' : 'Save'}
+                                                                </Button>
+                                                                <Button onClick={() => setEditingValidity(null)} className="flex-1">Cancel</Button>
+                                                            </div>
+                                                        </div>
+                                                    )}
                                                 </div>
-                                            </div>
-                                        )}
-                                    </Card>
-                                ))}
-                            </div>
+                                            )}
+                                        </li>
+                                    );
+                                })}
+                            </ul>
                         )}
                     </section>
                 </div>
