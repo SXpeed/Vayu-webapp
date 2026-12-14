@@ -213,7 +213,7 @@ export function DocEditor(props: Readonly<EditorProps>) {
         <Sheet title={sheetTitle} subtitle={locked ? 'Issued: only these details can change' : undefined} onClose={onClose} close="close" z="z-[70]"
             actions={issuable && (
                 <button type="button" onClick={() => save(false)} disabled={busy}
-                    className="text-gold-700 dark:text-gold-300 font-medium px-2 py-2 uppercase tracking-wider text-xs active-scale disabled:opacity-60 flex items-center gap-1">
+                    className="text-gold-700 dark:text-gold-300 font-medium px-2 py-2 text-sm active-scale disabled:opacity-60 flex items-center gap-1">
                     {busy && <Loader2 size={12} className="animate-spin" />}
                     Save draft
                 </button>
@@ -247,10 +247,10 @@ function DocumentSection({ ed }: Readonly<{ ed: Editor }>) {
     const { d, s, set, totals, source, isNote, errors } = ed;
     return (
         <CardSection title="Document">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3">
                 <Field label="Date" htmlFor="doc-date"><Input id="doc-date" type="date" value={dateInput(d.date)} onChange={e => set({ date: fromDateInput(e.target.value) ?? d.date })} /></Field>
                 {s.stores.length > 1 && (
-                    <Field label="Store" htmlFor="doc-store" hint="The seller details, GSTIN and number series come from the store.">
+                    <Field label="Store" htmlFor="doc-store" className="col-span-2">
                         <Select id="doc-store" value={d.storeId} onChange={e => set({ storeId: e.target.value })}>
                             {s.stores.map(st => <option key={st.id} value={st.id}>{st.name}</option>)}
                         </Select>
@@ -258,7 +258,7 @@ function DocumentSection({ ed }: Readonly<{ ed: Editor }>) {
                 )}
                 {d.kind === 'proforma' && <>
                     <Field label="Valid until" htmlFor="doc-valid"><Input id="doc-valid" type="date" value={dateInput(d.validUntil)} onChange={e => set({ validUntil: fromDateInput(e.target.value) })} /></Field>
-                    <Field label="Advance requested (₹)" htmlFor="doc-adv" hint={`${s.advancePct}% of the total is ${rupeesText(Math.round(totals.total * s.advancePct / 100))}`}>
+                    <Field label="Advance requested (₹)" htmlFor="doc-adv" className="col-span-2" hint={`${s.advancePct}% of the total is ${rupeesText(Math.round(totals.total * s.advancePct / 100))}`}>
                         <div className="flex gap-2">
                             <Input id="doc-adv" type="number" inputMode="decimal" min={0} value={d.advancePaise ? d.advancePaise / 100 : ''} onChange={e => set({ advancePaise: toPaise(e.target.value) || 0 })} />
                             <Button type="button" onClick={() => set({ advancePaise: Math.round(totals.total * s.advancePct / 100) })} className="shrink-0 !px-3 text-xs">{s.advancePct}%</Button>
@@ -282,8 +282,8 @@ function DocumentSection({ ed }: Readonly<{ ed: Editor }>) {
                     )}
                 </>}
                 {isNote && <>
-                    <Field label="Against invoice"><p className="neu-value">{source ? `${source.number} · ${source.party.name}` : 'Missing'}</p></Field>
-                    <Field label="Reason *" htmlFor="doc-reason" error={errors['doc-reason']}>
+                    <Field label="Against invoice" className="col-span-2"><p className="neu-value">{source ? `${source.number} · ${source.party.name}` : 'Missing'}</p></Field>
+                    <Field label="Reason *" htmlFor="doc-reason" className="col-span-2" error={errors['doc-reason']}>
                         <Input id="doc-reason" list="note-reasons" value={d.noteReason ?? ''} onChange={e => set({ noteReason: e.target.value })} placeholder="e.g. Sales return" />
                         <datalist id="note-reasons">{NOTE_REASONS.map(r => <option key={r} value={r} />)}</datalist>
                     </Field>
@@ -334,29 +334,29 @@ function MoreOptionsSection({ ed }: Readonly<{ ed: Editor }>) {
 function CustomerSection({ ed }: Readonly<{ ed: Editor }>) {
     const { d, b, setParty, gstinErr, pickContact, errors } = ed;
     return (
-        <CardSection title={d.kind === 'challan' ? 'Consignee' : 'Customer'} hint={d.kind === 'proforma' ? 'Name, plus a phone number or email.' : 'Add the GSTIN for a registered business (B2B).'}>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Field label="Name *" htmlFor="p-name" className="sm:col-span-2" error={errors['p-name']}>
+        <CardSection title={d.kind === 'challan' ? 'Consignee' : 'Customer'}>
+            <div className="grid grid-cols-2 gap-3">
+                <Field label="Name *" htmlFor="p-name" className="col-span-2" error={errors['p-name']}>
                     <ContactSuggest contacts={b.contacts} query={d.party.name} onPick={pickContact}>
                         {p => <input id="p-name" className="neu-field" value={d.party.name} onChange={e => setParty({ name: e.target.value })} placeholder="Customer or business name" {...p} />}
                     </ContactSuggest>
                 </Field>
                 <Field label="Phone" htmlFor="p-phone" error={errors['p-phone']}>
                     <ContactSuggest contacts={b.contacts} query={d.party.phone} onPick={pickContact}>
-                        {p => <input id="p-phone" type="tel" className="neu-field" value={d.party.phone} onChange={e => setParty({ phone: e.target.value })} placeholder="+91 98765 43210" {...p} />}
+                        {p => <input id="p-phone" type="tel" className="neu-field" value={d.party.phone} onChange={e => setParty({ phone: e.target.value })} placeholder="98765 43210" {...p} />}
                     </ContactSuggest>
                 </Field>
-                <Field label="Email" htmlFor="p-email"><Input id="p-email" type="email" value={d.party.email} onChange={e => setParty({ email: e.target.value })} placeholder="name@example.com" /></Field>
-                <Field label="GSTIN" htmlFor="p-gstin" help={HELP.gstin} error={errors['p-gstin']} hint={gstinErr ?? (d.party.gstin ? 'Valid GSTIN ✓' : 'Leave empty for a customer without GST (B2C).')}>
+                <Field label="Email" htmlFor="p-email"><Input id="p-email" type="email" value={d.party.email} onChange={e => setParty({ email: e.target.value })} placeholder="name@mail.com" /></Field>
+                <Field label="GSTIN" htmlFor="p-gstin" help={HELP.gstin} error={errors['p-gstin']} hint={gstinErr ?? (d.party.gstin ? 'Valid GSTIN ✓' : undefined)}>
                     <Input id="p-gstin" value={d.party.gstin} maxLength={15} aria-invalid={!!gstinErr}
                         onChange={e => {
                             const gstin = e.target.value.toUpperCase().replaceAll(/\s/g, '');
                             const st = gstin.length === 15 && !gstinProblem(gstin) ? stateOfGstin(gstin) : '';
                             setParty({ gstin, ...(st ? { state: st } : {}) });
-                        }} placeholder="27ABCDE1234F1Z5" className={gstinErr ? '!ring-1 !ring-red-400' : ''} />
+                        }} placeholder="Optional" className={gstinErr ? '!ring-1 !ring-red-400' : ''} />
                 </Field>
                 <Field label={d.kind === 'proforma' ? 'State' : 'State *'} htmlFor="p-state" error={errors['p-state']}><StateSelect id="p-state" value={d.party.state} onChange={v => setParty({ state: v })} /></Field>
-                <Field label="Billing address" htmlFor="p-addr" className="sm:col-span-2"><Textarea id="p-addr" rows={2} className="resize-none" value={d.party.address} onChange={e => setParty({ address: e.target.value })} /></Field>
+                <Field label="Billing address" htmlFor="p-addr" className="col-span-2"><Textarea id="p-addr" rows={2} className="resize-none" value={d.party.address} onChange={e => setParty({ address: e.target.value })} /></Field>
                 <Field label="PIN code" htmlFor="p-pin"><Input id="p-pin" inputMode="numeric" maxLength={6} value={d.party.pincode} onChange={e => setParty({ pincode: e.target.value.replaceAll(/\D/g, '') })} /></Field>
             </div>
         </CardSection>
@@ -371,10 +371,10 @@ function ShippingSection({ ed }: Readonly<{ ed: Editor }>) {
         <Fold title="Shipping & place of supply" summary={`${where} · ${stateLabel(d.placeOfSupply) || 'no place of supply yet'}`} open={!d.party.sameShipping || !!errors['p-pos']}>
             <ToggleRow title="Ship to the same address" checked={d.party.sameShipping} onChange={() => setParty({ sameShipping: !d.party.sameShipping })} />
             {!d.party.sameShipping && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-3">
                     <Field label="Ship to name" htmlFor="p-sname"><Input id="p-sname" value={d.party.shipName} onChange={e => setParty({ shipName: e.target.value })} placeholder={d.party.name} /></Field>
                     <Field label="Ship to state" htmlFor="p-sstate"><StateSelect id="p-sstate" value={d.party.shipState} onChange={v => setParty({ shipState: v })} /></Field>
-                    <Field label="Shipping address" htmlFor="p-saddr" className="sm:col-span-2"><Textarea id="p-saddr" rows={2} className="resize-none" value={d.party.shipAddress} onChange={e => setParty({ shipAddress: e.target.value })} /></Field>
+                    <Field label="Shipping address" htmlFor="p-saddr" className="col-span-2"><Textarea id="p-saddr" rows={2} className="resize-none" value={d.party.shipAddress} onChange={e => setParty({ shipAddress: e.target.value })} /></Field>
                     <Field label="PIN code" htmlFor="p-spin"><Input id="p-spin" inputMode="numeric" maxLength={6} value={d.party.shipPincode} onChange={e => setParty({ shipPincode: e.target.value.replaceAll(/\D/g, '') })} /></Field>
                 </div>
             )}
@@ -388,7 +388,7 @@ function ShippingSection({ ed }: Readonly<{ ed: Editor }>) {
 function ItemsSection({ ed }: Readonly<{ ed: Editor }>) {
     const { d, setLine, setLines, totals, mode, isNote, selectedArt, toggleArtwork, addLine, pickable, setUploading, errors } = ed;
     return (
-        <CardSection title="Items" actions={<span className="text-[11px] neu-inset px-2 py-0.5 rounded text-gray-600 dark:text-gray-300 uppercase tracking-wider">{d.lines.length} lines</span>}>
+        <CardSection title="Items">
             {!isNote && (
                 <ArtworkPicker artworks={pickable} selected={selectedArt} onToggle={toggleArtwork} scroll statusFilters={false}
                     searchPlaceholder="Search available pieces…" detail={a => `₹${a.price.toLocaleString('en-IN')}${a.plusGst ? ' + GST' : ''}`} />
@@ -405,7 +405,7 @@ function ItemsSection({ ed }: Readonly<{ ed: Editor }>) {
             ))}
             {errors.items && <p id="items" tabIndex={-1} className="text-[11px] text-red-600 dark:text-red-400">{errors.items}</p>}
             <div className="flex flex-wrap gap-2 items-center">
-                <Button type="button" onClick={() => addLine()} icon={<Plus size={14} />} className="!py-2 text-xs">Item not in inventory</Button>
+                <Button type="button" onClick={() => addLine()} icon={<Plus size={14} />} className="!py-2 text-xs">Other item</Button>
                 {!isNote && CHARGES.map(c => <Pill key={c} onClick={() => addLine(c, true)}>+ {c}</Pill>)}
             </div>
         </CardSection>
@@ -530,7 +530,7 @@ function EditorFooter({ ed }: Readonly<{ ed: Editor }>) {
             {/* Total and the one main button stay in reach while scrolling. Negative bottom cancels the sheet's bottom padding, so the bar meets the screen edge. */}
             <div className="sticky bottom-[calc(-6rem-var(--safe-bottom-ui))] lg:-bottom-8 z-10 -mx-3 lg:-mx-6 px-3 lg:px-6 py-3 bg-[var(--neu-bg)] border-t border-[var(--neu-line)] flex items-center gap-3">
                 <div className="min-w-0 flex-1">
-                    <p className="text-[11px] uppercase tracking-widest text-gray-600 dark:text-gray-400">{left ? `Total · ${left} to fill` : 'Total'}</p>
+                    <p className="text-[12px] text-gray-600 dark:text-gray-400">{left ? `Total · ${left} to fill` : 'Total'}</p>
                     <p className="font-serif text-lg text-brand-900 dark:text-gold-400 truncate">{rupeesText(totals.total)}</p>
                 </div>
                 <Button variant="primary" disabled={busy} onClick={() => save(issuable)} className="shrink-0">
@@ -607,7 +607,7 @@ function LineEditor({ line: l, index, total, taxed, challan, error, onChange, on
 export function TotalsBlock({ totals: t, mode, pos }: Readonly<{ totals: ReturnType<typeof docTotals>; mode: ReturnType<typeof taxModeOf>; pos: string }>) {
     const row = (label: string, v: number, strong = false) => (
         <div key={label} className={`flex justify-between ${strong ? 'pt-3 items-center' : 'text-xs text-gray-600 dark:text-gray-400'}`}>
-            <span className={strong ? 'font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest text-[11px]' : ''}>{label}</span>
+            <span className={strong ? 'font-semibold text-gray-900 dark:text-gray-100 text-sm' : ''}>{label}</span>
             <span className={strong ? 'text-xl font-serif text-brand-900 dark:text-gold-400' : 'text-gray-900 dark:text-gray-100'}>{rupeesText(v)}</span>
         </div>
     );

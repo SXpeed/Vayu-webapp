@@ -17,7 +17,7 @@ const GSTR1_SECTIONS: [string, string][] = [
     ['cdnur', 'Notes (unregistered)'], ['exp', 'Exports'], ['hsn', 'HSN summary'], ['docs', 'Documents issued'],
 ];
 
-const th = 'text-left text-[11px] uppercase tracking-wider text-gray-600 dark:text-gray-400 font-medium py-1.5 pr-3 whitespace-nowrap';
+const th = 'text-left text-[12px] text-gray-600 dark:text-gray-400 font-medium py-1.5 pr-3 whitespace-nowrap';
 const td = 'text-xs text-gray-800 dark:text-gray-200 py-1.5 pr-3 whitespace-nowrap';
 
 export function ReportsView({ docs, onOpen }: Readonly<{ docs: BillingDoc[]; onOpen: (id: string) => void }>) {
@@ -43,15 +43,15 @@ export function ReportsView({ docs, onOpen }: Readonly<{ docs: BillingDoc[]; onO
 
     return (
         <div className="space-y-4">
-            <select aria-label="Period" value={period} onChange={e => setPeriod(e.target.value as Period)} className="neu-field !py-1.5 !w-auto text-xs">
+            <select aria-label="Period" value={period} onChange={e => setPeriod(e.target.value as Period)} className="neu-field !py-1.5 !w-auto !text-xs">
                 {PERIODS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
             </select>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+            <div className="neu-card px-4 py-3 grid grid-cols-2 sm:flex sm:flex-wrap gap-x-8 gap-y-2">
                 {tiles.map(([k, v]) => (
-                    <div key={k} className="neu-card p-3">
-                        <p className="text-[11px] text-gray-700 dark:text-gray-300 font-medium mb-1.5 uppercase tracking-widest">{k}</p>
-                        <p className="text-xl font-serif text-gray-900 dark:text-white truncate">{v}</p>
+                    <div key={k} className="min-w-0">
+                        <p className="text-[12px] text-gray-600 dark:text-gray-400">{k}</p>
+                        <p className="text-base font-medium text-gray-900 dark:text-white truncate">{v}</p>
                     </div>
                 ))}
             </div>
@@ -136,7 +136,7 @@ export function ReportsView({ docs, onOpen }: Readonly<{ docs: BillingDoc[]; onO
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-1 text-center">
                         {recv.buckets.map(x => (
                             <div key={x.label} className="neu-inset rounded-lg p-1.5">
-                                <p className="text-[11px] uppercase tracking-wider text-gray-600 dark:text-gray-400">{x.label}</p>
+                                <p className="text-[11px] text-gray-600 dark:text-gray-400">{x.label}</p>
                                 <p className="text-[11px] font-medium text-gray-900 dark:text-white truncate">{rupeesText(x.amount)}</p>
                             </div>
                         ))}

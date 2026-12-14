@@ -37,7 +37,6 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
         items: [
             { id: 'contacts', label: 'Contacts', icon: Users, tint: 'home-tint-violet' },
             { id: 'inquiry', label: 'Inquiries', icon: Inbox, tint: 'home-tint-blue' },
-            { id: 'messaging', label: 'Messages', icon: MessageCircle, tint: 'home-tint-green' },
             { id: 'social', label: 'Invites', icon: Megaphone, tint: 'home-tint-rose' },
         ],
     },
@@ -52,6 +51,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     {
         title: 'Team',
         items: [
+            { id: 'messaging', label: 'Messages', icon: MessageCircle, tint: 'home-tint-green' },
             { id: 'calendar', label: 'Calendar', icon: CalendarDays, tint: 'home-tint-rose' },
             { id: 'attendance', label: 'Attendance', icon: Clock, tint: 'home-tint-blue' },
             { id: 'schedule', label: 'Staff roster', icon: CalendarClock, tint: 'home-tint-violet' },

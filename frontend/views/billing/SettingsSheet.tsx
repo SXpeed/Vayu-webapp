@@ -3,7 +3,7 @@
 
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Plus, Trash2, CheckCircle2, AlertTriangle, Building2, Store, Landmark, Hash, Percent, Printer, SlidersHorizontal, BookOpen, Loader2 } from 'lucide-react';
+import { Plus, Trash2, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
 import { Field, Input, Select, Textarea, ToggleRow, Button, Pill } from '../../components/ui';
 import { useBilling } from './billingContext';
 import {
@@ -17,15 +17,15 @@ export type SettingsSection = 'business' | 'stores' | 'bank' | 'numbering' | 'ta
 
 // The three a new business needs come first; Next walks through them in order.
 const ESSENTIAL = 3;
-const SECTIONS: { id: SettingsSection; label: string; Icon: React.ElementType }[] = [
-    { id: 'business', label: 'Business', Icon: Building2 },
-    { id: 'bank', label: 'Bank', Icon: Landmark },
-    { id: 'numbering', label: 'Numbering', Icon: Hash },
-    { id: 'stores', label: 'Stores', Icon: Store },
-    { id: 'tax', label: 'Tax', Icon: Percent },
-    { id: 'print', label: 'Print', Icon: Printer },
-    { id: 'tally', label: 'Tally', Icon: BookOpen },
-    { id: 'more', label: 'More', Icon: SlidersHorizontal },
+const SECTIONS: { id: SettingsSection; label: string }[] = [
+    { id: 'business', label: 'Business' },
+    { id: 'bank', label: 'Bank' },
+    { id: 'numbering', label: 'Numbering' },
+    { id: 'stores', label: 'Stores' },
+    { id: 'tax', label: 'Tax' },
+    { id: 'print', label: 'Print' },
+    { id: 'tally', label: 'Tally' },
+    { id: 'more', label: 'More' },
 ];
 
 const REGISTRATION: { id: Registration; label: string; hint: string }[] = [
@@ -123,15 +123,15 @@ export function SettingsSheet({ initialSection, onClose }: Readonly<{ initialSec
 
     return (
         <Sheet title="Billing setup" subtitle={progress} onClose={close} close="close" z="z-[75]"
-            actions={<button type="button" onClick={close} disabled={saving} className="text-gold-700 dark:text-gold-300 font-medium px-2 py-2 uppercase tracking-wider text-xs flex items-center gap-1 disabled:opacity-60">
+            actions={<button type="button" onClick={close} disabled={saving} className="text-gold-700 dark:text-gold-300 font-medium px-2 py-2 text-sm flex items-center gap-1 disabled:opacity-60">
                 {saving && <Loader2 size={12} className="animate-spin" />} Done
             </button>}>
             <div ref={top} className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 py-0.5 scroll-mt-4">
-                {SECTIONS.map(({ id, label, Icon }) => {
+                {SECTIONS.map(({ id, label }) => {
                     const missing = problems.some(p => p[0] === id);
                     return (
                         <Pill key={id} active={section === id} onClick={() => setSection(id)} className="shrink-0 flex items-center gap-1.5">
-                            <Icon size={14} /> {label}{missing && <span className="w-1.5 h-1.5 rounded-full bg-gold-500" aria-label="needs attention" />}
+                            {label}{missing && <span className="w-1.5 h-1.5 rounded-full bg-gold-500" aria-label="needs attention" />}
                         </Pill>
                     );
                 })}

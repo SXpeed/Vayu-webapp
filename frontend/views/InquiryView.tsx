@@ -5,7 +5,7 @@ import { Plus, X, MessageCircle, Search, ArrowLeft, Edit2, Trash2, Phone, Mail, 
 import { SearchBar } from '../components/SearchBar';
 import { ArtworkPicker } from '../components/ArtworkPicker';
 import { ContactSuggest } from '../components/ContactSuggest';
-import { PageRoot, PageHeader, PageBody, PrimaryIconButton } from '../components/ui';
+import { PageRoot, PageHeader, PageBody, PrimaryIconButton, Button, Field, SectionTitle } from '../components/ui';
 import { Inquiry, Artwork, InquiryMessage, MessageReplyTo, MessageAttachment, MessageTag, UserProfile, Invoice, Contact } from '../types';
 import { contactWithKey, emailKey, phoneKey } from '../contactKeys';
 import { inquiryService } from '../services/inquiryService';
@@ -1049,169 +1049,89 @@ const InquiryFormModal: React.FC<InquiryFormModalProps> = ({ initialData, artwor
 
     return (
         <div className="neu-sheet z-[70] animate-fade-in-up">
-            <div className="flex justify-between items-center p-3 pt-[calc(1.75rem+var(--safe-top))] z-10">
-                <button onClick={onClose} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale">
+            <div className="flex justify-between items-center gap-2 p-3 pt-[calc(1.75rem+var(--safe-top))] z-10">
+                <button onClick={onClose} aria-label="Close" className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale">
                     <X size={20} />
                 </button>
-                <h2 className="text-base font-serif text-gray-900 dark:text-white">{initialData ? 'Edit Inquiry' : 'New Inquiry'}</h2>
-                <button onClick={handleSubmit} className="text-gold-700 dark:text-gold-300 font-medium px-2 py-2 uppercase tracking-wider text-xs active-scale">
-                    Save
-                </button>
+                <h2 className="text-base font-serif text-gray-900 dark:text-white">{initialData ? 'Edit inquiry' : 'New inquiry'}</h2>
+                <Button variant="primary" onClick={handleSubmit} className="!py-1.5 !px-4 text-xs">Save</Button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 no-scrollbar flex flex-col gap-6">
-                {/* Customer Info */}
-                <div className="neu-card p-5 lg:p-6 space-y-5 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
-                    <h3 className="font-bold text-gray-900 dark:text-gray-100 text-[11px] uppercase tracking-widest">Customer Details</h3>
-                    <div>
-                        <label htmlFor="customerName" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Name *</label>
-                        <ContactSuggest contacts={contacts} query={customerName} onPick={pickContact}>
-                            {p => (
-                                <input
-                                    id="customerName"
-                                    value={customerName}
-                                    onChange={e => setCustomerName(e.target.value)}
-                                    className="neu-field"
-                                    placeholder="Customer Name"
-                                    {...p}
-                                />
-                            )}
-                        </ContactSuggest>
-                    </div>
-                    <div>
-                        <label htmlFor="customerPhone" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Phone</label>
-                        <ContactSuggest contacts={contacts} query={customerPhone} onPick={pickContact}>
-                            {p => (
-                                <input
-                                    id="customerPhone"
-                                    type="tel"
-                                    value={customerPhone}
-                                    onChange={e => setCustomerPhone(e.target.value)}
-                                    className="neu-field"
-                                    placeholder="+91 98765 43210"
-                                    {...p}
-                                />
-                            )}
-                        </ContactSuggest>
+            <div className="flex-1 overflow-y-auto p-3 lg:p-6 no-scrollbar">
+                <div className="max-w-2xl mx-auto w-full flex flex-col gap-4 pb-10">
+                    <section className="neu-card p-4 lg:p-5 space-y-4">
+                        <Field label="Name *" htmlFor="customerName">
+                            <ContactSuggest contacts={contacts} query={customerName} onPick={pickContact}>
+                                {p => <input id="customerName" value={customerName} onChange={e => setCustomerName(e.target.value)} className="neu-field" placeholder="Customer name" {...p} />}
+                            </ContactSuggest>
+                        </Field>
+                        <div className="grid grid-cols-2 gap-3">
+                            <Field label="Phone" htmlFor="customerPhone">
+                                <ContactSuggest contacts={contacts} query={customerPhone} onPick={pickContact}>
+                                    {p => <input id="customerPhone" type="tel" value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} className="neu-field" placeholder="98765 43210" {...p} />}
+                                </ContactSuggest>
+                            </Field>
+                            <Field label="Email" htmlFor="customerEmail">
+                                <ContactSuggest contacts={contacts} query={customerEmail} onPick={pickContact}>
+                                    {p => <input id="customerEmail" type="email" value={customerEmail} onChange={e => setCustomerEmail(e.target.value)} className="neu-field" placeholder="name@mail.com" {...p} />}
+                                </ContactSuggest>
+                            </Field>
+                        </div>
                         {saved?.name && saved.name !== customerName.trim() && (
                             <button
                                 type="button"
                                 onClick={useSaved}
-                                className="mt-2 w-full flex items-center gap-2 rounded-xl neu-raised-sm neu-btn px-3 py-2 text-left text-[12px] text-gray-700 dark:text-gray-200 active-scale"
+                                className="w-full flex items-center gap-2 rounded-xl neu-raised-sm neu-btn px-3 py-2 text-left text-[12px] text-gray-700 dark:text-gray-200 active-scale"
                             >
                                 <User size={14} className="shrink-0 text-gold-600 dark:text-gold-400" />
                                 <span className="flex-1 min-w-0 truncate">Saved contact: <span className="font-medium">{saved.name}</span></span>
-                                <span className="shrink-0 text-[11px] uppercase tracking-wider text-gold-700 dark:text-gold-300">Use</span>
+                                <span className="shrink-0 text-[12px] font-medium text-gold-700 dark:text-gold-300">Use</span>
                             </button>
                         )}
-                    </div>
-                    <div>
-                        <label htmlFor="customerEmail" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Email</label>
-                        <ContactSuggest contacts={contacts} query={customerEmail} onPick={pickContact}>
-                            {p => (
-                                <input
-                                    id="customerEmail"
-                                    type="email"
-                                    value={customerEmail}
-                                    onChange={e => setCustomerEmail(e.target.value)}
-                                    className="neu-field"
-                                    placeholder="customer@example.com"
-                                    {...p}
-                                />
+                        <Field label="Address" htmlFor="customerAddress">
+                            <textarea id="customerAddress" value={customerAddress} onChange={e => setCustomerAddress(e.target.value)} rows={2} className="neu-field" placeholder="Street, area, city, PIN" />
+                        </Field>
+                        <div className="grid grid-cols-2 gap-3">
+                            {/* A new inquiry always starts as New; status changes once it exists. */}
+                            <Field label="Source" htmlFor="inquirySource" className={initialData ? '' : 'col-span-2'}>
+                                <select id="inquirySource" value={source} onChange={e => setSource(e.target.value as Inquiry['source'])} className="neu-field">
+                                    {['Walk-in', 'Phone', 'Email', 'Social Media', 'Referral', 'Private room', 'Other'].map(o => <option key={o} value={o}>{o}</option>)}
+                                </select>
+                            </Field>
+                            {initialData && (
+                                <Field label="Status" htmlFor="inquiryStatus">
+                                    <select id="inquiryStatus" value={status} onChange={e => setStatus(e.target.value as Inquiry['status'])} className="neu-field">
+                                        {['New', 'Contacted', 'Interested', 'Converted', 'Closed'].map(o => <option key={o} value={o}>{o}</option>)}
+                                    </select>
+                                </Field>
                             )}
-                        </ContactSuggest>
-                    </div>
-                    <div>
-                        <label htmlFor="customerAddress" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Address</label>
-                        <textarea
-                            id="customerAddress"
-                            value={customerAddress}
-                            onChange={e => setCustomerAddress(e.target.value)}
-                            rows={2}
-                            className="neu-field"
-                            placeholder="House / street, area, city, PIN"
+                        </div>
+                        <Field label="Notes" htmlFor="inquiryNotes">
+                            <textarea id="inquiryNotes" value={notes} onChange={e => setNotes(e.target.value)} rows={3} className="neu-field" placeholder="What are they looking for?" />
+                        </Field>
+                    </section>
+
+                    <section className="neu-card p-4 lg:p-5">
+                        <SectionTitle>Photos</SectionTitle>
+                        <PhotoAttachments
+                            urls={imageUrls}
+                            onAdd={(urls) => setImageUrls(prev => [...prev, ...urls])}
+                            onRemove={(url) => setImageUrls(prev => prev.filter(u => u !== url))}
+                            onUploadingChange={setIsUploadingPhotos}
                         />
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                        <div>
-                            <label htmlFor="inquirySource" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Source</label>
-                            <select
-                                id="inquirySource"
-                                value={source}
-                                onChange={e => setSource(e.target.value as Inquiry['source'])}
-                                className="neu-field"
-                            >
-                                <option value="Walk-in" className="dark:bg-gray-800">Walk-in</option>
-                                <option value="Phone" className="dark:bg-gray-800">Phone</option>
-                                <option value="Email" className="dark:bg-gray-800">Email</option>
-                                <option value="Social Media" className="dark:bg-gray-800">Social Media</option>
-                                <option value="Referral" className="dark:bg-gray-800">Referral</option>
-                                <option value="Private room" className="dark:bg-gray-800">Private room</option>
-                                <option value="Other" className="dark:bg-gray-800">Other</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label htmlFor="inquiryStatus" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Status</label>
-                            <select
-                                id="inquiryStatus"
-                                value={status}
-                                onChange={e => setStatus(e.target.value as Inquiry['status'])}
-                                className="neu-field"
-                            >
-                                <option value="New" className="dark:bg-gray-800">New</option>
-                                <option value="Contacted" className="dark:bg-gray-800">Contacted</option>
-                                <option value="Interested" className="dark:bg-gray-800">Interested</option>
-                                <option value="Converted" className="dark:bg-gray-800">Converted</option>
-                                <option value="Closed" className="dark:bg-gray-800">Closed</option>
-                            </select>
-                        </div>
-                    </div>
+                    </section>
+
+                    <section className="neu-card p-4 lg:p-5">
+                        <SectionTitle actions={selectedArtworkIds.size > 0 && <span className="text-[12px] text-gold-700 dark:text-gold-300 font-medium">{selectedArtworkIds.size} selected</span>}>Interested artworks</SectionTitle>
+                        <ArtworkPicker artworks={artworks} selected={selectedArtworkIds} onToggle={toggleArtwork} onInfo={onArtworkClick} scroll />
+                    </section>
+
+                    {initialData && onDelete && (
+                        <button type="button" onClick={() => setConfirmDelete(true)} className="neu-button neu-button-danger w-full">
+                            <Trash2 size={14} /> Delete inquiry
+                        </button>
+                    )}
                 </div>
-
-                {/* Notes */}
-                <div className="neu-card p-5 lg:p-6 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
-                    <h3 className="font-bold text-gray-900 dark:text-gray-100 text-[11px] uppercase tracking-widest mb-3">Notes</h3>
-                    <textarea
-                        value={notes}
-                        onChange={e => setNotes(e.target.value)}
-                        rows={3}
-                        className="w-full bg-transparent rounded-lg p-3 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-[var(--ink-focus)] transition-colors resize-none"
-                        placeholder="Add any notes about this inquiry..."
-                    />
-                </div>
-
-                {/* Photos */}
-                <div className="neu-card p-5 lg:p-6 animate-fade-in-up" style={{ animationDelay: '120ms' }}>
-                    <h3 className="font-bold text-gray-900 dark:text-gray-100 text-[11px] uppercase tracking-widest mb-3">Photos</h3>
-                    <PhotoAttachments
-                        urls={imageUrls}
-                        onAdd={(urls) => setImageUrls(prev => [...prev, ...urls])}
-                        onRemove={(url) => setImageUrls(prev => prev.filter(u => u !== url))}
-                        onUploadingChange={setIsUploadingPhotos}
-                    />
-                </div>
-
-                {/* Select Artworks: search, filters and a tall grid (ArtworkPicker) */}
-                <div className="neu-card p-4 lg:p-5 animate-fade-in-up" style={{ animationDelay: '120ms' }}>
-                    <div className="flex justify-between items-center mb-4">
-                        <h3 className="font-bold text-gray-900 dark:text-gray-100 text-[11px] uppercase tracking-widest">Interested Artworks</h3>
-                        <span className="text-[11px] neu-inset px-2 py-0.5 rounded text-gray-600 dark:text-gray-300 uppercase tracking-wider">{selectedArtworkIds.size} selected</span>
-                    </div>
-
-                    <ArtworkPicker artworks={artworks} selected={selectedArtworkIds} onToggle={toggleArtwork} onInfo={onArtworkClick} scroll />
-                </div>
-
-                <div className="h-10"></div>
-
-                {initialData && onDelete && (
-                    <button
-                        type="button"
-                        onClick={() => setConfirmDelete(true)}
-                        className="neu-button neu-button-danger w-full mb-4"
-                    >
-                        <Trash2 size={14} /> Delete Inquiry
-                    </button>
-                )}
             </div>
 
             <TypeDeleteDialog

@@ -1,9 +1,9 @@
 // Billing: Proforma · Tax Invoice · Challan · Notes · Reports, with the store
 // switcher, the setup (⚙) button and New (+) in the header of every tab.
 
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { AlertTriangle, FileText, Plus, Receipt, Settings, Truck, FileMinus, BarChart3, Store } from 'lucide-react';
+import { AlertTriangle, FileText, Plus, Settings, Store } from 'lucide-react';
 import { PageRoot, PageHeader, PageBody, PrimaryIconButton, GhostIconButton, EmptyState, Pill, Button } from '../../components/ui';
 import { SearchBar } from '../../components/SearchBar';
 import { BillingProvider, useBilling, type BillingHandlers } from './billingContext';
@@ -20,9 +20,6 @@ import { DocDetail } from './DocDetail';
 import { SettingsSheet, type SettingsSection } from './SettingsSheet';
 import { ReportsView } from './ReportsView';
 import { handoff } from '../../services/handoff';
-
-/** What an empty tab is for, and how to start one (notes are made from an invoice). */
-const emptyPurpose = (tab: keyof typeof TAB_PURPOSE) => (tab === 'notes' ? TAB_PURPOSE[tab] : `${TAB_PURPOSE[tab]} Create one with the + button above.`);
 
 export type Tab = 'proforma' | 'tax' | 'challan' | 'notes' | 'reports';
 const TAB_KEY = 'vayu.billing.tab';
@@ -44,8 +41,6 @@ const STATUS_FILTERS: Record<Exclude<Tab, 'reports'>, string[]> = {
 const TAB_LABEL: Record<Tab, string> = { proforma: 'Proforma', tax: 'Tax Invoice', challan: 'Challan', notes: 'Credit / Debit', reports: 'Reports' };
 const TAB_KINDS: Record<Tab, DocKind[]> = { proforma: ['proforma'], tax: ['tax'], challan: ['challan'], notes: ['credit', 'debit'], reports: [] };
 const DRAFT_LABEL: Partial<Record<DocKind, string>> = { credit: 'Credit note draft', debit: 'Debit note draft' };
-
-const TAB_ICON: Record<Tab, React.ElementType> = { proforma: FileText, tax: Receipt, challan: Truck, notes: FileMinus, reports: BarChart3 };
 
 /** What each tab is for, on an empty list. */
 const TAB_PURPOSE: Record<Exclude<Tab, 'reports'>, string> = {
@@ -152,27 +147,30 @@ export function BillingView({ onCollectPayment, sell, onSellStarted }: { readonl
             >
                 <fieldset className="flex gap-2 overflow-x-auto no-scrollbar neu-scroll-x-fade -mx-1 px-1 py-0.5 border-0 min-w-0">
                     <legend className="sr-only">Billing documents</legend>
-                    {(['proforma', 'tax', 'challan', 'notes', 'reports'] as Tab[]).map(t => {
-                        const Icon = TAB_ICON[t];
-                        return (
-                            <Pill key={t} active={tab === t} onClick={() => chooseTab(t)} className="shrink-0 flex items-center gap-1.5">
-                                <Icon size={14} /> {tabLabel(t)}
-                            </Pill>
-                        );
-                    })}
+                    {(['proforma', 'tax', 'challan', 'notes', 'reports'] as Tab[]).map(t => (
+                        <Pill key={t} active={tab === t} onClick={() => chooseTab(t)} className="shrink-0">{tabLabel(t)}</Pill>
+                    ))}
                 </fieldset>
-                {tab !== 'reports' && <SearchBar value={query} onChange={setQuery} placeholder="Search bills…" />}
+                {tab !== 'reports' && (
+                    <div className="flex flex-wrap gap-2 items-center">
+                        <div className="w-full sm:w-auto sm:flex-1"><SearchBar value={query} onChange={setQuery} placeholder="Search bills…" /></div>
+                        <select aria-label="Period" value={period} onChange={e => setPeriod(e.target.value as Period)} className="neu-field !py-1.5 !w-auto !text-xs">
+                            {PERIODS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
+                        </select>
+                        <select aria-label="Status" value={status} onChange={e => setStatus(e.target.value)} className="neu-field !py-1.5 !w-auto !text-xs">
+                            <option value="">Any status</option>
+                            {STATUS_FILTERS[tab].map(st => <option key={st} value={st}>{st}</option>)}
+                        </select>
+                    </div>
+                )}
             </PageHeader>
 
             <PageBody space="md">
                 {problems.length > 0 && (
-                    <div className="neu-card p-4 lg:p-5 flex items-start gap-3 border-l-4 border-gold-500 animate-fade-in-up">
-                        <AlertTriangle size={18} className="text-gold-600 dark:text-gold-400 shrink-0 mt-0.5" />
-                        <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-gray-900 dark:text-gray-100">Finish billing setup to issue tax invoices and challans</p>
-                            <p className="text-[12px] text-gray-600 dark:text-gray-400 mt-0.5">Still needed: {problems.slice(0, 4).map(p => p[1]).join(', ')}{problems.length > 4 ? '…' : ''}. Proformas work already.</p>
-                        </div>
-                        {b.isAdmin && <Button variant="primary" onClick={() => openSetup(problems[0][0] as SettingsSection)} className="shrink-0 !py-2 !px-3 text-xs">Set up</Button>}
+                    <div className="neu-card px-4 py-3 flex items-center gap-3">
+                        <AlertTriangle size={16} className="text-gold-600 dark:text-gold-400 shrink-0" />
+                        <p className="flex-1 min-w-0 text-[13px] text-gray-800 dark:text-gray-200">Finish setup to issue tax invoices and challans. Proformas work already.</p>
+                        {b.isAdmin && <Button variant="primary" onClick={() => openSetup(problems[0][0] as SettingsSection)} className="shrink-0 !py-1.5 !px-3 text-xs">Set up</Button>}
                     </div>
                 )}
 
@@ -180,44 +178,33 @@ export function BillingView({ onCollectPayment, sell, onSellStarted }: { readonl
                     <ReportsView docs={storeId === 'all' ? docs : docs.filter(d => d.storeId === storeId)} onOpen={setOpenId} />
                 ) : (
                     <>
-                        <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 py-0.5 items-center">
-                            <select aria-label="Period" value={period} onChange={e => setPeriod(e.target.value as Period)} className="neu-field !py-1.5 !w-auto text-xs shrink-0">
-                                {PERIODS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
-                            </select>
-                            <select aria-label="Status" value={status} onChange={e => setStatus(e.target.value)} className="neu-field !py-1.5 !w-auto text-xs shrink-0">
-                                <option value="">Any status</option>
-                                {STATUS_FILTERS[tab].map(st => <option key={st} value={st}>{st}</option>)}
-                            </select>
-                        </div>
-
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
-                            {cards.map((c, i) => (
-                                <div key={c.label} className="neu-card p-3 animate-fade-in-up" style={{ animationDelay: `${i * 50}ms` }}>
-                                    <p className="text-[11px] text-gray-700 dark:text-gray-300 font-medium mb-1.5 uppercase tracking-widest">{c.label}</p>
-                                    <p className="text-xl font-serif text-gray-900 dark:text-white truncate">{c.value}</p>
-                                </div>
-                            ))}
-                        </div>
+                        {/* Totals only mean something once there are bills to add up. */}
+                        {list.length > 0 && (
+                            <div className={`neu-card px-4 py-3 grid ${cards.length === 3 ? 'grid-cols-3' : 'grid-cols-2'} sm:flex sm:flex-wrap gap-x-8 gap-y-2`}>
+                                {cards.map(c => (
+                                    <div key={c.label} className="min-w-0">
+                                        <p className="text-[12px] text-gray-600 dark:text-gray-400">{c.label}</p>
+                                        <p className="text-base font-medium text-gray-900 dark:text-white truncate">{c.value}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
 
                         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
                             {list.map((d, i) => {
-                                const Icon = TAB_ICON[tab];
                                 const total = docTotals(d, s).total;
                                 const st = listStatus(d);
                                 const bal = d.kind === 'tax' && d.status === 'Issued' ? balanceOf(d, docs, s) : null;
                                 return (
                                     <button key={d.id} type="button" onClick={() => setOpenId(d.id)}
-                                        className="w-full text-left neu-raised rounded-2xl p-3 flex items-center justify-between gap-3 animate-fade-in-up active-scale"
+                                        className="w-full text-left neu-raised rounded-2xl px-4 py-3 flex items-center justify-between gap-3 animate-fade-in-up active-scale"
                                         style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
-                                        <div className="flex items-center gap-3 min-w-0">
-                                            <div className="neu-inset p-2.5 rounded-full text-brand-900 dark:text-gold-400 shrink-0"><Icon size={18} /></div>
-                                            <div className="min-w-0">
-                                                <h3 className="font-serif text-gray-900 dark:text-gray-100 text-sm truncate">{d.party.name || 'No customer yet'}</h3>
-                                                <p className="text-[11px] text-gray-700 dark:text-gray-300 uppercase tracking-wider mt-0.5 truncate">
-                                                    {d.number || DRAFT_LABEL[d.kind] || 'Draft'} • {shortDate(d.date)}
-                                                    {multiStore && storeId === 'all' && storeOf(s, d.storeId) ? ` • ${storeOf(s, d.storeId)!.name}` : ''}
-                                                </p>
-                                            </div>
+                                        <div className="min-w-0">
+                                            <h3 className="font-medium text-gray-900 dark:text-gray-100 text-sm truncate">{d.party.name || 'No customer yet'}</h3>
+                                            <p className="text-[12px] text-gray-600 dark:text-gray-400 mt-0.5 truncate">
+                                                {d.number || DRAFT_LABEL[d.kind] || 'Draft'} · {shortDate(d.date)}
+                                                {multiStore && storeId === 'all' && storeOf(s, d.storeId) ? ` · ${storeOf(s, d.storeId)!.name}` : ''}
+                                            </p>
                                         </div>
                                         <div className="text-right shrink-0">
                                             <p className="font-medium text-brand-900 dark:text-gold-400 text-sm">{rupeesText(total)}</p>
@@ -228,8 +215,9 @@ export function BillingView({ onCollectPayment, sell, onSellStarted }: { readonl
                                 );
                             })}
                             {list.length === 0 && (
-                                <EmptyState icon={<FileText size={20} />} title={`No ${tabLabel(tab).toLowerCase()} documents here`}
-                                    message={status || query || period !== 'all' ? 'Nothing matches these filters. Try another status or period.' : emptyPurpose(tab)} />
+                                <EmptyState icon={<FileText size={20} />} title={`No ${tabLabel(tab).toLowerCase()} yet`}
+                                    message={status || query || period !== 'all' ? 'Nothing matches these filters. Try another status or period.' : TAB_PURPOSE[tab]}
+                                    action={b.canEdit && tab !== 'notes' && !status && !query && period === 'all' ? <Button variant="primary" icon={<Plus size={14} />} onClick={startNew}>New {tabLabel(tab).toLowerCase()}</Button> : undefined} />
                             )}
                         </div>
                     </>

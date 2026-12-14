@@ -25,7 +25,7 @@ export function Sheet({ title, subtitle, onClose, close = 'back', actions, z = '
                 </button>
                 <div className="min-w-0 text-center">
                     <h2 className="text-base font-serif text-gray-900 dark:text-white truncate">{title}</h2>
-                    {subtitle && <p className="text-[11px] uppercase tracking-[0.14em] text-gray-600 dark:text-gray-400 truncate">{subtitle}</p>}
+                    {subtitle && <p className="text-[12px] text-gray-600 dark:text-gray-400 truncate">{subtitle}</p>}
                 </div>
                 <div className="flex items-center gap-2 shrink-0 min-w-9 justify-end">{actions}</div>
             </div>
@@ -89,7 +89,7 @@ const STATUS_TONE: Record<string, string> = {
 
 export function StatusBadge({ text }: Readonly<{ text: string }>) {
     return (
-        <span className={`neu-status text-[11px] px-1.5 py-0.5 rounded font-medium uppercase tracking-wider inline-block ${STATUS_TONE[text] ?? 'text-amber-700 dark:text-amber-400'}`}>
+        <span className={`neu-status text-[12px] px-2 py-0.5 rounded-full font-medium inline-block ${STATUS_TONE[text] ?? 'text-amber-700 dark:text-amber-400'}`}>
             {text}
         </span>
     );
