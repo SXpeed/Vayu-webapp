@@ -259,9 +259,9 @@ globalThis.addEventListener('push', (event) => {
   try {
     payload = event.data ? event.data.json() : {};
   } catch (e) {
-    payload = { title: 'ateliersupport', body: event.data ? event.data.text() : '' };
+    payload = { title: 'Atelier Support', body: event.data ? event.data.text() : '' };
   }
-  const title = payload.title || 'ateliersupport';
+  const title = payload.title || 'Atelier Support';
   const data = payload.data || {};
   const options = {
     body: payload.body || '',

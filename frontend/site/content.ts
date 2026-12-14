@@ -57,7 +57,7 @@ export const content = {
 
   about: {
     title: 'About us',
-    body: placeholder('A few sentences about who runs ateliersupport and why. Replace this in frontend/site/content.ts.') as Copy,
+    body: placeholder('A few sentences about who runs Atelier Support and why. Replace this in frontend/site/content.ts.') as Copy,
   },
 
   contact: {
