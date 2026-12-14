@@ -5,9 +5,9 @@ import { ContactSuggest } from '../components/ContactSuggest';
 import { paymentService } from '../services/paymentService';
 import { createRefreshScheduler } from '../services/refreshScheduler';
 import { realtimeService } from '../services/realtimeService';
-import { IndianRupee, Copy, Check, RefreshCw, Link as LinkIcon, MessageCircle, Trash2, CalendarClock, Info, Loader2 } from 'lucide-react';
+import { IndianRupee, Copy, Check, RefreshCw, Link as LinkIcon, MessageCircle, Trash2, CalendarClock, Info, Loader2, X } from 'lucide-react';
 import {
-    PageRoot, PageHeader, PageBody, Card, SectionTitle, Field, Input, Select,
+    PageRoot, PageHeader, PageBody, Card, Field, Input, Select,
     Button, GhostIconButton, Badge, EmptyState, ToggleRow,
 } from '../components/ui';
 import { IfCan, useAppChrome } from '../components/Layout';
@@ -371,110 +371,92 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
                             </button>
                         )}
                         {showForm && (
-                        <Card padding="lg" className="space-y-4 animate-fade-in-up">
-                            <div className="flex items-center justify-between">
-                                <SectionTitle>New Payment Link</SectionTitle>
-                                {isPhone && <button type="button" onClick={() => setFormOpen(false)} className="text-[12px] text-[var(--neu-text-dim)] px-2 py-1">Cancel</button>}
+                        <Card padding="none" className="p-4 lg:p-5 space-y-4 animate-fade-in-up">
+                            <div className="flex items-center gap-3">
+                                <span className="w-10 h-10 rounded-2xl home-tint-teal flex items-center justify-center shrink-0" aria-hidden><IndianRupee size={18} /></span>
+                                <div className="flex-1 min-w-0">
+                                    <h2 className="text-[15px] font-semibold text-[var(--neu-text)]">New payment link</h2>
+                                    <p className="text-[12px] text-[var(--neu-text-dim)]">The customer pays by UPI or card</p>
+                                </div>
+                                {isPhone && <button type="button" onClick={() => setFormOpen(false)} aria-label="Close the form" className="neu-icon-btn-sm active-scale"><X size={14} /></button>}
                             </div>
 
                             <AccountNotice info={account} confirmTest={confirmTest} onConfirmTest={setConfirmTest} />
 
+                            {/* The amount is the point of a link: big, first. */}
+                            <div>
+                                <label htmlFor="pay-amount" className="neu-label">{invoiceId ? 'Amount' : 'Amount *'}</label>
+                                <div className="relative">
+                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-semibold text-[var(--neu-text-dim)] pointer-events-none" aria-hidden>₹</span>
+                                    <Input id="pay-amount" type="text" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)}
+                                        placeholder={invoiceId ? 'What’s outstanding' : '0'} className="!pl-10 !py-3 !text-2xl font-semibold tabular-nums" />
+                                </div>
+                                {invoiceId && <p className="mt-1 text-[12px] text-[var(--neu-text-dim)]">Leave blank to collect what’s outstanding on the invoice.</p>}
+                            </div>
+
                             <InvoiceField invoices={invoices} value={invoiceId} onChange={id => { setInvoiceId(id); setSettles(false); setReasonShown(false); }} />
-
-                            <Field label={invoiceId ? 'Amount (₹)' : 'Amount (₹) *'} htmlFor="pay-amount" hint={invoiceId ? 'Leave blank to collect what’s outstanding on the invoice.' : undefined}>
-                                <Input
-                                    id="pay-amount" type="text" inputMode="decimal" value={amount}
-                                    onChange={e => setAmount(e.target.value)}
-                                    placeholder={invoiceId ? 'Outstanding amount' : '0.00'}
-                                    className="font-serif text-lg"
-                                />
-                            </Field>
-
                             {invoiceId && (
                                 <OverrideFields isAdmin={isAdmin} settles={settles} onSettles={setSettles}
                                     reasonShown={reasonShown} reason={overrideReason} onReason={setOverrideReason} />
                             )}
 
-                            <Field label="Customer Name *" htmlFor="pay-name">
-                                <ContactSuggest contacts={contacts} query={customerName} onPick={pickContact}>
-                                    {p => <Input id="pay-name" value={customerName} onChange={e => setCustomerName(e.target.value)} {...p} />}
-                                </ContactSuggest>
-                            </Field>
-
-                            <div className="flex gap-3">
-                                <Field label="Phone" htmlFor="pay-phone" className="flex-1 min-w-0">
-                                    <ContactSuggest contacts={contacts} query={customerPhone} onPick={pickContact}>
-                                        {p => <Input id="pay-phone" type="tel" value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} placeholder="+91…" {...p} />}
+                            <section className="space-y-3 pt-1 min-w-0" aria-label="Who pays">
+                                <h3 className="text-[13px] font-semibold text-[var(--neu-text)]">Who pays</h3>
+                                <Field label="Name *" htmlFor="pay-name">
+                                    <ContactSuggest contacts={contacts} query={customerName} onPick={pickContact}>
+                                        {p => <Input id="pay-name" value={customerName} onChange={e => setCustomerName(e.target.value)} placeholder="Customer name" {...p} />}
                                     </ContactSuggest>
                                 </Field>
-                                <Field label="Email" htmlFor="pay-email" className="flex-1 min-w-0">
-                                    <ContactSuggest contacts={contacts} query={customerEmail} onPick={pickContact}>
-                                        {p => <Input id="pay-email" type="email" value={customerEmail} onChange={e => setCustomerEmail(e.target.value)} {...p} />}
-                                    </ContactSuggest>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <Field label="Phone" htmlFor="pay-phone" className="min-w-0">
+                                        <ContactSuggest contacts={contacts} query={customerPhone} onPick={pickContact}>
+                                            {p => <Input id="pay-phone" type="tel" value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} placeholder="+91…" {...p} />}
+                                        </ContactSuggest>
+                                    </Field>
+                                    <Field label="Email" htmlFor="pay-email" className="min-w-0">
+                                        <ContactSuggest contacts={contacts} query={customerEmail} onPick={pickContact}>
+                                            {p => <Input id="pay-email" type="email" value={customerEmail} onChange={e => setCustomerEmail(e.target.value)} placeholder="Optional" {...p} />}
+                                        </ContactSuggest>
+                                    </Field>
+                                </div>
+                            </section>
+
+                            <section className="space-y-3 pt-1 min-w-0" aria-label="Link settings">
+                                <h3 className="text-[13px] font-semibold text-[var(--neu-text)]">Link settings</h3>
+                                <Field label="What it’s for" htmlFor="pay-desc">
+                                    <Input id="pay-desc" value={description} onChange={e => setDescription(e.target.value)} placeholder='e.g. "Golden Hour", oil on canvas' />
                                 </Field>
-                            </div>
+                                <Field label="Valid for" htmlFor="pay-validity">
+                                    <ValidityPicker id="pay-validity" choice={validity} date={validUntil} onChoice={setValidity} onDate={setValidUntil} />
+                                </Field>
+                                <ToggleRow title="Send the link by SMS" checked={notifySms} onChange={() => setNotifySms(v => !v)} />
+                            </section>
 
-                            <Field label="Description" htmlFor="pay-desc">
-                                <Input id="pay-desc" value={description} onChange={e => setDescription(e.target.value)} placeholder='e.g. "Golden Hour" — oil on canvas' />
-                            </Field>
-
-                            <Field label="Valid for" htmlFor="pay-validity">
-                                <ValidityPicker
-                                    id="pay-validity"
-                                    choice={validity}
-                                    date={validUntil}
-                                    onChoice={setValidity}
-                                    onDate={setValidUntil}
-                                />
-                            </Field>
-
-                            <ToggleRow
-                                title="Send link by SMS"
-                                checked={notifySms}
-                                onChange={() => setNotifySms(v => !v)}
-                            />
-
-                            <Button
-                                variant="primary"
-                                block
-                                onClick={handleCreate}
-                                disabled={isCreating}
-                                icon={<IndianRupee size={16} />}
-                                className="uppercase tracking-wider py-3.5"
-                            >
-                                {isCreating ? 'Creating…' : 'Generate Payment Link'}
+                            <Button variant="primary" block onClick={handleCreate} disabled={isCreating}
+                                icon={isCreating ? <Loader2 size={16} className="animate-spin" /> : <LinkIcon size={16} />} className="!py-3">
+                                {isCreating ? 'Creating…' : `Create link${rupeesToPaise(amount) ? ` · ${formatRupees(rupeesToPaise(amount)!)}` : ''}`}
                             </Button>
                         </Card>
                         )}
 
                         {/* Fresh link result */}
                         {createdLink && (
-                            <Card padding="lg" className="space-y-3 animate-fade-in-up ring-1 ring-gold-500/40">
-                                <div className="flex items-center gap-2 text-gold-700 dark:text-gold-300">
-                                    <LinkIcon size={16} />
-                                    <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em]">Link Ready</h3>
+                            <Card padding="none" className="p-4 lg:p-5 space-y-3 animate-fade-in-up">
+                                <div className="flex items-center gap-3">
+                                    <span className="w-10 h-10 rounded-2xl home-tint-green flex items-center justify-center shrink-0" aria-hidden><Check size={18} /></span>
+                                    <div className="flex-1 min-w-0">
+                                        <h3 className="text-[15px] font-semibold text-[var(--neu-text)] flex items-center gap-2">Link ready <TestBadge mode={createdLink.mode} /></h3>
+                                        <p className="text-[12px] text-[var(--neu-text-dim)] truncate">{formatRupees(createdLink.amount)} · {createdLink.customerName}</p>
+                                    </div>
+                                    <button type="button" onClick={() => setCreatedLink(null)} aria-label="Dismiss" className="neu-icon-btn-sm active-scale"><X size={14} /></button>
                                 </div>
-                                <p className="text-sm text-gray-900 dark:text-white break-all font-medium">{createdLink.shortUrl}</p>
-                                <p className="text-xs text-gray-700 dark:text-gray-300 flex items-center gap-2">
-                                    {formatRupees(createdLink.amount)} · {createdLink.customerName} <TestBadge mode={createdLink.mode} />
-                                </p>
-                                <div className="flex gap-3">
-                                    <Button
-                                        block
-                                        onClick={() => copyLink(createdLink)}
-                                        icon={copiedId === createdLink.id ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
-                                        className="uppercase tracking-wider"
-                                    >
-                                        Copy
+                                <p className="neu-inset rounded-xl px-3 py-2.5 text-[13px] text-[var(--neu-text)] break-all font-medium">{createdLink.shortUrl}</p>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <Button onClick={() => copyLink(createdLink)}
+                                        icon={copiedId === createdLink.id ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}>
+                                        {copiedId === createdLink.id ? 'Copied' : 'Copy'}
                                     </Button>
-                                    <Button
-                                        block
-                                        onClick={() => shareOnWhatsApp(createdLink)}
-                                        icon={<MessageCircle size={14} />}
-                                        className="uppercase tracking-wider text-green-700 dark:text-green-400"
-                                    >
-                                        WhatsApp
-                                    </Button>
+                                    <Button variant="primary" onClick={() => shareOnWhatsApp(createdLink)} icon={<MessageCircle size={14} />}>WhatsApp</Button>
                                 </div>
                             </Card>
                         )}
@@ -483,7 +465,7 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
                     {/* ── History ─────────────────────────────────────────── */}
                     <section className="animate-fade-in-up">
                         <SummaryStrip summary={summary} />
-                        <SectionTitle className="px-1">Recent Links</SectionTitle>
+                        <h2 className="px-1 mb-2 text-[13px] font-semibold text-[var(--neu-text)]">Recent links</h2>
                         {links.length === 0 && isLoadingLinks && (
                             <div className="flex justify-center py-16 text-[var(--neu-text-dim)]" role="status" aria-label="Loading payment links"><Loader2 size={20} className="animate-spin" /></div>
                         )}
@@ -508,13 +490,13 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
                                                     <p className="text-xs text-gray-700 dark:text-gray-300 mt-0.5 truncate">{link.description}</p>
                                                 )}
                                             </div>
-                                            <Badge className={`shrink-0 uppercase ${STATUS_STYLES[link.status] || STATUS_STYLES.expired}`}>
+                                            <Badge className={`shrink-0 ${STATUS_STYLES[link.status] || STATUS_STYLES.expired}`}>
                                                 {STATUS_LABELS[link.status] || link.status}
                                             </Badge>
                                         </div>
-                                        <div className="flex justify-between items-center mt-3 pt-2.5 gap-2">
-                                            <span className="font-serif text-lg text-gray-900 dark:text-white">{formatRupees(link.amount)}</span>
-                                            <span className="text-[11px] text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                                        <div className="flex justify-between items-center mt-2 gap-2">
+                                            <span className="text-lg font-semibold tabular-nums text-[var(--neu-text)]">{formatRupees(link.amount)}</span>
+                                            <span className="text-[12px] text-[var(--neu-text-dim)]">
                                                 {link.status === 'paid' && link.paidAt ? `Paid ${formatDate(link.paidAt)}` : formatDate(link.createdAt)}
                                             </span>
                                         </div>

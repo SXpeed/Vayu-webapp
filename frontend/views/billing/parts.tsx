@@ -3,7 +3,6 @@
 import React, { useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { ArrowLeft, X } from 'lucide-react';
-import { SectionTitle } from '../../components/ui';
 import { useBackClose } from '../../hooks/useBackClose';
 
 /** Full-screen sheet with the app's sheet header (back/close, title, right-side actions). */
@@ -59,12 +58,26 @@ export function Modal({ title, onClose, children, footer }: Readonly<{ title: st
     );
 }
 
-export function CardSection({ title, hint, actions, children, className = '' }: Readonly<{ title: string; hint?: string; actions?: React.ReactNode; children?: React.ReactNode; className?: string }>) {
+/** The billing section header: an optional tinted icon, a plain title, actions on the right. */
+export function SectionHead({ title, icon, tint = 'home-tint-gold', actions, sub }: Readonly<{ title: string; icon?: React.ReactNode; tint?: string; actions?: React.ReactNode; sub?: string }>) {
     return (
-        <section className={`neu-card p-4 lg:p-5 ${className}`}>
-            <SectionTitle actions={actions}>{title}</SectionTitle>
-            {hint && <p className="-mt-2 mb-3 text-[11px] text-gray-600 dark:text-gray-400">{hint}</p>}
-            <div className="space-y-4">{children}</div>
+        <div className="flex items-center gap-2.5 min-w-0">
+            {icon && <span className={`w-7 h-7 rounded-lg ${tint} flex items-center justify-center shrink-0`} aria-hidden>{icon}</span>}
+            <span className="flex-1 min-w-0">
+                <span className="block text-[14px] font-semibold text-[var(--neu-text)] truncate">{title}</span>
+                {sub && <span className="block text-[12px] font-normal text-[var(--neu-text-dim)] truncate">{sub}</span>}
+            </span>
+            {actions && <span className="flex items-center gap-2 shrink-0">{actions}</span>}
+        </div>
+    );
+}
+
+export function CardSection({ title, hint, actions, icon, children, className = '' }: Readonly<{ title: string; hint?: string; actions?: React.ReactNode; icon?: React.ReactNode; children?: React.ReactNode; className?: string }>) {
+    return (
+        <section className={`neu-card p-3.5 lg:p-5 ${className}`}>
+            <div className="mb-3"><SectionHead title={title} icon={icon} actions={actions} /></div>
+            {hint && <p className="-mt-1.5 mb-3 text-[12px] text-[var(--neu-text-dim)]">{hint}</p>}
+            <div className="space-y-3.5">{children}</div>
         </section>
     );
 }

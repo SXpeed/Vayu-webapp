@@ -20,9 +20,9 @@ const StatCell: React.FC<{ stat: Stat }> = ({ stat }) => (
     <div className={`min-w-0 ${stat.className ?? ''}`}>
         <div className="flex items-center gap-1.5 h-4">
             {stat.Icon && <stat.Icon size={14} className="text-gold-500 shrink-0" aria-hidden="true" />}
-            <span className="text-[11px] font-semibold uppercase tracking-widest text-gray-700 dark:text-gray-300 truncate">{stat.label}</span>
+            <span className="text-[12px] font-medium text-[var(--neu-text-dim)] truncate">{stat.label}</span>
         </div>
-        <p className={`mt-1 text-xl lg:text-[1.625rem] leading-tight font-serif tabular-nums truncate ${stat.alert ? 'sr-bad-text' : 'text-gray-900 dark:text-white'}`}>{stat.value}</p>
+        <p className={`mt-0.5 text-lg lg:text-[1.5rem] leading-tight font-semibold tabular-nums truncate ${stat.alert ? 'sr-bad-text' : 'text-gray-900 dark:text-white'}`}>{stat.value}</p>
         {stat.sub != null && stat.sub !== '' && <p className="mt-0.5 text-[12px] text-[var(--neu-text-dim)] truncate">{stat.sub}</p>}
     </div>
 );
@@ -35,8 +35,8 @@ export const StatStrip: React.FC<{
     children?: React.ReactNode;
     footer?: React.ReactNode;
 }> = ({ stats, cols = 'grid-cols-2 lg:grid-cols-4', label, children, footer }) => (
-    <section className="neu-card px-4 py-3.5 lg:px-5 lg:py-4" aria-label={label}>
-        <div className={`grid ${cols} gap-x-5 gap-y-4`}>
+    <section className="neu-card px-3.5 py-3 lg:px-5 lg:py-4" aria-label={label}>
+        <div className={`grid ${cols} gap-x-4 gap-y-3`}>
             {stats.map(s => <StatCell key={s.label} stat={s} />)}
             {children}
         </div>

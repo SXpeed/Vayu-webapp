@@ -9,14 +9,13 @@ import { askConfirm } from '../components/askConfirm';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import {
-    AlertCircle, AtSign, CalendarCheck, CalendarClock, Check, CheckCheck, ChevronLeft, ChevronRight, CircleDashed, Copy, Download, FileText,
+    AlertCircle, AtSign, CalendarCheck, Check, CheckCheck, ChevronLeft, ChevronRight, CircleDashed, Copy, Download, FileText,
     Loader2, Mail, MailOpen, Megaphone, MessageCircle, MessagesSquare, PenLine, PlugZap, Plus, RefreshCw, Repeat, RotateCcw, Search, Send, Settings, Tags, Trash2, UserCheck, UserX, Users, X,
 } from 'lucide-react';
 import { useBackClose } from '../hooks/useBackClose';
 import { useIsDesktop } from '../hooks/useMediaQuery';
 import { PageRoot, PageHeader, PageBody, GhostIconButton, PrimaryIconButton, Button, Card, SectionTitle, Field, Input, Pill, Badge, EmptyState, ToggleRow } from '../components/ui';
 import { StatStrip } from '../components/StatStrip';
-import { HubRow } from '../components/HubRow';
 import { useAppChrome } from '../components/Layout';
 import { contactService } from '../services/contactService';
 import { saveBlob } from '../services/saveFile';
@@ -101,13 +100,13 @@ function inviteLine(i: Invite): string {
 }
 
 const InviteRows: React.FC<{ invites: Invite[]; onOpen: (id: string) => void }> = ({ invites, onOpen }) => (
-    <ul className="neu-card px-2 py-1">
+    <ul className="neu-card px-1.5 py-1 divide-y divide-[var(--neu-line)]">
         {invites.map(i => (
-            <li key={i.id} className="task-row">
+            <li key={i.id}>
                 <button type="button" onClick={() => onOpen(i.id)} className="w-full flex items-center gap-3 px-2 py-2.5 text-left rounded-xl active-scale">
-                    <span className="w-9 h-9 shrink-0 rounded-full neu-inset flex items-center justify-center text-brand-900 dark:text-gold-400"><ChannelIcon channel={i.channel} /></span>
+                    <span className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center ${i.channel === 'whatsapp' ? 'home-tint-green' : 'home-tint-blue'}`}><ChannelIcon channel={i.channel} /></span>
                     <span className="flex-1 min-w-0">
-                        <span className="block font-serif text-[15px] leading-snug truncate text-gray-900 dark:text-white">{i.name}</span>
+                        <span className="block font-medium text-[14px] leading-snug truncate text-[var(--neu-text)]">{i.name}</span>
                         <span className="block mt-0.5 text-[12px] text-[var(--neu-text-dim)] sm:truncate">{inviteLine(i)}</span>
                     </span>
                     <Badge className={TONE[i.status] ?? ''}>{INVITE_LABEL[i.status]}</Badge>
@@ -160,15 +159,15 @@ const countBadge = (n: number, label: string) => (n > 0
     ? <span className="min-w-5 h-5 px-1.5 rounded-full bg-gold-500 text-white text-[11px] font-semibold flex items-center justify-center" aria-label={`${n} ${label}`}>{n}</span>
     : null);
 
-const SECTION_TITLE = 'text-xs font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest mb-3 px-3';
+const SECTION_TITLE = 'text-[13px] font-semibold text-[var(--neu-text)] mb-2 px-1';
 
 /** The home page's figures. Read is WhatsApp's only: email opens are counted only when pictures load, so they'd mislead. */
 function hubStats(t: ReturnType<typeof totalsOf>, wa: ReturnType<typeof totalsOf>) {
     return [
         { label: 'Delivered', value: pct(t.delivered, t.people), sub: t.failed ? `${fmt(t.failed)} failed` : fmt(t.delivered), Icon: CheckCheck },
-        { label: 'Read on WhatsApp', value: pct(wa.read, wa.people), sub: fmt(wa.read), Icon: MailOpen },
+        { label: 'Read', value: pct(wa.read, wa.people), sub: `${fmt(wa.read)} on WhatsApp`, Icon: MailOpen },
         { label: 'Invited', value: fmt(t.people), sub: t.invites === 1 ? '1 invite' : `${fmt(t.invites)} invites`, Icon: Send },
-        { label: 'Coming', value: fmt(t.yes), sub: 'RSVP yes, each person once', Icon: CalendarCheck },
+        { label: 'Coming', value: fmt(t.yes), sub: 'RSVP yes', Icon: CalendarCheck },
     ];
 }
 
@@ -177,30 +176,30 @@ const Hub: React.FC<{
     go: (p: Page) => void; openInvite: (id: string) => void; compose: () => void;
 }> = ({ conn, invites, approved, isAdmin, unread, canSend, go, openInvite, compose }) => {
     const t = totalsOf(invites);
-    const upcoming = invites.filter(i => i.status === 'scheduled').sort((a, b) => a.sendAt - b.sendAt);
+    // The hub's four doors: a tile each, two to a row on phones.
+    const doors: { title: string; line: string; tint: string; icon: React.ReactNode; page: Page; badge?: React.ReactNode }[] = [
+        { title: 'Replies', line: unread ? `${fmt(unread)} unread` : 'WhatsApp chats', tint: 'home-tint-green', icon: <MessagesSquare size={18} />, page: 'replies', badge: countBadge(unread, 'unread') },
+        { title: 'Templates', line: `${fmt(approved.whatsapp + approved.email)} approved`, tint: 'home-tint-gold', icon: <FileText size={18} />, page: 'templates' },
+        { title: 'Who got them', line: t.failed ? `${fmt(t.failed)} failed` : 'Delivery per person', tint: 'home-tint-blue', icon: <UserCheck size={18} />, page: 'people' },
+        { title: 'Audience', line: 'Tags and opt-outs', tint: 'home-tint-violet', icon: <Users size={18} />, page: 'audience' },
+    ];
     return (
-        <div className="space-y-5">
+        <div className="space-y-4">
             <SetupCard steps={setupSteps(conn, approved)} onSettings={() => go('settings')} isAdmin={isAdmin} />
-            <StatStrip label="At a glance" stats={hubStats(t, totalsOf(invites.filter(i => i.channel === 'whatsapp')))} />
-            <div className="grid lg:grid-cols-2 gap-5 lg:items-start">
-                <section className="min-w-0">
-                    <ul className="neu-card px-2 py-1">
-                        <HubRow icon={<MessagesSquare size={18} />} title="Replies" onClick={() => go('replies')}
-                            line={unread ? `${fmt(unread)} unread on WhatsApp` : 'WhatsApp conversations'} status={countBadge(unread, 'unread')} />
-                        <HubRow icon={<FileText size={18} />} title="Templates" onClick={() => go('templates')}
-                            line={`${fmt(approved.whatsapp)} WhatsApp · ${fmt(approved.email)} email approved`} />
-                        <HubRow icon={<UserCheck size={18} />} title="Who got the invites" onClick={() => go('people')}
-                            line={t.failed ? `${fmt(t.failed)} failed · send again by hand or automatically` : 'Each person’s delivery, and sending again'} />
-                        <HubRow icon={<Users size={18} />} title="Audience" onClick={() => go('audience')} line="Who each tag reaches, and who opted out" />
-                    </ul>
-                </section>
-                {upcoming.length > 0 && (
-                    <section className="min-w-0">
-                        <h2 className={SECTION_TITLE}><CalendarClock size={14} className="inline -mt-0.5 mr-1.5" aria-hidden />Coming up</h2>
-                        <InviteRows invites={upcoming} onOpen={openInvite} />
-                    </section>
-                )}
-            </div>
+            <StatStrip label="At a glance" cols="grid-cols-4" stats={hubStats(t, totalsOf(invites.filter(i => i.channel === 'whatsapp')))} />
+            <nav aria-label="Invites pages" className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                {doors.map(d => (
+                    <button key={d.page} type="button" onClick={() => go(d.page)}
+                        className="neu-card p-3 flex items-center gap-2.5 text-left active-scale min-w-0">
+                        <span className={`w-9 h-9 rounded-xl ${d.tint} flex items-center justify-center shrink-0`} aria-hidden>{d.icon}</span>
+                        <span className="flex-1 min-w-0">
+                            <span className="block text-[14px] font-semibold text-[var(--neu-text)] truncate">{d.title}</span>
+                            <span className="block text-[12px] text-[var(--neu-text-dim)] truncate">{d.line}</span>
+                        </span>
+                        {d.badge}
+                    </button>
+                ))}
+            </nav>
             <section>
                 <h2 className={SECTION_TITLE}>Invites</h2>
                 <InvitesList invites={invites} openInvite={openInvite} canSend={canSend} compose={compose} />
@@ -231,22 +230,18 @@ const InvitesList: React.FC<{ invites: Invite[]; openInvite: (id: string) => voi
     }
     return (
         <div className="space-y-3">
-            <div className="relative">
-                <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)] pointer-events-none" aria-hidden />
-                <Input type="text" aria-label="Search invites" placeholder="Search invites" value={query} onChange={e => { setQuery(e.target.value); setShownCount(PAGE); }} className="!pl-10" />
-            </div>
-            {/* Channel, then state: each group stays together, on its own line on a phone. */}
-            <div className="flex flex-wrap gap-x-3 gap-y-2">
-                <div className="flex flex-wrap gap-2">
-                    {(['all', ...CHANNELS] as ChannelFilter[]).map(c => (
-                        <Pill key={c} active={channel === c} onClick={() => { setChannel(c); setShownCount(PAGE); }}>{c === 'all' ? 'Both channels' : CHANNEL_NAME[c]}</Pill>
-                    ))}
+            {/* Search, then channel and state as two small menus: one line on computers, two on phones. */}
+            <div className="flex flex-wrap gap-2 items-center">
+                <div className="relative w-full sm:w-auto sm:flex-1">
+                    <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)] pointer-events-none" aria-hidden />
+                    <Input type="text" aria-label="Search invites" placeholder="Search invites" value={query} onChange={e => { setQuery(e.target.value); setShownCount(PAGE); }} className="!pl-10" />
                 </div>
-                <div className="flex flex-wrap gap-2 sm:border-l sm:border-[var(--neu-line)] sm:pl-3">
-                    {(['all', 'scheduled', 'sending', 'sent'] as StateFilter[]).map(s => (
-                        <Pill key={s} active={state === s} onClick={() => { setState(s); setShownCount(PAGE); }}>{s === 'all' ? 'Any state' : INVITE_LABEL[s]} {count(s)}</Pill>
-                    ))}
-                </div>
+                <select aria-label="Channel" value={channel} onChange={e => { setChannel(e.target.value as ChannelFilter); setShownCount(PAGE); }} className="neu-field !py-1.5 !w-auto !text-xs">
+                    {(['all', ...CHANNELS] as ChannelFilter[]).map(c => <option key={c} value={c}>{c === 'all' ? 'Both channels' : CHANNEL_NAME[c]}</option>)}
+                </select>
+                <select aria-label="State" value={state} onChange={e => { setState(e.target.value as StateFilter); setShownCount(PAGE); }} className="neu-field !py-1.5 !w-auto !text-xs">
+                    {(['all', 'scheduled', 'sending', 'sent'] as StateFilter[]).map(st => <option key={st} value={st}>{st === 'all' ? 'Any state' : INVITE_LABEL[st]} ({count(st)})</option>)}
+                </select>
             </div>
             {shown.length
                 ? <InviteRows invites={shown.slice(0, shownCount)} onOpen={openInvite} />
@@ -519,7 +514,7 @@ const StepBar: React.FC<{ step: number; reachable: number; onStep: (i: number) =
                 <button type="button" disabled={i > reachable} onClick={() => onStep(i)} aria-current={i === step ? 'step' : undefined}
                     className="w-full text-left disabled:opacity-40 disabled:cursor-not-allowed">
                     <span className={`block h-1 rounded-full ${i <= step ? 'bg-gold-500' : 'bg-black/10 dark:bg-white/10'}`} />
-                    <span className={`block mt-1.5 text-[11px] font-semibold uppercase tracking-wider truncate ${i === step ? 'text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>{i + 1} {label}</span>
+                    <span className={`block mt-1.5 text-[12px] font-semibold truncate ${i === step ? 'text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>{i + 1} {label}</span>
                 </button>
             </li>
         ))}

@@ -3,7 +3,7 @@
 
 import React, { useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Loader2, Plus, Trash2, X, AlertTriangle, Lock, ChevronDown } from 'lucide-react';
+import { Loader2, Plus, Trash2, X, AlertTriangle, Lock, ChevronDown, CalendarDays, User, Package, Calculator, SlidersHorizontal, MapPin, Truck, FileCheck2, StickyNote, Globe, ListChecks } from 'lucide-react';
 import { Field, Input, Select, Textarea, ToggleRow, Button, Pill } from '../../components/ui';
 import { ArtworkPicker } from '../../components/ArtworkPicker';
 import { ContactSuggest } from '../../components/ContactSuggest';
@@ -15,7 +15,7 @@ import {
     SUPPLY_LABEL, taxModeOf, type BillingDoc, type BillingSettings, type ChallanPurpose, type DocLine, type Party, type SupplyType, type Transport,
 } from '../../invoicing';
 import { amountInWords, GST_RATES, gstinProblem, rupeesText, sgstLabel, stateLabel, STATES, toPaise, type TaxMode } from '../../gstRules';
-import { attempt, CardSection, dateInput, fromDateInput, Sheet } from './parts';
+import { attempt, CardSection, dateInput, fromDateInput, SectionHead, Sheet } from './parts';
 import { PhotoAttachments } from '../../components/PhotoAttachments';
 import { MAX_PHOTOS } from '../../salesRules';
 import type { SettingsSection } from './SettingsSheet';
@@ -38,14 +38,14 @@ const HELP = {
 };
 
 /** A section that folds away, open when it holds something that needs a look. */
-function Fold({ title, summary, open, children }: Readonly<{ title: string; summary?: string; open?: boolean; children?: React.ReactNode }>) {
+function Fold({ title, summary, open, icon, children }: Readonly<{ title: string; summary?: string; open?: boolean; icon?: React.ReactNode; children?: React.ReactNode }>) {
     return (
-        <details className="neu-card p-4 lg:p-5 group" open={open}>
-            <summary className="cursor-pointer select-none list-none flex items-center justify-between gap-2 font-semibold">
-                <span className="min-w-0">{title}{summary && <span className="block text-[11px] font-normal text-gray-600 dark:text-gray-400 truncate">{summary}</span>}</span>
-                <ChevronDown size={16} className="transition-transform group-open:rotate-180 shrink-0" aria-hidden />
+        <details className="neu-card p-3.5 lg:p-5 group" open={open}>
+            <summary className="cursor-pointer select-none list-none">
+                <SectionHead title={title} sub={summary} icon={icon} tint="home-tint-blue"
+                    actions={<ChevronDown size={16} className="text-[var(--neu-text-dim)] transition-transform group-open:rotate-180" aria-hidden />} />
             </summary>
-            <div className="mt-3 space-y-4">{children}</div>
+            <div className="mt-3 space-y-3.5">{children}</div>
         </details>
     );
 }
@@ -246,7 +246,7 @@ export function DocEditor(props: Readonly<EditorProps>) {
 function DocumentSection({ ed }: Readonly<{ ed: Editor }>) {
     const { d, s, set, totals, source, isNote, errors } = ed;
     return (
-        <CardSection title="Document">
+        <CardSection title="Document" icon={<CalendarDays size={14} />}>
             <div className="grid grid-cols-2 gap-3">
                 <Field label="Date" htmlFor="doc-date"><Input id="doc-date" type="date" value={dateInput(d.date)} onChange={e => set({ date: fromDateInput(e.target.value) ?? d.date })} /></Field>
                 {s.stores.length > 1 && (
@@ -309,7 +309,7 @@ function MoreOptionsSection({ ed }: Readonly<{ ed: Editor }>) {
         d.reverseCharge && 'Reverse charge',
     ].filter(Boolean).join(' · ');
     return (
-        <Fold title="More options" summary={summary} open={!!d.reference || d.supplyType !== 'regular' || d.reverseCharge || d.priceIncludesTax !== s.pricesIncludeTax}>
+        <Fold title="More options" icon={<SlidersHorizontal size={14} />} summary={summary} open={!!d.reference || d.supplyType !== 'regular' || d.reverseCharge || d.priceIncludesTax !== s.pricesIncludeTax}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Reference" htmlFor="doc-ref" hint="PO number, order, earlier document…"><Input id="doc-ref" value={d.reference} onChange={e => set({ reference: e.target.value })} maxLength={80} /></Field>
                 {d.kind === 'tax' && (
@@ -334,7 +334,7 @@ function MoreOptionsSection({ ed }: Readonly<{ ed: Editor }>) {
 function CustomerSection({ ed }: Readonly<{ ed: Editor }>) {
     const { d, b, setParty, gstinErr, pickContact, errors } = ed;
     return (
-        <CardSection title={d.kind === 'challan' ? 'Consignee' : 'Customer'}>
+        <CardSection title={d.kind === 'challan' ? 'Consignee' : 'Customer'} icon={<User size={14} />}>
             <div className="grid grid-cols-2 gap-3">
                 <Field label="Name *" htmlFor="p-name" className="col-span-2" error={errors['p-name']}>
                     <ContactSuggest contacts={b.contacts} query={d.party.name} onPick={pickContact}>
@@ -368,7 +368,7 @@ function ShippingSection({ ed }: Readonly<{ ed: Editor }>) {
     const { d, set, setParty, modeText, setPosTouched, errors } = ed;
     const where = d.party.sameShipping ? 'Ships to the billing address' : `Ships to ${d.party.shipName || d.party.name || 'another address'}`;
     return (
-        <Fold title="Shipping & place of supply" summary={`${where} · ${stateLabel(d.placeOfSupply) || 'no place of supply yet'}`} open={!d.party.sameShipping || !!errors['p-pos']}>
+        <Fold title="Shipping & place of supply" icon={<MapPin size={14} />} summary={`${where} · ${stateLabel(d.placeOfSupply) || 'no place of supply yet'}`} open={!d.party.sameShipping || !!errors['p-pos']}>
             <ToggleRow title="Ship to the same address" checked={d.party.sameShipping} onChange={() => setParty({ sameShipping: !d.party.sameShipping })} />
             {!d.party.sameShipping && (
                 <div className="grid grid-cols-2 gap-3">
@@ -387,9 +387,17 @@ function ShippingSection({ ed }: Readonly<{ ed: Editor }>) {
 
 function ItemsSection({ ed }: Readonly<{ ed: Editor }>) {
     const { d, setLine, setLines, totals, mode, isNote, selectedArt, toggleArtwork, addLine, pickable, setUploading, errors } = ed;
+    // The inventory grid is tall: open on an empty bill, folded away once it has lines.
+    const [picking, setPicking] = useState(d.lines.length === 0);
     return (
-        <CardSection title="Items">
-            {!isNote && (
+        <CardSection title="Items" icon={<Package size={14} />}
+            actions={!isNote && (
+                <button type="button" onClick={() => setPicking(v => !v)} aria-expanded={picking}
+                    className="text-[12px] font-medium text-[var(--neu-gold)] px-2 py-1 rounded-full active-scale">
+                    {picking ? 'Hide inventory' : `Add from inventory (${pickable.length})`}
+                </button>
+            )}>
+            {!isNote && picking && (
                 <ArtworkPicker artworks={pickable} selected={selectedArt} onToggle={toggleArtwork} scroll statusFilters={false}
                     searchPlaceholder="Search available pieces…" detail={a => `₹${a.price.toLocaleString('en-IN')}${a.plusGst ? ' + GST' : ''}`} />
             )}
@@ -415,7 +423,7 @@ function ItemsSection({ ed }: Readonly<{ ed: Editor }>) {
 function SummarySection({ ed }: Readonly<{ ed: Editor }>) {
     const { d, set, totals, mode } = ed;
     return (
-        <CardSection title="Summary">
+        <CardSection title="Summary" icon={<Calculator size={14} />}>
             {/* A challan just records value moved; keep the field only if an old one already has a discount. */}
             {(d.kind !== 'challan' || d.billDiscountPaise > 0) && <Field label="Discount on the whole bill (₹)" htmlFor="doc-billdisc" hint="Spread over the items before tax, as GST requires.">
                 <Input id="doc-billdisc" type="number" inputMode="decimal" min={0} value={d.billDiscountPaise ? d.billDiscountPaise / 100 : ''} onChange={e => set({ billDiscountPaise: Math.max(0, toPaise(e.target.value) || 0) })} />
@@ -429,7 +437,7 @@ function ExportSection({ ed }: Readonly<{ ed: Editor }>) {
     const { d, set, errors } = ed;
     if (d.kind !== 'tax' || d.supplyType === 'regular') return null;
     return (
-            <CardSection title="Export / SEZ details">
+            <CardSection title="Export / SEZ details" icon={<Globe size={14} />}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {([['lutNo', 'LUT / bond number'], ['currency', 'Currency'], ['exchangeRate', 'Exchange rate (₹)'], ['portCode', 'Port code'], ['shippingBillNo', 'Shipping bill No.'], ['shippingBillDate', 'Shipping bill date']] as const).map(([k, label]) => (
                         <Field key={k} label={label} htmlFor={`ex-${k}`} error={errors[`ex-${k}`]}>
@@ -445,7 +453,7 @@ function DatesSection({ ed }: Readonly<{ ed: Editor }>) {
     const { d, set, locked } = ed;
     if (!locked || (d.kind !== 'tax' && d.kind !== 'challan')) return null;
     return (
-            <CardSection title="Dates">
+            <CardSection title="Dates" icon={<CalendarDays size={14} />}>
                 {d.kind === 'tax' && <Field label="Due date" htmlFor="doc-due2"><Input id="doc-due2" type="date" value={dateInput(d.dueDate)} onChange={e => set({ dueDate: fromDateInput(e.target.value) })} /></Field>}
                 {d.kind === 'challan' && <Field label="Return by" htmlFor="doc-ret2"><Input id="doc-ret2" type="date" value={dateInput(d.returnBy)} onChange={e => set({ returnBy: fromDateInput(e.target.value) })} /></Field>}
             </CardSection>
@@ -459,7 +467,7 @@ function TransportSection({ ed }: Readonly<{ ed: Editor }>) {
     // Starts open when something is filled in or an e-way bill is likely needed.
     const filled = !!d.ewayBillNo || Object.values(d.transport).some(Boolean);
     return (
-        <Fold title="Transport & e-way bill" summary={needsEway ? 'Goods worth over ₹50,000 moving by vehicle usually need an e-way bill.' : undefined} open={filled || needsEway}>
+        <Fold title="Transport & e-way bill" icon={<Truck size={14} />} summary={needsEway ? 'Goods worth over ₹50,000 moving by vehicle usually need an e-way bill.' : undefined} open={filled || needsEway}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <Field label="Mode" htmlFor="tr-mode">
                         <Select id="tr-mode" value={d.transport.mode} onChange={e => setTransport({ mode: e.target.value as Transport['mode'] })}>
@@ -481,7 +489,7 @@ function EInvoiceSection({ ed }: Readonly<{ ed: Editor }>) {
     const { d, set, isNote } = ed;
     if (d.kind !== 'tax' && !isNote) return null;
     return (
-            <Fold title="E-invoice" summary={d.irn ? `IRN ${d.irn.slice(0, 12)}…` : 'Only if your turnover is above ₹5 crore'} open={!!d.irn}>
+            <Fold title="E-invoice" icon={<FileCheck2 size={14} />} summary={d.irn ? `IRN ${d.irn.slice(0, 12)}…` : 'Only if your turnover is above ₹5 crore'} open={!!d.irn}>
                 <p className="text-[11px] text-gray-600 dark:text-gray-400">Paste the IRN details from the e-invoice portal.</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <Field label="IRN" htmlFor="ei-irn" className="sm:col-span-2" help={HELP.irn}><Input id="ei-irn" value={d.irn} maxLength={64} onChange={e => set({ irn: e.target.value.trim() })} /></Field>
@@ -495,7 +503,7 @@ function EInvoiceSection({ ed }: Readonly<{ ed: Editor }>) {
 function NotesSection({ ed }: Readonly<{ ed: Editor }>) {
     const { d, set, locked } = ed;
     return (
-        <Fold title="Notes">
+        <Fold title="Notes" icon={<StickyNote size={14} />} summary="Printed notes, terms, a note for your team">
             {!locked && <>
                 <Field label="Notes (printed)" htmlFor="doc-notes"><Textarea id="doc-notes" rows={2} className="resize-none" value={d.notes} onChange={e => set({ notes: e.target.value })} /></Field>
                 {d.kind !== 'challan' && <Field label="Terms & conditions (printed)" htmlFor="doc-terms"><Textarea id="doc-terms" rows={3} className="resize-none" value={d.terms} onChange={e => set({ terms: e.target.value })} /></Field>}
@@ -510,7 +518,7 @@ function ChecklistSection({ ed }: Readonly<{ ed: Editor }>) {
     const unplaced = problems.filter(p => !problemField(p));
     if (locked || unplaced.length === 0) return null;
     return (
-            <CardSection title={d.kind === 'proforma' ? 'Before saving' : 'Before issuing'}>
+            <CardSection title={d.kind === 'proforma' ? 'Before saving' : 'Before issuing'} icon={<ListChecks size={14} />}>
                 <ul className="space-y-1.5 text-[12px] text-gray-700 dark:text-gray-300">
                     {unplaced.map(p => <li key={p} className="flex gap-2"><AlertTriangle size={14} className="text-gold-600 shrink-0 mt-0.5" />{p}</li>)}
                 </ul>
@@ -527,11 +535,11 @@ function EditorFooter({ ed }: Readonly<{ ed: Editor }>) {
     else if (!locked) label = `Save ${title.toLowerCase()}`;
     return (
         <>
-            {/* Total and the one main button stay in reach while scrolling. Negative bottom cancels the sheet's bottom padding, so the bar meets the screen edge. */}
-            <div className="sticky bottom-[calc(-6rem-var(--safe-bottom-ui))] lg:-bottom-8 z-10 -mx-3 lg:-mx-6 px-3 lg:px-6 py-3 bg-[var(--neu-bg)] border-t border-[var(--neu-line)] flex items-center gap-3">
+            {/* Total and the one main button float in reach while scrolling, above the phone's bottom menu. */}
+            <div className="sticky bottom-[calc(5.25rem+var(--safe-bottom-ui))] lg:bottom-3 z-10 neu-card !bg-[var(--neu-bg-hi)] rounded-2xl px-3.5 py-2.5 flex items-center gap-3 shadow-lg">
                 <div className="min-w-0 flex-1">
-                    <p className="text-[12px] text-gray-600 dark:text-gray-400">{left ? `Total · ${left} to fill` : 'Total'}</p>
-                    <p className="font-serif text-lg text-brand-900 dark:text-gold-400 truncate">{rupeesText(totals.total)}</p>
+                    <p className="text-[12px] text-[var(--neu-text-dim)]">{left ? `Total · ${left} still to fill` : 'Total'}</p>
+                    <p className="text-lg font-semibold tabular-nums text-[var(--neu-text)] truncate">{rupeesText(totals.total)}</p>
                 </div>
                 <Button variant="primary" disabled={busy} onClick={() => save(issuable)} className="shrink-0">
                     {busy ? <Loader2 size={14} className="animate-spin" /> : null} {label}
@@ -558,22 +566,22 @@ function LineEditor({ line: l, index, total, taxed, challan, error, onChange, on
     const id = (f: string) => `line-${f}-${l.key}`;
     const rates = GST_RATES.includes(l.gstRate) ? GST_RATES : [...GST_RATES, l.gstRate].sort((a, z) => a - z);
     return (
-        <div className="neu-inset rounded-2xl p-3 space-y-2">
+        <div className="rounded-2xl border border-[var(--neu-line)] p-2.5 space-y-2">
             <div className="flex items-start gap-2">
-                <span className="text-[11px] text-gray-500 mt-2.5 w-4 shrink-0">{index + 1}</span>
+                <span className="mt-2 w-5 h-5 rounded-full home-tint-gold text-[11px] font-semibold flex items-center justify-center shrink-0">{index + 1}</span>
                 <div className="flex-1 min-w-0 space-y-2">
                     <Input id={id('desc')} aria-label="Description" value={l.description} onChange={e => onChange({ description: e.target.value })} placeholder="Description" maxLength={200} />
                     <Input aria-label="Details" value={l.detail} onChange={e => onChange({ detail: e.target.value })} placeholder="Details (artist, medium, size…)" maxLength={240} className="!text-xs" />
                 </div>
                 <button type="button" onClick={onRemove} aria-label={`Remove ${l.description || 'line'}`} className="neu-icon-btn text-gray-600 dark:text-gray-300 active-scale shrink-0"><X size={16} /></button>
             </div>
-            <div className="grid grid-cols-3 gap-2 pl-6">
+            <div className="grid grid-cols-3 gap-2 pl-7">
                 <Field label="Qty" htmlFor={id('qty')}><Input id={id('qty')} type="number" inputMode="decimal" min={0} step="any" value={l.qty} onChange={e => onChange({ qty: Number(e.target.value) })} /></Field>
                 <Field label="Rate (₹)" htmlFor={id('rate')}><Input id={id('rate')} type="number" inputMode="decimal" min={0} step="0.01" value={l.ratePaise / 100} onChange={e => onChange({ ratePaise: toPaise(e.target.value) || 0 })} /></Field>
                 <Field label="Disc %" htmlFor={id('disc')}><Input id={id('disc')} type="number" inputMode="decimal" min={0} max={100} value={l.discountPct || ''} onChange={e => onChange({ discountPct: Math.min(100, Math.max(0, Number(e.target.value) || 0)) })} /></Field>
             </div>
             {/* Filled from billing setup; most lines never need these. */}
-            <details className="pl-6 group/tax" open={!!error?.includes('HSN')}>
+            <details className="pl-7 group/tax" open={!!error?.includes('HSN')}>
                 <summary className="cursor-pointer select-none list-none text-[11px] text-gray-600 dark:text-gray-400 flex items-center gap-1">
                     Tax details: HSN {l.hsn || '-'} · {l.unit}{taxed ? ` · GST ${l.gstRate}%` : ''}
                     <ChevronDown size={12} className="transition-transform group-open/tax:rotate-180" aria-hidden />
@@ -588,9 +596,9 @@ function LineEditor({ line: l, index, total, taxed, challan, error, onChange, on
                     </Field>
                 </div>
             </details>
-            {error && <p className="pl-6 text-[11px] text-red-600 dark:text-red-400">{error}</p>}
+            {error && <p className="pl-7 text-[11px] text-red-600 dark:text-red-400">{error}</p>}
             {!l.artworkId && (
-                <div className="pl-6">
+                <div className="pl-7">
                     <PhotoAttachments
                         urls={l.photoUrls ?? []}
                         onAdd={urls => onChange({ photoUrls: [...(l.photoUrls ?? []), ...urls].slice(0, MAX_PHOTOS) })}

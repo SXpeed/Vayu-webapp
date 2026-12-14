@@ -1,9 +1,9 @@
 // Billing: Proforma · Tax Invoice · Challan · Notes · Reports, with the store
 // switcher, the setup (⚙) button and New (+) in the header of every tab.
 
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { AlertTriangle, FileText, Plus, Settings, Store } from 'lucide-react';
+import { AlertTriangle, BarChart3, ChevronRight, FileMinus, FilePlus, FileText, Plus, Receipt, Settings, Store, Truck } from 'lucide-react';
 import { PageRoot, PageHeader, PageBody, PrimaryIconButton, GhostIconButton, EmptyState, Pill, Button } from '../../components/ui';
 import { SearchBar } from '../../components/SearchBar';
 import { BillingProvider, useBilling, type BillingHandlers } from './billingContext';
@@ -41,6 +41,19 @@ const STATUS_FILTERS: Record<Exclude<Tab, 'reports'>, string[]> = {
 const TAB_LABEL: Record<Tab, string> = { proforma: 'Proforma', tax: 'Tax Invoice', challan: 'Challan', notes: 'Credit / Debit', reports: 'Reports' };
 const TAB_KINDS: Record<Tab, DocKind[]> = { proforma: ['proforma'], tax: ['tax'], challan: ['challan'], notes: ['credit', 'debit'], reports: [] };
 const DRAFT_LABEL: Partial<Record<DocKind, string>> = { credit: 'Credit note draft', debit: 'Debit note draft' };
+
+/** Each kind's colour and icon, used on the summary and on every row. */
+const KIND_LOOK: Record<DocKind, { tint: string; Icon: React.ElementType }> = {
+    proforma: { tint: 'home-tint-blue', Icon: FileText },
+    tax: { tint: 'home-tint-gold', Icon: Receipt },
+    challan: { tint: 'home-tint-teal', Icon: Truck },
+    credit: { tint: 'home-tint-rose', Icon: FileMinus },
+    debit: { tint: 'home-tint-violet', Icon: FilePlus },
+};
+const TAB_LOOK: Record<Tab, { tint: string; Icon: React.ElementType }> = { ...KIND_LOOK, notes: KIND_LOOK.credit, reports: { tint: 'home-tint-violet', Icon: BarChart3 } };
+
+/** "December 2026": the month a document's date falls in. */
+const monthOf = (ms: number) => new Date(ms).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 
 /** What each tab is for, on an empty list. */
 const TAB_PURPOSE: Record<Exclude<Tab, 'reports'>, string> = {
@@ -110,6 +123,18 @@ export function BillingView({ onCollectPayment, sell, onSellStarted }: { readonl
     }, [docs, tab, storeId, range[0], range[1], status, query, s]);
 
     const cards = useMemo(() => summaryCards(tab, list, docs, s, now), [tab, list, docs, s, now]);
+    // The list by month, newest first (the list is already sorted by date).
+    const months = useMemo(() => {
+        const out: { label: string; docs: BillingDoc[]; total: number }[] = [];
+        for (const d of list) {
+            const label = monthOf(d.date);
+            if (out.at(-1)?.label !== label) out.push({ label, docs: [], total: 0 });
+            const m = out.at(-1)!;
+            m.docs.push(d);
+            m.total += docTotals(d, s).total;
+        }
+        return out;
+    }, [list, s]);
 
     // "Sell this piece" from an artwork: a tax invoice draft with that piece on it.
     useEffect(() => {
@@ -179,47 +204,72 @@ export function BillingView({ onCollectPayment, sell, onSellStarted }: { readonl
                 ) : (
                     <>
                         {/* Totals only mean something once there are bills to add up. */}
-                        {list.length > 0 && (
-                            <div className={`neu-card px-4 py-3 grid ${cards.length === 3 ? 'grid-cols-3' : 'grid-cols-2'} sm:flex sm:flex-wrap gap-x-8 gap-y-2`}>
-                                {cards.map(c => (
-                                    <div key={c.label} className="min-w-0">
-                                        <p className="text-[12px] text-gray-600 dark:text-gray-400">{c.label}</p>
-                                        <p className="text-base font-medium text-gray-900 dark:text-white truncate">{c.value}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
-                            {list.map((d, i) => {
-                                const total = docTotals(d, s).total;
-                                const st = listStatus(d);
-                                const bal = d.kind === 'tax' && d.status === 'Issued' ? balanceOf(d, docs, s) : null;
-                                return (
-                                    <button key={d.id} type="button" onClick={() => setOpenId(d.id)}
-                                        className="w-full text-left neu-raised rounded-2xl px-4 py-3 flex items-center justify-between gap-3 animate-fade-in-up active-scale"
-                                        style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
+                        {list.length > 0 && (() => {
+                            const { tint, Icon } = TAB_LOOK[tab];
+                            const [lead, ...rest] = cards;
+                            return (
+                                <div className="neu-card p-3.5 lg:p-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+                                    <div className="flex items-center gap-3 min-w-0 flex-1 basis-full sm:basis-auto">
+                                        <span className={`w-11 h-11 rounded-2xl ${tint} flex items-center justify-center shrink-0`} aria-hidden><Icon size={20} /></span>
                                         <div className="min-w-0">
-                                            <h3 className="font-medium text-gray-900 dark:text-gray-100 text-sm truncate">{d.party.name || 'No customer yet'}</h3>
-                                            <p className="text-[12px] text-gray-600 dark:text-gray-400 mt-0.5 truncate">
-                                                {d.number || DRAFT_LABEL[d.kind] || 'Draft'} · {shortDate(d.date)}
-                                                {multiStore && storeId === 'all' && storeOf(s, d.storeId) ? ` · ${storeOf(s, d.storeId)!.name}` : ''}
-                                            </p>
+                                            <p className="text-[12px] text-[var(--neu-text-dim)]">{lead.label}</p>
+                                            <p className="text-xl font-semibold text-[var(--neu-text)] truncate tabular-nums">{lead.value}</p>
                                         </div>
-                                        <div className="text-right shrink-0">
-                                            <p className="font-medium text-brand-900 dark:text-gold-400 text-sm">{rupeesText(total)}</p>
-                                            {bal && bal.due > 0 && bal.paid > 0 && <p className="text-[11px] text-gray-600 dark:text-gray-400">Due {rupeesText(bal.due)}</p>}
-                                            <span className="mt-1 inline-block"><StatusBadge text={st} /></span>
+                                    </div>
+                                    {rest.map(c => (
+                                        <div key={c.label} className="min-w-0">
+                                            <p className="text-[12px] text-[var(--neu-text-dim)]">{c.label}</p>
+                                            <p className="text-[15px] font-medium text-[var(--neu-text)] truncate tabular-nums">{c.value}</p>
                                         </div>
-                                    </button>
-                                );
-                            })}
-                            {list.length === 0 && (
-                                <EmptyState icon={<FileText size={20} />} title={`No ${tabLabel(tab).toLowerCase()} yet`}
-                                    message={status || query || period !== 'all' ? 'Nothing matches these filters. Try another status or period.' : TAB_PURPOSE[tab]}
-                                    action={b.canEdit && tab !== 'notes' && !status && !query && period === 'all' ? <Button variant="primary" icon={<Plus size={14} />} onClick={startNew}>New {tabLabel(tab).toLowerCase()}</Button> : undefined} />
-                            )}
-                        </div>
+                                    ))}
+                                </div>
+                            );
+                        })()}
+
+                        {months.map(m => (
+                            <section key={m.label} className="animate-fade-in-up">
+                                <div className="flex items-baseline justify-between gap-3 px-1 mb-1.5">
+                                    <h3 className="text-[13px] font-semibold text-[var(--neu-text)]">{m.label}</h3>
+                                    <span className="text-[12px] text-[var(--neu-text-dim)] tabular-nums">{m.docs.length} · {rupeesText(m.total)}</span>
+                                </div>
+                                <ul className="neu-card px-1.5 py-1 divide-y divide-[var(--neu-line)]">
+                                    {m.docs.map(d => {
+                                        const { tint, Icon } = KIND_LOOK[d.kind];
+                                        const total = docTotals(d, s).total;
+                                        const st = listStatus(d);
+                                        const bal = d.kind === 'tax' && d.status === 'Issued' ? balanceOf(d, docs, s) : null;
+                                        return (
+                                            <li key={d.id}>
+                                                <button type="button" onClick={() => setOpenId(d.id)}
+                                                    className="w-full text-left flex items-center gap-3 px-2 py-2.5 rounded-xl active-scale">
+                                                    <span className={`w-9 h-9 rounded-xl ${tint} flex items-center justify-center shrink-0`} aria-hidden><Icon size={16} /></span>
+                                                    <span className="flex-1 min-w-0">
+                                                        <span className="block font-medium text-[14px] text-[var(--neu-text)] truncate">{d.party.name || 'No customer yet'}</span>
+                                                        <span className="block text-[12px] text-[var(--neu-text-dim)] truncate">
+                                                            {d.number || DRAFT_LABEL[d.kind] || 'Draft'} · {shortDate(d.date)}
+                                                            {multiStore && storeId === 'all' && storeOf(s, d.storeId) ? ` · ${storeOf(s, d.storeId)!.name}` : ''}
+                                                        </span>
+                                                    </span>
+                                                    <span className="hidden md:block shrink-0"><StatusBadge text={st} /></span>
+                                                    <span className="text-right shrink-0 min-w-[5.5rem]">
+                                                        <span className="block font-semibold text-[14px] text-[var(--neu-text)] tabular-nums">{rupeesText(total)}</span>
+                                                        {bal && bal.due > 0 && bal.paid > 0
+                                                            ? <span className="block text-[11px] text-amber-700 dark:text-amber-400">Due {rupeesText(bal.due)}</span>
+                                                            : <span className="md:hidden inline-block mt-0.5"><StatusBadge text={st} /></span>}
+                                                    </span>
+                                                    <ChevronRight size={16} className="hidden md:block text-[var(--neu-text-dim)] shrink-0" aria-hidden />
+                                                </button>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            </section>
+                        ))}
+                        {list.length === 0 && (
+                            <EmptyState icon={<FileText size={20} />} title={`No ${tabLabel(tab).toLowerCase()} yet`}
+                                message={status || query || period !== 'all' ? 'Nothing matches these filters. Try another status or period.' : TAB_PURPOSE[tab]}
+                                action={b.canEdit && tab !== 'notes' && !status && !query && period === 'all' ? <Button variant="primary" icon={<Plus size={14} />} onClick={startNew}>New {tabLabel(tab).toLowerCase()}</Button> : undefined} />
+                        )}
                     </>
                 )}
             </PageBody>
