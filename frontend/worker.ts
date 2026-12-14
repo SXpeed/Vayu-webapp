@@ -2122,7 +2122,8 @@ function eraseMySpaceData(env: Pick<Env, 'VAYU_DB' | 'VAYU_R2'>): Promise<void> 
     }
     const keys = receipts.map(fileKeyFromUrl).filter((k): k is string => k !== null).flatMap(k => [k, `${k}__thumb`]);
     // R2 deletes at most 1000 keys a call; a failure throws, so the erase runs again next time.
-    for (let i = 0; i < keys.length; i += 1000) await env.VAYU_R2.delete(keys.slice(i, i + 1000));
+    const batches = Array.from({ length: Math.ceil(keys.length / 1000) }, (_, i) => keys.slice(i * 1000, (i + 1) * 1000));
+    await Promise.all(batches.map(batch => env.VAYU_R2.delete(batch)));
     await db.prepare('DROP TABLE IF EXISTS expenses').run();
     await db.prepare('DROP TABLE IF EXISTS notes').run();
   });
