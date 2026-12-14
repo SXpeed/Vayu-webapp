@@ -308,7 +308,7 @@ export const PhoneHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembe
                             {(['upcoming', 'tasks'] as const).map(t => (
                                 <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
                                     className={`relative rounded-full py-2.5 text-[14px] font-medium transition-opacity ${tab === t ? 'text-[var(--neu-text)]' : 'text-[var(--neu-text-dim)] opacity-80'}`}>
-                                    {t === 'upcoming' ? `Upcoming (${upcoming.length})` : 'Tasks · Today'}
+                                    {t === 'upcoming' ? `Upcoming (${upcoming.length})` : 'Tasks'}
                                 </button>
                             ))}
                         </div>

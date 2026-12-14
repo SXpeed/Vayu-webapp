@@ -3,13 +3,13 @@
 
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ArrowRightLeft, Plus } from 'lucide-react';
+import { ArrowRightLeft, Plus, X } from 'lucide-react';
 import { Button, Field, Input, Select, SectionTitle } from '../components/ui';
 import { IfCan, useAppChrome } from '../components/Layout';
 import { Modal } from './billing/parts';
 import type { Artwork, Collection } from '../types';
 import {
-    BASE_STATUSES, STATUS_COLORS, marginOf, newLocationId, newStatusId, stockByLocation, totalOf,
+    BASE_STATUSES, STATUS_COLORS, cleanGstRate, marginOf, newLocationId, newStatusId, stockByLocation, totalOf,
     type InventorySettings, type StatusColor, type StatusDef, type Stock,
 } from '../inventoryRules';
 import { getStockHistory, saveInventorySettings, useInventorySettings, type StockHistoryEntry } from '../services/inventorySettingsService';
@@ -40,6 +40,13 @@ export function InventorySettingsPanel() {
     const setStatus = (id: string, patch: Partial<StatusDef>) =>
         change(d => ({ ...d, statuses: d.statuses.map(s => (s.id === id ? { ...s, ...patch } : s)) }));
     const baseName = (b: string) => draft.statuses.find(s => s.id === b)?.name ?? b;
+    const [rateText, setRateText] = useState('');
+    const addRate = () => {
+        const r = cleanGstRate(rateText);
+        if (Number.isNaN(r)) { toast.error('Enter a GST rate between 0 and 100.'); return; }
+        change(d => ({ ...d, gstRates: [...new Set([...d.gstRates, r])].sort((a, b) => a - b) }));
+        setRateText('');
+    };
 
     const save = async () => {
         const blank = [...draft.locations, ...draft.statuses].some(x => !x.name.trim());
@@ -126,6 +133,26 @@ export function InventorySettingsPanel() {
                     </div>
                 )}
             </section>
+            <section className="neu-card p-4 lg:p-5 space-y-3">
+                <SectionTitle>GST rates</SectionTitle>
+                <p className="text-[12px] text-[var(--neu-text-dim)]">The rates an artwork can carry. Pick one on each artwork; bills use it for that piece.</p>
+                <div className="flex flex-wrap gap-2">
+                    {draft.gstRates.map(r => (
+                        <span key={r} className="neu-pill !cursor-default !pr-1.5 text-[var(--neu-text)]">
+                            {r}%
+                            <button type="button" aria-label={`Remove ${r}% GST`} onClick={() => change(d => ({ ...d, gstRates: d.gstRates.filter(x => x !== r) }))}
+                                className="w-5 h-5 rounded-full flex items-center justify-center hover:text-red-600 active-scale"><X size={12} /></button>
+                        </span>
+                    ))}
+                    {draft.gstRates.length === 0 && <span className="text-[12px] text-[var(--neu-text-dim)]">No rates yet.</span>}
+                </div>
+                <div className="flex items-center gap-2">
+                    <Input type="number" inputMode="decimal" min={0} max={100} step="any" value={rateText} onChange={e => setRateText(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addRate(); } }} placeholder="e.g. 28" aria-label="New GST rate (%)" className="!w-28" />
+                    <Button icon={<Plus size={14} />} onClick={addRate} disabled={!rateText.trim()}>Add rate</Button>
+                </div>
+            </section>
+
             <div className="flex justify-end">
                 <Button variant="primary" onClick={() => { void save(); }} disabled={saving || !dirty}>{saving ? 'Saving…' : 'Save'}</Button>
             </div>

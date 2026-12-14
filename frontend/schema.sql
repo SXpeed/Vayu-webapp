@@ -67,7 +67,8 @@ CREATE TABLE IF NOT EXISTS artworks (
   quantity INTEGER DEFAULT 1,         -- units in stock (the total of stock); sales and tax invoices take from it
   stock TEXT,                         -- JSON units by stock location id (inventory.ts)
   cost_price REAL DEFAULT 0,          -- only sent to roles that can see cost prices
-  status_label TEXT DEFAULT ''        -- custom status id (inventoryRules.ts)
+  status_label TEXT DEFAULT '',       -- custom status id (inventoryRules.ts)
+  gst_rate REAL DEFAULT 0             -- GST % from the inventory rate card; 0 = none
 );
 
 CREATE INDEX IF NOT EXISTS idx_artworks_created ON artworks(created_at DESC);

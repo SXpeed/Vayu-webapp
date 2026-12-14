@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { askConfirm } from '../components/askConfirm';
-import { Plus, Image as ImageIcon, X, Trash2, Loader2, Camera, Folder, CheckSquare, Check, FileDown, FileUp } from 'lucide-react';
+import { Plus, Image as ImageIcon, X, Trash2, Loader2, Camera, ImagePlus, Star, CheckSquare, Check, FileDown, FileUp } from 'lucide-react';
 import { SearchBar } from '../components/SearchBar';
-import { PageRoot, PageHeader, PageBody, PrimaryIconButton, GhostIconButton, EmptyState, Button, Select, Pill } from '../components/ui';
+import { PageRoot, PageHeader, PageBody, PrimaryIconButton, GhostIconButton, EmptyState, Button, Select, Field, SectionTitle } from '../components/ui';
 import { Artwork, Collection, Edition, stockOf } from '../types';
 import toast from 'react-hot-toast';
 import storageService, { getThumbUrl } from '../services/storageService';
@@ -445,6 +445,7 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
         medium: initialData?.medium || '',
         price: initialData?.price?.toString() || '',
         plusGst: initialData?.plusGst || false,
+        gstRate: initialData?.gstRate,
         imageUrls: initialData?.imageUrls ?? []
     });
     const settings = useInventorySettings();
@@ -466,13 +467,11 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
     const [edition, setEdition] = useState<Edition>(initialData?.edition ?? { size: '' });
     const editionField = (key: keyof Edition) => (e: React.ChangeEvent<HTMLInputElement>) =>
         setEdition(prev => ({ ...prev, [key]: e.target.value }));
-    const [showUploadOptions, setShowUploadOptions] = useState(false);
 
     const [isUploading, setIsUploading] = useState(false);
 
     const cameraInputRef = useRef<HTMLInputElement>(null);
     const galleryInputRef = useRef<HTMLInputElement>(null);
-    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -490,6 +489,8 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
             quantity: totalOf(saved),
             location: stockLabel(saved, settings, false),
             price: Number(formData.price) || 0,
+            // 0 says "no rate" to the server (absent would keep the stored one).
+            gstRate: formData.gstRate ?? 0,
             // Without "change" the server keeps the stored cost; the copy on this device keeps it too.
             costPrice: can('costs', 'edit') ? Math.max(0, Number(costText) || 0) : initialData?.costPrice,
             edition: isEdition ? edition : undefined,
@@ -572,138 +573,140 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
         });
     };
 
+    // The GST picker: a rate from the card, "+ GST" without a rate (older pieces), or none.
+    let gstValue = '';
+    if (formData.gstRate) gstValue = String(formData.gstRate);
+    else if (formData.plusGst) gstValue = 'plus';
+    const gstOptions = [...new Set([...settings.gstRates, ...(formData.gstRate ? [formData.gstRate] : [])])].sort((a, b) => a - b);
+    const setGst = (v: string) => setFormData(prev => ({ ...prev, gstRate: Number(v) || undefined, plusGst: v !== '' }));
+    const margin = marginOf(Number(formData.price), Number(costText));
+    const pickable = (collections ?? []).filter(c => !collectionIds.includes(c.id));
+    const tile = 'aspect-square rounded-2xl flex flex-col items-center justify-center gap-1.5 text-[12px] font-medium active-scale disabled:opacity-60 transition-colors';
+
     return (
         <div className="neu-sheet z-50 animate-fade-in-up" {...dropProps}>
-            <div className="flex justify-between items-center p-3" style={{ paddingTop: 'calc(1rem + var(--safe-top))' }}>
-                <button onClick={onClose} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale">
+            <div className="flex justify-between items-center gap-2 p-3" style={{ paddingTop: 'calc(1rem + var(--safe-top))' }}>
+                <button type="button" onClick={onClose} aria-label="Close" className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale">
                     <X size={20} />
                 </button>
-                <h2 className="text-base font-serif text-gray-900 dark:text-white">{initialData ? 'Edit Artwork' : 'New Artwork'}</h2>
+                <h2 className="text-base font-serif text-gray-900 dark:text-white">{initialData ? 'Edit artwork' : 'New artwork'}</h2>
                 <div className="flex items-center gap-2">
                     {initialData && onDelete && (
-                        <button onClick={onDelete} className="neu-icon-btn text-red-500 active-scale">
+                        <button type="button" onClick={onDelete} aria-label="Delete artwork" className="neu-icon-btn text-red-500 active-scale">
                             <Trash2 size={18} />
                         </button>
                     )}
-                    <button type="submit" form="add-art-form" className="text-gold-700 dark:text-gold-300 font-medium px-2 py-2 uppercase tracking-wider text-xs active-scale">
-                        Save
-                    </button>
+                    <Button type="submit" form="add-art-form" variant="primary" className="!py-1.5 !px-4 text-xs">Save</Button>
                 </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-3 no-scrollbar relative">
-                <form id="add-art-form" onSubmit={handleSubmit} className="space-y-6">
+            <div className="flex-1 overflow-y-auto p-3 lg:p-6 no-scrollbar relative">
+                <form id="add-art-form" onSubmit={handleSubmit} className="max-w-2xl mx-auto w-full flex flex-col gap-4 pb-10">
 
-                    {/* Multiple Image Upload Area */}
-                    <div>
-                        <label className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wider">Photos ({formData.imageUrls.length})</label>
-                        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2 snap-x">
+                    {/* Photos: tiles, then Camera and Upload; drop photos anywhere on the sheet. */}
+                    <section className={`neu-card p-4 lg:p-5 transition-shadow ${dragging ? 'ring-2 ring-gold-400' : ''}`}>
+                        <SectionTitle actions={formData.imageUrls.length > 0 && <span className="text-[12px] text-[var(--neu-text-dim)]">{formData.imageUrls.length} · first is the cover</span>}>Photos</SectionTitle>
+                        {formData.imageUrls.length === 0 && !isUploading && (
+                            <div className="mb-3 flex items-center gap-3 text-[var(--neu-text-dim)]">
+                                <span className="w-10 h-10 rounded-xl home-tint-gold flex items-center justify-center shrink-0"><ImagePlus size={18} /></span>
+                                <p className="text-[13px]">{dragging ? 'Drop the photos to add them' : 'Add a few photos. Drag them here, take one, or upload.'}</p>
+                            </div>
+                        )}
+                        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
                             {formData.imageUrls.map((url: string, idx: number) => (
-                                <div key={url} className="relative w-32 h-32 shrink-0 rounded-lg overflow-hidden snap-start shadow-sm animate-scale-in tile-backdrop" style={{ animationDelay: `${idx * 50}ms` }}>
-                                    <img loading="lazy" decoding="async" src={getThumbUrl(url)} alt={`Preview ${idx + 1}`} className="w-full h-full object-contain p-1" />
-                                    <button
-                                        type="button"
-                                        onClick={() => handleRemoveImage(idx)}
-                                        className="absolute top-1.5 right-1.5 bg-black/50 text-white p-1 rounded-full hover:bg-black/70 backdrop-blur-sm transition-colors active-scale"
-                                    >
+                                <div key={url} className="relative aspect-square rounded-2xl overflow-hidden tile-backdrop animate-scale-in">
+                                    <img loading="lazy" decoding="async" src={getThumbUrl(url)} alt={`Photo ${idx + 1}`} className="w-full h-full object-contain p-1" />
+                                    <button type="button" onClick={() => { void handleRemoveImage(idx); }} aria-label={`Remove photo ${idx + 1}`}
+                                        className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-black/55 text-white flex items-center justify-center backdrop-blur-sm active-scale">
                                         <X size={14} />
                                     </button>
                                     {idx === 0 ? (
-                                        <div className="absolute bottom-1.5 left-1.5 bg-black/60 text-white text-[11px] px-1.5 py-0.5 rounded backdrop-blur-sm uppercase tracking-wider">
-                                            Cover
-                                        </div>
+                                        <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 bg-black/60 text-white text-[11px] px-2 py-0.5 rounded-full backdrop-blur-sm">
+                                            <Star size={11} className="fill-current" /> Cover
+                                        </span>
                                     ) : (
-                                        <button
-                                            type="button"
-                                            onClick={() => handleSetAsCover(idx)}
-                                            className="absolute bottom-1.5 left-1.5 bg-black/40 hover:bg-black/60 text-white text-[11px] px-1.5 py-0.5 rounded backdrop-blur-sm uppercase tracking-wider transition-colors active-scale"
-                                        >
-                                            Set Cover
+                                        <button type="button" onClick={() => handleSetAsCover(idx)} aria-label={`Make photo ${idx + 1} the cover`}
+                                            className="absolute bottom-1.5 left-1.5 w-7 h-7 rounded-full bg-black/45 text-white flex items-center justify-center backdrop-blur-sm active-scale">
+                                            <Star size={13} />
                                         </button>
                                     )}
                                 </div>
                             ))}
-
-                            <button
-                                type="button"
-                                onClick={() => setShowUploadOptions(true)}
-                                disabled={isUploading}
-                                className={`w-32 h-32 shrink-0 rounded-lg border-2 border-dashed ${dragging ? 'border-gold-400 dark:border-gold-500 bg-gold-50 dark:bg-gray-800' : 'border-gray-300 dark:border-gray-700'} flex flex-col items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gold-400 dark:hover:border-gold-500 transition-colors snap-start active-scale disabled:opacity-60`}
-                            >
-                                {isUploading ? (
-                                    <>
-                                        <Loader2 size={24} className="mb-1 animate-spin" />
-                                        <span className="text-[11px] font-medium uppercase tracking-wider">Uploading...</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <Plus size={24} className="mb-1" />
-                                        <span className="text-[11px] font-medium uppercase tracking-wider">{dragging ? 'Drop here' : 'Add Photo'}</span>
-                                    </>
-                                )}
-                            </button>
+                            {isUploading ? (
+                                <div className={`${tile} neu-inset text-[var(--neu-text-dim)]`}>
+                                    <Loader2 size={22} className="animate-spin" /> Uploading…
+                                </div>
+                            ) : (
+                                <>
+                                    <button type="button" onClick={() => cameraInputRef.current?.click()} className={`${tile} home-tint-blue`}>
+                                        <Camera size={22} /> Camera
+                                    </button>
+                                    <button type="button" onClick={() => galleryInputRef.current?.click()} className={`${tile} home-tint-gold`}>
+                                        <ImagePlus size={22} /> Upload
+                                    </button>
+                                </>
+                            )}
                         </div>
-                    </div>
+                    </section>
 
-                    <div className="space-y-5 neu-card p-5 lg:p-6 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
-                        <div>
-                            <label htmlFor="artwork-title" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Title *</label>
+                    <section className="neu-card p-4 lg:p-5 space-y-4">
+                        <Field label="Title *" htmlFor="artwork-title">
                             <input id="artwork-title" required name="title" value={formData.title} onChange={handleChange} className="neu-field text-base font-serif" placeholder="e.g. Starry Night" />
+                        </Field>
+
+                        <div className="grid grid-cols-2 gap-3">
+                            <Field label="Price (₹) *" htmlFor="artwork-price">
+                                <input id="artwork-price" required type="number" min="0" inputMode="decimal" name="price" value={formData.price} onChange={handleChange} className="neu-field" placeholder="0" />
+                            </Field>
+                            <Field label="GST" htmlFor="artwork-gst">
+                                <select id="artwork-gst" value={gstValue} onChange={e => setGst(e.target.value)} className="neu-field">
+                                    <option value="">No GST</option>
+                                    {gstValue === 'plus' && <option value="plus">+ GST (no rate)</option>}
+                                    {gstOptions.map(r => <option key={r} value={String(r)}>+ {r}% GST</option>)}
+                                </select>
+                            </Field>
                         </div>
 
-                        <div className="flex gap-3">
-                            <div className="flex-[2]">
-                                <label htmlFor="artwork-artist" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Artist</label>
-                                <input id="artwork-artist" name="artist" value={formData.artist} onChange={handleChange} className="neu-field" placeholder="e.g. Vincent van Gogh" />
-                            </div>
-                            <div className="flex-1">
-                                <label htmlFor="artwork-year" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Year</label>
-                                <input id="artwork-year" name="artworkYear" value={formData.artworkYear} onChange={handleChange} className="neu-field" placeholder="e.g. 1889" />
-                            </div>
-                        </div>
-
-                        <div className="flex gap-3">
-                            <div className="flex-1">
-                                <label htmlFor="artwork-customid" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Inventory ID</label>
-                                <input id="artwork-customid" name="customId" value={formData.customId} onChange={handleChange} className="neu-field" placeholder="ART-001" />
-                            </div>
-                            <div className="flex-1">
-                                <label htmlFor="artwork-price" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Price (₹)</label>
-                                <div className="flex items-center gap-2">
-                                    <input id="artwork-price" required type="number" name="price" value={formData.price} onChange={handleChange} className="neu-field" placeholder="0.00" />
-                                </div>
-                                <div className="mt-2 flex items-center gap-1.5">
-                                    <input type="checkbox" id="plusGst" name="plusGst" checked={formData.plusGst} onChange={handleChange} className="accent-gold-500 w-3 h-3" />
-                                    <label htmlFor="plusGst" className="text-[11px] text-gray-600 dark:text-gray-400 cursor-pointer">+ GST</label>
-                                </div>
-                            </div>
+                        <div className="grid grid-cols-2 gap-3">
+                            <Field label="Dimensions" htmlFor="artwork-dimensions">
+                                <input id="artwork-dimensions" name="dimensions" value={formData.dimensions} onChange={handleChange} className="neu-field" placeholder="24 x 36 in" />
+                            </Field>
+                            <Field label="Medium" htmlFor="artwork-medium">
+                                <input id="artwork-medium" name="medium" value={formData.medium} onChange={handleChange} className="neu-field" placeholder="Oil on canvas" />
+                            </Field>
                         </div>
 
                         {can('costs', 'edit') && (
-                            <div>
-                                <label htmlFor="artwork-cost" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Cost price (₹)</label>
+                            <Field label="Cost price (₹)" htmlFor="artwork-cost"
+                                hint={margin ? `Margin ₹${margin.amount.toLocaleString('en-IN')} (${margin.percent}%)` : undefined}>
                                 <input id="artwork-cost" type="number" min="0" inputMode="decimal" value={costText} onChange={e => setCostText(e.target.value)} className="neu-field" placeholder="What it cost you" />
-                                {marginOf(Number(formData.price), Number(costText)) && (
-                                    <p className="mt-1 text-[11px] text-[var(--neu-text-dim)]">
-                                        Margin ₹{marginOf(Number(formData.price), Number(costText))!.amount.toLocaleString('en-IN')} ({marginOf(Number(formData.price), Number(costText))!.percent}%)
-                                    </p>
-                                )}
-                            </div>
+                            </Field>
                         )}
 
-                        <div>
-                            <label htmlFor="artwork-status" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Status</label>
-                            <select id="artwork-status" value={status.id} onChange={e => setStatusId(e.target.value)} className="neu-field">
-                                {settings.statuses.filter(s => !s.archived || s.id === status.id).map(s => (
-                                    <option key={s.id} value={s.id} className="dark:bg-gray-800">{s.name}{s.id === s.behaves ? '' : ` (like ${settings.statuses.find(b => b.id === s.behaves)?.name ?? s.behaves})`}</option>
-                                ))}
-                            </select>
+                        <div className="grid grid-cols-2 gap-3">
+                            <Field label="Inventory ID" htmlFor="artwork-customid">
+                                <input id="artwork-customid" name="customId" value={formData.customId} onChange={handleChange} className="neu-field" placeholder="ART-001" />
+                            </Field>
+                            <Field label="Status" htmlFor="artwork-status">
+                                <select id="artwork-status" value={status.id} onChange={e => setStatusId(e.target.value)} className="neu-field">
+                                    {settings.statuses.filter(s => !s.archived || s.id === status.id).map(s => (
+                                        <option key={s.id} value={s.id}>{s.name}{s.id === s.behaves ? '' : ` (like ${settings.statuses.find(b => b.id === s.behaves)?.name ?? s.behaves})`}</option>
+                                    ))}
+                                </select>
+                            </Field>
+                        </div>
+
+                        <div className="grid grid-cols-[2fr_1fr] gap-3">
+                            <Field label="Artist" htmlFor="artwork-artist">
+                                <input id="artwork-artist" name="artist" value={formData.artist} onChange={handleChange} className="neu-field" placeholder="e.g. Vincent van Gogh" />
+                            </Field>
+                            <Field label="Year" htmlFor="artwork-year">
+                                <input id="artwork-year" name="artworkYear" value={formData.artworkYear} onChange={handleChange} className="neu-field" placeholder="1889" />
+                            </Field>
                         </div>
 
                         <fieldset>
-                            <legend className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">
-                                Quantity in stock{status.behaves === 'Sold' ? '' : ` · ${total} in all`}
-                            </legend>
+                            <legend className="neu-label">Quantity in stock{status.behaves === 'Sold' ? '' : ` · ${total} in all`}</legend>
                             {status.behaves === 'Sold' ? (
                                 <p className="text-[12px] text-[var(--neu-text-dim)]">A sold piece holds no stock.</p>
                             ) : (
@@ -719,124 +722,64 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
                             )}
                         </fieldset>
 
-                        <div className="flex gap-3">
-                            <div className="flex-1">
-                                <label htmlFor="artwork-dimensions" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Dimensions</label>
-                                <input id="artwork-dimensions" name="dimensions" value={formData.dimensions} onChange={handleChange} className="neu-field" placeholder="e.g. 24x36 in" />
-                            </div>
-                            <div className="flex-1">
-                                <label htmlFor="artwork-medium" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Medium</label>
-                                <input id="artwork-medium" name="medium" value={formData.medium} onChange={handleChange} className="neu-field" placeholder="e.g. Oil on Canvas" />
-                            </div>
-                        </div>
-
-                        {!!collections?.length && (
-                            <fieldset>
-                                <legend className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wider">Collections</legend>
-                                <div className="flex flex-wrap gap-2">
-                                    {collections.map(c => {
-                                        const on = collectionIds.includes(c.id);
-                                        return (
-                                            <Pill key={c.id} active={on}
-                                                onClick={() => setCollectionIds(prev => (on ? prev.filter(id => id !== c.id) : [...prev, c.id]))}>
-                                                {on && <Check size={12} aria-hidden="true" />}{c.name}
-                                            </Pill>
-                                        );
-                                    })}
-                                </div>
-                            </fieldset>
-                        )}
                         <div>
-                            <label htmlFor="artwork-edition" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Edition</label>
-                            <select id="artwork-edition" value={isEdition ? 'edition' : 'unique'} onChange={e => setIsEdition(e.target.value === 'edition')} className="neu-field">
-                                <option value="unique" className="dark:bg-gray-800">Unique work</option>
-                                <option value="edition" className="dark:bg-gray-800">Edition</option>
-                            </select>
+                            <Field label="Edition" htmlFor="artwork-edition">
+                                <select id="artwork-edition" value={isEdition ? 'edition' : 'unique'} onChange={e => setIsEdition(e.target.value === 'edition')} className="neu-field">
+                                    <option value="unique">Unique work</option>
+                                    <option value="edition">Edition</option>
+                                </select>
+                            </Field>
                             {isEdition && (
-                                <div className="flex gap-3 mt-3">
-                                    <div className="flex-1">
-                                        <label htmlFor="edition-number" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">This copy</label>
-                                        <input id="edition-number" value={edition.number ?? ''} onChange={editionField('number')} className="neu-field" placeholder="e.g. 3 or AP 1" />
-                                    </div>
-                                    <div className="flex-1">
-                                        <label htmlFor="edition-size" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Edition size *</label>
-                                        <input id="edition-size" required type="number" min="1" inputMode="numeric" value={edition.size} onChange={editionField('size')} className="neu-field" placeholder="e.g. 10" />
-                                    </div>
-                                    <div className="flex-1">
-                                        <label htmlFor="edition-proofs" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Artist proofs</label>
-                                        <input id="edition-proofs" type="number" min="0" inputMode="numeric" value={edition.proofs ?? ''} onChange={editionField('proofs')} className="neu-field" placeholder="e.g. 2" />
-                                    </div>
+                                <div className="grid grid-cols-3 gap-3 mt-3">
+                                    <Field label="This copy" htmlFor="edition-number">
+                                        <input id="edition-number" value={edition.number ?? ''} onChange={editionField('number')} className="neu-field" placeholder="3 or AP 1" />
+                                    </Field>
+                                    <Field label="Edition size *" htmlFor="edition-size">
+                                        <input id="edition-size" required type="number" min="1" inputMode="numeric" value={edition.size} onChange={editionField('size')} className="neu-field" placeholder="10" />
+                                    </Field>
+                                    <Field label="Artist proofs" htmlFor="edition-proofs">
+                                        <input id="edition-proofs" type="number" min="0" inputMode="numeric" value={edition.proofs ?? ''} onChange={editionField('proofs')} className="neu-field" placeholder="2" />
+                                    </Field>
                                 </div>
                             )}
                         </div>
 
-                        <div>
-                            <label htmlFor="artwork-description-title" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Description Title</label>
-                            <input id="artwork-description-title" name="descriptionTitle" value={formData.descriptionTitle} onChange={handleChange} className="neu-field mb-3" placeholder="e.g. Provenance or Exhibition History" />
+                        {!!collections?.length && (
+                            <Field label="Collections" htmlFor="artwork-collection">
+                                <select id="artwork-collection" value="" disabled={pickable.length === 0}
+                                    onChange={e => { const id = e.target.value; if (id) setCollectionIds(prev => [...prev, id]); }} className="neu-field">
+                                    <option value="">{pickable.length ? 'Add to a collection…' : 'In every collection'}</option>
+                                    {pickable.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                </select>
+                                {collectionIds.length > 0 && (
+                                    <div className="mt-2 flex flex-wrap gap-2">
+                                        {collectionIds.map(id => {
+                                            const c = collections.find(x => x.id === id);
+                                            return c && (
+                                                <span key={id} className="neu-pill neu-pill-active !cursor-default !pr-1.5">
+                                                    {c.name}
+                                                    <button type="button" aria-label={`Remove from ${c.name}`} onClick={() => setCollectionIds(prev => prev.filter(x => x !== id))}
+                                                        className="w-5 h-5 rounded-full flex items-center justify-center active-scale"><X size={12} /></button>
+                                                </span>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </Field>
+                        )}
 
-                            <label htmlFor="artwork-description" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wider">Description</label>
-                            <textarea id="artwork-description" name="description" value={formData.description} onChange={handleChange} rows={3} className="w-full bg-transparent border border-gray-300 dark:border-gray-700 rounded-lg p-2 text-gray-900 dark:text-white focus:outline-none focus:border-[var(--ink-focus)] transition-colors resize-none text-sm" placeholder="Details about the artwork..."></textarea>
-                        </div>
-                    </div>
-                    <div className="h-10"></div> {/* Spacer */}
+                        <Field label="Description title" htmlFor="artwork-description-title">
+                            <input id="artwork-description-title" name="descriptionTitle" value={formData.descriptionTitle} onChange={handleChange} className="neu-field" placeholder="e.g. Provenance or Exhibition History" />
+                        </Field>
+                        <Field label="Description" htmlFor="artwork-description">
+                            <textarea id="artwork-description" name="description" value={formData.description} onChange={handleChange} rows={3} className="neu-field" placeholder="Details about the artwork…" />
+                        </Field>
+                    </section>
                 </form>
             </div>
 
-            {/* Upload Options Action Sheet */}
-            {showUploadOptions && (
-                <div className="absolute inset-0 z-[100] flex flex-col justify-end overflow-hidden">
-                    <button
-                        tabIndex={0}
-                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setShowUploadOptions(false); }}
-                        className="absolute inset-0 neu-scrim animate-fade-in"
-                        onClick={() => setShowUploadOptions(false)}
-                    ></button>
-                    <div className="neu-raised p-6 relative z-10 animate-fade-in-up shadow-2xl pb-28 lg:pb-8">
-                        <div className="w-12 h-1.5 bg-gray-300 dark:bg-gray-700 rounded-full mx-auto mb-6"></div>
-                        <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-widest mb-6 text-center">Upload Photo</h3>
-
-                        <div className="flex flex-col gap-3">
-                            <button
-                                type="button"
-                                onClick={() => { cameraInputRef.current?.click(); setShowUploadOptions(false); }}
-                                className="w-full flex items-center gap-3 p-3 rounded-lg neu-inset hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors active-scale border border-gray-100 dark:border-gray-700"
-                            >
-                                <div className="text-brand-900 dark:text-gold-400">
-                                    <Camera size={24} />
-                                </div>
-                                <span className="font-medium text-gray-900 dark:text-white text-sm tracking-wide">Take Photo</span>
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => { galleryInputRef.current?.click(); setShowUploadOptions(false); }}
-                                className="w-full flex items-center gap-3 p-3 rounded-lg neu-inset hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors active-scale border border-gray-100 dark:border-gray-700"
-                            >
-                                <div className="text-brand-900 dark:text-gold-400">
-                                    <ImageIcon size={24} />
-                                </div>
-                                <span className="font-medium text-gray-900 dark:text-white text-sm tracking-wide">Choose from Gallery</span>
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => { fileInputRef.current?.click(); setShowUploadOptions(false); }}
-                                className="w-full flex items-center gap-3 p-3 rounded-lg neu-inset hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors active-scale border border-gray-100 dark:border-gray-700"
-                            >
-                                <div className="text-brand-900 dark:text-gold-400">
-                                    <Folder size={24} />
-                                </div>
-                                <span className="font-medium text-gray-900 dark:text-white text-sm tracking-wide">Browse Files</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Hidden Inputs MOVED OUTSIDE THE CONDITIONAL RENDER */}
             <input type="file" accept="image/*" capture="environment" ref={cameraInputRef} className="hidden" onChange={handleFileChange} />
             <input type="file" accept="image/*" multiple ref={galleryInputRef} className="hidden" onChange={handleFileChange} />
-            <input type="file" accept="*" multiple ref={fileInputRef} className="hidden" onChange={handleFileChange} />
         </div>
     );
 };

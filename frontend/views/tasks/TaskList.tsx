@@ -10,7 +10,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronDown, NotebookText, Plus, Trash2, X } from 'lucide-react';
+import { Check, CheckCircle2, ChevronDown, NotebookText, Plus, Trash2, X } from 'lucide-react';
 import type { CalendarEvent, EventTodo, TaskPriority, UserProfile } from '../../types';
 import { eventColor } from '../../services/eventService';
 import { useBackClose } from '../../hooks/useBackClose';
@@ -125,8 +125,10 @@ const QuickAdd: React.FC<{
 
     if (!open) {
         return (
-            <button type="button" onClick={() => setOpen(true)} className="quiet-btn px-1">
-                <Plus size={14} /> {label}
+            <button type="button" onClick={() => setOpen(true)}
+                className="w-full flex items-center gap-2.5 rounded-xl neu-inset px-3 py-2.5 text-left text-[13px] text-[var(--neu-text-dim)] active-scale">
+                <span className="w-5 h-5 rounded-full home-tint-gold flex items-center justify-center shrink-0"><Plus size={13} /></span>
+                {label}…
             </button>
         );
     }
@@ -359,10 +361,10 @@ function useTaskActions(onUpdateEvent: (ev: CalendarEvent) => void, events: Cale
 }
 
 const SectionHeading: React.FC<{ title: string; detail?: string; count?: number; tone?: 'overdue' }> = ({ title, detail, count, tone }) => (
-    <div className="flex items-baseline gap-2 pt-5 first:pt-1 pb-1">
-        <h3 className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${tone === 'overdue' ? 'task-overdue' : 'text-[var(--neu-text)]'}`}>{title}</h3>
+    <div className="flex items-center gap-2 pt-5 first:pt-1 pb-1">
+        <h3 className={`text-[13px] font-semibold ${tone === 'overdue' ? 'task-overdue' : 'text-[var(--neu-text)]'}`}>{title}</h3>
         {detail && <span className="text-[12px] text-[var(--neu-text-dim)]">{detail}</span>}
-        {count !== undefined && <span className="ml-auto text-[11px] tabular-nums text-[var(--neu-text-dim)]">{count}</span>}
+        {count !== undefined && <span className="ml-auto min-w-[1.25rem] h-5 px-1.5 rounded-full neu-inset text-[11px] tabular-nums leading-5 text-center text-[var(--neu-text-dim)]">{count}</span>}
     </div>
 );
 
@@ -417,7 +419,7 @@ export const TaskBoard: React.FC<{
     );
 
     const rows = (items: TaskItem[]) => (
-        <ul>
+        <ul className="divide-y divide-[var(--neu-line)]">
             {items.map(item => (
                 <TaskRow key={`${item.event.id}:${item.todo.id}`} item={item} today={today} canEdit={canEdit} onToggle={actions.toggle} onOpen={actions.open} />
             ))}
@@ -428,22 +430,36 @@ export const TaskBoard: React.FC<{
     const overdue = allOverdue ? board.overdue : board.overdue.slice(0, OVERDUE_SHOWN);
     const tab = (f: Filter, name: string) => (
         <button key={f} type="button" role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}
-            className={`px-2.5 py-1 rounded-full text-[12px] transition-colors ${filter === f ? 'neu-inset text-[var(--neu-text)] font-medium' : 'text-[var(--neu-text-dim)]'}`}>
+            className={`px-2.5 py-1 rounded-full text-[12px] transition-colors ${filter === f ? 'bg-[var(--neu-bg)] shadow-sm text-[var(--neu-text)] font-medium' : 'text-[var(--neu-text-dim)]'}`}>
             {name}
         </button>
     );
+    // Today's progress: what was due today and is done, against all that was due today.
+    const doneToday = board.completed.filter(i => i.dueDay === today).length;
+    const dueToday = board.today.length + doneToday;
 
     return (
-        <div className="neu-card px-4 py-3 lg:px-5">
-            <div className="flex items-center gap-2 -mx-1">
-                <div role="tablist" aria-label="Show" className="flex items-center gap-0.5">
+        <div className="neu-card px-4 py-4 lg:px-5">
+            <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                    <h3 className="text-[16px] font-semibold text-[var(--neu-text)]">Today</h3>
+                    <p className="text-[12px] text-[var(--neu-text-dim)] truncate">
+                        {dayHeading(today, today).detail}{dueToday > 0 && ` · ${doneToday} of ${dueToday} done`}
+                    </p>
+                </div>
+                <div role="tablist" aria-label="Show" className="flex items-center rounded-full neu-inset p-0.5 shrink-0">
                     {tab('all', 'All')}{tab('mine', 'Mine')}{tab('priority', 'Priority')}
                 </div>
             </div>
+            {dueToday > 0 && (
+                <div className="mt-3 h-1.5 rounded-full neu-inset overflow-hidden" role="progressbar" aria-label="Today's tasks done" aria-valuemin={0} aria-valuemax={dueToday} aria-valuenow={doneToday}>
+                    <div className="h-full rounded-full bg-gold-500 transition-[width] duration-500" style={{ width: `${(doneToday / dueToday) * 100}%` }} />
+                </div>
+            )}
 
             {/* Adding is the quickest thing here: first, not under the list. */}
             {canEdit && (
-                <div className="pt-1">
+                <div className="pt-3">
                     {addable.length > 0
                         ? <QuickAdd events={addable} teamMembers={teamMembers} onAdd={actions.add} />
                         : <p className="py-1 text-[12px] text-[var(--neu-text-dim)]">Tasks belong to events. Add an event to start a list.</p>}
@@ -462,11 +478,15 @@ export const TaskBoard: React.FC<{
                 </section>
             )}
 
-            <section aria-label="Today">
-                <SectionHeading {...dayHeading(today, today)} count={board.today.length || undefined} />
-                {board.today.length > 0
-                    ? rows(board.today)
-                    : <p className="py-2 text-[13px] text-[var(--neu-text-dim)]">{open === 0 && filter === 'all' ? 'No tasks today. Add one when something comes up.' : 'Nothing due today.'}</p>}
+            <section aria-label="Today" className="pt-2">
+                {board.today.length > 0 ? rows(board.today) : (
+                    <div className="flex items-center gap-3 py-3">
+                        <span className="w-9 h-9 rounded-xl home-tint-green flex items-center justify-center shrink-0"><CheckCircle2 size={18} /></span>
+                        <p className="text-[13px] text-[var(--neu-text-dim)]">
+                            {open === 0 && filter === 'all' ? 'All clear today. Add a task when something comes up.' : 'Nothing left for today.'}
+                        </p>
+                    </div>
+                )}
             </section>
 
             {days.map(group => (

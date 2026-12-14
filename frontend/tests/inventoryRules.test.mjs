@@ -79,3 +79,14 @@ test('syncCollections adds to the wanted collections, removes from the rest, and
     ], c => saved.push(c));
     assert.deepEqual(saved, [{ id: 'c1', artworkIds: ['x'] }, { id: 'c2', artworkIds: ['x', 'a1'] }]);
 });
+
+test('GST rate card: defaults, kept when not sent, replaced (and cleaned) when sent', () => {
+    assert.deepEqual(cleanInventorySettings({}).gstRates, [5, 12, 18]);
+    const prev = cleanInventorySettings({ gstRates: [18, 5] });
+    assert.deepEqual(prev.gstRates, [5, 18]);
+    // An older app that doesn't send rates keeps the card as it was.
+    assert.deepEqual(cleanInventorySettings({}, prev).gstRates, [5, 18]);
+    // Sent: duplicates, junk, 0 and >100 dropped; decimals kept to two places.
+    assert.deepEqual(cleanInventorySettings({ gstRates: [12, '12', 0, -3, 101, 'x', 0.256, 28] }).gstRates, [0.26, 12, 28]);
+    assert.deepEqual(cleanInventorySettings({ gstRates: [] }, prev).gstRates, []);
+});

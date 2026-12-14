@@ -212,3 +212,21 @@ test('an app from before locations still saves: its quantity goes to the piece\'
     assert.deepEqual((await art(id)).stock, { [OFFICE]: 6 });
     assert.equal((await art(id)).location, 'Office', 'Location text follows the stock');
 });
+
+test('GST: the rate card saves with the settings; each piece keeps its own rate, an older app leaves it alone', async () => {
+    const settings = (await api(owner, '/inventory-settings')).body;
+    assert.deepEqual(settings.gstRates, [5, 12, 18], 'starts with the usual rates');
+    const saved = await api(owner, '/inventory-settings', { method: 'PUT', body: { ...settings, gstRates: [28, 5, 5] } });
+    assert.equal(saved.status, 200, saved.text);
+    assert.deepEqual((await api(owner, '/inventory-settings')).body.gstRates, [5, 28]);
+
+    const id = 'gst_1';
+    const base = { id, title: 'Taxed', price: 1000, plusGst: true, status: 'Available', imageUrls: [], createdAt: 1, stock: { [STORE]: 1 } };
+    assert.equal((await api(owner, '/artworks', { method: 'POST', body: { ...base, gstRate: 12 } })).status, 201);
+    assert.equal((await art(id)).gstRate, 12);
+    const { gstRate: _dropped, ...older } = await art(id);
+    await api(owner, `/artworks/${id}`, { method: 'PUT', body: { ...older, title: 'Renamed' } });
+    assert.equal((await art(id)).gstRate, 12, 'an app that sends no rate keeps it');
+    await api(owner, `/artworks/${id}`, { method: 'PUT', body: { ...older, gstRate: 0, plusGst: false } });
+    assert.ok(!('gstRate' in (await art(id))) || (await art(id)).gstRate === undefined, 'No GST clears it');
+});

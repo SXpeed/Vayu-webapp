@@ -111,6 +111,7 @@ export function rowToArtwork(row: Record<string, unknown>): any {
     // Not yet set up (inventory.ts seedStock): the app counts it all at the default location.
     stock: row.stock == null ? undefined : cleanStock(row.stock) ?? {},
     statusLabel: (row.status_label as string) || undefined,
+    gstRate: Number(row.gst_rate) || undefined,
     // Removed before it leaves the server for roles that can't see cost prices.
     costPrice: Number(row.cost_price) || 0,
   };

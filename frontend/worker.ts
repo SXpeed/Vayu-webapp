@@ -10,7 +10,7 @@ import { deliverDueInvites, handleSocialPublic, socialRoutes } from './social';
 import { autoResendDue, socialInboxRoutes } from './socialInbox';
 import { salesRoutes } from './sales';
 import { ensureStockSeeded, historyStmt, inventoryRoutes, readInventorySettings, seedStock, storedStock } from './inventory';
-import { cleanStock, defaultLocation, stockLabel, totalOf, type Stock } from './inventoryRules';
+import { cleanGstRate, cleanStock, defaultLocation, stockLabel, totalOf, type Stock } from './inventoryRules';
 import { ensureInvoicesTable, invoiceRoutes } from './invoices';
 import { paymentLinkRoutes, reconcileAllWorkspaces, routeOrgPaymentEvent } from './paymentLinks';
 import {
@@ -2033,6 +2033,7 @@ const COLUMN_MIGRATIONS = {
     stock: 'TEXT', // JSON units by location id (inventory.ts seeds it)
     cost_price: 'REAL DEFAULT 0',
     status_label: "TEXT DEFAULT ''",
+    gst_rate: 'REAL DEFAULT 0', // GST % from the inventory rate card; 0 = none chosen
   },
   collections: {
     cover_image_url: "TEXT DEFAULT ''",
@@ -2430,6 +2431,9 @@ function artworkValues(art: any): unknown[] {
   ];
 }
 
+/** The artwork's GST % as sent, or 0 (none). */
+const gstRateOf = (art: any): number => { const r = cleanGstRate(art.gstRate); return Number.isNaN(r) ? 0 : r; };
+
 /** Units in stock as sent, or null to keep what is stored (older apps don't send it). */
 const stockSent = (v: unknown): number | null => (Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 1_000_000 ? v as number : null);
 
@@ -2459,9 +2463,9 @@ async function handleArtworksCreate(ctx: Ctx): Promise<Response> {
     db.prepare(
       `INSERT OR REPLACE INTO artworks
        (id, custom_id, title, artist, artwork_year, description_title, description,
-        dimensions, medium, status, location, price, plus_gst, edition, image_urls, created_at, quantity, stock, cost_price, status_label)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    ).bind(art.id, ...artworkValues({ ...art, location: names }), art.createdAt || Date.now(), totalOf(stock), JSON.stringify(stock), cost, label),
+        dimensions, medium, status, location, price, plus_gst, edition, image_urls, created_at, quantity, stock, cost_price, status_label, gst_rate)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(art.id, ...artworkValues({ ...art, location: names }), art.createdAt || Date.now(), totalOf(stock), JSON.stringify(stock), cost, label, gstRateOf(art)),
     ...(change ? [historyStmt(db, session, art.id, change, stockNoteOf(art, before ? 'Edited' : 'Added'))] : []),
     changeLogStmt(db, ctx.env, 'artwork', art.id, 'put', { actorId: session.userId }),
   ]);
@@ -2507,9 +2511,12 @@ async function handleArtworksUpdate(ctx: Ctx): Promise<Response> {
          quantity = CASE WHEN ${unchanged} THEN ?15 ELSE quantity END,
          stock = CASE WHEN ${unchanged} THEN ?19 ELSE stock END,
          status_label = CASE WHEN ${unchanged} THEN ?20 ELSE status_label END,
-         cost_price = CASE WHEN ?21 THEN ?22 ELSE cost_price END
+         cost_price = CASE WHEN ?21 THEN ?22 ELSE cost_price END,
+         gst_rate = COALESCE(?23, gst_rate)
        WHERE id = ?18`
-    ).bind(...artworkValues({ ...art, location: names }), totalOf(stock), seenStatus, seenQty, artId, JSON.stringify(stock), label, canCost ? 1 : 0, canCost ? Number(art.costPrice) : 0),
+    ).bind(...artworkValues({ ...art, location: names }), totalOf(stock), seenStatus, seenQty, artId, JSON.stringify(stock), label, canCost ? 1 : 0, canCost ? Number(art.costPrice) : 0,
+      // Older apps don't send it: keep what is stored.
+      art.gstRate === undefined ? null : gstRateOf(art)),
     changeLogStmt(db, ctx.env, 'artwork', artId, 'put', { actorId: session.userId }),
   ]);
   queueHubNotify(ctx, [{ entity: 'artwork', id: artId, op: 'put' }]);

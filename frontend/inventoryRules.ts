@@ -17,7 +17,8 @@ const BASE_COLOR: Record<BaseStatus, StatusColor> = { Available: 'green', Reserv
 export interface StockLocation { id: string; name: string; isDefault?: boolean; archived?: boolean }
 /** A built-in status has its base status as id and can be renamed, not removed. */
 export interface StatusDef { id: string; name: string; behaves: BaseStatus; color: StatusColor; archived?: boolean }
-export interface InventorySettings { locations: StockLocation[]; statuses: StatusDef[] }
+/** `gstRates`: the GST % an artwork can carry (admin's rate card), e.g. [5, 12, 18]. */
+export interface InventorySettings { locations: StockLocation[]; statuses: StatusDef[]; gstRates: number[] }
 /** Units by location id; only locations that hold some. */
 export type Stock = Record<string, number>;
 
@@ -41,7 +42,8 @@ const MAIN: StockLocation = { id: locationIdFor('Main'), name: 'Main', isDefault
 const builtIn = (s: BaseStatus): StatusDef => ({ id: s, name: s, behaves: s, color: BASE_COLOR[s] });
 
 /** Before the server's copy arrives (first visit offline). */
-export const DEFAULT_INVENTORY_SETTINGS: InventorySettings = { locations: [MAIN], statuses: BASE_STATUSES.map(builtIn) };
+export const DEFAULT_GST_RATES = [5, 12, 18];
+export const DEFAULT_INVENTORY_SETTINGS: InventorySettings = { locations: [MAIN], statuses: BASE_STATUSES.map(builtIn), gstRates: DEFAULT_GST_RATES };
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().replaceAll(/\s+/g, ' ').slice(0, max) : '');
 const asList = (v: unknown, max: number): Record<string, unknown>[] =>
@@ -118,6 +120,18 @@ function cleanStatuses(sent: unknown, previous: StatusDef[]): StatusDef[] {
     return statuses;
 }
 
+/** A GST % as stored: above 0, at most 100, two decimals; NaN when not one. */
+export const cleanGstRate = (v: unknown): number => {
+    const n = Math.round(Number(v) * 100) / 100;
+    return n > 0 && n <= 100 ? n : Number.NaN;
+};
+
+/** The rate card as sent (it replaces the old one, so a rate can be removed), else as before, else the defaults. */
+function cleanGstRates(sent: unknown, previous?: number[]): number[] {
+    if (!Array.isArray(sent)) return previous ?? DEFAULT_GST_RATES;
+    return [...new Set(sent.slice(0, 20).map(cleanGstRate).filter(n => !Number.isNaN(n)))].sort((a, b) => a - b);
+}
+
 /**
  * Settings as sent or stored, cleaned. Nothing in `previous` is ever lost: a
  * location or custom status missing from `raw` (a device that opened the
@@ -126,7 +140,11 @@ function cleanStatuses(sent: unknown, previous: StatusDef[]): StatusDef[] {
  */
 export function cleanInventorySettings(raw: unknown, previous?: InventorySettings): InventorySettings {
     const src = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
-    return { locations: cleanLocations(src.locations, previous?.locations ?? []), statuses: cleanStatuses(src.statuses, previous?.statuses ?? []) };
+    return {
+        locations: cleanLocations(src.locations, previous?.locations ?? []),
+        statuses: cleanStatuses(src.statuses, previous?.statuses ?? []),
+        gstRates: cleanGstRates(src.gstRates, previous?.gstRates),
+    };
 }
 
 export const defaultLocation = (s: InventorySettings): StockLocation => s.locations.find(l => l.isDefault) ?? s.locations[0] ?? MAIN;

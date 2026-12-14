@@ -16,6 +16,8 @@ export interface Artwork {
     location: string;
     price: number;
     plusGst?: boolean;
+    /** GST % picked from the inventory rate card; absent when none is set. */
+    gstRate?: number;
     /** Absent for a unique work. */
     edition?: Edition;
     imageUrls: string[]; // Changed from imageUrl to imageUrls array

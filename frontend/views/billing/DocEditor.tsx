@@ -59,7 +59,7 @@ const artworkDetail = (a: Artwork): string => [
 /** A document line for an inventory piece, with the setup's HSN and GST for art. */
 export const artworkLine = (a: Artwork, s: BillingSettings): DocLine => ({
     key: crypto.randomUUID(), artworkId: a.id, description: a.title, detail: artworkDetail(a), hsn: s.defaultHsnArt,
-    qty: 1, unit: 'Nos', ratePaise: Math.round(a.price * 100), discountPct: 0, gstRate: s.defaultGstArt,
+    qty: 1, unit: 'Nos', ratePaise: Math.round(a.price * 100), discountPct: 0, gstRate: a.gstRate || s.defaultGstArt,
 });
 
 function StateSelect({ id, value, onChange, foreign = false, disabled }: Readonly<{ id: string; value: string; onChange: (v: string) => void; foreign?: boolean; disabled?: boolean }>) {

@@ -46,7 +46,7 @@ const GROUPS: Array<{ title: string; sections: Section[] }> = [
     ] },
     { title: 'Workspace', sections: [
         { id: 'events', label: 'Events', line: 'Add and edit events, venues and their tasks', Icon: CalendarDays },
-        { id: 'inventory', label: 'Inventory', line: 'Stock locations and statuses', Icon: Boxes },
+        { id: 'inventory', label: 'Inventory', line: 'Stock locations, statuses and GST rates', Icon: Boxes },
         { id: 'plan', label: 'Plan', line: 'Your plan and what you use of it', Icon: Gauge },
     ] },
     { title: 'Records', sections: [
