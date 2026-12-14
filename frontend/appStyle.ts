@@ -48,18 +48,10 @@ export function setAppStyle(value: AppStyle): void {
     syncThemeColor();
 }
 
-/** The browser bar colour: the page colour of the current style and light/dark mode. */
-const PAGE_COLOUR = {
-    atelier: { light: '#ecebe6', dark: '#0e0e0f' },
-    lite: { light: '#f2f2f4', dark: '#141416' },
-};
-
+/** The browser bar (phone status bar) colour: the page's own background, read from the live styles, so it always matches. */
 export function syncThemeColor(): void {
-    const html = document.documentElement;
-    const style = html.dataset.skin === 'atelier' ? 'atelier' : 'lite';
-    const mode = html.classList.contains('dark') ? 'dark' : 'light';
-    const colour = mode === 'dark' && html.dataset.oled === 'on' ? '#000000' : PAGE_COLOUR[style][mode];
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colour);
+    const colour = getComputedStyle(document.documentElement).getPropertyValue('--neu-bg').trim();
+    if (colour) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colour);
 }
 
 /** True when this style's motion should run: one of `skins`, and the person hasn't asked for less motion. */

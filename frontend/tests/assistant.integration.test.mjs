@@ -107,7 +107,7 @@ test('lookups follow the role, and the answer uses what they found', async () =>
     assert.match(res.body.answer, /Wants the blue print/);
     assert.match(res.body.answer, /role can't see/); // find_artworks was refused
     const first = chats[0];
-    assert.deepEqual(first.tools.map(t => t.function.name), ['find_inquiries', 'meetings', 'my_expenses', 'my_notes']);
+    assert.deepEqual(first.tools.map(t => t.function.name), ['find_inquiries', 'meetings']);
     assert.match(first.messages[0].content, /can't see: .*inventory/);
     assert.deepEqual(first.messages.slice(1, 3).map(m => m.content), ['earlier', 'before']);
     assert.equal(first.stream, true);
@@ -117,7 +117,7 @@ test('lookups follow the role, and the answer uses what they found', async () =>
     chats.length = 0;
     const all = await api(owner, '/assistant/ask', { method: 'POST', body: { question: 'Raza?' } });
     assert.equal(all.status, 200, all.text);
-    assert.equal(chats[0].tools.length, 17);
+    assert.equal(chats[0].tools.length, 15);
     assert.match(all.body.answer, /\| \{"artworks":\[\]\}$/);
 });
 
@@ -153,18 +153,14 @@ test('saved chats are private, and can be cleared', async () => {
 });
 
 test("the app's own read requests run as the person asking", async () => {
-    assert.equal((await api(reader, '/notes', { method: 'POST', body: { title: 'Framer', body: 'Call Ravi about the gold frame' } })).status, 201);
     chats.length = 0;
-    wanted = [['my_notes', {}], ['attendance', { from: '2026-11-01', to: '2026-11-30' }]];
-    const res = await api(reader, '/assistant/ask', { method: 'POST', body: { question: 'my notes?' } });
+    wanted = [['attendance', { from: '2026-11-01', to: '2026-11-30' }]];
+    const res = await api(reader, '/assistant/ask', { method: 'POST', body: { question: 'my attendance?' } });
     assert.equal(res.status, 200, res.text);
-    assert.match(res.body.answer, /Call Ravi about the gold frame/);
     assert.match(res.body.answer, /role can't see/); // no attendance section
-    // The owner's notes are the owner's: the reader's note isn't there.
-    wanted = [['my_notes', {}], ['attendance', { from: '2026-11-01', to: '2026-11-30' }], ['staff_roster', { from: '2026-11-23', to: '2026-11-29' }]];
-    const own = await api(owner, '/assistant/ask', { method: 'POST', body: { question: 'notes, attendance and roster' } });
+    wanted = [['attendance', { from: '2026-11-01', to: '2026-11-30' }], ['staff_roster', { from: '2026-11-23', to: '2026-11-29' }]];
+    const own = await api(owner, '/assistant/ask', { method: 'POST', body: { question: 'attendance and roster' } });
     assert.equal(own.status, 200, own.text);
-    assert.doesNotMatch(own.body.answer, /gold frame/);
     assert.match(own.body.answer, /"canManage":true/);
     assert.doesNotMatch(own.body.answer, /error/);
 });

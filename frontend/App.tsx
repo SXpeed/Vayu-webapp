@@ -133,7 +133,6 @@ const CalendarView = lazy(() => viewLoaders.CalendarView().then(m => ({ default:
 const AttendanceView = lazy(() => viewLoaders.AttendanceView().then(m => ({ default: m.AttendanceView })));
 const StaffRosterView = lazy(() => viewLoaders.StaffRosterView().then(m => ({ default: m.StaffRosterView })));
 const SalesView = lazy(() => viewLoaders.SalesView().then(m => ({ default: m.SalesView })));
-const MySpaceView = lazy(() => viewLoaders.HubViews().then(m => ({ default: m.MySpaceView })));
 const SocialView = lazy(() => viewLoaders.HubViews().then(m => ({ default: m.SocialView })));
 const MeetingsView = lazy(() => viewLoaders.MeetingsView().then(m => ({ default: m.MeetingsView })));
 const AssistantView = lazy(() => viewLoaders.AssistantView().then(m => ({ default: m.AssistantView })));
@@ -684,8 +683,6 @@ const App: React.FC = () => {
                 return <PaymentsView invoices={invoices} contacts={contacts} />;
             case 'sales':
                 return <SalesView artworks={artworks} contacts={contacts} sell={sellArtwork} onSellStarted={() => setSellArtwork(null)} />;
-            case 'myspace':
-                return <MySpaceView events={events} teamMembers={teamMembers} currentUserId={userProfile?.id || authUser?.id || ''} userName={userProfile?.name || authUser?.name || ''} onUpdateEvent={handlers.handleUpdateEvent} />;
             case 'social':
                 return <SocialView />;
             case 'meetings':

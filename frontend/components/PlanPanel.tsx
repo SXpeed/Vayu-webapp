@@ -276,7 +276,7 @@ const SeeLargerPlans: React.FC<{ note: string | null }> = ({ note }) => (
             See larger plans <ArrowUpRight size={14} />
         </a>
         <span className="text-[11px] text-[var(--neu-text-dim)]">
-            {note ?? 'The ateliersupport team moves you to a new plan; nothing is lost.'}
+            {note ?? 'The Atelier Support team moves you to a new plan; nothing is lost.'}
         </span>
     </>
 );

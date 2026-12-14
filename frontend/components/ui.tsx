@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { NAV_GROUPS } from './navConfig';
 import { ArrowLeft, Search } from 'lucide-react';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 
@@ -56,7 +57,7 @@ export const useHeaderTools = () => useContext(HeaderToolsContext);
 /** Horizontal gutters — one rhythm for header and body so they align. Phone
  *  gets 20px (not 16px): the scroller clips overflow on both axes, and the
  *  card shadows (9px offset + 22px blur) visibly shear at 16px. */
-const GUTTER = 'px-5 md:px-8 lg:px-10';
+const GUTTER = 'px-3.5 md:px-6 lg:px-8';
 
 /** Phones — below Tailwind's `md`. Tablets and up keep the full header. */
 const PHONE_QUERY = '(max-width: 767px)';
@@ -278,7 +279,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
     return (
         <header
             data-collapsed={collapsed || undefined}
-            className={`shrink-0 w-full ${floating ? 'relative z-10' : ''} ${GUTTER} pt-[calc(0.375rem+var(--safe-top))] pb-2 md:pt-[calc(1.25rem+var(--safe-top))] md:pb-4 lg:pt-6 lg:pb-5 ${className}`}
+            className={`shrink-0 w-full ${floating ? 'relative z-10' : ''} ${GUTTER} pt-[calc(0.375rem+var(--safe-top))] pb-2 md:pt-[calc(1rem+var(--safe-top))] md:pb-3 lg:pt-4 lg:pb-3 ${className}`}
         >
             <div className={WIDTH_CLS[width]}>
                 {/* Title row — never folds. The phone keeps its title and
@@ -289,18 +290,22 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                             <button
                                 onClick={onBack}
                                 aria-label="Go back"
-                                className="w-10 h-10 shrink-0 neu-raised-sm neu-btn rounded-full flex items-center justify-center active-scale"
+                                className="w-10 h-10 shrink-0 home-glass rounded-full flex items-center justify-center active-scale text-[var(--neu-text)]"
                             >
-                                <ArrowLeft size={18} className="text-brand-900 dark:text-gold-400" />
+                                <ArrowLeft size={18} />
                             </button>
                         )}
+                        {!onBack && NAV_BY_LABEL.has(title) && (() => {
+                            const { icon: Icon, tint } = NAV_BY_LABEL.get(title)!;
+                            return <span aria-hidden className={`w-9 h-9 lg:w-10 lg:h-10 shrink-0 rounded-xl flex items-center justify-center ${tint}`}><Icon size={18} /></span>;
+                        })()}
                         <div className="min-w-0">
                             {/* The screen's one top heading, for screen readers' "jump to heading". */}
-                            <h1 className="text-[1.2rem] md:text-2xl lg:text-[1.75rem] font-serif leading-tight tracking-wide text-gold-700 dark:text-gold-300 truncate">
+                            <h1 className="text-[1.2rem] md:text-[1.4rem] lg:text-[1.5rem] font-semibold leading-tight tracking-[-0.01em] text-[var(--neu-text)] truncate">
                                 {title}
                             </h1>
                             {subtitle && (
-                                <p className="mt-0.5 text-[11px] uppercase tracking-[0.14em] text-gray-600 dark:text-gray-400 font-light line-clamp-2 lg:line-clamp-1">
+                                <p className="mt-0.5 text-[12.5px] text-[var(--neu-text-dim)] line-clamp-2 lg:line-clamp-1">
                                     {subtitle}
                                 </p>
                             )}
@@ -407,6 +412,9 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
     );
 };
 
+/** A page whose title is its sidebar label shows that page's coloured icon in its header. */
+const NAV_BY_LABEL = new Map(NAV_GROUPS.flatMap(g => g.items).map(i => [i.label, i]));
+
 const SPACE_CLS: Record<string, string> = {
     none: '',
     sm: 'space-y-2',
@@ -497,7 +505,7 @@ export const GhostIconButton: React.FC<IconButtonProps> = ({ onClick, label, ico
         aria-label={label}
         title={label}
         disabled={disabled}
-        className={`w-10 h-10 shrink-0 neu-raised-sm neu-btn rounded-full flex items-center justify-center text-brand-900 dark:text-gold-400 active-scale disabled:opacity-40 disabled:pointer-events-none ${text ? 'lg:w-auto lg:pl-3 lg:pr-3.5 lg:gap-1.5' : ''}`}
+        className={`w-10 h-10 shrink-0 home-glass rounded-full flex items-center justify-center text-[var(--neu-text)] active-scale disabled:opacity-40 disabled:pointer-events-none ${text ? 'lg:w-auto lg:pl-3 lg:pr-3.5 lg:gap-1.5' : ''}`}
     >
         {icon}
         {text && <span aria-hidden className="hidden lg:inline text-[13px] font-medium whitespace-nowrap">{text}</span>}
@@ -732,7 +740,7 @@ interface EmptyStateProps {
 export const EmptyState: React.FC<EmptyStateProps> = ({ icon, title, message, action, className = '' }) => (
     <div className={`col-span-full text-center py-12 lg:py-16 px-6 neu-card ${className}`}>
         {icon && (
-            <div className="mx-auto mb-3 w-12 h-12 rounded-full neu-inset flex items-center justify-center text-gray-600 dark:text-gray-300">
+            <div className="mx-auto mb-3 w-14 h-14 rounded-2xl home-tint-gold flex items-center justify-center">
                 {icon}
             </div>
         )}

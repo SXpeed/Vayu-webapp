@@ -1,5 +1,5 @@
 /** Provider (platform) brand. Organization branding is separate and comes later. */
-export const APP_NAME = 'ateliersupport';
+export const APP_NAME = 'Atelier Support';
 
 /**
  * Each address is its own Worker (see docs/HOSTING.md):

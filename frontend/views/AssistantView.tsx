@@ -4,7 +4,7 @@
 import { askConfirm } from '../components/askConfirm';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ArrowUp, AudioLines, Check, Copy, History, Loader2, Mic, Pencil, Plus, RefreshCw, Sparkles, Square, Trash2, X } from 'lucide-react';
+import { ArrowUp, AudioLines, Check, Copy, History, Loader2, Mic, Pencil, Plus, RefreshCw, Sparkles, Square, Trash2, X, Inbox, Image, Clock, HandCoins, CalendarClock, ListTodo } from 'lucide-react';
 import { PageRoot, PageHeader, Button, GhostIconButton, PrimaryIconButton, Textarea } from '../components/ui';
 import { assistantService, type ChatSummary } from '../services/assistantService';
 import type { Asked } from '../services/meetingService';
@@ -14,7 +14,15 @@ import { Markdown } from './assistant/Markdown';
 import { spoken } from './assistant/markdownBlocks';
 import { pauseDetector, pickVoice } from './assistant/voice';
 
-const EXAMPLES = ['Status of the latest inquiries', 'How much stock is available?', 'Who checked in today?', 'Sales this month', 'Who is on leave this week?', 'What tasks are due this week?'];
+/** Starter questions, each with the colour and icon of the page it is about. */
+const EXAMPLES: { q: string; icon: React.ElementType; tint: string }[] = [
+    { q: 'Status of the latest inquiries', icon: Inbox, tint: 'home-tint-blue' },
+    { q: 'How much stock is available?', icon: Image, tint: 'home-tint-amber' },
+    { q: 'Who checked in today?', icon: Clock, tint: 'home-tint-teal' },
+    { q: 'Sales this month', icon: HandCoins, tint: 'home-tint-green' },
+    { q: 'Who is on leave this week?', icon: CalendarClock, tint: 'home-tint-violet' },
+    { q: 'What tasks are due this week?', icon: ListTodo, tint: 'home-tint-rose' },
+];
 /** Quick changes to the last answer: what the button says, and what is asked. */
 const REFINE: [string, string][] = [['Shorter', 'Make that shorter.'], ['More detail', 'Give me more detail on that.'], ['As a table', 'Show that as a table.'], ['Simpler', 'Explain that more simply.']];
 const MAX_SECONDS = 60;
@@ -345,7 +353,7 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
             <div className="flex-1 min-h-0 flex text-[var(--neu-text)]">
                 {/* Past chats: beside the chat on desktop, in its place on a phone. */}
                 <aside aria-label="Past chats" className={`${showHistory ? 'flex' : 'hidden'} lg:flex flex-col w-full lg:w-72 shrink-0 min-h-0 lg:border-r border-black/5 dark:border-white/10`}>
-                    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-3 lg:px-4 pt-2 pb-[calc(6rem+var(--safe-bottom-ui))] lg:pb-4 space-y-4">
+                    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-3.5 lg:px-4 pt-2 pb-[calc(6rem+var(--safe-bottom-ui))] lg:pb-4 space-y-4">
                         {!chats.length && <p className="text-[13px] text-[var(--neu-text-dim)] px-2 pt-2">Your chats will show here.</p>}
                         {groups.map(([label, list]) => (
                             <section key={label}>
@@ -369,19 +377,22 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
                 </aside>
 
                 <section aria-label="Chat" className={`${showHistory ? 'hidden' : 'flex'} lg:flex flex-1 min-w-0 min-h-0 flex-col`}>
-                    <div ref={scrollerRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar neu-scroll-fade px-4 pt-3">
+                    <div ref={scrollerRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar neu-scroll-fade px-3.5 lg:px-4 pt-3">
                         <div ref={contentRef} className="max-w-3xl mx-auto space-y-5 pb-4" aria-busy={busy}>
                             {opening && <p className="flex justify-center pt-10"><Loader2 size={20} className="animate-spin text-[var(--neu-text-dim)]" aria-label="Opening the chat" /></p>}
                             {!opening && !turns.length && (
                                 <div className="pt-8 lg:pt-16 text-center space-y-5">
-                                    <span className="inline-flex w-12 h-12 rounded-full items-center justify-center neu-raised-sm text-gold-700 dark:text-gold-300"><Sparkles size={24} /></span>
+                                    <span className="inline-flex w-14 h-14 rounded-2xl items-center justify-center home-tint-violet"><Sparkles size={26} /></span>
                                     <div>
                                         <h2 className="text-[20px] font-serif">What would you like to know?</h2>
                                         <p className="mt-1 text-[13px] text-[var(--neu-text-dim)]">Ask in your own words, tap the mic and say it, or tap <AudioLines size={14} className="inline -mt-0.5" aria-label="voice chat" /> to talk back and forth.</p>
                                     </div>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left">
-                                        {EXAMPLES.map(x => (
-                                            <button key={x} type="button" onClick={() => { void run(0, x); }} className="neu-raised-sm neu-btn rounded-xl px-3.5 py-3 text-[13px] active-scale">{x}</button>
+                                        {EXAMPLES.map(({ q, icon: Icon, tint }) => (
+                                            <button key={q} type="button" onClick={() => { void run(0, q); }} className="home-glass rounded-2xl px-3 py-2.5 text-[13px] flex items-center gap-3 active-scale">
+                                                <span className={`w-8 h-8 shrink-0 rounded-[10px] flex items-center justify-center ${tint}`}><Icon size={16} /></span>
+                                                {q}
+                                            </button>
                                         ))}
                                     </div>
                                 </div>
@@ -392,7 +403,7 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
                                     <div key={`${i}-${t.q}`} className="space-y-2.5">
                                         <Question q={t.q} canEdit={!busy} onAsk={q => { void run(i, q); }} />
                                         <div className="flex gap-2.5">
-                                            <span className="mt-0.5 shrink-0 w-7 h-7 rounded-full inline-flex items-center justify-center neu-raised-sm text-gold-700 dark:text-gold-300" aria-hidden><Sparkles size={14} /></span>
+                                            <span className="mt-0.5 shrink-0 w-7 h-7 rounded-[9px] inline-flex items-center justify-center home-tint-violet" aria-hidden><Sparkles size={14} /></span>
                                             <div className="flex-1 min-w-0 space-y-2">
                                                 {live && !t.a && (
                                                     <ul className="space-y-1 text-[13px] text-[var(--neu-text-dim)]">
@@ -424,9 +435,9 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
                         </div>
                     </div>
 
-                    <div className="px-3 lg:px-4 pt-1.5 pb-[calc(6rem+var(--safe-bottom-ui))] lg:pb-3">
+                    <div className="px-3.5 lg:px-4 pt-1.5 pb-[calc(6rem+var(--safe-bottom-ui))] lg:pb-3">
                         {voice ? (
-                            <div role="status" aria-live="polite" className="max-w-3xl mx-auto flex items-center gap-2 rounded-3xl border border-black/10 dark:border-white/15 bg-white dark:bg-white/[0.06] pl-4 pr-1.5 py-1.5 shadow-sm">
+                            <div role="status" aria-live="polite" className="max-w-3xl mx-auto flex items-center gap-2 rounded-3xl home-glass pl-4 pr-1.5 py-1.5">
                                 <AudioLines size={18} className={voice === 'listening' ? 'text-red-600 animate-pulse' : 'text-[var(--neu-text-dim)]'} aria-hidden />
                                 <span className="flex-1 min-w-0 text-[14px] truncate">{VOICE_LABEL[voice]}</span>
                                 {voice === 'listening' && <button type="button" onClick={() => voiceRec.current?.stop()} className="neu-pill text-[12px]">Send now</button>}
@@ -434,7 +445,7 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
                                 <button type="button" onClick={endVoice} className={`${ROUND} bg-red-600 text-white`} aria-label="End voice chat"><X size={16} /></button>
                             </div>
                         ) : (
-                        <form className="max-w-3xl mx-auto flex items-end gap-1 rounded-3xl border border-black/10 dark:border-white/15 bg-white dark:bg-white/[0.06] pl-4 pr-1.5 py-1.5 shadow-sm focus-within:border-[var(--ink-focus)] transition-colors"
+                        <form className="max-w-3xl mx-auto flex items-end gap-1 rounded-3xl home-glass pl-4 pr-1.5 py-1.5 focus-within:border-[var(--ink-focus)] transition-colors"
                             onSubmit={e => { e.preventDefault(); void run(turns.length, question.trim()); }}>
                             {/* 16px on phones: smaller text makes iOS zoom in on focus. */}
                             <textarea ref={boxRef} value={question} onChange={e => setQuestion(e.target.value)} rows={1} maxLength={1000}
@@ -448,7 +459,7 @@ export const AssistantView: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
                             <button type="button" disabled={busy} onClick={() => { void talk(); }} className={`${ROUND} ${GHOST}`} aria-label="Voice chat: talk and hear the answers" title="Voice chat"><AudioLines size={18} /></button>
                             {busy
                                 ? <button type="button" onClick={() => stopRef.current?.abort()} className={`${ROUND} bg-red-600 text-white`} aria-label="Stop the answer"><Square size={14} fill="currentColor" /></button>
-                                : <button type="submit" disabled={!question.trim()} className={`${ROUND} bg-brand-900 text-white dark:bg-gold-400 dark:text-[#1a1a1a]`} aria-label="Ask"><ArrowUp size={18} /></button>}
+                                : <button type="submit" disabled={!question.trim()} className={`${ROUND} neu-accent`} aria-label="Ask"><ArrowUp size={18} /></button>}
                         </form>
                         )}
                         <p className="max-w-3xl mx-auto mt-1.5 text-center text-[11px] text-[var(--neu-text-dim)]">

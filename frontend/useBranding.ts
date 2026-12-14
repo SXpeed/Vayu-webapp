@@ -64,6 +64,24 @@ function applyBrandIcon(logoUrl: string | null): void {
   }
 }
 
+/**
+ * The Branding accent colour in place of the built-in gold, everywhere
+ * (theme-revamp.css derives every shade from it). Dark text on a light
+ * accent, white on a dark one. index.html does the same before first paint.
+ */
+export function applyAccent(accent: string | null): void {
+  const html = document.documentElement;
+  if (!accent || !/^#[0-9a-fA-F]{6}$/.test(accent)) {
+    delete html.dataset.accent;
+    html.style.removeProperty('--accent');
+    return;
+  }
+  const [r, g, b] = [1, 3, 5].map(i => Number.parseInt(accent.slice(i, i + 2), 16));
+  html.dataset.accent = '';
+  html.style.setProperty('--accent', accent);
+  html.style.setProperty('--accent-ink', 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#1c1606' : '#ffffff');
+}
+
 /** Asks the platform again and updates every page part using the branding. */
 export function refreshBranding(): Promise<void> {
   inflight ??= fetch('/api/v2/public/branding', { cache: 'no-store' })
@@ -74,6 +92,7 @@ export function refreshBranding(): Promise<void> {
       fresh = true;
       remember(cache);
       applyBrandIcon(cache.logoUrl);
+      applyAccent(cache.accentColor);
       for (const notify of listeners) notify(cache);
     })
     .catch(() => { /* keep what we have */ })

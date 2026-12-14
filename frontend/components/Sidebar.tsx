@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { User, Settings, Wind, ChevronLeft, ChevronRight, Bell, Search } from 'lucide-react';
+import { Settings, Wind, Bell, Search, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { openAppSearch } from './AppSearch';
 import { ViewState } from '../types';
 import { CanFn, canOpenView } from '../access';
@@ -16,25 +16,18 @@ interface SidebarProps {
     /** Sections the person's role can't open are left out. */
     can: CanFn;
     onOpenAdmin?: () => void;
-    /** Icon-only rail instead of the full 15rem sidebar. */
+    /** Icon-only rail instead of the full sidebar. */
     collapsed?: boolean;
     onToggleCollapsed?: () => void;
-    /** Shown on the profile row when expanded. */
+    /** Shown on the profile card when expanded. */
     userName?: string;
 }
 
 /**
- * Desktop navigation sidebar (lg+). Replaces the phone BottomNav, which
- * Layout hides on lg screens.
- *
- * This is the only chrome in the app: it owns the brand mark, primary
- * navigation, the admin entry point and the profile link, so none of those
- * are repeated in a top bar or in any view's header.
- *
- * Rows are deliberately plain — one icon, one label, no chip. Stacking eleven
- * raised squares down the rail made it read as a column of boxes; now the row
- * itself is the only surface: flat at rest, softly raised under the pointer,
- * pressed in when active with gold ink and an edge marker.
+ * Desktop navigation (lg+; phones use BottomNav). The only chrome in the app:
+ * brand, navigation, search, notifications, admin and profile live here, so
+ * no page repeats them. A floating glass panel; every page has its own
+ * coloured icon (navConfig.ts), and the current page sits on an accent pill.
  */
 export const Sidebar: React.FC<SidebarProps> = ({
     currentView, onNavigate, isAdmin = false, can, onOpenAdmin,
@@ -45,9 +38,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const groups = NAV_GROUPS
         .map(g => ({ ...g, items: g.items.filter(item => canOpenView(can, item.id)) }))
         .filter(g => g.items.length > 0);
-    // Collapsed rail: one floating label beside the hovered/focused icon.
-    // Rendered fixed, outside the scrolling list, so the list's overflow
-    // clip can't cut it off.
+    // Collapsed rail: one floating label beside the hovered/focused icon,
+    // rendered fixed so the list's scroll clip can't cut it off.
     const [tip, setTip] = useState<{ label: string; top: number; left: number } | null>(null);
     const showTip = (label: string) => (e: React.SyntheticEvent<HTMLElement>) => {
         if (!collapsed) return;
@@ -55,163 +47,145 @@ export const Sidebar: React.FC<SidebarProps> = ({
         setTip({ label, top: toBodyPx(r.top + r.height / 2), left: toBodyPx(r.right) + 12 });
     };
     const hideTip = () => setTip(null);
+    const tipProps = (label: string) => ({ onMouseEnter: showTip(label), onMouseLeave: hideTip, onFocus: showTip(label), onBlur: hideTip });
     const { unreadCount, unreadInquiryIds, unreadChatTotal } = useInbox();
     const [bellOpen, setBellOpen] = useState(false);
     const unreadOf: Partial<Record<ViewState, number>> = { inquiry: unreadInquiryIds.size, messaging: unreadChatTotal };
+    const words = (userName ?? '').trim().split(/\s+/).filter(Boolean);
+    const initials = (words.length > 1 ? words[0][0] + words.at(-1)![0] : words[0]?.[0] ?? '?').toUpperCase();
 
-    /** One row renderer for nav items, admin and profile — same geometry,
-     *  so nothing drifts between the groups and the footer. */
+    /** One row for pages, notifications and admin: a coloured icon well and a label. */
     const renderRow = (
-        { label, icon: Icon, isActive, onClick, key, a11yLabel, count = 0 }:
-            { label: string; icon: React.ElementType; isActive: boolean; onClick: () => void; key: string; a11yLabel?: string; count?: number },
+        { label, icon: Icon, tint, isActive, onClick, key, a11yLabel, count = 0 }:
+            { label: string; icon: React.ElementType; tint: string; isActive: boolean; onClick: () => void; key: string; a11yLabel?: string; count?: number },
     ) => (
         <button
             key={key}
+            type="button"
             onClick={onClick}
-            onMouseEnter={showTip(a11yLabel ?? label)}
-            onMouseLeave={hideTip}
-            onFocus={showTip(a11yLabel ?? label)}
-            onBlur={hideTip}
+            {...tipProps(a11yLabel ?? label)}
             aria-label={a11yLabel ?? label}
             aria-current={isActive ? 'page' : undefined}
-            className={`neu-nav-row group relative flex items-center active-scale text-left
-                ${collapsed ? 'justify-center w-10 h-10 mx-auto rounded-xl' : 'w-full gap-3.5 px-3 py-1.5 rounded-xl'}
-                ${isActive
-                    ? 'neu-nav-row-active neu-inset text-gold-700 dark:text-gold-300'
-                    : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
-                }`}
+            className={`relative flex items-center rounded-xl transition-colors active-scale text-left
+                ${collapsed ? 'justify-center w-11 h-11 mx-auto' : 'w-full gap-2.5 px-1.5 py-1'}
+                ${isActive ? 'side-row-active font-semibold' : 'text-[var(--neu-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'}`}
         >
-            {/* Gold edge marker on the full sidebar. The collapsed rail's
-                pressed-in square well already says "you are here". */}
-            {isActive && !collapsed && (
-                <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-gold-500" />
-            )}
-            <Icon
-                size={18}
-                className={`shrink-0 transition-colors ${isActive
-                    ? 'text-gold-600 dark:text-gold-300'
-                    : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white'
-                    }`}
-            />
-            {!collapsed && (
-                // truncate clips at the line box, so a line height of 1 cut off g, y and p.
-                // 1.35 gives them room; the negative margin keeps the old layout height.
-                <span className={`text-[13px] tracking-wide leading-[1.35] -my-[0.175em] truncate ${isActive ? 'font-medium' : 'font-light'}`}>
-                    {label}
-                </span>
-            )}
-            {/* Unread: a count at the row's end, or a dot on the rail's icon. */}
+            <span className={`w-8 h-8 shrink-0 rounded-[10px] flex items-center justify-center ${tint}`}>
+                <Icon size={16} strokeWidth={isActive ? 2.3 : 2} />
+            </span>
+            {!collapsed && <span className="flex-1 min-w-0 text-[13.5px] leading-[1.35] truncate">{label}</span>}
             {count > 0 && (collapsed
-                ? <span aria-label={`${count} unread`} className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-green-600 dark:bg-green-500" />
-                : <CountBadge count={count} className="ml-auto shrink-0" />)}
+                ? <span aria-label={`${count} unread`} className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-green-600 dark:bg-green-500 ring-2 ring-[var(--neu-bg)]" />
+                : <CountBadge count={count} className="shrink-0" />)}
+        </button>
+    );
+
+    const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
+    const toggle = onToggleCollapsed && (
+        <button
+            type="button"
+            onClick={() => { hideTip(); onToggleCollapsed(); }}
+            {...tipProps('Expand sidebar')}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed}
+            className={`shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-[var(--neu-text-dim)] hover:text-[var(--neu-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] active-scale ${collapsed ? 'mx-auto' : ''}`}
+        >
+            <ToggleIcon size={18} />
         </button>
     );
 
     return (
         <aside
             data-app-sidebar
-            className={`hidden lg:flex relative flex-col shrink-0 h-full z-30 bg-[var(--neu-bg)] transition-[width] duration-300 ease-out
-                ${collapsed ? 'w-20 px-2 py-4' : 'w-60 px-3.5 py-3'}`}
-            style={{ boxShadow: '6px 0 14px var(--neu-shadow-dark), 2px 0 6px var(--neu-shadow-light)' }}
+            className={`hidden lg:flex relative shrink-0 h-full z-30 py-3 pl-3 transition-[width] duration-300 ease-out ${collapsed ? 'w-[5.25rem]' : 'w-[15.5rem]'}`}
         >
-            {/* Collapse / expand: a small raised button riding the rail's edge,
-                level with the brand mark — out of the way of the list. */}
-            {onToggleCollapsed && (
-                <button
-                    onClick={() => { hideTip(); onToggleCollapsed(); }}
-                    aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                    title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                    aria-expanded={!collapsed}
-                    className="absolute top-[30px] -right-3.5 z-40 w-7 h-7 rounded-full neu-raised-sm neu-btn flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-[var(--neu-gold)] active-scale"
-                >
-                    {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-                </button>
-            )}
+            <div className="home-glass flex-1 min-w-0 rounded-3xl flex flex-col px-2.5 py-3">
+                {/* Brand, and the collapse button beside it (under it on the rail). */}
+                <div className={`flex items-center gap-2.5 ${collapsed ? 'flex-col' : 'px-0.5'}`}>
+                    <button
+                        type="button"
+                        onClick={() => onNavigate('home')}
+                        {...tipProps(`${branding.appName} · Home`)}
+                        aria-label="Go to home"
+                        className="w-10 h-10 shrink-0 rounded-xl neu-accent flex items-center justify-center active-scale"
+                    >
+                        <Wind size={19} />
+                    </button>
+                    {!collapsed && <p className="flex-1 min-w-0 font-semibold text-[15px] leading-tight text-[var(--neu-text)] truncate">{branding.appName}</p>}
+                    {toggle}
+                </div>
 
-            {/* Brand */}
-            <div className={`flex items-center ${collapsed ? 'justify-center mb-3' : 'gap-3 px-0.5 mb-3'}`}>
-                <button
-                    onClick={() => onNavigate('home')}
-                    onMouseEnter={showTip(`${branding.appName} — Home`)}
-                    onMouseLeave={hideTip}
-                    aria-label="Go to home"
-                    className="w-11 h-11 rounded-2xl neu-accent neu-btn flex items-center justify-center shrink-0 active-scale"
-                >
-                    <Wind size={20} />
-                </button>
-                {!collapsed && (
-                    <div className="min-w-0 flex-1">
-                        <p className="font-serif text-lg leading-tight text-gold-700 dark:text-gold-300 truncate">{branding.appName}</p>
-                    </div>
-                )}
-            </div>
+                {/* Search everything: a field on the full sidebar, an icon on the rail. */}
+                <div className="mt-3">
+                    {collapsed ? renderRow({
+                        key: 'search', label: 'Search', a11yLabel: 'Search everything (Ctrl+K)', icon: Search, tint: 'home-tint-gray', isActive: false, onClick: openAppSearch,
+                    }) : (
+                        <button
+                            type="button"
+                            onClick={openAppSearch}
+                            aria-label="Search everything (Ctrl+K)"
+                            className="w-full h-9 px-3 flex items-center gap-2.5 rounded-xl home-tile text-[13px] text-[var(--neu-text-dim)] hover:text-[var(--neu-text)] transition-colors"
+                        >
+                            <Search size={15} className="shrink-0" />
+                            <span className="flex-1 text-left">Search</span>
+                            <kbd className="text-[10px] font-sans tracking-wider px-1.5 py-0.5 rounded-md bg-black/[0.05] dark:bg-white/[0.08]">Ctrl K</kbd>
+                        </button>
+                    )}
+                </div>
 
-            {/* Grouped nav. The scroll clip (`overflow-y-auto` clips both axes) must
-                never touch the raised hover shadow — `px-2 -mx-2 py-2` keeps an
-                8px buffer around every row. The ends fade out, so on a short
-                screen it's clear the list scrolls. */}
-            <nav
-                onScroll={hideTip}
-                className={`flex-1 overflow-y-auto no-scrollbar px-2 -mx-2 py-2 [mask-image:linear-gradient(to_bottom,transparent,#000_12px,#000_calc(100%-12px),transparent)] ${collapsed ? 'space-y-2.5' : 'space-y-2.5'}`}
-            >
-                {groups.map((group, gi) => (
-                    <div key={group.title}>
-                        {collapsed ? (
-                            gi > 0 && <div className="neu-divider w-7 mx-auto mb-2.5" />
-                        ) : (
-                            <p className="px-3 mb-0.5 text-[11px] font-medium uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">
-                                {group.title}
-                            </p>
-                        )}
-                        <div className="space-y-0.5">
-                            {group.items.map((item) => renderRow({
-                                key: item.id,
-                                label: item.label,
-                                icon: item.icon,
-                                isActive: currentView === item.id,
-                                onClick: () => onNavigate(item.id),
-                                count: unreadOf[item.id],
-                            }))}
+                {/* Pages, grouped. The list scrolls on short screens; its ends fade. */}
+                <nav
+                    onScroll={hideTip}
+                    className="mt-2 flex-1 min-h-0 overflow-y-auto no-scrollbar py-1 space-y-2.5 [mask-image:linear-gradient(to_bottom,transparent,#000_8px,#000_calc(100%-8px),transparent)]"
+                >
+                    {groups.map((group, gi) => (
+                        <div key={group.title || 'start'}>
+                            {collapsed
+                                ? gi > 0 && <div className="h-px w-7 mx-auto mb-2.5 bg-[var(--neu-line)]" />
+                                : group.title && <p className="px-2 mb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--neu-text-dim)]">{group.title}</p>}
+                            <div className="space-y-0.5">
+                                {group.items.map(item => renderRow({
+                                    key: item.id,
+                                    label: item.label,
+                                    icon: item.icon,
+                                    tint: item.tint,
+                                    isActive: currentView === item.id,
+                                    onClick: () => onNavigate(item.id),
+                                    count: unreadOf[item.id],
+                                }))}
+                            </div>
                         </div>
-                    </div>
-                ))}
-            </nav>
+                    ))}
+                </nav>
 
-            {/* Footer — notifications, admin, profile */}
-            <div className={collapsed ? 'mt-2 space-y-1' : 'mt-2 pt-2 w-full space-y-1 border-t border-gray-200/70 dark:border-white/5'}>
-                {collapsed && <div className="neu-divider w-7 mx-auto mb-2.5" />}
-                {renderRow({
-                    key: 'search',
-                    label: 'Search',
-                    a11yLabel: 'Search everything (Ctrl+K)',
-                    icon: Search,
-                    isActive: false,
-                    onClick: openAppSearch,
-                })}
-                {renderRow({
-                    key: 'notifications',
-                    label: 'Notifications',
-                    icon: Bell,
-                    isActive: bellOpen,
-                    onClick: () => setBellOpen(true),
-                    count: unreadCount,
-                })}
-                {(isAdmin || can('schedule', 'edit') || can('calendar', 'edit')) && onOpenAdmin && renderRow({
-                    key: 'admin',
-                    label: 'Admin',
-                    icon: Settings,
-                    isActive: false,
-                    onClick: onOpenAdmin,
-                })}
-                {renderRow({
-                    key: 'profile',
-                    // Shows who is signed in, but still announces where it goes.
-                    label: userName && !collapsed ? userName : 'Profile',
-                    a11yLabel: 'Profile',
-                    icon: User,
-                    isActive: currentView === 'profile',
-                    onClick: () => onNavigate('profile'),
-                })}
+                {/* Notifications, admin, and who is signed in. */}
+                <div className="mt-2 pt-2 space-y-0.5 border-t border-[var(--neu-line)]">
+                    {renderRow({
+                        key: 'notifications', label: 'Notifications', icon: Bell, tint: 'home-tint-amber', isActive: bellOpen, onClick: () => setBellOpen(true), count: unreadCount,
+                    })}
+                    {(isAdmin || can('schedule', 'edit') || can('calendar', 'edit')) && onOpenAdmin && renderRow({
+                        key: 'admin', label: 'Admin', icon: Settings, tint: 'home-tint-gray', isActive: false, onClick: onOpenAdmin,
+                    })}
+                    <button
+                        type="button"
+                        onClick={() => onNavigate('profile')}
+                        {...tipProps('Profile')}
+                        aria-label="Profile"
+                        aria-current={currentView === 'profile' ? 'page' : undefined}
+                        className={`mt-1.5 flex items-center rounded-2xl active-scale text-left transition-colors
+                            ${collapsed ? 'justify-center w-11 h-11 mx-auto' : 'w-full gap-2.5 p-1.5 home-tile'}
+                            ${currentView === 'profile' ? 'side-row-active' : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'}`}
+                    >
+                        <span aria-hidden className="w-8 h-8 shrink-0 rounded-full neu-accent flex items-center justify-center font-semibold text-[12px]">{initials}</span>
+                        {!collapsed && (
+                            <span className="min-w-0 flex-1">
+                                <span className="block text-[13px] font-medium leading-[1.35] truncate text-[var(--neu-text)]">{userName || 'Profile'}</span>
+                                {userName && <span className="block text-[11px] leading-[1.35] text-[var(--neu-text-dim)]">View profile</span>}
+                            </span>
+                        )}
+                    </button>
+                </div>
             </div>
 
             {bellOpen && <NotificationSheet onClose={() => setBellOpen(false)} />}
@@ -219,7 +193,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {collapsed && tip && (
                 <span
                     role="tooltip"
-                    className="fixed z-[90] pointer-events-none -translate-y-1/2 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-medium neu-raised-sm text-[var(--neu-text)] animate-fade-in"
+                    className="fixed z-[90] pointer-events-none -translate-y-1/2 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-medium home-glass text-[var(--neu-text)] animate-fade-in"
                     style={{ top: tip.top, left: tip.left }}
                 >
                     {tip.label}

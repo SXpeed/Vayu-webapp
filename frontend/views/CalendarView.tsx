@@ -327,7 +327,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ events, onBack, onUp
                     ))}
                 </div>
             ) : (
-            <div className="px-3 pb-1 lg:hidden">
+            <div className="px-3.5 pb-1 lg:hidden">
                 <div key={zoomFrom ?? 'month'} className={`neu-card px-2 pt-2 pb-1 overflow-hidden touch-pan-y ${zoomFrom ? 'cal-float-in' : ''}`}
                     style={zoomFrom ? { transformOrigin: zoomFrom } : undefined} {...swipeHandlers}>
                     <div className="grid grid-cols-7 pb-1">
@@ -353,7 +353,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ events, onBack, onUp
                 {/* Year at a glance (desktop) */}
                 <div className="hidden lg:flex flex-col flex-1 min-w-0 min-h-0">
                     {/* Year navigation */}
-                    <div className="flex items-center justify-between px-5 pt-3 pb-1">
+                    <div className="flex items-center justify-between px-3.5 lg:px-5 pt-3 pb-1">
                         <button onClick={() => setViewYear(y => y - 1)} aria-label="Previous year" className="neu-icon-btn-sm text-gray-700 dark:text-gray-300 active-scale">
                             <ChevronLeft size={18} />
                         </button>
@@ -363,7 +363,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ events, onBack, onUp
                         </button>
                     </div>
                     {/* 12 mini months */}
-                    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar grid grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 px-5 py-6 content-start">
+                    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar grid grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 px-3.5 lg:px-5 py-6 content-start">
                         {Array.from({ length: 12 }, (_, m) => {
                             const miniCells = buildMonthGrid(viewYear, m);
                             const isCurrentMonth = m === today.getMonth() && viewYear === today.getFullYear();

@@ -1,0 +1,142 @@
+/* App-wide look (2026-12-14): glass cards over a warm glow, the Home look
+ * everywhere; and the Branding accent colour in place of the built-in gold.
+ * Imported last (index.tsx), so it wins over theme-atelier.css and
+ * theme-lite.css. Remove the import to go back to the previous look. */
+
+/* ── Cards: frosted surface with a hairline, no blur (cheap on phones) ──── */
+/* A surface that asks for the solid page colour (popups drawn as cards) keeps it. */
+html[data-skin] :is(.neu-card, .neu-card-interactive, .neu-raised, .neu-tile):not([class*='bg-[var(--neu-bg)]']) {
+    background: var(--home-glass);
+}
+html[data-skin] :is(.neu-card, .neu-card-interactive, .neu-raised, .neu-tile) {
+    border: 1px solid var(--home-glass-line);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+}
+html.dark[data-skin] :is(.neu-card, .neu-card-interactive, .neu-raised, .neu-tile) {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* ── Branding accent (useBranding.ts sets data-accent and --accent) ─────── */
+/* Every gold shade is derived from the one colour, so text-gold-*, bg-gold-*
+ * and the accent buttons all follow it. */
+html[data-accent] {
+    --color-gold-300: color-mix(in srgb, var(--accent) 45%, white);
+    --color-gold-400: color-mix(in srgb, var(--accent) 70%, white);
+    --color-gold-500: var(--accent);
+    --color-gold-600: color-mix(in srgb, var(--accent) 85%, black);
+    --color-gold-700: color-mix(in srgb, var(--accent) 68%, black);
+    --neu-gold: var(--color-gold-700);
+}
+html.dark[data-accent] {
+    --neu-gold: var(--color-gold-400);
+}
+html[data-accent] .neu-accent {
+    background: linear-gradient(145deg, var(--color-gold-400), var(--color-gold-500));
+    color: var(--accent-ink);
+}
+html[data-accent] .home-tint-gold {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--neu-gold);
+}
+
+/* ── Sidebar: active row and colourful icon wells ───────────────────────── */
+.side-row-active {
+    background: color-mix(in srgb, var(--color-gold-500) 16%, transparent);
+    color: var(--neu-text);
+}
+.home-tint-teal { background: #d5f0ee; color: #12655f; }
+html.dark .home-tint-teal { background: #1b3a38; color: #8fe0d8; }
+
+/* ── Popups: sheets (full-screen pages, centred on desktop), dialogs, backdrops ── */
+/* Sheets get the page's own glow, so a popup page reads like any other page. */
+html[data-skin] :is(.neu-sheet, .neu-sheet-wide) {
+    background:
+        radial-gradient(70% 35% at 100% 65%, var(--home-glow-b), transparent 70%),
+        radial-gradient(70% 35% at 0% 100%, var(--home-glow-a), transparent 70%),
+        var(--neu-bg);
+}
+@media (min-width: 1024px) {
+    html[data-skin] :is(.neu-sheet, .neu-sheet-wide) {
+        border-radius: 1.75rem;
+        border: 1px solid var(--home-glass-line);
+        box-shadow: 0 40px 90px -24px rgba(0, 0, 0, 0.35);
+    }
+}
+/* Dialogs and small popups: a solid surface (text over a busy page stays readable), glass edge. */
+html[data-skin] .neu-modal {
+    background: var(--neu-bg);
+    border: 1px solid var(--home-glass-line);
+    border-radius: 1.5rem;
+    box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.35);
+}
+/* Backdrops: a soft dim, the same in every style. */
+html[data-skin] :is(.neu-scrim, .neu-portal-scrim) {
+    background: rgba(20, 18, 14, 0.28);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+@media (min-width: 1024px) {
+    /* Blur only on computers: phones (Lite) stay blur-free, it costs frames there. */
+    html[data-skin] :is(.neu-scrim, .neu-portal-scrim) {
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
+}
+html.dark[data-skin] :is(.neu-scrim, .neu-portal-scrim) {
+    background: rgba(0, 0, 0, 0.5);
+}
+@media (max-width: 1023px) {
+    /* On phones a portal page fills the screen: no backdrop to see. */
+    html[data-skin] .neu-portal-scrim { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* ── Type and colour everywhere ─────────────────────────────────────────── */
+/* Headings, names and figures in the new bold sans (the serif was the old look). */
+html[data-skin] .font-serif {
+    font-family: inherit;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+/* Status badges: a soft tint of their own text colour instead of a grey well. */
+html[data-skin] .neu-status {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    box-shadow: none;
+}
+
+/* ── Motion: smooth, but only fade/slide (cheap on phones) plus the reveal glide ── */
+@keyframes revamp-rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes revamp-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    /* Opening and closing sections (Home's "All", event details, Completed…): the
+     * height glides. Lite allows only fade/slide, so this one is let through on purpose. */
+    html[data-skin] .reveal-rows {
+        transition-property: grid-template-rows !important; /* NOSONAR: beats Lite's opacity/transform-only rule */
+        transition-duration: 380ms;
+        transition-timing-function: var(--ease-out);
+    }
+    /* Tiles inside a reveal: fade and rise in one after another (--i is the place). */
+    .home-pop {
+        opacity: 0;
+        transform: translateY(8px) scale(0.96);
+        transition: opacity 260ms var(--ease-out), transform 340ms var(--ease-out);
+    }
+    .home-pop[data-open] {
+        opacity: 1;
+        transform: none;
+        transition-delay: calc(80ms + var(--i, 0) * 40ms);
+    }
+    /* Switched content (Upcoming / Tasks) fades up into place. */
+    .home-rise { animation: revamp-rise 320ms var(--ease-out) both; }
+    /* Cards and sections arriving on a page: a light fade-up in every style (Lite had none). */
+    html[data-skin] .animate-fade-in-up { animation: revamp-rise 340ms var(--ease-out) both !important; } /* NOSONAR: beats Lite's animation: none */
+    html[data-skin] .animate-fade-in { animation: revamp-fade 240ms var(--ease-out) both !important; } /* NOSONAR: same */
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-pop { opacity: 1; transform: none; }
+}

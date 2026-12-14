@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Home, Image, Library, MessageCircle, Inbox } from 'lucide-react';
+import { Home, Image, Library, MessageCircle, Inbox, Sparkles } from 'lucide-react';
 import { ViewState } from '../types';
 import { CanFn, canOpenView } from '../access';
 import { CountBadge, useInbox } from '../hooks/useInbox';
@@ -41,8 +41,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentView, onChangeView,
             aria-label="Primary"
             className="neu-dock-scrim absolute bottom-0 inset-x-0 z-40 px-3 pt-5 pb-[calc(max(var(--safe-bottom-ui)-18px,0px)+6px)] pointer-events-none"
         >
+            <div className="mx-auto max-w-md flex items-center gap-2">
             <div
-                className="neu-dock pointer-events-auto mx-auto max-w-md flex p-[5px]"
+                className="neu-dock pointer-events-auto flex-1 min-w-0 flex p-[5px]"
                 style={{ '--dock-count': items.length, '--dock-index': wellIndex } as React.CSSProperties}
             >
                 <span aria-hidden="true" className="neu-dock-well" style={{ opacity: activeIndex >= 0 ? 1 : 0 }} />
@@ -66,6 +67,19 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentView, onChangeView,
                         </button>
                     );
                 })}
+            </div>
+            {/* Ask AI: its own round button beside the dock, one tap from every page. */}
+            {canOpenView(can, 'assistant') && (
+                <button
+                    type="button"
+                    onClick={() => onChangeView('assistant')}
+                    aria-current={currentView === 'assistant' ? 'page' : undefined}
+                    className="pointer-events-auto shrink-0 w-[62px] h-[62px] rounded-full neu-accent flex flex-col items-center justify-center gap-0.5 shadow-lg active-scale"
+                >
+                    <Sparkles size={18} aria-hidden />
+                    <span className="text-[11px] font-semibold leading-none">Ask AI</span>
+                </button>
+            )}
             </div>
         </nav>
     );

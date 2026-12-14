@@ -32,8 +32,6 @@
     "viewingRooms.ts",
     "staffRoster.ts",
     "sales.ts",
-    "expenses.ts",
-    "notes.ts",
     "meetings.ts",
     "assistant.ts",
     "assistantChats.ts",

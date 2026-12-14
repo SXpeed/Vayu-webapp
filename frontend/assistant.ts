@@ -223,12 +223,6 @@ const TOOLS: Record<string, Tool> = {
         get: a => query('/holidays', { year: /^\d{4}$/.test(str(a.year)) ? str(a.year) : '' }),
     },
     activity_log: { section: 'activity', description: 'The latest 100 actions people took in the app (who did what, when).', params: {}, get: () => '/activity-logs?limit=100' },
-    my_expenses: {
-        description: "This person's own expenses in a month (amounts in paise).",
-        params: { month: { type: 'string', description: 'YYYY-MM.' } },
-        get: a => query('/expenses', { month: /^\d{4}-\d{2}$/.test(str(a.month)) ? str(a.month) : '' }),
-    },
-    my_notes: { description: "This person's own notes.", params: {}, get: () => '/notes' },
 };
 
 const BULKY = /url|image|photo|receipt|thumb|lat$|lng$|accuracy|snapshot|transcript|translation|attachment|parts|history|token/i;

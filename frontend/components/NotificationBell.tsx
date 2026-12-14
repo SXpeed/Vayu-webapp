@@ -200,7 +200,7 @@ export const NotificationSheet: React.FC<{ onClose: () => void }> = ({ onClose }
 };
 
 /** A round bell button with its count, for page headers on phones. */
-export const BellButton: React.FC = () => {
+export const BellButton: React.FC<{ className?: string }> = ({ className = 'w-10 h-10 neu-raised-sm neu-btn text-brand-900 dark:text-gold-400' }) => {
     const { unreadCount } = useInbox();
     const [open, setOpen] = useState(false);
     return (
@@ -209,7 +209,7 @@ export const BellButton: React.FC = () => {
                 type="button"
                 onClick={() => setOpen(true)}
                 aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
-                className="relative w-10 h-10 rounded-full neu-raised-sm neu-btn text-brand-900 dark:text-gold-400 flex items-center justify-center active-scale"
+                className={`relative rounded-full flex items-center justify-center active-scale ${className}`}
             >
                 <Bell size={18} />
                 <CountBadge count={unreadCount} className="absolute -top-1 -right-1" />

@@ -31,7 +31,7 @@ export interface Branding {
 }
 
 export const DEFAULT_BRANDING: Branding = {
-  appName: 'ateliersupport',
+  appName: 'Atelier Support',
   tagline: '',
   logoKey: null,
   logoVersion: 0,

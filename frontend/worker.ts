@@ -4,8 +4,6 @@ import {
   type AccessLevel, type Permissions, type RoleDef, type SectionId,
 } from './permissions';
 import { staffRosterRoutes } from './staffRoster';
-import { expenseRoutes } from './expenses';
-import { noteRoutes } from './notes';
 import { meetingRoutes } from './meetings';
 import { assistantRoutes } from './assistant';
 import { deliverDueInvites, handleSocialPublic, socialRoutes } from './social';
@@ -2107,6 +2105,29 @@ async function deleteUploadedFiles(r2: R2Bucket, urls: string[]): Promise<void> 
   }
 }
 
+/**
+ * My Space was removed (2026-12-14) with its Expenses and My Notes: their
+ * tables and receipt photos are erased from each workspace on its next
+ * request. Safe to delete once every workspace has been used since.
+ */
+function eraseMySpaceData(env: Pick<Env, 'VAYU_DB' | 'VAYU_R2'>): Promise<void> {
+  const db = env.VAYU_DB;
+  return runSetupOnce(db, 'mySpaceErased', async () => {
+    let receipts: string[] = [];
+    try {
+      const { results } = await db.prepare("SELECT receipts FROM expenses WHERE receipts <> '[]'").all<{ receipts: string }>();
+      receipts = results.flatMap(r => { try { return JSON.parse(r.receipts) as string[]; } catch { return []; } });
+    } catch (e) {
+      if (!/no such table/i.test((e as Error).message)) throw e;
+    }
+    const keys = receipts.map(fileKeyFromUrl).filter((k): k is string => k !== null).flatMap(k => [k, `${k}__thumb`]);
+    // R2 deletes at most 1000 keys a call; a failure throws, so the erase runs again next time.
+    for (let i = 0; i < keys.length; i += 1000) await env.VAYU_R2.delete(keys.slice(i, i + 1000));
+    await db.prepare('DROP TABLE IF EXISTS expenses').run();
+    await db.prepare('DROP TABLE IF EXISTS notes').run();
+  });
+}
+
 /** Records a create/update/delete in the admin activity log without delaying the response. */
 function logEntityChange(ctx: Ctx, session: SessionData, action: string, entity: string, entityId: string, details: string): void {
   ctx.execCtx.waitUntil(logActivity(ctx.env.VAYU_DB, session.userId, session.name, action, entity, entityId, details));
@@ -4203,12 +4224,6 @@ const routes: Route[] = [
     notify: queueHubNotify,
   }),
 
-  // Expenses, private to each person (expenses.ts)
-  ...expenseRoutes,
-
-  // My Notes, private to each person (notes.ts)
-  ...noteRoutes,
-
   // Meetings: recordings, AI summaries and translation (meetings.ts)
   ...meetingRoutes,
 
@@ -4739,6 +4754,7 @@ export default {
     // use them; everything downstream keeps using ctx.env unchanged.
     const tracked = trackedEnv(request, env);
     const ctx: Ctx = { request, env: tracked, url, path, method: request.method, execCtx };
+    execCtx.waitUntil(eraseMySpaceData(env).catch(e => console.error('My Space data erase failed:', e)));
 
     const route = normalizeRoute(path);
     let response = await safeDispatch(ctx, env, orgUser, route);

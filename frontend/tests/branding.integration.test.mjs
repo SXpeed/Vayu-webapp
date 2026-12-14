@@ -66,7 +66,7 @@ const upload = (body, type) => admin.call('/admin/settings/branding/logo', {
 
 test('the name and tagline can be changed, and anyone can read them', async () => {
     let res = await admin.call('/public/branding');
-    assert.equal(res.body.appName, 'ateliersupport', 'the built-in name until it is changed');
+    assert.equal(res.body.appName, 'Atelier Support', 'the built-in name until it is changed');
     assert.equal(res.body.logoUrl, null);
 
     res = await admin.call('/admin/settings/branding', { method: 'PATCH', body: { appName: 'Atelier Support', tagline: 'Software for galleries', accentColor: '#b8860b' } });

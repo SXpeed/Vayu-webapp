@@ -16,6 +16,7 @@ import { currentWorkspace } from '../services/workspace';
 import { handoff } from '../services/handoff';
 import { saveBlobNow } from '../services/saveFile';
 import { useBackClose } from '../hooks/useBackClose';
+import { useIsDesktop } from '../hooks/useMediaQuery';
 
 interface ContactsViewProps {
     contacts: Contact[];
@@ -158,6 +159,13 @@ const initialsOf = (c: Contact): string => {
     if (words.length === 0) return initialOf(c);
     return (words[0].charAt(0) + (words.length > 1 ? words[words.length - 1].charAt(0) : '')).toUpperCase();
 };
+/** A steady colour per person (from their name), so a long list isn't one colour. */
+const AVATAR_TINTS = ['home-tint-blue', 'home-tint-green', 'home-tint-amber', 'home-tint-rose', 'home-tint-violet', 'home-tint-teal'];
+const tintOf = (c: Contact): string => {
+    let h = 0;
+    for (const ch of displayName(c)) h = (h * 31 + (ch.codePointAt(0) ?? 0)) >>> 0;
+    return AVATAR_TINTS[h % AVATAR_TINTS.length];
+};
 const dateText = (at?: number) => (at ? new Date(at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 const copy = (text: string, what: string) => {
@@ -172,6 +180,7 @@ const country = () => currentWorkspace()?.country ?? undefined;
 export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries, onAddContact, onUpdateContact, onImportContacts, onDeleteContact }) => {
     const { can, navigate } = useAppChrome();
     const canEdit = can('contacts', 'edit');
+    const isDesktop = useIsDesktop();
     const [searchQuery, setSearchQuery] = useState('');
     const query = useDeferredValue(searchQuery);
     const [source, setSource] = useState<SourceFilter>('all');
@@ -336,10 +345,10 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                     <span className="flex-1">{filtered.length} contact{filtered.length === 1 ? '' : 's'}</span>
                     <label className="flex items-center gap-1.5">
                         <span className="sr-only">Sort</span>
-                        <select value={sort} onChange={e => setSort(e.target.value as SortOrder)} className="w-auto bg-transparent text-[11px] uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                        <select value={sort} onChange={e => setSort(e.target.value as SortOrder)} className="!w-auto bg-transparent text-[11px] uppercase tracking-wider text-gray-700 dark:text-gray-300">
                             <option value="name">A–Z</option>
-                            <option value="added">Recently added</option>
-                            <option value="contacted">Recently contacted</option>
+                            <option value="added">Newest</option>
+                            <option value="contacted">Last contacted</option>
                         </select>
                     </label>
                     {canEdit && (
@@ -404,19 +413,19 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                     }}
                 />
 
-                {/* One list with A–Z headings on every size: a grid reads across, an address book reads down. */}
-                <ul className="neu-card px-1 py-1">
+                {/* Phone: one address-book list with A–Z headings. Desktop: cards read left to right like Inquiries; letter breaks there left half-empty rows. */}
+                <ul className={isDesktop ? 'grid grid-cols-2 xl:grid-cols-3 gap-3' : 'neu-card px-1 py-1'}>
                     {filtered.slice(0, shown).map((contact, i, list) => {
                         const isSelected = selected.has(contact.id);
                         const letter = initialOf(contact);
-                        const heading = sort === 'name' && (i === 0 || initialOf(list[i - 1]) !== letter) ? letter : null;
+                        const heading = !isDesktop && sort === 'name' && (i === 0 || initialOf(list[i - 1]) !== letter) ? letter : null;
                         const phone = phonesOf(contact)[0];
                         const email = emailsOf(contact)[0];
                         const selectWord = isSelected ? 'Unselect' : 'Select';
                         return (
                             <React.Fragment key={contact.id}>
                             {heading && <li aria-hidden className="px-3 pt-2.5 pb-1 text-[11px] font-semibold tracking-[0.14em] text-[var(--neu-gold)]">{heading}</li>}
-                            <li className="relative px-2.5 py-2 flex items-center gap-3 min-h-[60px] border-b border-[var(--neu-line)] last:border-b-0">
+                            <li className={`relative flex items-center gap-3 min-h-[60px] ${isDesktop ? 'neu-raised rounded-2xl p-3' : 'px-2.5 py-2 border-b border-[var(--neu-line)] last:border-b-0'}`}>
                                 <button
                                     type="button"
                                     onClick={() => (selecting ? setSelected(prev => toggle(prev, contact.id)) : setOpen(contact))}
@@ -425,10 +434,10 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                                 />
                                 {selecting
                                     ? <span className="w-10 h-10 flex items-center justify-center shrink-0 text-gold-600 dark:text-gold-400">{isSelected ? <CheckSquare size={18} /> : <Square size={18} />}</span>
-                                    : <span className="w-10 h-10 rounded-full neu-inset flex items-center justify-center font-serif text-[14px] text-[var(--neu-gold)] shrink-0">{initialsOf(contact)}</span>}
+                                      : <span className={`w-10 h-10 rounded-full ${tintOf(contact)} flex items-center justify-center font-semibold text-[13px] shrink-0`}>{initialsOf(contact)}</span>}
                                 <div className="flex-1 min-w-0 pointer-events-none">
                                     <div className="flex items-baseline gap-2">
-                                        <h3 className="flex-1 min-w-0 font-serif text-[15px] leading-snug text-[var(--neu-text)] truncate">{displayName(contact)}</h3>
+                                        <h3 className="flex-1 min-w-0 font-semibold text-[15px] leading-snug text-[var(--neu-text)] truncate">{displayName(contact)}</h3>
                                         {!!contact.lastInteractionAt && <span className="shrink-0 text-[11px] text-[var(--neu-text-dim)] tabular-nums">{dateText(contact.lastInteractionAt)}</span>}
                                     </div>
                                     <p className="text-[12px] text-[var(--neu-text-dim)] truncate tabular-nums">

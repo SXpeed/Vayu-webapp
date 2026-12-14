@@ -1,6 +1,6 @@
 {
-  "name": "ateliersupport",
-  "short_name": "ateliersupport",
+  "name": "Atelier Support",
+  "short_name": "Atelier Support",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -49,7 +49,7 @@
       "sizes": "1920x1080",
       "type": "image/webp",
       "form_factor": "wide",
-      "label": "ateliersupport on a computer: inventory, catalogs, clients, invoices and team chat in one place"
+      "label": "Atelier Support on a computer: inventory, catalogs, clients, invoices and team chat in one place"
     }
   ],
   "icons": [

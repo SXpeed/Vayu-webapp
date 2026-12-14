@@ -1,7 +1,7 @@
 import type React from 'react';
 import {
     Home, Image, Library, BookOpen, MessageCircle, Inbox, Users, CalendarDays, Clock,
-    FileText, CreditCard, CalendarClock, HandCoins, Mic, Sparkles, Megaphone, UserRound,
+    FileText, CreditCard, CalendarClock, HandCoins, Mic, Sparkles, Megaphone,
 } from 'lucide-react';
 import type { ViewState } from '../types';
 
@@ -9,46 +9,53 @@ export interface NavItem {
     id: ViewState;
     label: string;
     icon: React.ElementType;
+    /** Colour of the icon's well (home-tint-* in index.css / theme-revamp.css). */
+    tint: string;
 }
 
 /** Every screen, grouped the way people think about the work. The desktop
  *  sidebar and the phone's More sheet both read this, so they never drift. */
 export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
+    // Untitled: the two places people start from sit above the groups.
+    {
+        title: '',
+        items: [
+            { id: 'home', label: 'Home', icon: Home, tint: 'home-tint-gold' },
+            { id: 'assistant', label: 'Ask AI', icon: Sparkles, tint: 'home-tint-violet' },
+        ],
+    },
     {
         title: 'Studio',
         items: [
-            { id: 'home', label: 'Home', icon: Home },
-            { id: 'artworks', label: 'Inventory', icon: Image },
-            { id: 'collections', label: 'Collections', icon: Library },
-            { id: 'catalogs', label: 'Catalogs', icon: BookOpen },
-            { id: 'assistant', label: 'Ask AI', icon: Sparkles },
+            { id: 'artworks', label: 'Inventory', icon: Image, tint: 'home-tint-blue' },
+            { id: 'collections', label: 'Collections', icon: Library, tint: 'home-tint-amber' },
+            { id: 'catalogs', label: 'Catalogs', icon: BookOpen, tint: 'home-tint-teal' },
         ],
     },
     {
         title: 'Clients',
         items: [
-            { id: 'contacts', label: 'Contacts', icon: Users },
-            { id: 'inquiry', label: 'Inquiries', icon: Inbox },
-            { id: 'messaging', label: 'Messages', icon: MessageCircle },
-            { id: 'social', label: 'Invites', icon: Megaphone },
+            { id: 'contacts', label: 'Contacts', icon: Users, tint: 'home-tint-violet' },
+            { id: 'inquiry', label: 'Inquiries', icon: Inbox, tint: 'home-tint-blue' },
+            { id: 'messaging', label: 'Messages', icon: MessageCircle, tint: 'home-tint-green' },
+            { id: 'social', label: 'Invites', icon: Megaphone, tint: 'home-tint-rose' },
         ],
     },
     {
         title: 'Money',
         items: [
-            { id: 'sales', label: 'Sales', icon: HandCoins },
-            { id: 'invoice', label: 'Billing', icon: FileText },
-            { id: 'payments', label: 'Payment links', icon: CreditCard },
+            { id: 'sales', label: 'Sales', icon: HandCoins, tint: 'home-tint-green' },
+            { id: 'invoice', label: 'Billing', icon: FileText, tint: 'home-tint-amber' },
+            { id: 'payments', label: 'Payment links', icon: CreditCard, tint: 'home-tint-teal' },
         ],
     },
     {
         title: 'Team',
         items: [
-            { id: 'calendar', label: 'Calendar', icon: CalendarDays },
-            { id: 'attendance', label: 'Attendance', icon: Clock },
-            { id: 'schedule', label: 'Staff roster', icon: CalendarClock },
-            { id: 'meetings', label: 'Meetings', icon: Mic },
-            { id: 'myspace', label: 'My Space', icon: UserRound },
+            { id: 'calendar', label: 'Calendar', icon: CalendarDays, tint: 'home-tint-rose' },
+            { id: 'attendance', label: 'Attendance', icon: Clock, tint: 'home-tint-blue' },
+            { id: 'schedule', label: 'Staff roster', icon: CalendarClock, tint: 'home-tint-violet' },
+            { id: 'meetings', label: 'Meetings', icon: Mic, tint: 'home-tint-teal' },
         ],
     },
 ];
@@ -58,7 +65,7 @@ const VIEW_PATHS: Record<ViewState, string> = {
     login: '/', home: '/', artworks: '/inventory', collections: '/collections', catalogs: '/catalogs',
     assistant: '/ask', contacts: '/contacts', inquiry: '/inquiries', messaging: '/messages', social: '/invites',
     sales: '/sales', invoice: '/billing', payments: '/payment-links', calendar: '/calendar',
-    attendance: '/attendance', schedule: '/roster', meetings: '/meetings', myspace: '/my-space',
+    attendance: '/attendance', schedule: '/roster', meetings: '/meetings',
     profile: '/profile', activity: '/activity',
 };
 

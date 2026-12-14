@@ -158,6 +158,8 @@ After a few stable weeks, with the owner's OK:
 
 ## Step 8 — My Space and Social on Home (asked 2026-11-06)
 
+> **Removed 2026-12-14 at the owner's request:** My Space, Expenses and My Notes are gone, and their saved data is erased from every workspace (`eraseMySpaceData` in worker.ts). Tasks stay in the Calendar, leave requests in the Staff roster.
+
 Two new Quick Action tiles. **My Space**: Expenses, Tasks, Leave request,
 My Notes. **Social**: WhatsApp invites, Email invites. Decided: Expenses get
 their own permission; Email invites first, WhatsApp later; notes are private

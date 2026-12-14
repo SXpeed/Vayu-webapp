@@ -79,13 +79,16 @@ const MeetingRows: React.FC<{ meetings: Meeting[]; onOpen: (m: Meeting) => void 
             const meta = [typeLabel(m.type), when(m.heldAt), m.durationSec ? clock(m.durationSec) : '', open ? `${open} to do` : '', m.createdByName].filter(Boolean).join(' · ');
             return (
                 <li key={m.id} className="task-row">
-                    <button type="button" onClick={() => onOpen(m)} className="w-full flex items-center gap-3 px-2 py-3 text-left rounded-xl active-scale">
+                    <button type="button" onClick={() => onOpen(m)} className="w-full flex items-center gap-3 px-2 py-2.5 text-left rounded-xl active-scale">
+                        {/* Recorded or typed, by colour as well as icon. */}
+                        {m.parts.length
+                            ? <span className="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center home-tint-rose" aria-label="Recorded"><Mic size={17} /></span>
+                            : <span className="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center home-tint-blue" aria-label="Typed"><Keyboard size={17} /></span>}
                         <span className="flex-1 min-w-0">
-                            <span className="block font-serif text-[15px] text-gray-900 dark:text-white truncate">{m.title}</span>
+                            <span className="block font-semibold text-[15px] text-[var(--neu-text)] truncate">{m.title}</span>
                             <span className="block mt-0.5 text-[12px] text-[var(--neu-text-dim)] truncate">{meta}</span>
                         </span>
-                        {m.parts.length ? <Mic size={14} className="shrink-0 text-[var(--neu-text-dim)]" aria-label="Recorded" /> : <Keyboard size={14} className="shrink-0 text-[var(--neu-text-dim)]" aria-label="Typed" />}
-                        {m.summary && <Sparkles size={14} className="shrink-0 text-gold-700 dark:text-gold-400" aria-label="Summarized" />}
+                        {m.summary && <span className="shrink-0 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium home-tint-violet" aria-label="Summarized"><Sparkles size={12} /> Summary</span>}
                     </button>
                 </li>
             );

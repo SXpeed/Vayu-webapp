@@ -335,7 +335,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentUserId, onClose, 
                         onBack={onPhoneSection ? toMenu : onClose}
                     />
 
-                    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar neu-scroll-fade px-5 md:px-8 lg:px-10 pt-[calc(0.75rem+var(--page-tools-h,0px))] pb-[calc(1.5rem+var(--safe-bottom-ui))]">
+                    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar neu-scroll-fade px-3.5 md:px-6 lg:px-8 pt-[calc(0.75rem+var(--page-tools-h,0px))] pb-[calc(1.5rem+var(--safe-bottom-ui))]">
                         <div className="w-full max-w-6xl mx-auto lg:grid lg:grid-cols-[15rem_1fr] lg:gap-8">
                             {isDesktop && (
                                 <aside className="lg:sticky lg:top-0 lg:self-start">

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Artwork, CalendarEvent, Inquiry, ViewState, UserProfile } from '../types';
 import { eventColor, eventTimeLabel } from '../services/eventService';
-import { HandCoins, Eye, EyeOff, ChevronLeft, Palette, CalendarDays, Check, ChevronDown, ChevronRight, User, MapPin, Settings, Settings2, Plus, CalendarClock } from 'lucide-react';
+import { HandCoins, Eye, EyeOff, ChevronLeft, Palette, CalendarDays, Check, ChevronDown, ChevronRight, User, MapPin, Settings, Settings2, Plus, CalendarClock, Inbox, MessageCircle } from 'lucide-react';
+import { useInbox } from '../hooks/useInbox';
 import { PageRoot, PageHeader, PageBody, GhostIconButton } from '../components/ui';
 import { BellButton, PushNudge } from '../components/NotificationBell';
 import { useAppChrome } from '../components/Layout';
@@ -11,6 +12,8 @@ import { HIDDEN_AMOUNT, currentMonth, itemsText, rupees, useMonthSales, type Mon
 import { shiftMonth } from '../salesRules';
 import { TaskBoard } from './tasks/TaskList';
 import { CountUp } from '../components/CountUp';
+import { useIsDesktop } from '../hooks/useMediaQuery';
+import { PhoneHome } from './PhoneHome';
 
 /** One dashboard metric — raised tile, gold glyph, serif figure. */
 const StatTile: React.FC<{ icon: React.ReactNode; label: string; onOpen?: () => void; footer?: React.ReactNode; children?: React.ReactNode }> = ({ icon, label, onOpen, footer, children }) => {
@@ -48,7 +51,7 @@ const SalesTile: React.FC<{
         <div className="neu-card relative p-3 lg:p-4 flex flex-col">
             <button type="button" onClick={onOpen} aria-label="Open Sales" className="absolute inset-0 z-[1] w-full h-full rounded-[inherit] cursor-pointer active-scale" />
             <div className="flex items-center gap-2 mb-1.5">
-                <HandCoins size={14} className="text-gold-500" />
+                <span className="w-7 h-7 rounded-lg flex items-center justify-center home-tint-green"><HandCoins size={14} /></span>
                 <span className="text-[11px] font-medium uppercase tracking-widest text-gray-700 dark:text-gray-300 truncate">Sales</span>
                 <button type="button" onClick={onToggleHidden} aria-pressed={!hidden}
                     aria-label={hidden ? 'Show sales amounts' : 'Hide sales amounts'} title={hidden ? 'Show amounts' : 'Hide amounts'}
@@ -72,7 +75,7 @@ const SalesTile: React.FC<{
     );
 };
 
-interface HomeViewProps {
+export interface HomeViewProps {
     artworks: Artwork[];
     events: CalendarEvent[];
     teamMembers: UserProfile[];
@@ -86,16 +89,16 @@ interface HomeViewProps {
 
 /** Quick access: every section except Home and the four screens on the phone dock (BottomNav). */
 const DOCKED = new Set<ViewState>(['home', 'artworks', 'collections', 'messaging', 'inquiry']);
-const QUICK_ACCESS = NAV_GROUPS.flatMap(g => g.items).filter(i => !DOCKED.has(i.id));
+export const QUICK_ACCESS = NAV_GROUPS.flatMap(g => g.items).filter(i => !DOCKED.has(i.id));
 
-const MONTHS_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+export const MONTHS_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
-const sameCalendarDay = (a: number, b: number): boolean => {
+export const sameCalendarDay = (a: number, b: number): boolean => {
     const d1 = new Date(a), d2 = new Date(b);
     return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
 };
 
-const fmtShortDate = (d: number): string => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+export const fmtShortDate = (d: number): string => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 const fmtFull = (d: number): string => new Date(d).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 /** " · First venue +2" for the row's second line; empty without locations. */
@@ -106,7 +109,7 @@ const placeLine = (locations: string[] = []): string => {
 };
 
 /** Everything about one event, shown when its row on Home is opened. */
-const EventDetails: React.FC<{ ev: CalendarEvent }> = ({ ev }) => {
+export const EventDetails: React.FC<{ ev: CalendarEvent }> = ({ ev }) => {
     const todos = ev.todos || [];
     const head = 'text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text-dim)] mb-1';
     return (
@@ -158,20 +161,26 @@ const EventDetails: React.FC<{ ev: CalendarEvent }> = ({ ev }) => {
 };
 
 /** "Good morning, Asha": the first name, by the time of day. */
-const greeting = (name: string | undefined): string => {
+export const greeting = (name: string | undefined): string => {
     const h = new Date().getHours();
     const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
     const first = (name ?? '').trim().split(/\s+/)[0];
     return first ? `${part}, ${first}` : part;
 };
 
-export const HomeView: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, userProfile, onNavigate, onUpdateEvent, followUps = [], onOpenInquiry }) => {
+export const HomeView: React.FC<HomeViewProps> = (props) => {
+    // Phones get their own Home (PhoneHome.tsx); this layout is the desktop one.
+    return useIsDesktop() ? <DesktopHome {...props} /> : <PhoneHome {...props} />;
+};
+
+const DesktopHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, userProfile, onNavigate, onUpdateEvent, followUps = [], onOpenInquiry }) => {
     // Admin entry + role come from the shell; on desktop the sidebar shows them
     // instead, so the header only renders these buttons on phones.
     const { isAdmin, openAdmin, can } = useAppChrome();
     // Everything on Home follows the person's role: tiles, shortcuts and sections
     // for sections they can't see are left out, and editing needs edit access.
     const canEditEvents = can('calendar', 'edit');
+    const { unreadInquiryIds, unreadChatTotal } = useInbox();
     const availableArtworks = useMemo(() => artworks.filter(a => a.status === 'Available').length, [artworks]);
 
     // Sales from the ledger, one month at a time. Amounts start hidden every
@@ -225,13 +234,13 @@ export const HomeView: React.FC<HomeViewProps> = ({ artworks, events, teamMember
 
             <PageBody space="none">
                 {/* Top Stats */}
-                <div className="grid grid-cols-2 gap-3 lg:gap-5 animate-fade-in-up">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5 animate-fade-in-up">
                     {can('sales') && (
                         <SalesTile month={salesMonth} onMonth={setSalesMonth} sales={monthSales}
                             hidden={amountsHidden} onToggleHidden={() => setAmountsHidden(h => !h)} onOpen={() => onNavigate('sales')} />
                     )}
                     {can('inventory') && (
-                        <StatTile icon={<Palette size={14} className="text-gold-500" />} label="Available" onOpen={() => onNavigate('artworks')}
+                        <StatTile icon={<span className="w-7 h-7 rounded-lg flex items-center justify-center home-tint-blue"><Palette size={14} /></span>} label="Available" onOpen={() => onNavigate('artworks')}
                             footer={<>
                                 <span className="block h-1.5 rounded-full neu-inset overflow-hidden" aria-hidden>
                                     <span className="block h-full rounded-full bg-gold-500" style={{ width: `${artworks.length ? Math.round((availableArtworks / artworks.length) * 100) : 0}%` }} />
@@ -241,11 +250,28 @@ export const HomeView: React.FC<HomeViewProps> = ({ artworks, events, teamMember
                             <CountUp value={availableArtworks} />
                         </StatTile>
                     )}
+                    {/* Desktop has room for what's waiting; phones see it on the dock's badges. */}
+                    {can('inquiries') && (
+                        <div className="hidden lg:block">
+                            <StatTile icon={<span className="w-7 h-7 rounded-lg flex items-center justify-center home-tint-violet"><Inbox size={14} /></span>} label="Inquiries" onOpen={() => onNavigate('inquiry')}
+                                footer={<span className="block text-[11px] text-gray-600 dark:text-gray-400 truncate">unread{followUps.length ? ` · ${followUps.length} follow-up${followUps.length === 1 ? '' : 's'} due` : ''}</span>}>
+                                <CountUp value={unreadInquiryIds.size} />
+                            </StatTile>
+                        </div>
+                    )}
+                    {can('messages') && (
+                        <div className="hidden lg:block">
+                            <StatTile icon={<span className="w-7 h-7 rounded-lg flex items-center justify-center home-tint-teal"><MessageCircle size={14} /></span>} label="Messages" onOpen={() => onNavigate('messaging')}
+                                footer={<span className="block text-[11px] text-gray-600 dark:text-gray-400 truncate">unread chats</span>}>
+                                <CountUp value={unreadChatTotal} />
+                            </StatTile>
+                        </div>
+                    )}
                 </div>
 
             <PushNudge className="mt-4" />
 
-            <div className="mt-6 lg:mt-8 space-y-8 w-full lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-8 lg:space-y-0 lg:items-start">
+            <div className="mt-6 lg:mt-8 space-y-8 w-full lg:grid lg:grid-cols-3 lg:gap-x-6 lg:gap-y-8 lg:space-y-0 lg:items-start">
                 {/* Quick access: every screen the dock doesn't hold, all in one view (phones; the desktop sidebar lists them). */}
                 <section className="lg:hidden animate-fade-in-up space-y-3" style={{ animationDelay: '150ms' }}>
                     <h2 className="text-xs font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest px-3">Quick access</h2>
@@ -287,7 +313,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ artworks, events, teamMember
 
                 {/* Upcoming Events (calendar) — read here; added and edited in Admin → Events */}
                 {can('calendar') && (
-                <section className="animate-fade-in-up" style={{ animationDelay: '120ms' }}>
+                <section className="animate-fade-in-up lg:col-span-2" style={{ animationDelay: '120ms' }}>
                     <div className="flex justify-between items-end mb-3 px-3">
                         <h2 className="text-xs font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest">Events</h2>
                         <div className="flex items-center gap-2">
@@ -364,7 +390,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ artworks, events, teamMember
 
                 {/* Tasks: across every event, by when they are due */}
                 {can('calendar') && (
-                <section className="animate-fade-in-up lg:col-span-1" style={{ animationDelay: '120ms' }} aria-labelledby="home-tasks">
+                <section className="animate-fade-in-up lg:col-start-3 lg:row-start-1 lg:row-span-2" style={{ animationDelay: '120ms' }} aria-labelledby="home-tasks">
                     <h2 id="home-tasks" className="text-xs font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest mb-3 px-3">Tasks</h2>
                     <TaskBoard
                         events={events}
