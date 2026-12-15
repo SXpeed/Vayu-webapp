@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Settings, Wind, Bell, Search, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { openAppSearch } from './AppSearch';
 import { ViewState } from '../types';
@@ -190,14 +191,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             {bellOpen && <NotificationSheet onClose={() => setBellOpen(false)} />}
 
-            {collapsed && tip && (
+            {/* Portalled out of the sidebar: inside it, the label widened the sidebar's
+                view-transition snapshot and the rail stretched on every page change. */}
+            {collapsed && tip && createPortal(
                 <span
                     role="tooltip"
                     className="fixed z-[90] pointer-events-none -translate-y-1/2 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-medium home-glass text-[var(--neu-text)] animate-fade-in"
                     style={{ top: tip.top, left: tip.left }}
                 >
                     {tip.label}
-                </span>
+                </span>,
+                document.body,
             )}
         </aside>
     );

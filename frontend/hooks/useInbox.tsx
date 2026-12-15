@@ -73,8 +73,7 @@ export function countUnreadChats(conversations: Conversation[], messages: Messag
     const mine = new Set(conversations.filter(c => c.participantIds.includes(me)).map(c => c.id));
     const counts = new Map<string, number>();
     for (const m of messages) {
-        // `status: read` covers messages from before per-person receipts.
-        if (m.senderId === me || !mine.has(m.conversationId) || m.readBy?.[me] || m.status === 'read') continue;
+        if (m.senderId === me || !mine.has(m.conversationId) || readByMe(m, me)) continue;
         counts.set(m.conversationId, (counts.get(m.conversationId) ?? 0) + 1);
     }
     return counts;
@@ -87,8 +86,11 @@ export function countUnreadChats(conversations: Conversation[], messages: Messag
 export function chatNotificationRead(tag: string, data: { messageId?: unknown } | null, messages: Message[], me: string): boolean {
     if (!tag.startsWith('conv-')) return false;
     const msg = messages.find(m => m.id === data?.messageId);
-    return !!msg && !!(msg.readBy?.[me] || msg.status === 'read');
+    return !!msg && readByMe(msg, me);
 }
+
+/** `status: read` flips when anyone reads (a group's first reader), so it only counts for messages from before per-person receipts. */
+const readByMe = (m: Message, me: string): boolean => m.readBy ? !!m.readBy[me] : m.status === 'read';
 
 /** A banner for what arrived while the app is open; tapping it goes there. */
 function announce(fresh: BellNotification[], open: (link: Record<string, unknown>) => void): void {
