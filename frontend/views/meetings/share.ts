@@ -56,12 +56,14 @@ ${section('Summary', m.summary)}
 ${itemsHtml}
 ${translation}
 ${section('Transcript', m.transcript)}
-<script>addEventListener('load', () => setTimeout(() => print(), 300));</script>
 </body></html>`;
     const w = window.open('', '_blank');
     if (!w) return false;
     w.document.open();
     w.document.write(html); // NOSONAR: our own escaped page in a window we just opened
     w.document.close();
+    // Printed from here, not an inline script: the new window inherits the app's CSP, which blocks those.
+    const print = () => setTimeout(() => w.print(), 300);
+    if (w.document.readyState === 'complete') print(); else w.addEventListener('load', print);
     return true;
 }
