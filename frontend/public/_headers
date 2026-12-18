@@ -26,3 +26,10 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(self), geolocation=(self), microphone=(self), payment=(self "https://api.razorpay.com"), usb=(), serial=(), bluetooth=()
+
+# The catalog-PDF worker (a worker takes the CSP of its own script) also gets
+# 'unsafe-eval': background removal's ndarray builds functions with new Function.
+# Pages keep the stricter policy above.
+/assets/catalogPdf.worker-*
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' blob: 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://*.razorpay.com https://challenges.cloudflare.com https://staticimgly.com https://static.cloudflareinsights.com; worker-src 'self' blob:
