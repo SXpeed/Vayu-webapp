@@ -4,7 +4,8 @@
 //   dist/welcome  ateliersupport.com        the website, landing page at /
 //
 //   node scripts/build-sites.mjs   (npm run build)
-import { appendFileSync, copyFileSync, renameSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { appendFileSync, copyFileSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
@@ -44,3 +45,17 @@ appendFileSync(dist('app', '_headers'), `
   Cross-Origin-Embedder-Policy: require-corp
 `);
 copyFileSync(join(frontend, 'hosts', 'welcome', 'sw.js'), dist('welcome', 'sw.js'));
+
+// CSP: allow exactly the pages' own inline scripts (theme, service worker) by
+// hash instead of 'unsafe-inline', so injected inline code can't run.
+for (const site of ['app', 'admin', 'welcome']) {
+    const hashes = new Set();
+    for (const page of readdirSync(dist(site)).filter(f => f.endsWith('.html'))) {
+        for (const [, body] of readFileSync(dist(site, page), 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+            hashes.add(`'sha256-${createHash('sha256').update(body).digest('base64')}'`);
+        }
+    }
+    const headers = readFileSync(dist(site, '_headers'), 'utf8');
+    if (!headers.includes("script-src 'self' 'unsafe-inline' ")) throw new Error(`build-sites: no 'unsafe-inline' to replace in ${site}/_headers`);
+    writeFileSync(dist(site, '_headers'), headers.replace("script-src 'self' 'unsafe-inline' ", `script-src 'self' ${[...hashes].join(' ')} `));
+}

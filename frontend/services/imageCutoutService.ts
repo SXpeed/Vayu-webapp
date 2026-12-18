@@ -75,6 +75,13 @@ let gpuUsable = !/Android|iPhone|iPad|Mobile/i.test(globalThis.navigator?.userAg
     && !((globalThis.navigator?.maxTouchPoints ?? 0) > 1 && /Macintosh/.test(globalThis.navigator?.userAgent ?? ''));
 
 /**
+ * Phones get the quantized model: half the download (~44MB vs ~88MB) and much
+ * faster on a phone CPU, which was too slow with the default fp16 model.
+ * Same object for preload and runs: the library caches its setup per config.
+ */
+const cpuModel = gpuUsable ? {} : { model: 'isnet_quint8' as const };
+
+/**
  * One model run at a time. Each run already uses the whole GPU (or every CPU
  * core), and the progress forwarding above assumes a single image in flight;
  * the PDF generator still prepares other pages' photos alongside.
@@ -96,7 +103,7 @@ const runModel = async (image: Blob, onProgress?: CutoutProgress): Promise<Blob>
             console.warn('Background removal on the GPU failed; using the CPU from now on.', e);
         }
     }
-    return removeBackground(image, { progress: forwardProgress, device: 'cpu' });
+    return removeBackground(image, { ...cpuModel, progress: forwardProgress, device: 'cpu' });
 });
 
 /**
@@ -116,7 +123,7 @@ export const preloadCutoutModel = (onFraction?: (fraction: number) => void): Pro
                 console.warn('Starting background removal on the GPU failed; using the CPU from now on.', e);
             }
         }
-        await preload({ progress: forwardProgress, device: 'cpu' });
+        await preload({ ...cpuModel, progress: forwardProgress, device: 'cpu' });
     } finally {
         onFraction?.(1);
         currentDownload = undefined;
