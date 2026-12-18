@@ -15,6 +15,7 @@ import {
     PAGE_H_MM, PlannedPage, getThemePalette, ThemePalette,
     LOGO_DEFAULT_SIZE_MM, LOGO_MIN_SIZE_MM, LOGO_MAX_SIZE_MM, LOGO_MAX_OFFSET_MM,
     logoBox, logoSizeMm, letterMark, THEME_STYLES, effectiveCutout, effectiveShadow,
+    TITLE_PT, TITLE_SPACING_MM, titleFit,
 } from './catalogLayout';
 import toast from 'react-hot-toast';
 import type { CatalogPdfProgress } from './catalogPdf';
@@ -1636,6 +1637,15 @@ const PdfText: React.FC<{
     </span>
 );
 
+let measureCtx: CanvasRenderingContext2D | null | undefined;
+/** Width of `text` in Times at `pt`, in mm; Times New Roman shares jsPDF Times' metrics. */
+const textWidthMm = (text: string, pt: number): number => {
+    measureCtx ??= document.createElement('canvas').getContext('2d');
+    if (!measureCtx) return 0;
+    measureCtx.font = `100px ${TIMES}`;
+    return (measureCtx.measureText(text).width / 100) * ptToMm(pt);
+};
+
 /** Page 0's text rows, stepping y exactly as drawPage0Text does. */
 function page0Rows(art: PlannedPage['art'], options: PdfOptions, catalogName: string, ink: string, gold: string): React.ReactNode[] {
     const rows: React.ReactNode[] = [];
@@ -1646,7 +1656,9 @@ function page0Rows(art: PlannedPage['art'], options: PdfOptions, catalogName: st
     }
     y += 2;
     if (options.showTitle) {
-        rows.push(<PdfText key="title" x={13} y={y} pt={20} color={ink} spacingMm={2.2}>{(art.title || '').toUpperCase()}</PdfText>);
+        const title = (art.title || '').toUpperCase();
+        const fit = titleFit(textWidthMm(title, TITLE_PT), title.length);
+        rows.push(<PdfText key="title" x={13} y={y} pt={TITLE_PT * fit} color={ink} spacingMm={TITLE_SPACING_MM * fit}>{title}</PdfText>);
         y += 9;
     }
     if (options.showTitleNote && art.medium) {

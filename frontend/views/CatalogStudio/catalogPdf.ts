@@ -3,6 +3,7 @@ import type { Artwork, CatalogTheme, PdfOptions } from '../../types';
 import {
     planCatalogPages, getThemePalette, ThemePalette, logoBox, letterMark, type PlannedPage,
     THEME_STYLES, effectiveGradient, effectiveCutout, effectiveShadow,
+    TITLE_PT, TITLE_SPACING_MM, titleFit,
 } from './catalogLayout';
 
 /* ------------------------------------------------------------------ */
@@ -440,9 +441,12 @@ const drawPage0Text = (doc: jsPDF, art: Artwork, options: PdfOptions, catalogNam
 
     if (options.showTitle) {
         doc.setFont("times", "normal");
-        doc.setFontSize(20);
+        doc.setFontSize(TITLE_PT);
         doc.setTextColor(...ink);
-        doc.text(art.title.toUpperCase(), 13, currentY, { charSpace: 2.2 });
+        const title = art.title.toUpperCase();
+        const fit = titleFit(doc.getTextWidth(title), title.length);
+        doc.setFontSize(TITLE_PT * fit);
+        doc.text(title, 13, currentY, { charSpace: TITLE_SPACING_MM * fit });
         currentY += 9;
     }
 

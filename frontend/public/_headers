@@ -15,12 +15,13 @@
 # - script-src: scripts only from this site and the three services that ship
 #   their own: Razorpay checkout (plan payments), Cloudflare Turnstile (sign-up
 #   check) and imgly's CDN (background removal, which also needs WebAssembly).
+#   blob: because imgly downloads the ONNX runtime and imports it as a blob: module.
 #   No eval. 'unsafe-inline' stays for the theme scripts in the HTML pages:
 #   shortcut: inline scripts allowed, so injected inline code would still run;
 #   move the theme scripts to files (or hashes) to drop it.
 /*
   Strict-Transport-Security: max-age=31536000
-  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://*.razorpay.com https://challenges.cloudflare.com https://staticimgly.com https://static.cloudflareinsights.com; worker-src 'self' blob:
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' blob: 'unsafe-inline' 'wasm-unsafe-eval' https://*.razorpay.com https://challenges.cloudflare.com https://staticimgly.com https://static.cloudflareinsights.com; worker-src 'self' blob:
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

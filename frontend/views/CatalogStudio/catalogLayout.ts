@@ -156,6 +156,18 @@ export const cqw = (mm: number): string => `${(mm / PAGE_W_MM) * 100}cqw`;
 /** jsPDF font sizes are points; 1pt = 0.3528mm. */
 export const ptToMm = (pt: number): number => pt * 0.3528;
 
+/** Page 0's title: 20pt Times with 2.2mm letter spacing, between 13mm margins. */
+export const TITLE_PT = 20;
+export const TITLE_SPACING_MM = 2.2;
+
+/**
+ * How much to shrink the title (size and spacing together) so it fits the
+ * line; 1 when it already does. `textWidthMm` is its width at TITLE_PT
+ * without spacing. Long titles used to run off the page edge.
+ */
+export const titleFit = (textWidthMm: number, chars: number): number =>
+    Math.min(1, (PAGE_W_MM - 26) / (textWidthMm + TITLE_SPACING_MM * chars));
+
 /* ------------------------------- Logo ------------------------------- */
 /*  Where the logo sits, in millimetres. The generator draws exactly     */
 /*  this box and the preview positions the image from it, so the two     */
