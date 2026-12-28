@@ -2,7 +2,7 @@ import type React from 'react';
 import {
     Home, Image, Library, BookOpen, MessageCircle, Inbox, Users, CalendarDays, Clock,
     FileText, CreditCard, CalendarClock, HandCoins, Mic, Sparkles, Megaphone,
-} from 'lucide-react';
+} from './icons';
 import type { ViewState } from '../types';
 
 export interface NavItem {

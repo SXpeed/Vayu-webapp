@@ -10,7 +10,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ArrowRightLeft, Check, ChevronDown, Copy, IndianRupee, Layers, Lock, Pencil, Plus, Send, Archive } from 'lucide-react';
+import { ArrowRightLeft, Check, ChevronDown, Copy, IndianRupee, Layers, Lock, Pencil, Plus, Send, Archive } from '../components/icons';
 import { Field, Input, Textarea, ToggleRow } from '../components/ui';
 import { api, type ApiError, type Reauth } from './api';
 import { Detail, Drawer, EmptyState, PageHeader, Section, Segmented, SkeletonCards, Skeleton, StatusPill, useDialogs } from './kit';

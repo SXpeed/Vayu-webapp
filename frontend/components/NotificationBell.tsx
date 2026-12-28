@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Bell, BellRing, X, MessageCircle, Inbox, IndianRupee, CalendarClock, Megaphone, CheckCheck } from 'lucide-react';
+import { Bell, BellRing, X, MessageCircle, Inbox, IndianRupee, CalendarClock, Megaphone, CheckCheck } from './icons';
 import { FullScreenPortal } from './FullScreenPortal';
 import { CountBadge, useInbox, type BellNotification } from '../hooks/useInbox';
 import { useBackClose } from '../hooks/useBackClose';

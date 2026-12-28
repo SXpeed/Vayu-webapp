@@ -3,7 +3,7 @@
 
 import React, { useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Loader2, Plus, Trash2, X, AlertTriangle, Lock, ChevronDown, CalendarDays, User, Package, Calculator, SlidersHorizontal, MapPin, Truck, FileCheck2, StickyNote, Globe, ListChecks } from 'lucide-react';
+import { Loader2, Plus, Trash2, X, AlertTriangle, Lock, ChevronDown, CalendarDays, User, Package, Calculator, SlidersHorizontal, MapPin, Truck, FileCheck2, StickyNote, Globe, ListChecks } from '../../components/icons';
 import { Field, Input, Select, Textarea, ToggleRow, Button, Pill } from '../../components/ui';
 import { ArtworkPicker } from '../../components/ArtworkPicker';
 import { ContactSuggest } from '../../components/ContactSuggest';

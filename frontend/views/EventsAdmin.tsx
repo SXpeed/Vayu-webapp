@@ -4,7 +4,7 @@ import { CalendarEvent, EventTodo, UserProfile } from '../types';
 import { FullScreenPortal } from '../components/FullScreenPortal';
 import { TypeDeleteDialog } from '../components/TypeDeleteDialog';
 import { EVENT_COLORS, eventColor, eventTimeLabel } from '../services/eventService';
-import { Check, ChevronRight, Copy, Loader2, MapPin, Plus, Search, Trash2, X } from 'lucide-react';
+import { Check, ChevronRight, Copy, Loader2, MapPin, Plus, Search, Trash2, X } from '../components/icons';
 
 export interface EventsAdminProps {
     events: CalendarEvent[];

@@ -52,8 +52,8 @@ with none of them.
 - `app.ateliersupport.com/admin`, `/welcome`, `/signup`, `/legal` go to their
   own addresses.
 - `admin.ateliersupport.com/admin` goes to `/` (the `#section` survives).
-- The old `vayu-webapp.<account>.workers.dev` address: opening a page there
-  goes to `app.ateliersupport.com`; the API still answers there.
+- The old `vayu-webapp.<account>.workers.dev` address is closed
+  (`workers_dev: false`): the zone's rules (WAF, minimum TLS) don't cover it.
 
 ## Build and deploy
 

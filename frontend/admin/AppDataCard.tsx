@@ -4,7 +4,7 @@
 
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Database, Users } from 'lucide-react';
+import { Database, Users } from '../components/icons';
 import { Button } from '../components/ui';
 import { Section, StatusPill, useDialogs } from './kit';
 import { api, guarded as sharedGuarded, type Reauth } from './api';

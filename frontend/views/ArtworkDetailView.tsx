@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { PageRoot, PageHeader, PageBody, GhostIconButton } from '../components/ui';
 import { getThumbUrl } from '../services/storageService';
 import toast from 'react-hot-toast';
-import { Copy, Edit2, X, Image as ImageIcon, Library, Receipt, Share2 } from 'lucide-react';
+import { Copy, Edit2, X, Image as ImageIcon, Library, Receipt, Share2 } from '../components/icons';
 import { Artwork, Collection, editionLabel, stockOf } from '../types';
 import { ArtworkFormModal } from './ArtworksView';
 import { TypeDeleteDialog } from '../components/TypeDeleteDialog';

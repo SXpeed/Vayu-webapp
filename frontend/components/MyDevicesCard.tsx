@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { LogOut } from 'lucide-react';
+import { LogOut } from './icons';
 import { Button, Card, SectionTitle } from './ui';
 import { authService } from '../services/authService';
 import { DeviceList, deviceCountText, type DeviceInfo } from './DeviceList';

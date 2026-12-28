@@ -5,7 +5,7 @@ import { ContactSuggest } from '../components/ContactSuggest';
 import { paymentService } from '../services/paymentService';
 import { createRefreshScheduler } from '../services/refreshScheduler';
 import { realtimeService } from '../services/realtimeService';
-import { IndianRupee, Copy, Check, RefreshCw, Link as LinkIcon, MessageCircle, Trash2, CalendarClock, Info, Loader2, X } from 'lucide-react';
+import { IndianRupee, Copy, Check, RefreshCw, Link as LinkIcon, Trash2, CalendarClock, Info, Loader2, X, WhatsAppLogo } from '../components/icons';
 import {
     PageRoot, PageHeader, PageBody, Card, Field, Input, Select,
     Button, GhostIconButton, Badge, EmptyState, ToggleRow,
@@ -467,7 +467,7 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
                                         icon={copiedId === createdLink.id ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}>
                                         {copiedId === createdLink.id ? 'Copied' : 'Copy'}
                                     </Button>
-                                    <Button variant="primary" onClick={() => shareOnWhatsApp(createdLink)} icon={<MessageCircle size={14} />}>WhatsApp</Button>
+                                    <Button variant="primary" onClick={() => shareOnWhatsApp(createdLink)} icon={<WhatsAppLogo size={14} />}>WhatsApp</Button>
                                 </div>
                             </Card>
                         )}
@@ -527,7 +527,7 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
                                                     <div className="flex flex-wrap gap-2">
                                                         {isOpen(link) && <>
                                                             <Button onClick={() => copyLink(link)} icon={copiedId === link.id ? <Check size={14} className="text-green-600" /> : <Copy size={14} />} className="!py-1.5 !px-3 text-xs">{copiedId === link.id ? 'Copied' : 'Copy'}</Button>
-                                                            <Button onClick={() => shareOnWhatsApp(link)} icon={<MessageCircle size={14} />} className="!py-1.5 !px-3 text-xs">WhatsApp</Button>
+                                                            <Button onClick={() => shareOnWhatsApp(link)} icon={<WhatsAppLogo size={14} />} className="!py-1.5 !px-3 text-xs">WhatsApp</Button>
                                                             <IfCan section="payments">
                                                                 <Button onClick={() => setEditingValidity(v => (v?.id === link.id ? null : { id: link.id, choice: DEFAULT_VALIDITY, date: dateTimeInputValue(Math.max(link.expiresAt ?? 0, Date.now()) + 7 * DAY_MS) }))}
                                                                     aria-expanded={editingValidity?.id === link.id} icon={<CalendarClock size={14} />} className="!py-1.5 !px-3 text-xs">Validity</Button>

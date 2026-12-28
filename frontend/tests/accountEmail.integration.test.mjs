@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { startDevWorker } from './helpers/devWorker.mjs';
+import { totp } from './helpers/platform.mjs';
 
 const ADMIN = { email: 'admin@example.com', password: 'provider-admin-password' };
 const PASSWORD = 'correct horse battery';
@@ -155,6 +156,36 @@ test('a provider admin changes someone\'s email: signed out everywhere, both add
     assert.equal(self.body.code, 'self', 'your own email changes from your Profile, with both links');
 });
 
+test('two-step sign-in: a code or a backup code after the password, and support can turn it off for someone who lost both', async () => {
+    const email = 'lost.phone@studio.example';
+    assert.equal((await post(admin, '/admin/users', { email, name: 'Lost Phone', temporaryPassword: PASSWORD })).status, 201);
+    const person = worker.browser();
+    assert.equal((await signIn(person, email, PASSWORD)).status, 200);
+    const id = (await person.call('/auth/get-session')).body.user.id;
+    const setup = await post(person, '/auth/two-factor/enable', { password: PASSWORD });
+    assert.equal(setup.status, 200, setup.text);
+    assert.equal((await post(person, '/auth/two-factor/verify-totp', { code: totp(new URL(setup.body.totpURI).searchParams.get('secret')) })).status, 200);
+
+    // The password alone opens nothing now; a backup code finishes the sign-in, once.
+    const again = worker.browser();
+    assert.equal((await signIn(again, email, PASSWORD)).body.twoFactorRedirect, true);
+    assert.equal((await again.call('/auth/get-session')).body, null);
+    assert.equal((await post(again, '/auth/two-factor/verify-backup-code', { code: setup.body.backupCodes[0] })).status, 200);
+    assert.equal((await again.call('/auth/get-session')).body.user.email, email);
+    const reuse = worker.browser();
+    await signIn(reuse, email, PASSWORD);
+    assert.equal((await post(reuse, '/auth/two-factor/verify-backup-code', { code: setup.body.backupCodes[0] })).status, 401);
+
+    const off = await post(admin, `/admin/accounts/${id}/two-factor-off`, {});
+    assert.equal(off.status, 200, off.text);
+    assert.equal((await again.call('/auth/get-session')).body, null, 'signed out everywhere');
+    assert.match((await nextEmail(email, /Two-step sign-in was turned off/)).text, /support team/);
+    const back = worker.browser();
+    assert.equal((await signIn(back, email, PASSWORD)).status, 200);
+    assert.equal((await back.call('/auth/get-session')).body.user.email, email, 'the password alone again');
+    assert.equal((await post(admin, `/admin/accounts/${id}/two-factor-off`, {})).body.code, 'two_factor_off');
+});
+
 test('another administrator\'s account: only an owner can change its email, password, sign-ins or status', async () => {
     // A support admin.
     assert.equal((await post(admin, '/admin/users', { email: 'support@example.com', name: 'Support', temporaryPassword: PASSWORD })).status, 201);
@@ -167,6 +198,7 @@ test('another administrator\'s account: only an owner can change its email, pass
         ['email', { email: 'taken-over@example.com' }],
         ['reset-password', { temporaryPassword: 'a takeover password' }],
         ['revoke-sessions', {}],
+        ['two-factor-off', {}],
         ['status', { status: 'disabled', reason: 'takeover' }],
     ]) {
         const res = await post(support, `/admin/accounts/${ownerId}/${path}`, body);

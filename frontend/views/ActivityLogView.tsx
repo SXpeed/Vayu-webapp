@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { authService, ActivityLog } from '../services/authService';
 import { SearchBar } from '../components/SearchBar';
 import { PageRoot, PageHeader, PageBody, GhostIconButton } from '../components/ui';
-import { RefreshCw, Plus, Pencil, Trash2, LogIn, LogOut, Send, Activity, History } from 'lucide-react';
+import { RefreshCw, Plus, Pencil, Trash2, LogIn, LogOut, Send, Activity, History } from '../components/icons';
 
 interface ActivityLogViewProps {
     readonly onBack: () => void;

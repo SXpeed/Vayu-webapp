@@ -4,7 +4,7 @@ import { Contact, ContactTag, Inquiry, NewContact } from '../types';
 import { FullScreenPortal } from '../components/FullScreenPortal';
 import { TypeDeleteDialog } from '../components/TypeDeleteDialog';
 import toast from 'react-hot-toast';
-import { Users, UserPlus, Trash2, X, Phone, Mail, Loader2, Edit2, Copy, Plus, Tags, CheckSquare, Square, Search, Send, FileDown, FileUp } from 'lucide-react';
+import { Users, UserPlus, Trash2, X, Phone, Mail, Loader2, Edit2, Copy, Plus, Tags, CheckSquare, Unchecked, Search, Send, FileDown, FileUp } from '../components/icons';
 import { SearchBar } from '../components/SearchBar';
 import { PageRoot, PageHeader, PageBody, PrimaryIconButton, GhostIconButton, EmptyState } from '../components/ui';
 import { IfCan, useAppChrome } from '../components/Layout';
@@ -315,9 +315,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
         toast.success(`Exported ${filtered.length} contact${filtered.length === 1 ? '' : 's'}`);
     };
 
-    const chip = (active: boolean) => `shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-widest transition-colors active-scale ${active
-        ? 'neu-inset text-gold-700 dark:text-gold-300'
-        : 'neu-raised-sm neu-btn text-gray-700 dark:text-gray-300'}`;
+    const chip = (active: boolean) => `shrink-0 neu-pill active-scale ${active ? 'neu-pill-active' : ''}`;
 
     return (
         <PageRoot>
@@ -353,7 +351,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                     <span className="flex-1">{filtered.length} contact{filtered.length === 1 ? '' : 's'}</span>
                     <label className="flex items-center gap-1.5">
                         <span className="sr-only">Sort</span>
-                        <select value={sort} onChange={e => setSort(e.target.value as SortOrder)} className="!w-auto bg-transparent text-[11px] uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                        <select value={sort} onChange={e => setSort(e.target.value as SortOrder)} className="neu-field !w-auto rounded-full py-1.5 pl-3 text-[13px] text-[var(--neu-text)]">
                             <option value="name">A–Z</option>
                             <option value="added">Newest</option>
                             <option value="contacted">Last contacted</option>
@@ -441,7 +439,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                                     className="absolute inset-0 rounded-[inherit]"
                                 />
                                 {selecting
-                                    ? <span className="w-10 h-10 flex items-center justify-center shrink-0 text-gold-600 dark:text-gold-400">{isSelected ? <CheckSquare size={18} /> : <Square size={18} />}</span>
+                                    ? <span className="w-10 h-10 flex items-center justify-center shrink-0 text-gold-600 dark:text-gold-400">{isSelected ? <CheckSquare size={18} /> : <Unchecked size={18} />}</span>
                                       : <span className={`w-10 h-10 rounded-full ${tintOf(contact)} flex items-center justify-center font-semibold text-[13px] shrink-0`}>{initialsOf(contact)}</span>}
                                 <div className="flex-1 min-w-0 pointer-events-none">
                                     <div className="flex items-baseline gap-2">

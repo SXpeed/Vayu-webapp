@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ChevronLeft, ChevronRight, CloudOff, HandCoins, Loader2, Plus, RotateCcw, Tag, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CloudOff, HandCoins, Loader2, Plus, RotateCcw, Tag, Trash2, X } from '../components/icons';
 import { ArtworkPicker } from '../components/ArtworkPicker';
 import { ContactSuggest } from '../components/ContactSuggest';
 import { PhotoAttachments } from '../components/PhotoAttachments';
@@ -491,7 +491,8 @@ export const SalesView: React.FC<SalesViewProps> = ({ artworks, contacts, sell, 
                 {summary && data && data.sales.length > 0 && (
                     <SalesFigures summary={summary} all={data.summary} filtered={filtered} activeTag={activeTag} phone={isPhone} />
                 )}
-                <SalesTrend refreshKey={data?.summary.totalAmount} />
+                {/* After the list: an empty key first would fetch the months twice. */}
+                {data && <SalesTrend refreshKey={data.summary.totalAmount} />}
 
                 <SalesBody error={error} data={data} shown={shown} rangeText={rangeLabel(range)} canRecord={canRecord} onRetryLoad={() => { void load(); }} onShowAll={showAll}>
                     <PendingSection pending={data?.pending ?? []} artworks={artworks} canRecord={canRecord} onRetry={p => { void retry(p); }} onDiscard={discard} />

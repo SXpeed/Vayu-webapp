@@ -40,6 +40,18 @@ export async function originalSignInOpen(db: D1Database | undefined): Promise<bo
   return open;
 }
 
+/**
+ * Whether this original account's person has two-step sign-in on. The original
+ * sign-in cannot ask for a code, so it must refuse them. An unreadable
+ * database throws: better no sign-in than one that skips the code.
+ */
+export async function originalNeedsCode(db: D1Database | undefined, email: string, originalId: string): Promise<boolean> {
+  return !!await db?.prepare(
+    `SELECT 1 FROM "user" WHERE twoFactorEnabled = 1
+       AND (email = ? OR id = ? OR id IN (SELECT user_id FROM memberships WHERE app_user_id = ?))`,
+  ).bind(email, originalId, originalId).first();
+}
+
 export interface OriginalSignInStatus {
   open: boolean;
   /** The organization that owns the original app's data, if one does. */

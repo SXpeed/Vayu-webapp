@@ -95,7 +95,7 @@ GET    /api/v2/org/:id/audit                         manager and above
 - **Realtime per organization:** the existing hub is still workspace-wide. It
   moves into each organization's object, so updates can't cross organizations
   even in principle.
-- **Backups and export per organization:** Durable Object storage has
-  Cloudflare's own point-in-time recovery, but independent exports to R2 still
-  need building.
+- **Export per organization:** the nightly backup copies every organization's
+  database to another account (`RECOVERY.md`), but an export an organization can
+  download still needs building.
 - **Plan limits** (item counts, storage) are not enforced yet.

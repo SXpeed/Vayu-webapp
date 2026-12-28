@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Activity, ArrowRight, CheckCircle2, Mail, RefreshCw, ShieldCheck, TriangleAlert, UserPlus } from 'lucide-react';
+import { Activity, ArrowRight, CheckCircle2, Mail, RefreshCw, ShieldCheck, TriangleAlert, UserPlus } from '../components/icons';
 import { Button, Field, Input, Select } from '../components/ui';
 import { api, guarded, timeAgo, type ApiError, type Reauth } from './api';
 import type { Navigate } from './OverviewPanel';

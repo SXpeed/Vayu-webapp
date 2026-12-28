@@ -1,44 +1,154 @@
-/* App-wide look (2026-12-14): glass cards over a warm glow, the Home look
- * everywhere; and the Branding accent colour in place of the built-in gold.
- * Imported last (index.tsx), so it wins over theme-atelier.css and
- * theme-lite.css. Remove the import to go back to the previous look. */
+/* App-wide look (2026-12-21): flat, after flowmusic.app. Solid neutral
+ * panels on a grey stage, 1px hairlines instead of shadows, pill buttons,
+ * an ink (black / white) primary, no glass, glow or blur. The soft-UI
+ * (neumorphic) raised and pressed-in shadows are gone in every skin: the
+ * skins set --neu-shadow-* to transparent, and this file gives the surfaces
+ * that relied on those shadows a fill or a hairline instead.
+ * Imported last (index.tsx, admin, room), so it wins over theme-atelier.css
+ * and theme-lite.css. */
 
-/* ── Glass and glow colours (used by the home-* classes in index.css) ───── */
-:root {
-    --home-glass: rgba(255, 255, 255, 0.62);
-    --home-glass-line: rgba(255, 255, 255, 0.9);
-    --home-tile: rgba(255, 255, 255, 0.7);
-    --home-glow-a: rgba(214, 170, 90, 0.22);
-    --home-glow-b: rgba(120, 150, 200, 0.18);
+/* ── Old glass / glow tokens, now flat (the home-* classes in index.css read them) ── */
+html[data-skin] {
+    --home-glass: var(--neu-bg-hi);
+    --home-glass-line: var(--neu-line);
+    --home-tile: var(--neu-bg-hi);
+    --home-glow-a: transparent;
+    --home-glow-b: transparent;
+    /* A see-through fill for chips, hovers and wells: works on any surface, in every skin. */
+    --flow-fill: color-mix(in srgb, var(--neu-text) 6%, transparent);
+    --flow-fill-hi: color-mix(in srgb, var(--neu-text) 10%, transparent);
+    --flow-line-hi: color-mix(in srgb, var(--neu-text) 14%, transparent);
+    /* Floating layers (dialogs, desktop sheets) are the only things that cast a shadow. */
+    --flow-float: 0 0 0 1px var(--neu-line), 0 24px 60px -24px rgba(0, 0, 0, 0.35);
 }
-html.dark {
-    --home-glass: rgba(30, 32, 38, 0.72);
-    --home-glass-line: rgba(255, 255, 255, 0.07);
-    --home-tile: rgba(255, 255, 255, 0.04);
-    --home-glow-a: rgba(150, 90, 50, 0.28);
-    --home-glow-b: rgba(40, 70, 110, 0.3);
+html.dark[data-skin] {
+    --flow-float: 0 0 0 1px var(--neu-line), 0 24px 60px -24px rgba(0, 0, 0, 0.8);
 }
 
-/* ── Cards: frosted surface with a hairline, no blur (cheap on phones) ──── */
-/* Cards are frosted. A surface that asks for the solid page colour keeps it. */
-html[data-skin] :is(.neu-card, .neu-card-interactive, .neu-tile):not([class*='bg-[var(--neu-bg)]']) {
-    background: var(--home-glass);
-}
-/* Raised surfaces are what popups and panels are made of: solid, so nothing behind them shows through. */
-html[data-skin] .neu-raised:not([class*='bg-[var(--neu-bg)]']) {
+/* ── Surfaces: solid, a hairline edge, no shadow ────────────────────────── */
+html[data-skin] :is(.neu-card, .neu-card-interactive, .neu-tile, .neu-raised, .neu-raised-sm, .home-glass, .home-tile):not([class*='bg-[var(--neu-bg)]']) {
     background: var(--neu-bg-hi);
 }
-html[data-skin] :is(.neu-card, .neu-card-interactive, .neu-raised, .neu-tile) {
-    border: 1px solid var(--home-glass-line);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+html[data-skin] :is(.neu-card, .neu-card-interactive, .neu-tile, .neu-raised, .neu-raised-sm, .neu-dock, .home-glass, .home-tile, .home-live) {
+    box-shadow: 0 0 0 1px var(--neu-line);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
 }
-html.dark[data-skin] :is(.neu-card, .neu-card-interactive, .neu-raised, .neu-tile) {
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+html[data-skin] :is(.home-glass, .home-tile, .home-live) { border-color: transparent; }
+html[data-skin] .home-glow { background: var(--neu-bg); }
+html[data-skin] .neu-divider { height: 1px; background: var(--neu-line); box-shadow: none; }
+
+/* Pressed-in wells read as a quiet fill now. */
+html[data-skin] :is(.neu-badge, .neu-value, .neu-check) { background: var(--flow-fill); box-shadow: none; }
+html[data-skin] .neu-picture-well.neu-picture-well-sm::after { content: none; }
+
+/* Hover: a fill instead of a lifting shadow. */
+@media (hover: hover) and (pointer: fine) {
+    html[data-skin] :is(.neu-hoverable, .neu-nav-row:not(.neu-nav-row-active), .neu-icon-btn, .neu-icon-btn-sm, .neu-icon-btn-lg):hover:not(:disabled) {
+        background: var(--flow-fill-hi);
+    }
+    html[data-skin] :is(.neu-card-interactive, .neu-tile-interactive):hover { box-shadow: 0 0 0 1px var(--flow-fill-hi); }
+    html[data-skin] :is(.neu-pill:not(.neu-pill-active), .neu-button:not(.neu-button-primary, .neu-button-active, .neu-accent)):hover:not(:disabled) { background: var(--flow-fill); }
 }
 
+/* ── One button, pill and tab system ──────────────────────────────────────
+ * Unlayered under html[data-skin], so it wins over the per-page Tailwind
+ * sizes and colours that had drifted apart (11–16px, uppercase or not, gold
+ * text, gold rings, four "selected" looks). Shape, type and colour are set
+ * here once; widths and paddings that shape a layout stay with each page. */
+
+/* Buttons: one pill. Secondary is an outline, primary solid ink, danger red ink. */
+html[data-skin] :is(.neu-button, .neu-button-primary, .neu-accent) {
+    border-radius: 9999px;
+    text-transform: none;
+    letter-spacing: 0;
+}
+html[data-skin] .neu-button {
+    min-height: 40px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--neu-text);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--flow-line-hi);
+}
+@media (pointer: coarse) {
+    html[data-skin] .neu-button { min-height: 44px; }
+}
+html[data-skin] :is(.neu-accent, .neu-button-primary) {
+    background: var(--neu-text);
+    color: var(--neu-bg-hi);
+    box-shadow: none;
+}
+html[data-skin] .neu-button-danger {
+    color: #c0392b;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #c0392b 35%, transparent);
+}
+html.dark[data-skin] .neu-button-danger { color: #ff8b7e; }
+
+/* Pills, chips and tab items: one 32px pill, 13px, a quiet fill. */
+html[data-skin] :is(.neu-pill, [role='tab']) {
+    border-radius: 9999px;
+    min-height: 32px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+/* Two rules, not one :is(): :is() weighs as its heaviest entry, which out-ranked the selected rule below. */
+html[data-skin] .neu-pill:not(.neu-pill-active),
+html[data-skin] [role='tab'][aria-selected='false'].neu-raised-sm {
+    background: var(--flow-fill);
+    color: var(--neu-text-dim);
+    box-shadow: none;
+}
+html[data-skin] .neu-pill { padding-inline: 14px; }
+
+/* Selected — a pill, a tab, a chosen option — is always solid ink, like Flow's active pill. */
+html[data-skin] :is(.neu-pill-active, .neu-pill[aria-pressed='true'], .neu-button-active, [role='tab'][aria-selected='true'], :is(button, a).neu-inset.text-gold-700, .neu-check-on) {
+    background: var(--neu-text);
+    color: var(--neu-bg-hi);
+    box-shadow: none;
+}
+/* Phone Home's tabs slide one ink pill (.home-tab-on) under the labels instead. */
+html[data-skin] [role='tablist']:has(> .home-tab-on) [role='tab'][aria-selected='true'] { background: transparent; }
+html[data-skin] .home-tab-on { background: var(--neu-text); color: var(--neu-bg-hi); box-shadow: none; }
+
+/* Icon buttons: one round, filled style in two sizes (40px and 32px). Colour stays a utility's to set. */
+@layer components {
+    .neu-icon-btn, .neu-icon-btn-sm, .neu-icon-btn-lg { color: var(--neu-text); }
+    .neu-icon-btn-sm { width: 2rem; height: 2rem; }
+}
+html[data-skin] :is(.neu-icon-btn, .neu-icon-btn-sm, .neu-icon-btn-lg) { background: var(--flow-fill); box-shadow: none; }
+/* Press feedback (transform only: cheap, and allowed by Lite). */
+html[data-skin] :is(.neu-button, .neu-accent, .neu-icon-btn, .neu-icon-btn-sm, .neu-icon-btn-lg, .neu-pill):active:not(:disabled) {
+    transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-skin] :is(.neu-button, .neu-accent, .neu-icon-btn, .neu-icon-btn-sm, .neu-icon-btn-lg, .neu-pill):active { transform: none; }
+}
+
+/* Toggle: an accent track with a white knob when on. */
+/* The ring keeps an off switch visible inside a grey box of the same colour. */
+html[data-skin] .neu-toggle { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--neu-text-dim) 55%, transparent); }
+html[data-skin] .neu-toggle-knob { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+html[data-skin] .neu-toggle[data-on='true'] { background: var(--color-gold-500); box-shadow: none; }
+html[data-skin] .neu-toggle[data-on='true'] .neu-toggle-knob { background: #fff; }
+
+/* Search: the focused chip goes ink instead of a gold gradient. */
+html[data-skin] .search-chip::before { background: var(--neu-text); box-shadow: none; }
+html[data-skin] .search-group:focus-within .search-chip svg { color: var(--neu-bg-hi); }
+
+/* Chat: your own messages in a flat accent tint, theirs on the panel. */
+html[data-skin] :is(.neu-bubble-in, .neu-bubble-out) { box-shadow: 0 0 0 1px var(--neu-line); }
+html[data-skin] .neu-bubble-out { background: color-mix(in srgb, var(--color-gold-500) 16%, var(--neu-bg-hi)); }
+
+/* Scrollbars: a plain grey thumb (the old one was drawn with the soft shadows). */
+html[data-skin] * { scrollbar-color: var(--flow-fill-hi) transparent; }
+html[data-skin] ::-webkit-scrollbar-thumb { background: var(--flow-fill-hi); background-clip: padding-box; box-shadow: none; }
+
 /* ── Branding accent (useBranding.ts sets data-accent and --accent) ─────── */
-/* Every gold shade is derived from the one colour, so text-gold-*, bg-gold-*
- * and the accent buttons all follow it. */
+/* Every gold shade is derived from the one colour, so text-gold-*, bg-gold-*,
+ * the toggles and the chosen tabs all follow it. */
 html[data-accent] {
     --color-gold-300: color-mix(in srgb, var(--accent) 45%, white);
     --color-gold-400: color-mix(in srgb, var(--accent) 70%, white);
@@ -50,72 +160,72 @@ html[data-accent] {
 html.dark[data-accent] {
     --neu-gold: var(--color-gold-400);
 }
-html[data-accent] .neu-accent {
-    background: linear-gradient(145deg, var(--color-gold-400), var(--color-gold-500));
-    color: var(--accent-ink);
-}
 html[data-accent] .home-tint-gold {
     background: color-mix(in srgb, var(--accent) 18%, transparent);
     color: var(--neu-gold);
 }
 
-/* ── Sidebar: active row and colourful icon wells ───────────────────────── */
+/* ── Sidebar: monochrome like Flow's nav (icons bare, the active row a grey fill) ── */
 .side-row-active {
-    background: color-mix(in srgb, var(--color-gold-500) 16%, transparent);
+    background: var(--flow-fill-hi);
     color: var(--neu-text);
+}
+/* html[data-skin] outweighs the html.dark .home-tint-* colours. */
+html[data-skin] [data-app-sidebar] [class*='home-tint-'] {
+    background: transparent;
+    color: var(--neu-text-dim);
+}
+html[data-skin] [data-app-sidebar] [aria-current='page'] [class*='home-tint-'] { color: var(--neu-text); }
+/* A chosen option in red (a destructive choice) keeps a red tint; other chosen options are ink (button system above). */
+html[data-skin] button.neu-inset.text-red-600 {
+    background: color-mix(in srgb, #ef4444 14%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #ef4444 40%, transparent);
 }
 .home-tint-teal { background: #d5f0ee; color: #12655f; }
 html.dark .home-tint-teal { background: #1b3a38; color: #8fe0d8; }
+/* Icons carry their colour themselves, like brand marks: no coloured well around them (2026-12-21).
+ * Only wells that hold an icon; initials avatars and text chips keep their tint. */
+html[data-skin] [class*='home-tint-']:has(> svg) { background: transparent; }
+/* With the well gone, the icon grows into the space it framed. */
+html[data-skin] [class*='home-tint-'] > svg:only-child { width: 70%; height: 70%; }
 
 /* ── Popups: sheets (full-screen pages, centred on desktop), dialogs, backdrops ── */
-/* Sheets get the page's own glow, so a popup page reads like any other page. */
 html[data-skin] :is(.neu-sheet, .neu-sheet-wide) {
-    background:
-        radial-gradient(70% 35% at 100% 65%, var(--home-glow-b), transparent 70%),
-        radial-gradient(70% 35% at 0% 100%, var(--home-glow-a), transparent 70%),
-        var(--neu-bg);
+    background: var(--neu-bg);
+    box-shadow: none;
 }
 @media (min-width: 1024px) {
     html[data-skin] :is(.neu-sheet, .neu-sheet-wide) {
-        border-radius: 1.75rem;
-        border: 1px solid var(--home-glass-line);
-        box-shadow: 0 40px 90px -24px rgba(0, 0, 0, 0.35);
+        border-radius: 1.5rem;
+        box-shadow: var(--flow-float);
     }
 }
-/* Dialogs and small popups: a solid surface (text over a busy page stays readable), glass edge. */
+/* Dialogs and small popups: a solid surface (text over a busy page stays readable). */
 html[data-skin] .neu-modal {
-    background: var(--neu-bg);
-    border: 1px solid var(--home-glass-line);
+    background: var(--neu-bg-hi);
     border-radius: 1.5rem;
-    box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.35);
+    box-shadow: var(--flow-float);
 }
-/* Backdrops: a soft dim, the same in every style. */
+/* Backdrops: a plain dim, no blur (a live blur re-renders the screen every frame). */
 html[data-skin] :is(.neu-scrim, .neu-portal-scrim) {
-    background: rgba(20, 18, 14, 0.28);
+    background: rgba(5, 5, 6, 0.32);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 }
-@media (min-width: 1024px) {
-    /* Blur only on computers: phones (Lite) stay blur-free, it costs frames there. */
-    html[data-skin] :is(.neu-scrim, .neu-portal-scrim) {
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-    }
-}
 html.dark[data-skin] :is(.neu-scrim, .neu-portal-scrim) {
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.6);
 }
 @media (max-width: 1023px) {
     /* On phones a portal page fills the screen: no backdrop to see. */
-    html[data-skin] .neu-portal-scrim { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    html[data-skin] .neu-portal-scrim { background: transparent; }
 }
 
 /* ── Type and colour everywhere ─────────────────────────────────────────── */
-/* Headings, names and figures in the new bold sans (the serif was the old look). */
+/* Headings, names and figures in the app sans (the serif was the old look). */
 html[data-skin] .font-serif {
     font-family: inherit;
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
 }
 /* Status badges: a soft tint of their own text colour instead of a grey well. */
 html[data-skin] .neu-status {
@@ -161,26 +271,11 @@ html[data-skin] .neu-status {
     .home-pop { opacity: 1; transform: none; }
 }
 
-/* ── Product pictures: raised out of the card, not pressed into it ───────── */
-/* (Inventory, Collections, Catalogs and every artwork tile.) A soft shadow
- * under the frame and a light top edge read as "standing out"; the old inset
- * shadow overlay read as a hole. */
+/* ── Product pictures: a hairline frame, nothing raised or sunk ─────────── */
 html[data-skin] :is(.neu-picture-well, .art-frame) {
-    box-shadow: 0 10px 22px -12px rgba(15, 20, 35, 0.5), 0 2px 5px -2px rgba(15, 20, 35, 0.18);
+    box-shadow: 0 0 0 1px var(--neu-line);
 }
-html.dark[data-skin] :is(.neu-picture-well, .art-frame) {
-    box-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.8), 0 2px 5px -2px rgba(0, 0, 0, 0.5);
-}
-html[data-skin] .neu-picture-well::after,
-html[data-skin] .art-frame::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 20;
-    border-radius: inherit;
-    pointer-events: none;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-}
+html[data-skin] :is(.neu-picture-well, .art-frame)::after { content: none; }
 
 /* ── Unread badges and dots: glowing green, like a progress bar ─────────── */
 /* A plain green dot got lost on busy or green-tinted icons; the gradient,
@@ -221,16 +316,16 @@ html.dark .unread-glow {
     50% { opacity: 0.85; }
 }
 
-/* ── Unread card (Inquiries, Messages): the inside of the card glows green, a band sweeps across ── */
-/* All of the glow stays inside the card's edge. !important: the skin card shadows (html[data-skin] .neu-raised) are more specific. */
+/* ── Unread card (Inquiries, Messages): the inside of the card glows green ── */
+/* All of the glow stays inside the card's edge. !important: the card hairline rules above are more specific. */
 .unread-card {
-    box-shadow: inset 0 0 0 1.5px rgba(34, 197, 94, 0.75), inset 0 0 18px rgba(34, 197, 94, 0.3), 0 6px 20px rgba(0, 0, 0, 0.06) !important;
+    isolation: isolate;
+    box-shadow: inset 0 0 0 1.5px rgba(34, 197, 94, 0.75), inset 0 0 18px rgba(34, 197, 94, 0.3) !important;
 }
 html.dark .unread-card {
-    box-shadow: inset 0 0 0 1.5px rgba(74, 222, 128, 0.7), inset 0 0 20px rgba(74, 222, 128, 0.22), 0 6px 20px rgba(0, 0, 0, 0.3) !important;
+    box-shadow: inset 0 0 0 1.5px rgba(74, 222, 128, 0.7), inset 0 0 20px rgba(74, 222, 128, 0.22) !important;
 }
-/* Tint plus the moving band, painted above the card's own background but under all of its content. */
-.unread-card { isolation: isolate; }
+/* A flat green tint, painted above the card's own background but under all of its content. */
 .unread-card::before {
     content: '';
     position: absolute;
@@ -238,44 +333,12 @@ html.dark .unread-card {
     z-index: -1;
     border-radius: inherit;
     pointer-events: none;
-    background:
-        linear-gradient(100deg, transparent 35%, rgba(74, 222, 128, 0.28) 50%, transparent 65%) 0 0 / 250% 100% no-repeat,
-        linear-gradient(135deg, rgba(74, 222, 128, 0.16), rgba(22, 163, 74, 0.06));
-    background-position: -20% 0, 0 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-    .unread-card::before { animation: unread-card-sweep 3.2s ease-in-out infinite; }
-}
-@keyframes unread-card-sweep {
-    0%, 20% { background-position: -20% 0, 0 0; }
-    80%, 100% { background-position: 120% 0, 0 0; }
+    background: color-mix(in srgb, #22c55e 9%, transparent);
 }
 
-/* ── Lite: as light as a low-end phone needs (2026-12-15) ───────────────────
- * Same layout and colours as above, minus what costs frames: no soft shadows
- * (a hairline instead), solid cards instead of see-through ones, no glow
- * gradients behind pages, no height animations, no repainting sweeps.
+/* ── Lite: as light as a low-end phone needs ─────────────────────────────
  * Kept: the page fade-up (shorter, all at once), taps, sheets, the dock pill,
  * the unread shine (it only moves a layer). */
-html[data-skin='lite'] {
-    --home-glass: var(--neu-bg-hi);
-    --home-tile: var(--neu-bg-hi);
-    --home-glass-line: var(--neu-line);
-}
-html[data-skin='lite'] :is(.neu-card, .neu-card-interactive, .neu-raised, .neu-tile, .home-glass, .home-tab-on, .neu-modal),
-html.dark[data-skin='lite'] :is(.neu-card, .neu-card-interactive, .neu-raised, .neu-tile, .home-glass, .home-tab-on, .neu-modal) {
-    box-shadow: 0 0 0 1px var(--neu-line);
-}
-html[data-skin='lite'] :is(.neu-sheet, .neu-sheet-wide, .home-glow) { background: var(--neu-bg); }
-@media (min-width: 1024px) {
-    html[data-skin='lite'] :is(.neu-sheet, .neu-sheet-wide) { box-shadow: 0 0 0 1px var(--neu-line), 0 20px 40px -20px rgba(0, 0, 0, 0.25); }
-    html[data-skin='lite'] :is(.neu-scrim, .neu-portal-scrim) { backdrop-filter: none; -webkit-backdrop-filter: none; }
-}
-html[data-skin='lite'] :is(.neu-picture-well, .art-frame),
-html.dark[data-skin='lite'] :is(.neu-picture-well, .art-frame) { box-shadow: 0 0 0 1px var(--neu-line); }
-html[data-skin='lite'] :is(.neu-picture-well, .art-frame)::after { content: none; }
-/* Unread: the glow stays, the moving band (a repaint every frame) and the pulse go. */
-html[data-skin='lite'] .unread-card::before,
 html[data-skin='lite'] .unread-glow { animation: none; }
 @media (prefers-reduced-motion: no-preference) {
     /* Opening sections snap: animating height lays the page out on every frame. */

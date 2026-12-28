@@ -13,6 +13,7 @@
 //   POST   /admin/accounts/:id/status             { status, reason }
 //   POST   /admin/accounts/:id/revoke-sessions
 //   POST   /admin/accounts/:id/reset-password     { temporaryPassword }
+//   POST   /admin/accounts/:id/two-factor-off
 //   POST   /admin/accounts/:id/email              { email }  (platform/accountEmail.ts)
 //   GET    /admin/admins
 //   POST   /admin/admins                          { email, role }        owner only
@@ -35,7 +36,7 @@ import {
 } from './applications';
 import {
   addAdmin, getUser, listAdmins, listUsers, overview, resetPassword, revokeSessions,
-  setUserStatus, systemHealth, updateAdmin,
+  setUserStatus, systemHealth, turnOffTwoFactor, updateAdmin,
 } from './adminCenter';
 import {
   cancelNotification, getNotificationSettings, listOutbox, retryNotification, updateNotificationSettings,
@@ -98,6 +99,11 @@ const CENTER_ROUTES: CenterRoute[] = [
   route('POST', at(`accounts/${ID}/reset-password`), async (c, m) => {
     await guardAccountTarget(c.db, m[1], withRole(c));
     return reply(await resetPassword(c.db, m[1], await jsonBody(c.request), c.actor));
+  }, true),
+  route('POST', at(`accounts/${ID}/two-factor-off`), async (c, m) => {
+    await jsonBody(c.request);
+    await guardAccountTarget(c.db, m[1], withRole(c));
+    return reply(await turnOffTwoFactor(c.db, m[1], c.actor));
   }, true),
   route('POST', at(`accounts/${ID}/email`), async (c, m) => reply(await adminChangeEmail(c.db, m[1], await jsonBody(c.request), withRole(c))), true),
 

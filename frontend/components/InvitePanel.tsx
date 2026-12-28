@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Copy, MailPlus, Send, X } from 'lucide-react';
+import { Copy, MailPlus, Send, X } from './icons';
 import toast from 'react-hot-toast';
 import { Button } from './ui';
 import { authService, type Invitation } from '../services/authService';

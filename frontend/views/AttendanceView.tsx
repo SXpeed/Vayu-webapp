@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { CalendarDays, CalendarRange, Loader2, RefreshCw, Store as StoreIcon, User as UserIcon } from 'lucide-react';
+import { CalendarDays, CalendarRange, Loader2, RefreshCw, Store as StoreIcon, User as UserIcon } from '../components/icons';
 import { AuthUser, authService } from '../services/authService';
 import { AttendanceRecord, StoreConfig } from '../types';
 import { attendanceService } from '../services/attendanceService';

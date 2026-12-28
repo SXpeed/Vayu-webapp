@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Building2, ChevronRight, Eye, EyeOff, LogOut } from 'lucide-react';
+import { ArrowLeft, Building2, ChevronRight, Eye, EyeOff, LogOut } from '../components/icons';
 import { authService, AuthUser } from '../services/authService';
 import { authClient, myWorkspaces, platformUser, type Workspace } from '../services/workspace';
 import { SITE_ORIGIN } from '../brand';
 import { useBranding } from '../useBranding';
 import { fieldValue } from '../formFields';
 import { CAPTCHA_MISSING, useCaptcha } from '../components/Turnstile';
+import { needsCode, TwoFactorStep } from '../components/TwoFactorStep';
 
 interface LoginViewProps {
   onLogin: (user: AuthUser) => void;
@@ -19,7 +20,7 @@ interface LoginViewProps {
 //     their organization is connected) signs in with the same form: when the
 //     platform doesn't know the email and password, the original sign-in is
 //     tried, so nobody is locked out during the move.
-type Screen = 'checking' | 'setup' | 'signin' | 'forgot' | 'workspaces' | 'none';
+type Screen = 'checking' | 'setup' | 'signin' | 'code' | 'forgot' | 'workspaces' | 'none';
 
 interface LoginMethods {
   emailPassword: { signIn: boolean };
@@ -113,9 +114,11 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLogin }) => {
     body = <ForgotPassword siteKey={methods?.turnstileSiteKey} onBack={() => { setError(''); setScreen('signin'); }} />;
   } else if (screen === 'setup') {
     body = <FirstRunSetup onLogin={onLogin} />;
+  } else if (screen === 'code') {
+    body = <TwoFactorStep client={authClient} onDone={() => continueWithPlatform(account)} onBack={() => setScreen('signin')} />;
   } else {
     body = <SignInForm methods={methods} error={error} setError={setError} onForgot={() => setScreen('forgot')}
-      onPlatform={continueWithPlatform} onOriginal={onLogin} />;
+      onPlatform={continueWithPlatform} onCode={email => { setAccount(email); setScreen('code'); }} onOriginal={onLogin} />;
   }
 
   return (
@@ -144,8 +147,10 @@ const SignInForm: React.FC<{
   setError: (s: string) => void;
   onForgot: () => void;
   onPlatform: (email: string) => Promise<void>;
+  /** The password was right; the account has two-step sign-in on. */
+  onCode: (email: string) => void;
   onOriginal: (user: AuthUser) => void;
-}> = ({ methods, error, setError, onForgot, onPlatform, onOriginal }) => {
+}> = ({ methods, error, setError, onForgot, onPlatform, onCode, onOriginal }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
@@ -162,7 +167,8 @@ const SignInForm: React.FC<{
     if (!address || !secret) { setError('Enter your email and password.'); return; }
     setBusy('email');
     try {
-      const { error: platformError } = await authClient.signIn.email({ email: address, password: secret });
+      const { data, error: platformError } = await authClient.signIn.email({ email: address, password: secret });
+      if (needsCode(data)) { onCode(address); return; }
       if (!platformError) { await onPlatform(address); return; }
       if (platformError.status !== 401) { setError(platformError.message || 'Sign-in did not work. Please try again.'); return; }
       // Not a platform account (yet): the original app's own sign-in, while

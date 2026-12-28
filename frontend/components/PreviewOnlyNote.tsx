@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CloudOff } from 'lucide-react';
+import { CloudOff } from './icons';
 import { photoStore } from '../services/photoStore';
 import { fileKeyOf } from '../services/workspace';
 

@@ -5,7 +5,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Check, ImageUp, RotateCcw, X } from 'lucide-react';
+import { Check, ImageUp, RotateCcw, X } from '../components/icons';
 import { Button, Field, Input } from '../components/ui';
 import { refreshBranding } from '../useBranding';
 import { api, type ApiError } from './api';

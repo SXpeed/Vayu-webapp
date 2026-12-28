@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Plus, X, Image as ImageIcon, Edit2, Trash2, Camera, Loader2 } from 'lucide-react';
+import { Plus, X, Image as ImageIcon, Edit2, Trash2, Camera, Loader2 } from '../components/icons';
 import { OfflineToggle } from '../components/OfflineToggle';
 import { offlineAddresses } from '../services/photoStore';
 import { SearchBar } from '../components/SearchBar';

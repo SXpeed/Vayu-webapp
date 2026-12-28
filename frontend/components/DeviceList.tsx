@@ -1,5 +1,5 @@
 import React from 'react';
-import { LogOut, Monitor, Smartphone, Tablet } from 'lucide-react';
+import { LogOut, Monitor, Smartphone, Tablet } from './icons';
 
 export interface DeviceInfo {
     id?: string;

@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { ArrowLeft, X } from 'lucide-react';
+import { ArrowLeft, X } from '../../components/icons';
 import { useBackClose } from '../../hooks/useBackClose';
 
 /** Full-screen sheet with the app's sheet header (back/close, title, right-side actions). */

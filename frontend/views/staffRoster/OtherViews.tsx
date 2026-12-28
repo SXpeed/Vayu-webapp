@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Check, Leaf, Loader2, Plus } from 'lucide-react';
+import { Check, Leaf, Loader2, Plus } from '../../components/icons';
 import { Button, EmptyState, Field, Input, Select, Textarea } from '../../components/ui';
 import { LEAVE_TYPES, addDays, isIsoDate, mondayOf, toTs, weekDates, weekdayIdx, type StaffLeave, type StaffShift } from '../../staffRosterRules';
 import { staffRosterService, type StaffRosterData } from '../../services/staffRosterService';

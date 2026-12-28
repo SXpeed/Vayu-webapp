@@ -1,7 +1,7 @@
 // Home on phones: greeting, two figures, quick actions, what's on now, then
 // Upcoming or Today's tasks. The desktop Home is DesktopHome in HomeView.tsx.
 import React, { useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, Eye, EyeOff, Settings, Wind, CalendarClock } from 'lucide-react';
+import { ChevronDown, ChevronRight, Eye, EyeOff, Settings, Wind, CalendarClock } from '../components/icons';
 import type { CalendarEvent } from '../types';
 import type { NavItem } from '../components/navConfig';
 import { eventColor } from '../services/eventService';
@@ -89,7 +89,7 @@ const ActionTile: React.FC<{ item: NavItem; onNavigate: (v: NavItem['id']) => vo
     <button type="button" onClick={() => onNavigate(id)}
         className={`home-tile ${grow ? 'flex-1 w-full' : ''} min-w-0 rounded-2xl py-2.5 px-1 flex flex-col items-center gap-1.5 active-scale`}>
         <span className={`w-10 h-10 rounded-full flex items-center justify-center ${tint}`}><Icon size={18} /></span>
-        <span className="max-w-full truncate text-[13px] text-[var(--neu-text)]">{label}</span>
+        <span className="max-w-full line-clamp-2 text-center leading-tight text-[13px] text-[var(--neu-text)]">{label}</span>
     </button>
 );
 
@@ -181,7 +181,7 @@ const UpcomingList: React.FC<{ upcoming: CalendarEvent[]; canEdit: boolean; onCa
         <div className="home-glass mt-3 rounded-3xl overflow-hidden home-rise">
             <div className="flex items-center justify-between px-4 pt-3 pb-2 border-b border-[var(--neu-line)]">
                 <span className="text-[14px] text-[var(--neu-text-dim)]">Calendar</span>
-                <button type="button" onClick={onCalendar} className="text-[14px] font-medium text-gold-700 dark:text-gold-300">View all</button>
+                <button type="button" onClick={onCalendar} className="-my-2.5 -mr-2 px-2 py-2.5 text-[14px] font-medium text-gold-700 dark:text-gold-300">View all</button>
             </div>
             {upcoming.length === 0 && (
                 <p className="px-4 py-5 text-[13px] text-[var(--neu-text-dim)] text-center">

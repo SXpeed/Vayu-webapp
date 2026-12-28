@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { HandCoins, Image as ImageIcon, IndianRupee, PackageX, Pencil, ReceiptText, Tag, TrendingUp, X } from 'lucide-react';
+import { HandCoins, Image as ImageIcon, IndianRupee, PackageX, Pencil, ReceiptText, Tag, TrendingUp, X } from '../../components/icons';
 import { Button, Pill } from '../../components/ui';
 import { useBackClose } from '../../hooks/useBackClose';
 import { StatStrip, type Stat } from '../../components/StatStrip';

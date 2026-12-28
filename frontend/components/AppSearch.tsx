@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, FileText, Image, Inbox, Library, Search, Users } from 'lucide-react';
+import { BookOpen, FileText, Image, Inbox, Library, Search, Users } from './icons';
 import { HIT_GROUP, searchAll, type Hit, type HitKind, type SearchData } from '../appSearch';
 import type { ViewState } from '../types';
 import { Sheet } from './Sheet';

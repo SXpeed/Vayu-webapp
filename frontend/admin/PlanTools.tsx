@@ -8,7 +8,7 @@
 
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ArrowRightLeft, BadgePercent, IndianRupee, Trash2 } from 'lucide-react';
+import { ArrowRightLeft, BadgePercent, IndianRupee, Trash2 } from '../components/icons';
 import { Field, Input, Select, ToggleRow } from '../components/ui';
 import { api, guarded as sharedGuarded, type ApiError, type Reauth } from './api';
 import { Section, StatusPill, useDialogs } from './kit';

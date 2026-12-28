@@ -10,7 +10,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, CheckCircle2, ChevronDown, NotebookText, Plus, Trash2, X } from 'lucide-react';
+import { Check, CheckCircle2, ChevronDown, NotebookText, Plus, Trash2, X } from '../../components/icons';
 import type { CalendarEvent, EventTodo, TaskPriority, UserProfile } from '../../types';
 import { eventColor } from '../../services/eventService';
 import { useBackClose } from '../../hooks/useBackClose';
@@ -430,7 +430,7 @@ export const TaskBoard: React.FC<{
     const overdue = allOverdue ? board.overdue : board.overdue.slice(0, OVERDUE_SHOWN);
     const tab = (f: Filter, name: string) => (
         <button key={f} type="button" role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}
-            className={`px-2.5 py-1 rounded-full text-[12px] transition-colors ${filter === f ? 'bg-[var(--neu-bg)] shadow-sm text-[var(--neu-text)] font-medium' : 'text-[var(--neu-text-dim)]'}`}>
+            className={`min-h-7 px-2.5 py-1 rounded-full text-[12px] transition-colors ${filter === f ? 'bg-[var(--neu-bg)] shadow-sm text-[var(--neu-text)] font-medium' : 'text-[var(--neu-text-dim)]'}`}>
             {name}
         </button>
     );

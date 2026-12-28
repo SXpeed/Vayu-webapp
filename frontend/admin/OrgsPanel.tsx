@@ -3,7 +3,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Building2, ChevronDown, CreditCard, Gauge, Layers, Plus, UserPlus, Users } from 'lucide-react';
+import { Building2, ChevronDown, CreditCard, Gauge, Layers, Plus, UserPlus, Users, RazorpayLogo } from '../components/icons';
 import { Button, Card, Field, Input, Select } from '../components/ui';
 import { Avatar, Detail, EmptyState, PageHeader, STAT_TILE_H, Section, Skeleton, SkeletonRows, StatTile, StatusPill, useDialogs, type Tone } from './kit';
 import { api, guarded as sharedGuarded, timeAgo, type ApiError, type Reauth } from './api';
@@ -748,11 +748,11 @@ const RazorpayCard: React.FC<{ path: string; info: Razorpay; reauth: Reauth; onC
     return (
         <Section title="Customer payments"
             description="Payments this organization collects go to its own Razorpay account, never the platform's. Secrets are stored encrypted and never shown again."
-            actions={<CreditCard size={16} className="ac-faint" />}>
+            actions={<RazorpayLogo size={16} />}>
             {info.connected ? (
                 <RazorpayDetails info={info} />
             ) : (
-                <EmptyState compact icon={<CreditCard size={20} />} title="No Razorpay account linked" body="Link one when this organization wants to take payments from its customers." />
+                <EmptyState compact icon={<RazorpayLogo size={20} />} title="No Razorpay account linked" body="Link one when this organization wants to take payments from its customers." />
             )}
 
             <details className="mt-4 group">

@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ArrowRightLeft, Plus, X } from 'lucide-react';
+import { ArrowRightLeft, Plus, X } from '../components/icons';
 import { Button, Field, Input, Select, SectionTitle } from '../components/ui';
 import { IfCan, useAppChrome } from '../components/Layout';
 import { Modal } from './billing/parts';

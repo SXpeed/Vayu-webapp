@@ -9,7 +9,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { AtSign, KeyRound, LogOut, Monitor, Search, ShieldCheck, Smartphone, UserCheck, UserX, Users } from 'lucide-react';
+import { AtSign, KeyRound, LogOut, Monitor, Search, ShieldCheck, Smartphone, UserCheck, UserX, Users } from '../components/icons';
 import { Input } from '../components/ui';
 import { api, guarded, postJson, timeAgo, type ApiError, type Reauth } from './api';
 import { Avatar, Detail, Drawer, EmptyState, PageHeader, Section, SkeletonRows, StatusPill, device, useDialogs } from './kit';
@@ -114,6 +114,13 @@ const AccountDrawer: React.FC<{ id?: string; reauth: Reauth; onClose: () => void
         const pw = tempPassword();
         if (await run('reset-password', { temporaryPassword: pw }, 'Password reset')) setNewPassword(pw);
     };
+    // For someone who lost both their authenticator app and their backup codes.
+    const twoFactorOff = async () => {
+        if (await dialogs.confirm({
+            title: 'Turn off two-factor?', danger: true, confirmLabel: 'Turn off',
+            body: `Only after you have checked it is really ${d?.user.name}, for example by calling a number you already have. Their password alone will sign them in. They are signed out everywhere and told by email.`,
+        })) await run('two-factor-off', {}, 'Two-factor turned off');
+    };
     // For someone who lost the old mailbox. Changing your own email is on your Profile (both addresses confirm).
     const changeEmail = async () => {
         const email = await dialogs.prompt({
@@ -142,6 +149,7 @@ const AccountDrawer: React.FC<{ id?: string; reauth: Reauth; onClose: () => void
                     <button type="button" className="neu-button" onClick={signOutAll}><LogOut size={16} /> Sign out everywhere</button>
                     <button type="button" className="neu-button" onClick={reset}><KeyRound size={16} /> Reset password</button>
                     <button type="button" className="neu-button" onClick={changeEmail}><AtSign size={16} /> Change email</button>
+                    {!!d.user.two_factor && <button type="button" className="neu-button" onClick={twoFactorOff}><ShieldCheck size={16} /> Turn off two-factor</button>}
                     <button type="button" className={`neu-button ${disabled ? 'neu-button-primary' : 'neu-button-danger'}`} onClick={toggle}>
                         {disabled ? <><UserCheck size={16} /> Enable</> : <><UserX size={16} /> Disable</>}
                     </button>

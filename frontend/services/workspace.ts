@@ -10,8 +10,9 @@
 // Everything that talks to the server asks here for the address to use.
 
 import { createAuthClient } from 'better-auth/react';
+import { twoFactorClient } from 'better-auth/client/plugins';
 
-export const authClient = createAuthClient({ basePath: '/api/v2/auth' });
+export const authClient = createAuthClient({ basePath: '/api/v2/auth', plugins: [twoFactorClient()] });
 
 export interface Workspace {
     id: string;

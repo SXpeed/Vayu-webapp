@@ -28,6 +28,13 @@ the app's users onto this layer is a later, explicit migration step.
   server: a valid session, an active `provider_admins` row, and 2FA enabled.
   Optional `ADMIN_HOST` restricts the admin API to one host.
 - **Mandatory TOTP 2FA** for provider admins, with backup codes.
+- **Two-step sign-in for everyone else, if they want it** (Profile → Two-step
+  sign-in; `components/AccountCards.tsx`, `components/TwoFactorStep.tsx`). After
+  the password, every sign-in form asks for the app's code or a backup code; the
+  original app's own sign-in refuses such a person, so it is no way round.
+  Someone who lost both: control centre → Accounts → Turn off two-factor
+  (audited, and they are emailed and signed out). Signing in with Google asks
+  for no code here: Google's own 2-Step Verification covers it.
 - **Login-method switches** in the panel: email sign-in, email sign-up, Google
   sign-in, Google sign-up. Changing them needs a sign-in less than 30 minutes old
   and is written to the audit log with before/after values.
@@ -142,8 +149,8 @@ How Google identities are handled:
 
 Owner, in the Cloudflare dashboard, then a deploy:
 
-1. Turnstile → Add widget. Hostnames: `ateliersupport.com`, `app.ateliersupport.com`.
-   Mode: Managed.
+1. Turnstile → Add widget. Region: Rest of World (it can't be changed later).
+   Hostnames: `ateliersupport.com`, `app.ateliersupport.com`. Mode: Managed.
 2. Put the **site key** (public) in `wrangler.jsonc` vars as `TURNSTILE_SITE_KEY`.
 3. Set the **secret key**: `npx wrangler secret put TURNSTILE_SECRET_KEY`.
 4. Deploy. `/api/v2/public/login-methods` now carries `turnstileSiteKey`, and the
@@ -153,7 +160,10 @@ Owner, in the Cloudflare dashboard, then a deploy:
 
 - `BETTER_AUTH_SECRET` signs and encrypts sessions and 2FA secrets. Use at least
   32 random bytes, a different value in each environment, set with
-  `wrangler secret put` and never committed. Rotating it signs everyone out.
+  `wrangler secret put` and never committed. **Don't overwrite it**: 2FA secrets
+  become unreadable and those people, admins included, are locked out. To rotate,
+  keep it and add `BETTER_AUTH_SECRETS` = `1:<new secret>`, which signs everyone
+  out and keeps 2FA working (`RECOVERY.md` §3).
 - `GOOGLE_CLIENT_SECRET` is server-only.
 - `.dev.vars` is git-ignored; `.dev.vars.example` documents the keys.
 

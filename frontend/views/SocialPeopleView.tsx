@@ -5,7 +5,7 @@
 import { askConfirm } from '../components/askConfirm';
 import React, { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { AlertCircle, CheckCheck, ChevronDown, Clock, Loader2, RotateCcw, Search, Send, UserX } from 'lucide-react';
+import { AlertCircle, CheckCheck, ChevronDown, Clock, Loader2, RotateCcw, Search, Send, UserX } from '../components/icons';
 import { Badge, Button, Card, EmptyState, Field, Input, Pill, SectionTitle, Select, ToggleRow } from '../components/ui';
 import { StatStrip } from '../components/StatStrip';
 import { socialService } from '../services/socialService';

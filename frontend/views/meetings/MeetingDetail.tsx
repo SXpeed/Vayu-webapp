@@ -2,7 +2,7 @@
 // Translation / Ask, the AI tools, and sharing it on.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { CheckSquare, Copy, FileDown, Languages, Loader2, Mail, MessageCircle, Mic, Pause, Pencil, Play, Share2, Sparkles, Square, Trash2, UserRound } from 'lucide-react';
+import { CheckSquare, Copy, FileDown, Languages, Loader2, Mail, Mic, Pause, Pencil, Play, Share2, Sparkles, Trash2, Unchecked, UserRound, WhatsAppLogo } from '../../components/icons';
 import { useBackClose } from '../../hooks/useBackClose';
 import { PageRoot, PageHeader, PageBody, Button, Field, Input, Textarea, Select, Pill } from '../../components/ui';
 import {
@@ -270,7 +270,7 @@ const ActionsTab: React.FC<{ m: Meeting; canEdit: boolean; onSave: (p: Partial<M
                 {m.actionItems.map(a => (
                     <li key={a.id}>
                         <button type="button" disabled={!canEdit} onClick={() => toggle(a)} className="w-full flex items-start gap-2.5 rounded-xl px-2 py-2 text-left active-scale" aria-pressed={a.done}>
-                            {a.done ? <CheckSquare size={18} className="shrink-0 mt-0.5 text-gold-700 dark:text-gold-400" /> : <Square size={18} className="shrink-0 mt-0.5 text-[var(--neu-text-dim)]" />}
+                            {a.done ? <CheckSquare size={18} className="shrink-0 mt-0.5 text-gold-700 dark:text-gold-400" /> : <Unchecked size={18} className="shrink-0 mt-0.5 text-[var(--neu-text-dim)]" />}
                             <span className={`flex-1 text-[14px] ${a.done ? 'line-through opacity-60' : ''}`}>
                                 {a.text}
                                 <span className="block text-[12px] text-[var(--neu-text-dim)]">{[a.owner || 'No owner', a.due && `by ${a.due}`].filter(Boolean).join(' · ')}</span>
@@ -330,7 +330,7 @@ const ShareBar: React.FC<{ m: Meeting; team: Member[] }> = ({ m, team }) => {
     return (
         <div className="neu-card p-4 lg:p-5 flex gap-2 flex-wrap">
             {canShare && <Button icon={<Share2 size={16} />} onClick={() => { void share(); }}>Share</Button>}
-            <a className="neu-button" href={whatsappUrl(textOut)} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} />WhatsApp</a>
+            <a className="neu-button" href={whatsappUrl(textOut)} target="_blank" rel="noopener noreferrer"><WhatsAppLogo size={16} />WhatsApp</a>
             <a className="neu-button" href={mailtoUrl(emails, m.title, textOut)}><Mail size={16} />Email{emails.length ? ` ${emails.length}` : ''}</a>
             <Button icon={<FileDown size={16} />} onClick={() => { if (!printMeeting(m)) toast.error('Allow pop-ups for this site to save the PDF.'); }}>PDF</Button>
         </div>

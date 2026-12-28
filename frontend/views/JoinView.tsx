@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Building2, Eye, EyeOff, LogOut } from 'lucide-react';
+import { Building2, Eye, EyeOff, LogOut } from '../components/icons';
 import { Toaster } from 'react-hot-toast';
 import { authClient, platformUser, setWorkspace } from '../services/workspace';
 import { useBranding } from '../useBranding';
 import { fieldValue } from '../formFields';
+import { needsCode, TwoFactorStep } from '../components/TwoFactorStep';
 
 // app.ateliersupport.com/join/<token>: the link in an invitation email.
 //
@@ -160,6 +161,7 @@ const SignInToJoin: React.FC<{ invitation: Invitation; token: string; onSignedIn
   const google = useGoogle();
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [codeStep, setCodeStep] = useState(false);
   const submit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     // What the field shows, even when Safari's AutoFill filled it without telling React (formFields.ts).
@@ -167,10 +169,12 @@ const SignInToJoin: React.FC<{ invitation: Invitation; token: string; onSignedIn
     if (!secret) { setError('Enter your password.'); return; }
     setBusy(true);
     setError('');
-    const { error } = await authClient.signIn.email({ email: invitation.email, password: secret });
+    const { data, error } = await authClient.signIn.email({ email: invitation.email, password: secret });
+    if (needsCode(data)) { setBusy(false); setCodeStep(true); return; }
     if (error) { setBusy(false); setError(error.status === 401 ? 'Wrong password.' : (error.message || 'Sign-in did not work.')); return; }
     await onSignedIn();
   };
+  if (codeStep) return <TwoFactorStep client={authClient} onDone={onSignedIn} onBack={() => setCodeStep(false)} />;
   return (
     <div className="space-y-5">
       {google.signIn && <GoogleButton token={token} />}

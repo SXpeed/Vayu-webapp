@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Settings, Wind, Bell, Search, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Settings, Wind, Bell, Search, PanelLeftClose, PanelLeftOpen } from './icons';
 import { openAppSearch } from './AppSearch';
 import { ViewState } from '../types';
 import { CanFn, canOpenView } from '../access';
@@ -72,7 +72,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 ${isActive ? 'side-row-active font-semibold' : 'text-[var(--neu-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'}`}
         >
             <span className={`w-8 h-8 shrink-0 rounded-[10px] flex items-center justify-center ${tint}`}>
-                <Icon size={16} strokeWidth={isActive ? 2.3 : 2} />
+                <Icon size={18} />
             </span>
             {!collapsed && <span className="flex-1 min-w-0 text-[13.5px] leading-[1.35] truncate">{label}</span>}
             {count > 0 && (collapsed
@@ -130,7 +130,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         >
                             <Search size={15} className="shrink-0" />
                             <span className="flex-1 text-left">Search</span>
-                            <kbd className="text-[10px] font-sans tracking-wider px-1.5 py-0.5 rounded-md bg-black/[0.05] dark:bg-white/[0.08]">Ctrl K</kbd>
+                            <kbd className="text-[11px] font-sans tracking-wider px-1.5 py-0.5 rounded-md bg-black/[0.05] dark:bg-white/[0.08]">Ctrl K</kbd>
                         </button>
                     )}
                 </div>

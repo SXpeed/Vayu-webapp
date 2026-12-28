@@ -4,7 +4,7 @@
 // own reply-to mailbox. Server: socialInbox.ts.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { AlertCircle, CheckCheck, Clock, Download, FileText, Loader2, Mail, MapPin, MessageCircle, Paperclip, RefreshCw, Search, Send, UserRound, UserX, X } from 'lucide-react';
+import { AlertCircle, CheckCheck, Clock, Download, FileText, Loader2, Mail, MapPin, Paperclip, RefreshCw, Search, Send, UserRound, UserX, X, WhatsAppLogo } from '../components/icons';
 import { ImageViewer } from './chat/ImageViewer';
 import { saveBlob } from '../services/saveFile';
 import { Badge, Button, Card, EmptyState, Field, GhostIconButton, Input, PageBody, PageHeader, PageRoot, Pill, Select, Textarea } from '../components/ui';
@@ -100,7 +100,7 @@ export const RepliesTab: React.FC<{ waReady: boolean; onOpen: (phone: string) =>
 
     let body: React.ReactNode = spinner;
     if (!waReady) {
-        body = <EmptyState icon={<MessageCircle size={24} />} title="Connect WhatsApp first" message="Replies show here once your MSG91 WhatsApp number is connected and its delivery updates address is set." />;
+        body = <EmptyState icon={<WhatsAppLogo size={24} />} title="Connect WhatsApp first" message="Replies show here once your MSG91 WhatsApp number is connected and its delivery updates address is set." />;
     } else if (failed) {
         body = <EmptyState title="Replies didn’t load" message="Check your connection and try again." action={<Button onClick={() => { void load(); }}>Try again</Button>} />;
     } else if (data) {
@@ -120,7 +120,7 @@ export const RepliesTab: React.FC<{ waReady: boolean; onOpen: (phone: string) =>
                 </div>
                 {shown.length
                     ? <ThreadRows threads={shown} onOpen={onOpen} />
-                    : <EmptyState icon={<MessageCircle size={24} />} title={data.threads.length ? 'Nothing here' : 'No replies yet'}
+                    : <EmptyState icon={<WhatsAppLogo size={24} />} title={data.threads.length ? 'Nothing here' : 'No replies yet'}
                         message={data.threads.length ? 'Try another filter or search.' : 'When someone answers a WhatsApp invite, the conversation shows here.'} />}
                 <p className="px-3 text-[12px] text-[var(--neu-text-dim)]">“STOP” switches that person off and RSVP answers fill in by themselves; they still show here.</p>
             </div>

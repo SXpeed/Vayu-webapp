@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen, FileText } from 'lucide-react';
+import { BookOpen, FileText } from './icons';
 import type { Artwork, Catalog } from '../types';
 import { getThumbUrl } from '../services/storageService';
 import { fileKeyOf } from '../services/workspace';

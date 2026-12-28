@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { askConfirm } from '../components/askConfirm';
-import { Search, ArrowLeft, User, Users, MessageCircle, Plus, X, Edit2, Check, Pin, Archive, MoreVertical, Reply, Loader2, Trash2, AlertCircle, Lock, SmilePlus } from 'lucide-react';
+import { Search, ArrowLeft, User, Users, MessageCircle, Plus, X, Edit2, Check, Pin, Archive, MoreVertical, Reply, Loader2, Trash2, AlertCircle, Lock, SmilePlus } from '../components/icons';
 import { SearchBar } from '../components/SearchBar';
 import { useIsDesktop } from '../hooks/useMediaQuery';
 import { PageRoot, PageHeader, PageBody, PrimaryIconButton, ToggleRow } from '../components/ui';

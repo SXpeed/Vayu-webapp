@@ -8,7 +8,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, X } from 'lucide-react';
+import { ArrowLeft, X } from '../components/icons';
 
 /* ─────────────────────────────── Routing ─────────────────────────────── */
 

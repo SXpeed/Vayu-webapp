@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Home, Image, Library, MessageCircle, Inbox, Sparkles } from 'lucide-react';
+import { Home, Image, Library, MessageCircle, Inbox, Sparkles } from './icons';
 import { ViewState } from '../types';
 import { CanFn, canOpenView } from '../access';
 import { CountBadge, useInbox } from '../hooks/useInbox';
@@ -58,7 +58,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentView, onChangeView,
                             className="neu-dock-item relative flex-1 min-w-0 h-[52px] flex flex-col items-center justify-center gap-[5px]"
                         >
                             <span className="relative">
-                                <Icon size={19} strokeWidth={isActive ? 2.2 : 1.8} className="neu-dock-icon" />
+                                <Icon size={19} weight={isActive ? 'fill' : 'regular'} className="neu-dock-icon" />
                                 <CountBadge count={unreadOf[item.id] ?? 0} className="absolute -top-1.5 left-3" />
                             </span>
                             <span className={`max-w-full truncate text-[11px] leading-[1.35] -my-[0.175em] ${isActive ? 'font-semibold' : 'font-medium'}`}>

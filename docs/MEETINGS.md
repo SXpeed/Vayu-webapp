@@ -22,10 +22,16 @@ instructions), `frontend/views/MeetingsView.tsx` + `frontend/views/meetings/` (s
 
 ## Choosing the AI
 
-**Now (trial, 2026-11-25):** OpenRouter (`https://openrouter.ai/api/v1`): `openai/whisper-large-v3`
-for speech-to-text and `anthropic/claude-haiku-5.5` (since 2026-11-27, was `openai/gpt-4o-mini`) for summaries, action items,
-speakers, questions and translation, set in `wrangler.jsonc`. Any OpenRouter model id
-works (e.g. `anthropic/claude-sonnet-5.5` for better summaries). The key (an OpenRouter key) is left: `wrangler secret put MEETING_AI_KEY` (prod), `MEETING_AI_KEY=` in
+**Pick a model without a release:** admin.ateliersupport.com → **AI models**. There are four jobs: Ask AI,
+meeting summaries, other meeting work, and speech to text. The list, the prices and what each model can do
+are read live from the AI service. Ask AI only offers models that can use tools and see photos. A new model
+has to answer a small test before it is saved; every organization gets it within a minute, and the change is
+in the audit log. Owners and admins can change it, support can only look. "Back to the default" returns to
+the settings below. What people ask goes to the company behind the model, so check its privacy terms first.
+Code: `frontend/platform/aiSettings.ts`, `frontend/aiModels.ts`, `frontend/admin/AiPanel.tsx`.
+
+**The defaults** are set in `wrangler.jsonc`: OpenRouter (`https://openrouter.ai/api/v1`), with the models in
+the table. The key is an OpenRouter key: `wrangler secret put MEETING_AI_KEY` (prod), `MEETING_AI_KEY=` in
 `frontend/.dev.vars` (local).
 
 Any OpenAI-compatible service works. Set these on the API Worker:
@@ -41,10 +47,26 @@ Any OpenAI-compatible service works. Set these on the API Worker:
 
 Until they are set, meetings still record and save; the AI buttons say AI isn't set up.
 
-**Ask AI** (`frontend/assistant.ts`, screen `views/AssistantView.tsx`) uses the same settings and the same
-switches: it shows when Meetings is on and the role has Meetings at Read. It answers typed or spoken
-questions from read-only lookups (inquiries, contacts, inventory, billing, sales, calendar), each one
-only if the role can read that section. It shares the AI rate limit.
+## Ask AI
+
+Server: `frontend/assistant.ts`, `assistantData.ts` (lookups), `assistantSheets.ts` (Excel), `assistantChats.ts`
+(saved chats). Screen: `views/AssistantView.tsx` and `views/assistant/`.
+
+It uses the same settings and switches as Meetings: it shows when Meetings is on and the role has Meetings at
+Read. It only reads: it can't change anything in the app. Every lookup works only if the role can read that
+section, and cost prices are never sent.
+
+- **Photos:** up to 4 with a question (button, paste or drop), made smaller on the device first. "Which of our
+  artworks is this?" sends the AI small photos of the inventory to compare: 40 at a time, 80 a question. In a
+  larger gallery, naming the artist or medium narrows the search. The saved chat keeps a small copy of each photo.
+- **Excel sheets:** sales, sales totals, inventory, contacts, inquiries, bills, attendance, payment links and
+  tasks, or any table it writes itself. The saved chat keeps only what was asked for, so each download is made
+  fresh from today's data, for what that person may see. Up to 10,000 rows (`services/xlsx.ts`, no package).
+- **Speaking:** the words show while the person talks, with each correction crossed out beside the new word.
+  Chrome and Edge on a computer use the browser's own speech service for the live words; everywhere else the
+  recording so far goes to the speech-to-text model every 2.5 seconds, so a spoken question costs a little more
+  there. The question itself always uses the speech-to-text model.
+- **Limits:** 30 questions a minute per person, shared with the AI in Meetings; live words count separately.
 
 ## Limits
 

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast';
 import {
     AlertTriangle, CalendarClock, ChevronLeft, ChevronRight, CopyPlus, Download, FileUp, Leaf, Loader2, Plus, Send, Store as StoreIcon, Users,
-} from 'lucide-react';
+} from '../components/icons';
 import { SearchBar } from '../components/SearchBar';
 import { StatStrip, type Stat } from '../components/StatStrip';
 import { Button, EmptyState, GhostIconButton, PageBody, PageHeader, PageRoot, PrimaryIconButton, Select, Toggle } from '../components/ui';
@@ -35,7 +35,7 @@ const STATUS_CLS = {
 
 /** The four figures above the roster: the team's week for managers, your own for everyone else. */
 function summaryStats(manage: boolean, data: StaffRosterData | null, work: StaffShift[], openCount: number, pendingCount: number, me: string): Stat[] {
-    const open: Stat = { Icon: AlertTriangle, label: 'Open shifts', value: openCount, sub: openCount ? 'need someone' : 'all covered', alert: openCount > 0 };
+    const open: Stat = { Icon: AlertTriangle, label: 'Open shifts', value: openCount, sub: openCount ? 'need someone' : work.length ? 'all covered' : 'none planned', alert: openCount > 0 };
     if (!manage) {
         const mine = work.filter(s => s.employeeId === me);
         return [
@@ -55,10 +55,10 @@ function summaryStats(manage: boolean, data: StaffRosterData | null, work: Staff
 }
 
 /** Managers: the week's status (phones, where the badge is hidden) or what the page is for. Everyone else: when it was published. */
-function rosterSubtitle(manage: boolean, isPhone: boolean, status: WeekStatus, needCover: number, published: WeekInfo | undefined): string {
+function rosterSubtitle(manage: boolean, isPhone: boolean, status: WeekStatus, needCover: number, planned: boolean, published: WeekInfo | undefined): string {
     if (manage) {
         // Phones hide the status badge, so the subtitle carries it there.
-        const cover = needCover ? needCover + ' to cover' : 'all covered';
+        const cover = needCover ? needCover + ' to cover' : planned ? 'all covered' : 'no shifts yet';
         return isPhone ? `${STATUS_TEXT[status]} · ${cover}` : 'Plan shifts and keep every store covered';
     }
     if (!published?.publishedAt) return 'This week isn’t published yet';
@@ -157,9 +157,9 @@ const RosterFilters: React.FC<{
 
 /** The store colours and marks, whether every shift is covered, and the publishing notice switch. */
 const RosterLegend: React.FC<{
-    stores: { id: string; name: string }[]; storeClass: (id: string) => string; needCover: number; manage: boolean; status: WeekStatus;
+    stores: { id: string; name: string }[]; storeClass: (id: string) => string; needCover: number; planned: boolean; manage: boolean; status: WeekStatus;
     notify: boolean; onNotify: (v: boolean) => void; onReviewOpen: () => void;
-}> = ({ stores, storeClass, needCover, manage, status, notify, onNotify, onReviewOpen }) => (
+}> = ({ stores, storeClass, needCover, planned, manage, status, notify, onNotify, onReviewOpen }) => (
     <div className="neu-card p-4 lg:p-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-[12px]">
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[var(--neu-text-dim)]" aria-label="Legend">
             {stores.map(s => (
@@ -171,8 +171,8 @@ const RosterLegend: React.FC<{
             <span className="inline-flex items-center gap-1.5"><i className="w-5 h-3.5 rounded border-[1.5px] sr-open" aria-hidden="true" />Open shift</span>
         </div>
         <div className="flex items-center gap-2">
-            <strong className={needCover ? 'sr-open-text' : 'text-green-700 dark:text-green-400'}>
-                {needCover ? coverNote(needCover) : 'Every shift is covered'}
+            <strong className={needCover ? 'sr-open-text' : planned ? 'text-green-700 dark:text-green-400' : 'text-[var(--neu-text-dim)]'}>
+                {needCover ? coverNote(needCover) : planned ? 'Every shift is covered' : 'No shifts planned this week'}
             </strong>
             {manage && needCover > 0 && <button type="button" onClick={onReviewOpen} className="text-[11px] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300 active-scale">Review open shifts</button>}
         </div>
@@ -399,7 +399,7 @@ export const StaffRosterView: React.FC<{ initialView?: View; onBack?: () => void
     // ── Layout ───────────────────────────────────────────────────────────
     const TABS = rosterTabs(pendingCount);
     // Nothing until the roster arrives: before then it isn't known whether the week is published.
-    const subtitle = data ? rosterSubtitle(manage, isPhone, status, needCover, data.weeks[weekStart]) : '';
+    const subtitle = data ? rosterSubtitle(manage, isPhone, status, needCover, work.length > 0, data.weeks[weekStart]) : '';
 
     const common = data && d ? weekViewProps({ data, d, dates, filters }, manage, isPhone, { edit, newShift, moveShift }) : null;
     const openDayView = (date: string) => { setWeekStart(mondayOf(date)); setDayIdx(weekdayIdx(date)); setView('week'); setLayout('day'); };
@@ -460,7 +460,7 @@ export const StaffRosterView: React.FC<{ initialView?: View; onBack?: () => void
                 {body}
 
                 {data && d && view !== 'requests' && (
-                    <RosterLegend stores={data.stores} storeClass={d.storeClass} needCover={needCover} manage={manage} status={status}
+                    <RosterLegend stores={data.stores} storeClass={d.storeClass} needCover={needCover} planned={work.length > 0} manage={manage} status={status}
                         notify={notify} onNotify={chooseNotify} onReviewOpen={() => setOverlay({ kind: 'open' })} />
                 )}
             </PageBody>

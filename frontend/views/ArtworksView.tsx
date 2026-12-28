@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { askConfirm } from '../components/askConfirm';
-import { Plus, Image as ImageIcon, X, Trash2, Loader2, Camera, ImagePlus, Star, CheckSquare, Check, FileDown, FileUp } from 'lucide-react';
+import { Plus, Image as ImageIcon, X, Trash2, Loader2, Camera, ImagePlus, Star, CheckSquare, Check, FileDown, FileUp } from '../components/icons';
 import { SearchBar } from '../components/SearchBar';
 import { PageRoot, PageHeader, PageBody, PrimaryIconButton, GhostIconButton, EmptyState, Button, Select, Field, SectionTitle } from '../components/ui';
 import { Artwork, Collection, Edition, stockOf } from '../types';
@@ -216,7 +216,7 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
             <PageHeader
                 title="Inventory"
                 // Pieces first: on a phone the four header buttons leave room for about one figure.
-                subtitle={`${filteredArtworks.length} ${filteredArtworks.length === 1 ? 'piece' : 'pieces'} · ${unitsShown} units`}
+                subtitle={`${filteredArtworks.length} ${filteredArtworks.length === 1 ? 'piece' : 'pieces'} · ${unitsShown} units`}
                 actions={<>
                     <GhostIconButton onClick={handleExport} label="Export these artworks as CSV" text="Export" icon={<FileDown size={16} />} disabled={filteredArtworks.length === 0} />
                     <IfCan section="inventory">

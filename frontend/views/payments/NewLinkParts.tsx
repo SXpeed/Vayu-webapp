@@ -1,5 +1,5 @@
 import React from 'react';
-import { FlaskConical, ShieldAlert } from 'lucide-react';
+import { FlaskConical, ShieldAlert } from '../../components/icons';
 import { Field, Input, Select, ToggleRow } from '../../components/ui';
 import { formatRupees } from '../../components/PaymentAttempts';
 import { StatStrip } from '../../components/StatStrip';

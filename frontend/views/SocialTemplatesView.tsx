@@ -7,7 +7,8 @@ import toast from 'react-hot-toast';
 import {
     AlertCircle, Bold, CheckCheck, Code, Copy, ExternalLink, FileText, Heading, Image as ImageIcon, Italic, Languages, Link as LinkIcon, List, Loader2, Mail, MapPin, MessageCircle,
     Monitor, Phone, Plus, Smartphone, RefreshCw, Reply, RotateCcw, Search, Send, Strikethrough, Trash2, Upload, Video, X,
-} from 'lucide-react';
+    WhatsAppLogo,
+} from '../components/icons';
 import { useIsDesktop } from '../hooks/useMediaQuery';
 import { PageRoot, PageHeader, PageBody, GhostIconButton, Button, Card, SectionTitle, Field, Input, Textarea, Select, Pill, Badge, EmptyState, ToggleRow } from '../components/ui';
 import { PhotoAttachments } from '../components/PhotoAttachments';
@@ -289,7 +290,7 @@ export function Segmented<K extends string>({ value, onChange, options, label }:
         <div role="tablist" aria-label={label} className={`grid gap-1 p-1 rounded-xl neu-inset ${options.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
             {options.map(o => (
                 <button key={o.key} type="button" role="tab" aria-selected={value === o.key} onClick={() => onChange(o.key)}
-                    className={`min-w-0 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-[13px] font-medium transition-colors ${value === o.key ? 'neu-card !border-gold-500 text-brand-900 dark:text-gold-400' : 'text-[var(--neu-text-dim)]'}`}>
+                    className={`min-w-0 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-[13px] font-medium transition-colors ${value === o.key ? '' : 'text-[var(--neu-text-dim)]'}`}>
                     <o.Icon size={16} className="shrink-0" aria-hidden /><span className="truncate">{o.label}</span>
                     {!!o.count && <span className="tabular-nums text-[11px] opacity-70">{o.count}</span>}
                 </button>
@@ -297,7 +298,7 @@ export function Segmented<K extends string>({ value, onChange, options, label }:
         </div>
     );
 }
-export const CHANNEL_ICON: Record<Channel, React.ElementType> = { whatsapp: MessageCircle, email: Mail };
+export const CHANNEL_ICON: Record<Channel, React.ElementType> = { whatsapp: WhatsAppLogo, email: Mail };
 export const CHANNEL_NAME: Record<Channel, string> = { whatsapp: 'WhatsApp', email: 'Email' };
 
 /** The templates of one channel or both: each review's result asked of MSG91 on opening, with WhatsApp ones made in its panel brought in. */

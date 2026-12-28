@@ -8,7 +8,7 @@
 // quota. There are no server-side exports or searches to limit (CSV and PDF
 // exports, and searches, run in the browser).
 
-export type CostlyGroup = 'payment_link' | 'payment_check' | 'billing' | 'upload' | 'import' | 'invite' | 'room' | 'ai';
+export type CostlyGroup = 'payment_link' | 'payment_check' | 'billing' | 'upload' | 'import' | 'invite' | 'room' | 'ai' | 'ai_live';
 
 interface CostlyRoute { method: string; match: (path: string) => boolean; group: CostlyGroup }
 
@@ -29,6 +29,8 @@ const COSTLY: CostlyRoute[] = [
   // Each is a paid call to the meetings AI service.
   { method: 'POST', match: p => p === '/meetings/ask' || /^\/meetings\/[\w-]{1,64}\/(summarize|translate|speakers|ask|parts|parts\/\d{1,4}\/transcribe)$/.test(p), group: 'ai' },
   { method: 'POST', match: p => p === '/assistant/ask' || p === '/assistant/transcribe', group: 'ai' },
+  // The words so far while someone speaks (every few seconds): counted apart, so they never use up the question itself.
+  { method: 'POST', match: exact('/assistant/transcribe/live'), group: 'ai_live' },
   // Each sends real WhatsApp messages, charged to the workspace's MSG91 account.
   { method: 'POST', match: p => p === '/social/invites' || p === '/social/test' || p === '/social/templates' || /^\/social\/invites\/[\w-]{1,64}\/retry$/.test(p), group: 'invite' },
 ];

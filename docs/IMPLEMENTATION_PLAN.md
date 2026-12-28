@@ -67,8 +67,8 @@ Auth: email and password, Google, two-factor, Forgot password). Data stays in
 
 | # | Item | Notes |
 |---|---|---|
-| 3.1 | Nightly backup of every organization's database to R2 | Independent of Cloudflare's own recovery; R2 and the cron already exist |
-| 3.2 | Tested restore procedure and a written retention policy | Rehearse once on staging |
+| 3.1 | ~~Nightly backup of everything to another account~~ | Built 2026-12-29 (`platform/backup.ts`). Owner: set the bucket up (`RECOVERY.md` §5) |
+| 3.2 | ~~Tested restore procedure and a written retention policy~~ | `RECOVERY.md`. Owner: rehearse once with a real night (§6) |
 | 3.3 | Per-organization data export (download everything) | Also needed for 3.4 |
 | 3.4 | Organization closure, scheduled deletion; a person deleting their own account | Privacy law (DPDP, GDPR) |
 | 3.5 | Support access: "enter organization" with re-authentication, a reason, short expiry, read-only by default, a banner, every action audited | The `support` role exists but is "same as admin today" |
@@ -148,7 +148,7 @@ After a few stable weeks, with the owner's OK:
 
 ## Step 7 — Security and verification
 
-- [ ] `workers_dev: false`, so the workers.dev address can't bypass zone rules
+- [x] `workers_dev: false`, so the workers.dev address can't bypass zone rules (2026-12-29)
 - [ ] Cloudflare Access in front of `/admin`
 - [ ] Script-src content security policy (test with the PDF and background-removal libraries)
 - [ ] Rate limits on expensive organization endpoints
@@ -229,7 +229,7 @@ bill); WhatsApp before email; the contact tag is the consent list.
 - [ ] Connect and verify the platform Razorpay account and its webhook
 - [ ] Google OAuth client id and secret
 - [ ] Email Service DNS for ateliersupport.com (SPF/DKIM) and DMARC
-- [ ] Cloudflare dashboard: two-factor on the account, Bot Fight Mode, WAF rules, a billing alert
+- [ ] Cloudflare dashboard: two-factor on the account, minimum TLS 1.2, WAF rules, a billing alert. Not Bot Fight Mode: it can block Razorpay's webhooks
 - [ ] Staff: reinstall the home-screen app at `app.ateliersupport.com`
 - [ ] Go-ahead for each deploy and each deletion
 

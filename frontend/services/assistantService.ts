@@ -1,18 +1,21 @@
 import { apiCall as call, authHeaders, parseApiResponse } from './apiClient';
 import { apiBase } from './workspace';
 import type { Asked } from './meetingService';
+import type { Recipe, SheetCard, SheetData } from '../sheetRules';
 
-/** One step of an answer being made: a lookup, some words, or a problem. */
-export type AskEvent = { step: string } | { text: string } | { error: string };
+/** A question and its answer, with its photos (data URLs) and the Excel sheets made for it. */
+export interface AskTurn extends Asked { photos?: string[]; sheets?: SheetCard[] }
+/** One step of an answer being made: a lookup, some words, an Excel sheet, or a problem. */
+export type AskEvent = { step: string } | { text: string } | { sheet: SheetCard } | { error: string };
 export interface ChatSummary { id: string; title: string; updatedAt: number }
-export interface Chat extends ChatSummary { turns: Asked[] }
+export interface Chat extends ChatSummary { turns: AskTurn[] }
 
 export const assistantService = {
     /** Asks, and reports the answer as it is written. Abort the signal to stop it. */
-    async ask(question: string, history: Asked[], on: (e: AskEvent) => void, signal?: AbortSignal): Promise<void> {
+    async ask(question: string, photos: string[], history: AskTurn[], on: (e: AskEvent) => void, signal?: AbortSignal): Promise<void> {
         let res: Response;
         try {
-            res = await fetch(`${apiBase()}/assistant/ask`, { method: 'POST', headers: authHeaders(), body: JSON.stringify({ question, history }), signal });
+            res = await fetch(`${apiBase()}/assistant/ask`, { method: 'POST', headers: authHeaders(), body: JSON.stringify({ question, photos, history }), signal });
         } catch (e) {
             if ((e as Error).name === 'AbortError') return;
             throw new Error('Cannot reach the server. Check your connection and try again.');
@@ -32,16 +35,18 @@ export const assistantService = {
             if ((e as Error).name !== 'AbortError') throw new Error('The answer was cut off. Try again.');
         }
     },
-    /** A spoken question as text. */
-    async transcribe(audio: Blob): Promise<string> {
+    /** A spoken question as text; `live` while it is still being spoken. */
+    async transcribe(audio: Blob, live = false): Promise<string> {
         const type = audio.type.split(';')[0] || 'audio/webm';
-        return (await call<{ text: string }>('/assistant/transcribe', { method: 'POST', headers: { 'Content-Type': type }, body: audio })).text;
+        return (await call<{ text: string }>(`/assistant/transcribe${live ? '/live' : ''}`, { method: 'POST', headers: { 'Content-Type': type }, body: audio })).text;
     },
+    /** A sheet's rows, read now. */
+    sheet: (recipe: Recipe) => call<SheetData>('/assistant/sheet', { method: 'POST', body: JSON.stringify({ recipe }) }),
     async chats(): Promise<ChatSummary[]> {
         return (await call<{ chats: ChatSummary[] }>('/assistant/chats')).chats;
     },
     chat: (id: string) => call<Chat>(`/assistant/chats/${encodeURIComponent(id)}`),
-    save: (id: string, turns: Asked[]) => call<ChatSummary>(`/assistant/chats/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ turns }) }),
+    save: (id: string, turns: AskTurn[]) => call<ChatSummary>(`/assistant/chats/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ turns }) }),
     remove: (id: string) => call<{ ok: true }>(`/assistant/chats/${encodeURIComponent(id)}`, { method: 'DELETE' }),
     clear: () => call<{ ok: true }>('/assistant/chats', { method: 'DELETE' }),
 };

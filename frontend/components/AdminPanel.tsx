@@ -15,7 +15,7 @@ import { PageRoot, PageHeader } from './ui';
 import {
     Archive, Boxes, ChevronRight, Gauge, History, KeyRound, Leaf, Users as UsersIcon, Trash2, Loader2, FileText,
     CalendarDays, Phone, MessageCircle, User as UserIcon, FolderOpen, BookOpen, Undo2,
-} from 'lucide-react';
+} from './icons';
 import toast from 'react-hot-toast';
 
 const ActivityLogView = React.lazy(() => import('../views/ActivityLogView').then(m => ({ default: m.ActivityLogView })));

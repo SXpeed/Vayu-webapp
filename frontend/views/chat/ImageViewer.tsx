@@ -4,7 +4,7 @@
 
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Download, X } from 'lucide-react';
+import { Download, X } from '../../components/icons';
 import toast from 'react-hot-toast';
 import { ZoomableImage } from '../../components/ZoomableImage';
 import { saveBlob } from '../../services/saveFile';

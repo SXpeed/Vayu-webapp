@@ -3,7 +3,7 @@
 // files open the way they do from the bubble.
 
 import React, { useMemo, useState } from 'react';
-import { FileText } from 'lucide-react';
+import { FileText } from '../../components/icons';
 import { getThumbUrl } from '../../services/storageService';
 import { safeExtension } from '../../fileTypes';
 import type { MessageAttachment } from '../../types';

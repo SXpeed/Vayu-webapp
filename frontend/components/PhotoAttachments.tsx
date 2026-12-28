@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { useBackClose } from '../hooks/useBackClose';
-import { Camera, Image as ImageIcon, Loader2, X } from 'lucide-react';
+import { Camera, Image as ImageIcon, Loader2, X } from './icons';
 import toast from 'react-hot-toast';
 import storageService, { getThumbUrl } from '../services/storageService';
 import { usePhotoCapture } from '../hooks/usePhotoCapture';

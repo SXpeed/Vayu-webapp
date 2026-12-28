@@ -1,7 +1,7 @@
 // Who was in the meeting, picked from the team. The AI uses the names to
 // say who said and owns what; sharing by email goes to them.
 import React, { useState } from 'react';
-import { Users } from 'lucide-react';
+import { Users } from '../../components/icons';
 import { Pill } from '../../components/ui';
 import type { Attendee } from '../../meetingRules';
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { AlertTriangle, Check, Copy, Download, Loader2, Send, UserPlus, X } from 'lucide-react';
+import { AlertTriangle, Check, Copy, Download, Loader2, Send, UserPlus, X } from '../../components/icons';
 import { FullScreenPortal } from '../../components/FullScreenPortal';
 import { Button, Field, Input, Select, Textarea, Toggle } from '../../components/ui';
 import {

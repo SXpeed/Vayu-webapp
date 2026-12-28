@@ -4,7 +4,7 @@
 // centre's Billing.
 
 import React, { useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy } from './icons';
 import type { PaymentDetail } from '../types';
 
 export const formatRupees = (paise: number) =>

@@ -5,13 +5,13 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Building2, ChevronLeft, ChevronRight, LogOut, MoreHorizontal, Search, User, Users, X } from 'lucide-react';
+import { Building2, ChevronLeft, ChevronRight, LogOut, MoreHorizontal, Search, User, Users, X } from '../components/icons';
 import { api } from './api';
 import { Avatar, IconButton, Kbd } from './kit';
 
 export type Tab =
     | 'overview' | 'applications' | 'orgs' | 'accounts' | 'plans' | 'billing'
-    | 'notifications' | 'branding' | 'security' | 'health' | 'audit' | 'profile';
+    | 'notifications' | 'branding' | 'ai' | 'security' | 'health' | 'audit' | 'profile';
 
 export interface NavItem { tab: Tab; label: string; short: string; icon: React.ElementType; badge?: number }
 export interface NavGroup { title: string; items: NavItem[] }

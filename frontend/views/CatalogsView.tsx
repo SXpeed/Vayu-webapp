@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { useBackClose } from '../hooks/useBackClose';
 import { createPortal } from 'react-dom';
 import { TypeDeleteDialog } from '../components/TypeDeleteDialog';
-import { Plus, X, Edit2, Trash2, Download, Loader2, Upload, FileText, FileDown, BookOpen, Lock, MoreVertical } from 'lucide-react';
+import { Plus, X, Edit2, Trash2, Download, Loader2, Upload, FileText, FileDown, BookOpen, Lock, MoreVertical } from '../components/icons';
 import { OfflineToggle } from '../components/OfflineToggle';
 import { offlineAddresses } from '../services/photoStore';
 import { SearchBar } from '../components/SearchBar';

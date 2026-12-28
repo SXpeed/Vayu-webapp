@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from './icons';
 import { Badge } from './ui';
 
 /** A row on a hub page (My Space, Invites): opens its page; without `onClick` it's not built yet. */

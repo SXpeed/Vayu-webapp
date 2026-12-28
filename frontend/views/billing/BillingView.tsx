@@ -3,7 +3,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { AlertTriangle, BarChart3, ChevronRight, FileMinus, FilePlus, FileText, Plus, Receipt, Settings, Store, Truck } from 'lucide-react';
+import { AlertTriangle, BarChart3, ChevronRight, FileMinus, FilePlus, FileText, Plus, Receipt, Settings, Store, Truck } from '../../components/icons';
 import { PageRoot, PageHeader, PageBody, PrimaryIconButton, GhostIconButton, EmptyState, Pill, Button } from '../../components/ui';
 import { SearchBar } from '../../components/SearchBar';
 import { BillingProvider, useBilling, type BillingHandlers } from './billingContext';

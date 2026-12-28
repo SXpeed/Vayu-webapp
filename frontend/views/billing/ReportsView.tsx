@@ -1,7 +1,7 @@
 // Billing → Reports: sales register, GST summaries, GSTR-1 CSVs, receivables, open challans.
 
 import { useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download } from '../../components/icons';
 import { Button } from '../../components/ui';
 import { useBilling } from './billingContext';
 import type { BillingDoc } from '../../invoicing';

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Leaf, Plus } from 'lucide-react';
+import { AlertTriangle, Leaf, Plus } from '../../components/icons';
 import {
     WEEKLY_LIMIT_MIN, leaveOn, paidMin, weekdayIdx, type StaffShift,
 } from '../../staffRosterRules';

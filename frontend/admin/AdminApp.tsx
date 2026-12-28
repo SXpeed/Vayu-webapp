@@ -8,13 +8,14 @@ import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import {
     Activity, Building2, ClipboardList, CreditCard, History, Image as ImageIcon, KeyRound,
-    LayoutDashboard, Layers, Mail, Search, ShieldCheck, User as UserIcon, Users,
-} from 'lucide-react';
+    LayoutDashboard, Layers, Mail, Search, ShieldCheck, Sparkles, User as UserIcon, Users,
+} from '../components/icons';
 import { api, authClient, guarded, timeAgo, type ApiError, type Reauth } from './api';
 import { OrgsPanel } from './OrgsPanel';
 import { PlansPanel } from './PlansPanel';
 import { BillingPanel } from './BillingPanel';
 import { BrandingPanel } from './BrandingPanel';
+import { AiPanel } from './AiPanel';
 import { OverviewPanel } from './OverviewPanel';
 import { ApplicationsPanel } from './ApplicationsPanel';
 import { AccountsPanel } from './AccountsPanel';
@@ -26,6 +27,7 @@ import { DialogProvider, EmptyState, PageHeader, Section, Segmented, SkeletonRow
 import { CommandPalette, Dock, MoreSheet, PhoneHeader, Sidebar, type NavGroup, type NavItem, type Tab } from './Shell';
 import { useBranding } from '../useBranding';
 import { Button, Field, Input, ToggleRow } from '../components/ui';
+import { needsCode, TwoFactorStep } from '../components/TwoFactorStep';
 import { fieldValue } from '../formFields';
 
 interface LoginMethods {
@@ -66,12 +68,13 @@ const HEADERS: Partial<Record<Tab, { title: string; description: string }>> = {
     billing: { title: 'Billing', description: 'What organizations pay for their plans' },
     notifications: { title: 'Notifications', description: 'Where notices go and what is queued' },
     branding: { title: 'Branding', description: 'Platform name, logo and colour' },
+    ai: { title: 'AI models', description: 'Which AI answers in Ask AI and Meetings' },
     security: { title: 'Login & security', description: 'Sign-in methods and administrators' },
     health: { title: 'System health', description: 'Configuration and checks' },
     audit: { title: 'Audit log', description: 'Every administrative action' },
 };
 
-const TABS: Tab[] = ['overview', 'applications', 'orgs', 'accounts', 'plans', 'billing', 'notifications', 'branding', 'security', 'health', 'audit', 'profile'];
+const TABS: Tab[] = ['overview', 'applications', 'orgs', 'accounts', 'plans', 'billing', 'notifications', 'branding', 'ai', 'security', 'health', 'audit', 'profile'];
 
 const SIDEBAR_KEY = 'ac.sidebar.collapsed';
 const readCollapsed = () => { try { return localStorage.getItem(SIDEBAR_KEY) === '1'; } catch { return false; } };
@@ -220,6 +223,7 @@ const ControlCentre: React.FC = () => {
         { title: 'Platform', items: [
             { tab: 'notifications', label: 'Notifications', short: 'Notices', icon: Mail, badge: badges.notifications },
             { tab: 'branding', label: 'Branding', short: 'Branding', icon: ImageIcon },
+            { tab: 'ai', label: 'AI models', short: 'AI', icon: Sparkles },
             { tab: 'security', label: 'Login & security', short: 'Security', icon: ShieldCheck },
             { tab: 'health', label: 'System health', short: 'Health', icon: Activity },
             { tab: 'audit', label: 'Audit log', short: 'Audit', icon: History },
@@ -260,6 +264,7 @@ const ControlCentre: React.FC = () => {
                             {tab === 'billing' && <BillingPanel reauth={reauth} />}
                             {tab === 'notifications' && <NotificationsPanel onChange={loadBadges} />}
                             {tab === 'branding' && <BrandingPanel />}
+                            {tab === 'ai' && <AiPanel canChange={screen.role !== 'support'} />}
                             {tab === 'security' && (
                                 <div className="space-y-6">
                                     <LoginMethodsPanel reauth={reauth} />
@@ -311,8 +316,7 @@ const SignIn: React.FC<{ onDone: () => void; email?: string; title?: string; com
     const [methods, setMethods] = useState<LoginMethods | null>(null);
     const [email, setEmail] = useState(fixedEmail ?? '');
     const [password, setPassword] = useState('');
-    const [code, setCode] = useState('');
-    const [needsCode, setNeedsCode] = useState(false);
+    const [codeStep, setCodeStep] = useState(false);
     const [busy, setBusy] = useState(false);
 
     useEffect(() => {
@@ -325,17 +329,9 @@ const SignIn: React.FC<{ onDone: () => void; email?: string; title?: string; com
         const form = e.currentTarget;
         setBusy(true);
         try {
-            if (!needsCode) {
-                const { data, error } = await authClient.signIn.email({ email: fieldValue(form, 'adm-email', email).trim(), password: fieldValue(form, 'adm-password', password) });
-                if (error) throw new Error(error.message || 'Sign-in failed');
-                if ((data as { twoFactorRedirect?: boolean })?.twoFactorRedirect) {
-                    setNeedsCode(true);
-                    return;
-                }
-            } else {
-                const { error } = await authClient.twoFactor.verifyTotp({ code: fieldValue(form, 'adm-code', code).trim() });
-                if (error) throw new Error(error.message || 'That code did not work');
-            }
+            const { data, error } = await authClient.signIn.email({ email: fieldValue(form, 'adm-email', email).trim(), password: fieldValue(form, 'adm-password', password) });
+            if (error) throw new Error(error.message || 'Sign-in failed');
+            if (needsCode(data)) { setCodeStep(true); return; }
             onDone();
         } catch (err) {
             toast.error((err as Error).message);
@@ -351,40 +347,37 @@ const SignIn: React.FC<{ onDone: () => void; email?: string; title?: string; com
 
     const pillButton = 'w-full neu-raised-sm neu-btn text-gold-700 dark:text-gold-300 rounded-full py-3 text-sm font-medium tracking-wide active-scale disabled:opacity-50';
 
+    if (codeStep) {
+        return (
+            <div className={compact ? '' : 'neu-raised rounded-3xl p-8'}>
+                <TwoFactorStep client={authClient} onDone={onDone} onBack={() => setCodeStep(false)} />
+            </div>
+        );
+    }
     return (
         <form onSubmit={submit} className={compact ? 'space-y-5' : 'space-y-6 neu-raised rounded-3xl p-8'}>
             <div className="text-center">
-                <h2 className="text-lg font-serif text-gray-800 dark:text-gray-200">{needsCode ? 'Two-factor code' : (title ?? 'Welcome back')}</h2>
+                <h2 className="text-lg font-serif text-gray-800 dark:text-gray-200">{title ?? 'Welcome back'}</h2>
                 {fixedEmail && <p className="text-[11px] text-gray-600 dark:text-gray-300 mt-1 break-all">{fixedEmail}</p>}
             </div>
-            {!needsCode ? (
-                methods?.emailPassword.signIn !== false && (
-                    <>
-                        {!fixedEmail && (
-                            <Field label="Email" htmlFor="adm-email">
-                                <Input id="adm-email" type="email" autoComplete="username" required value={email}
-                                    placeholder="you@example.com" onChange={e => setEmail(e.target.value)} />
-                            </Field>
-                        )}
-                        <Field label="Password" htmlFor="adm-password">
-                            <Input id="adm-password" type="password" autoComplete="current-password" required autoFocus={!!fixedEmail}
-                                value={password} onChange={e => setPassword(e.target.value)} />
-                        </Field>
-                        <button type="submit" disabled={busy} className={`${pillButton} mt-2`}>
-                            {busy ? 'Signing in…' : 'Sign in'}
-                        </button>
-                    </>
-                )
-            ) : (
+            {methods?.emailPassword.signIn !== false && (
                 <>
-                    <Field label="Authenticator code" htmlFor="adm-code" hint="The 6-digit code from your authenticator app.">
-                        <Input id="adm-code" inputMode="numeric" autoComplete="one-time-code" required autoFocus
-                            value={code} onChange={e => setCode(e.target.value)} />
+                    {!fixedEmail && (
+                        <Field label="Email" htmlFor="adm-email">
+                            <Input id="adm-email" type="email" autoComplete="username" required value={email}
+                                placeholder="you@example.com" onChange={e => setEmail(e.target.value)} />
+                        </Field>
+                    )}
+                    <Field label="Password" htmlFor="adm-password">
+                        <Input id="adm-password" type="password" autoComplete="current-password" required autoFocus={!!fixedEmail}
+                            value={password} onChange={e => setPassword(e.target.value)} />
                     </Field>
-                    <button type="submit" disabled={busy} className={pillButton}>Verify</button>
+                    <button type="submit" disabled={busy} className={`${pillButton} mt-2`}>
+                        {busy ? 'Signing in…' : 'Sign in'}
+                    </button>
                 </>
             )}
-            {!needsCode && methods?.google.signIn && (
+            {methods?.google.signIn && (
                 <button type="button" onClick={google} className={pillButton}>Continue with Google</button>
             )}
         </form>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CreditCard, LogOut, Repeat } from 'lucide-react';
+import { CreditCard, LogOut, Repeat } from '../components/icons';
 import { PageRoot, PageHeader, PageBody, EmptyState, Button } from '../components/ui';
 import { PlanPanel } from '../components/PlanPanel';
 import { authService } from '../services/authService';

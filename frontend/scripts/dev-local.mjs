@@ -17,9 +17,13 @@ import { deflateSync } from 'node:zlib';
 const frontend = fileURLToPath(new URL('..', import.meta.url));
 const state = join(frontend, '.wrangler', 'local-test');
 const wranglerBin = join(dirname(createRequire(import.meta.url).resolve('wrangler/package.json')), 'bin', 'wrangler.js');
-const API_PORT = 8787;
+const API_PORT = Number(process.env.API_PORT) || 8787; // API_PORT=8788 when another project holds 8787
 const APP_PORT = 5173;
 const API = `http://127.0.0.1:${API_PORT}/api`;
+// PHONE_IP=<this PC's Wi-Fi IP>: open the app to the local network over self-signed
+// HTTPS (the app needs a secure page). Sign-in then works only on that address.
+const PHONE_IP = process.env.PHONE_IP;
+const APP_URL = PHONE_IP ? `https://${PHONE_IP}:${APP_PORT}` : `http://localhost:${APP_PORT}`;
 
 /** Test logins. Local only: they exist in this computer's test database and nowhere else. */
 const ACCOUNTS = {
@@ -180,12 +184,12 @@ process.on('SIGINT', () => stop());
 process.on('SIGTERM', () => stop());
 
 start('Local API', [wranglerBin, 'dev', '-c', 'wrangler.json', '--local', '--persist-to', state, '--port', String(API_PORT),
-    '--var', `AUTH_ORIGINS:http://localhost:${APP_PORT}`, '--var', 'PLATFORM_ENV:development', '--var', 'ADMIN_REQUIRE_2FA:off',
+    '--var', `AUTH_ORIGINS:${APP_URL}`, '--var', 'PLATFORM_ENV:development', '--var', 'ADMIN_REQUIRE_2FA:off',
     '--var', `BETTER_AUTH_SECRET:${secrets.BETTER_AUTH_SECRET}`, '--var', `PAYMENT_SECRETS_KEY:${secrets.PAYMENT_SECRETS_KEY}`]);
 
 async function waitFor(url, what) {
     for (let i = 0; i < 120; i++) {
-        try { if ((await fetch(url)).status < 500) return; } catch { /* not up yet */ } // NOSONAR: polling
+        try { if ((await fetch(url)).status < 500) return; } catch (e) { if (/CERT/.test(e.cause?.code)) return; /* refused our self-signed cert: it's up */ } // NOSONAR: polling
         await new Promise(r => setTimeout(r, 500)); // NOSONAR: polling
     }
     console.error(`${what} did not start.`);
@@ -242,7 +246,7 @@ if (!existsSync(workspacesMarker)) {
     const platform = async (path, body) => {
         const res = await fetch(`${API}/v2${path}`, { // NOSONAR: fixed localhost API, paths written in this script
             method: body ? 'POST' : 'GET',
-            headers: { 'Content-Type': 'application/json', Origin: `http://localhost:${APP_PORT}`, Cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; ') },
+            headers: { 'Content-Type': 'application/json', Origin: APP_URL, Cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; ') },
             body: body && JSON.stringify(body),
         });
         for (const c of res.headers.getSetCookie?.() ?? []) { const [pair] = c.split(';'); const i = pair.indexOf('='); jar.set(pair.slice(0, i), pair.slice(i + 1)); }
@@ -262,15 +266,15 @@ if (!existsSync(workspacesMarker)) {
   }
 }
 
-start('App', [join(frontend, 'node_modules', 'vite', 'bin', 'vite.js'), '--port', String(APP_PORT), '--strictPort'],
-    { VITE_API_PROXY: `http://127.0.0.1:${API_PORT}` });
-await waitFor(`http://localhost:${APP_PORT}/`, 'The app');
+start('App', [join(frontend, 'node_modules', 'vite', 'bin', 'vite.js'), '--port', String(APP_PORT), '--strictPort', ...(PHONE_IP ? ['--host'] : [])],
+    { VITE_API_PROXY: `http://127.0.0.1:${API_PORT}`, ...(PHONE_IP && { VITE_HTTPS: '1' }) });
+await waitFor(`${APP_URL}/`, 'The app');
 
 console.log(`
   Local test copy is running (nothing here touches the live site).
 
-    App             http://localhost:${APP_PORT}
-    Control centre  http://localhost:${APP_PORT}/admin.html
+    App             ${APP_URL}
+    Control centre  ${APP_URL}/admin.html
 
     Admin   ${ACCOUNTS.admin.email} / ${ACCOUNTS.admin.password}   (app and control centre; owns both workspaces)
     Staff   ${ACCOUNTS.staff.email} / ${ACCOUNTS.staff.password}   (Vayu (local) only)

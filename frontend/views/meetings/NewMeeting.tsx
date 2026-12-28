@@ -2,7 +2,7 @@
 // part by part as it goes), an uploaded recording, or typed notes.
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Keyboard, Loader2, Mic, Pause, Play, Square, Upload } from 'lucide-react';
+import { Keyboard, Loader2, Mic, Pause, Play, Square, Upload } from '../../components/icons';
 import { useBackClose } from '../../hooks/useBackClose';
 import { PageRoot, PageHeader, PageBody, Button, Field, Input, Textarea, Pill } from '../../components/ui';
 import { MAX_RECORD_MINUTES, MAX_TITLE, MAX_TRANSCRIPT, MEETING_TYPES, PART_SECONDS, parseMeeting, typeLabel, type Attendee, type Meeting, type MeetingInput, type MeetingType } from '../../meetingRules';

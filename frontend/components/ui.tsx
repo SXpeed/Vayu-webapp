@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { NAV_GROUPS } from './navConfig';
-import { ArrowLeft, Search } from 'lucide-react';
+import { ArrowLeft, Search } from './icons';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 
 /* ------------------------------------------------------------------ */
@@ -483,7 +483,7 @@ interface IconButtonProps {
     text?: string;
 }
 
-/** Gold-gradient primary action (the header "+"). The round 36px + on phones,
+/** Solid ink primary action (the header "+"). The round 40px + on phones,
  *  "+ Add artwork" where there's room, on every page alike; pass a 16px icon. */
 export const PrimaryIconButton: React.FC<Omit<IconButtonProps, 'text'>> = ({ onClick, label, icon, disabled = false }) => (
     <button
@@ -491,21 +491,21 @@ export const PrimaryIconButton: React.FC<Omit<IconButtonProps, 'text'>> = ({ onC
         aria-label={label}
         title={label}
         disabled={disabled}
-        className={`w-10 md:w-auto h-10 md:pl-3.5 md:pr-4 md:gap-1.5 shrink-0 neu-accent neu-btn rounded-full flex items-center justify-center active-scale ring-1 ring-gold-600/20 disabled:opacity-50 disabled:pointer-events-none`}
+        className={`w-10 md:w-auto h-10 md:pl-3.5 md:pr-4 md:gap-1.5 shrink-0 neu-accent rounded-full flex items-center justify-center active-scale disabled:opacity-50 disabled:pointer-events-none`}
     >
         {icon}
         <span aria-hidden className="hidden md:inline text-[13px] font-medium whitespace-nowrap">{label}</span>
     </button>
 );
 
-/** Subtle raised secondary action. Black icon, gold in dark mode (the page sets no text colour, so an uncoloured icon went black on black). */
+/** Secondary action: the app's round icon button (.neu-icon-btn), in the text colour (the page sets none, so an uncoloured icon went black on black). */
 export const GhostIconButton: React.FC<IconButtonProps> = ({ onClick, label, icon, disabled = false, text }) => (
     <button
         onClick={onClick}
         aria-label={label}
         title={label}
         disabled={disabled}
-        className={`w-10 h-10 shrink-0 home-glass rounded-full flex items-center justify-center text-[var(--neu-text)] active-scale disabled:opacity-40 disabled:pointer-events-none ${text ? 'lg:w-auto lg:pl-3 lg:pr-3.5 lg:gap-1.5' : ''}`}
+        className={`w-10 h-10 shrink-0 neu-icon-btn rounded-full flex items-center justify-center text-[var(--neu-text)] active-scale disabled:opacity-40 disabled:pointer-events-none ${text ? 'lg:w-auto lg:pl-3 lg:pr-3.5 lg:gap-1.5' : ''}`}
     >
         {icon}
         {text && <span aria-hidden className="hidden lg:inline text-[13px] font-medium whitespace-nowrap">{text}</span>}
@@ -529,10 +529,7 @@ const VARIANT_CLS: Record<ButtonVariant, string> = {
     danger: 'neu-button-danger',
 };
 
-/**
- * Text button. Every extruded surface, never a flat colour fill — the gold
- * primary is a gradient with the same shadow pair as the rest of the UI.
- */
+/** Text button: the app's one pill (shape, type and colours in theme-revamp.css). */
 export const Button: React.FC<ButtonProps> = ({
     variant = 'default', block = false, icon, children, className = '', ...rest
 }) => (
@@ -652,7 +649,8 @@ export const Select: React.FC<SelectProps> = ({ className = '', children, ...res
 
 /** Read-only counterpart to Input — same well, no interaction. */
 export const ReadOnlyValue: React.FC<{ children?: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
-    <p className={`neu-value ${className}`}>{children}</p>
+    // An empty value says so: a blank gap reads as something that failed to load.
+    <p className={`neu-value ${className}`}>{children != null && children !== '' ? children : <span className="text-[var(--neu-text-dim)]">Not added</span>}</p>
 );
 
 interface ToggleProps {
@@ -662,7 +660,7 @@ interface ToggleProps {
     disabled?: boolean;
 }
 
-/** Neumorphic switch — pressed track, extruded knob that turns gold when on. */
+/** Switch: a grey track that fills with the accent colour when on, white knob. */
 export const Toggle: React.FC<ToggleProps> = ({ checked, onChange, label, disabled = false }) => (
     <button
         type="button"

@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import { useBackClose } from '../hooks/useBackClose';
 import toast from 'react-hot-toast';
-import { Copy, Eye, Image as ImageIcon, KeyRound, Lock, MessageCircle, Pencil, Plus, Power, Share2, Trash2, X } from 'lucide-react';
+import { Copy, Eye, Image as ImageIcon, KeyRound, Lock, MessageCircle, Pencil, Plus, Power, Share2, Trash2, X, WhatsAppLogo } from '../components/icons';
 import { currentWorkspace } from '../services/workspace';
 import { Artwork } from '../types';
 import { apiCall } from '../services/apiClient';
@@ -243,7 +243,7 @@ const ShareCard: React.FC<{ room: StaffRoom; onClose: () => void }> = ({ room, o
                         </div>
                         <div className="flex flex-wrap gap-2">
                             <Button variant="primary" onClick={() => void share()} icon={<Share2 size={16} />}>Share message</Button>
-                            <a className="neu-button" href={`https://wa.me/?text=${encodeURIComponent(text!)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                            <a className="neu-button" href={`https://wa.me/?text=${encodeURIComponent(text!)}`} target="_blank" rel="noopener noreferrer"><WhatsAppLogo size={16} />WhatsApp</a>
                             <Button onClick={() => void copy(text!, 'Message')} icon={<Copy size={14} />}>Copy message</Button>
                         </div>
                     </>

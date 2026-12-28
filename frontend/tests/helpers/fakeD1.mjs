@@ -29,6 +29,12 @@ export function fakeD1({ migrate = true, before = null } = {}) {
         async all() {
             return { results: sqlite.prepare(sql).all(...params).map(r => ({ ...r })), success: true, meta: {} };
         },
+        async raw({ columnNames = false } = {}) {
+            const stmt = sqlite.prepare(sql);
+            const names = stmt.columns().map(c => c.name);
+            const rows = stmt.all(...params).map(r => names.map(n => r[n]));
+            return columnNames ? [names, ...rows] : rows;
+        },
         async run() {
             const info = sqlite.prepare(sql).run(...params);
             return { success: true, meta: { changes: Number(info.changes), last_row_id: Number(info.lastInsertRowid) } };

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import type { Artwork } from './types';
-import { Lock } from 'lucide-react';
+import { Lock } from './components/icons';
 
 import toast, { Toaster } from 'react-hot-toast';
 import Layout from './components/Layout';
@@ -695,7 +695,7 @@ const App: React.FC = () => {
                     <MeetingsView canEdit={can('meetings', 'edit')} team={teamMembers} onAddTasks={addMeetingTasks} />
                 );
             case 'assistant':
-                return <AssistantView />;
+                return <AssistantView artworks={artworks} onArtworkClick={handleArtworkClick} />;
             case 'profile':
                 return userProfile ? (
                     <ProfileView

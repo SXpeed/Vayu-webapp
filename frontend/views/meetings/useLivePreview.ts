@@ -20,8 +20,8 @@ export const livePreviewSupported = !!Recognition && !globalThis.matchMedia?.('(
 
 const KEEP = 400; // characters of preview kept on screen
 
-/** The last few hundred characters heard while `on`; '' when unsupported. */
-export function useLivePreview(on: boolean): string {
+/** What was heard while `on`, the last `keep` characters of it; '' when unsupported. */
+export function useLivePreview(on: boolean, keep = KEEP): string {
     const [text, setText] = useState('');
     const heard = useRef('');
     useEffect(() => {
@@ -35,15 +35,15 @@ export function useLivePreview(on: boolean): string {
             let interim = '';
             for (let i = e.resultIndex; i < e.results.length; i++) {
                 const said = e.results[i][0].transcript;
-                if (e.results[i].isFinal) heard.current = (heard.current + ' ' + said).slice(-KEEP);
+                if (e.results[i].isFinal) heard.current = (heard.current + ' ' + said).slice(-keep);
                 else interim += said;
             }
-            setText((heard.current + ' ' + interim).trim().slice(-KEEP));
+            setText((heard.current + ' ' + interim).trim().slice(-keep));
         };
         r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') active = false; };
         r.onend = () => { if (active) try { r.start(); } catch { /* already starting */ } }; // browsers stop after a silence
         try { r.start(); } catch { /* the preview is optional */ }
         return () => { active = false; r.onend = null; r.stop(); };
-    }, [on]);
+    }, [on, keep]);
     return text;
 }

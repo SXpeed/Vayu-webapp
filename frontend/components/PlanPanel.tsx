@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import {
     AlertTriangle, ArrowUpRight, Check, ChevronDown, CreditCard, Gauge, Loader2, Receipt, RefreshCw, Sparkles, X,
-} from 'lucide-react';
+} from './icons';
 import { apiCall } from '../services/apiClient';
 import { billingService, type BillingInfo, type BillingPeriod, type PlanOption, type PlanPayment } from '../services/billingService';
 import { SITE_ORIGIN } from '../brand';

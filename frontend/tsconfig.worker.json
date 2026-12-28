@@ -35,6 +35,8 @@
     "meetings.ts",
     "assistant.ts",
     "assistantChats.ts",
+    "assistantData.ts",
+    "assistantSheets.ts",
     "social.ts",
     "socialRules.ts",
     "invoices.ts",

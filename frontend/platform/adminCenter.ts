@@ -13,11 +13,13 @@ import { auditStmt } from './audit';
 import { googleConfigured, getEffectiveLoginMethods } from './settings';
 import { OrgError, type Actor } from './orgs';
 import { secretsConfigured } from './secrets';
-import { getNotificationSettings } from './notify';
+import { getNotificationSettings, outboxStmt } from './notify';
 import { getAppPaymentsOrg } from './payments';
 import { keyUsage } from './secretRotation';
 import { emailConfigured } from './email';
 import { jobsHealth } from './jobs';
+import { backupHealth } from './backup';
+import { turnstileSiteKey } from './auth';
 
 // ── Overview ──────────────────────────────────────────────────────────────
 
@@ -164,6 +166,25 @@ export async function resetPassword(db: D1Database, userId: string, body: Record
   return { ok: true };
 }
 
+/** For someone who lost both their authenticator app and their backup codes. They are told, and sign in again. */
+export async function turnOffTwoFactor(db: D1Database, userId: string, actor: Actor) {
+  const user = await db.prepare('SELECT email, twoFactorEnabled FROM "user" WHERE id = ?').bind(userId).first<{ email: string; twoFactorEnabled: number | null }>();
+  if (!user) throw new OrgError(404, 'not_found', 'Account not found.');
+  if (!user.twoFactorEnabled) throw new OrgError(409, 'two_factor_off', 'Two-factor is already off for this account.');
+  await db.batch([
+    db.prepare('DELETE FROM "twoFactor" WHERE userId = ?').bind(userId),
+    db.prepare('UPDATE "user" SET twoFactorEnabled = 0, updatedAt = ? WHERE id = ?').bind(new Date().toISOString(), userId),
+    db.prepare('DELETE FROM session WHERE userId = ?').bind(userId),
+    auditStmt(db, { actorUserId: actor.userId, actorKind: 'provider_admin', action: 'user.two_factor.off', targetType: 'user', targetId: userId, ip: actor.ip }),
+    outboxStmt(db, {
+      dedupeKey: `user:${userId}:two-factor-off:${Date.now()}`, kind: 'account_two_factor_off', recipient: user.email,
+      subject: 'Two-step sign-in was turned off',
+      body: 'Our support team turned off two-step sign-in for your account, so your password alone now signs you in. Turn it on again from your Profile. If you did not ask for this, reply to this email straight away.',
+    }),
+  ]);
+  return { ok: true };
+}
+
 // ── Provider administrators ───────────────────────────────────────────────
 
 const ADMIN_ROLES = ['owner', 'admin', 'support'] as const;
@@ -281,6 +302,10 @@ export async function systemHealth(env: Env, db: D1Database) {
   check('Sign-in secret', ...status((env.BETTER_AUTH_SECRET?.length ?? 0) >= 32, 'Configured', 'Missing or too short'));
   const keys = await paymentKeysCheck(env, db);
   check('Payment credential keys', keys.ok, keys.detail, keys.ok ? undefined : 'security');
+  const methods = await getEffectiveLoginMethods(env, db);
+  if (methods.emailPassword.signUp) {
+    check('Sign-up bot check', ...status(!!turnstileSiteKey(env), 'On (Cloudflare Turnstile)', 'OFF — anyone can sign up, and robots too. Turn on Turnstile'));
+  }
   check('Google sign-in', ...status(googleConfigured(env), 'Credentials configured', 'Not configured (optional)'));
   check('Two-factor for admins', ...status(env.ADMIN_REQUIRE_2FA !== 'off', 'Required', 'OFF — only acceptable locally'));
   check('Admin host restriction', ...status(!!env.ADMIN_HOST, `Only on ${env.ADMIN_HOST}`, 'Not set (any configured host)'));
@@ -296,6 +321,8 @@ export async function systemHealth(env: Env, db: D1Database) {
   check('Live updates', ...status(realtimeEnabled(env), 'On', 'OFF — REALTIME_SECRET or the SyncHub binding is missing'));
   const jobs = await jobsHealth(db);
   check('Scheduled jobs', jobs.ok, jobs.detail);
+  const backup = await backupHealth(env, db);
+  check('Nightly backup', backup.ok, backup.detail);
 
   let migrations: string[] = [];
   try {
@@ -303,7 +330,6 @@ export async function systemHealth(env: Env, db: D1Database) {
     migrations = results.map(r => r.name);
   } catch { /* applied by hand, without the migrations table */ }
 
-  const methods = await getEffectiveLoginMethods(env, db);
   return {
     environment: env.PLATFORM_ENV ?? 'production',
     checks,

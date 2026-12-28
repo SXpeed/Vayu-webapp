@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Ban, Camera, FileText, Forward, Headphones, Images, Loader2, Paperclip, Send, Tag, X } from 'lucide-react';
+import { Ban, Camera, FileText, Forward, Headphones, Images, Loader2, Paperclip, Send, Tag, X } from '../../components/icons';
 import storageService, { getThumbUrl } from '../../services/storageService';
 import { openBlob, saveBlob } from '../../services/saveFile';
 import { PdfViewer } from '../../components/PdfViewer';

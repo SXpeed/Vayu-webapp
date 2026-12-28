@@ -1,7 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "vayu-webapp",
-  "workers_dev": true,
+  // Reached on its own address only: the zone's rules (WAF, minimum TLS) don't cover workers.dev.
+  "workers_dev": false,
+  "preview_urls": false,
   // The API. Keeps the name vayu-webapp: the organization databases
   // (Durable Objects) and all secrets belong to this name. The website, the
   // app and the control centre are Workers of their own (frontend/hosts/*,

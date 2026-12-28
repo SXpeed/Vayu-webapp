@@ -1,7 +1,7 @@
 // Questions about meetings, answered by the AI from what was said: one
 // meeting, or all of them (the server reads the few most relevant).
 import React, { useState } from 'react';
-import { Loader2, Send } from 'lucide-react';
+import { Loader2, Send } from '../../components/icons';
 import { Button, Input } from '../../components/ui';
 import type { Asked } from '../../services/meetingService';
 

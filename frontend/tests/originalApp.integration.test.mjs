@@ -10,6 +10,7 @@ import { pbkdf2Sync, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { sessionTokenFrom } from './helpers/session.mjs';
 import { startDevWorker } from './helpers/devWorker.mjs';
+import { totp } from './helpers/platform.mjs';
 
 /** A private test address (sign-in is rate limited per address). */
 const testAddress = (n, net = '0') => ['10', net, '0', String(n)].join('.');
@@ -190,4 +191,29 @@ test('only provider owners and admins, with a recent sign-in, can change it; clo
     assert.equal(refused.body.code, 'not_connected');
     assert.equal((await post(admin, `/admin/orgs/${org.id}/app-storage`, { storage: 'original', confirm: org.slug })).status, 200);
     assert.equal((await worker.browser().call('/admin/settings/original-signin', { method: 'PUT', body: { open: false } })).status, 401);
+});
+
+test('two-step sign-in: the original way asks for no code, so it refuses that person, and nobody else', async () => {
+    let n = 20;
+    const original = (email, password) => fetch(`${worker.origin}/api/auth/login`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': testAddress(n++, '1') },
+        body: JSON.stringify({ email, password }),
+    });
+    const owner = worker.browser();
+    assert.equal((await signIn(owner, 'owner@vayu.example', OWNER_PLATFORM_PASSWORD, testAddress(7, '1'))).status, 200);
+    const setup = await post(owner, '/auth/two-factor/enable', { password: OWNER_PLATFORM_PASSWORD });
+    assert.equal(setup.status, 200, setup.text);
+    assert.equal((await original('owner@vayu.example', 'owner old password')).status, 200, 'not on until the first code');
+    const code = totp(new URL(setup.body.totpURI).searchParams.get('secret'));
+    assert.equal((await post(owner, '/auth/two-factor/verify-totp', { code })).status, 200);
+
+    const refused = await original('owner@vayu.example', 'owner old password');
+    assert.equal(refused.status, 403);
+    assert.equal((await refused.json()).code, 'two_factor_required');
+    // Known by their membership too: the account's email moves on before the original record does.
+    const id = (await owner.call('/auth/get-session')).body.user.id;
+    assert.equal((await post(admin, `/admin/accounts/${id}/email`, { email: 'owner.new@vayu.example' })).status, 200);
+    assert.equal((await original('owner@vayu.example', 'owner old password')).status, 403);
+
+    assert.equal((await original('staff@vayu.example', STAFF_OLD_PASSWORD)).status, 200);
 });

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, X } from './icons';
 import { useHeaderTools } from './ui';
 
 interface SearchBarProps {
@@ -46,6 +46,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ value, onChange, placehold
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={placeholder}
+                aria-label={placeholder.replace(/\s*(\.{3}|…)$/, '')}
                 autoComplete="off"
                 autoCorrect="off"
                 spellCheck={false}

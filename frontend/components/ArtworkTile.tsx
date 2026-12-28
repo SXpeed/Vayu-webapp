@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image as ImageIcon } from 'lucide-react';
+import { Image as ImageIcon } from './icons';
 import type { Artwork } from '../types';
 import { getThumbUrl } from '../services/storageService';
 import { useInventorySettings } from '../services/inventorySettingsService';

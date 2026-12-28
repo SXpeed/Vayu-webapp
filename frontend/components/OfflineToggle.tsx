@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CloudCheck, CloudDownload, Loader2 } from 'lucide-react';
+import { CloudCheck, CloudDownload, Loader2 } from './icons';
 import toast from 'react-hot-toast';
 import { photoStore } from '../services/photoStore';
 

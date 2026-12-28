@@ -10,8 +10,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast';
 import {
     AlertCircle, AtSign, CalendarCheck, Check, CheckCheck, ChevronLeft, ChevronRight, CircleDashed, Copy, Download, FileText,
-    Loader2, Mail, MailOpen, Megaphone, MessageCircle, MessagesSquare, PenLine, PlugZap, Plus, RefreshCw, Repeat, RotateCcw, Search, Send, Settings, Tags, Trash2, UserCheck, UserX, Users, X,
-} from 'lucide-react';
+    Loader2, Mail, MailOpen, Megaphone, PenLine, PlugZap, Plus, RefreshCw, Repeat, RotateCcw, Search, Send, Settings, Tags, Trash2, UserCheck, UserX, Users, X,
+    WhatsAppLogo,
+} from '../components/icons';
 import { useBackClose } from '../hooks/useBackClose';
 import { useIsDesktop } from '../hooks/useMediaQuery';
 import { PageRoot, PageHeader, PageBody, GhostIconButton, PrimaryIconButton, Button, Card, SectionTitle, Field, Input, Pill, Badge, EmptyState, ToggleRow } from '../components/ui';
@@ -164,8 +165,8 @@ const SECTION_TITLE = 'text-[13px] font-semibold text-[var(--neu-text)] mb-2 px-
 /** The home page's figures. Read is WhatsApp's only: email opens are counted only when pictures load, so they'd mislead. */
 function hubStats(t: ReturnType<typeof totalsOf>, wa: ReturnType<typeof totalsOf>) {
     return [
-        { label: 'Delivered', value: pct(t.delivered, t.people), sub: t.failed ? `${fmt(t.failed)} failed` : fmt(t.delivered), Icon: CheckCheck },
-        { label: 'Read', value: pct(wa.read, wa.people), sub: `${fmt(wa.read)} on WhatsApp`, Icon: MailOpen },
+        { label: 'Delivered', value: pct(t.delivered, t.people), sub: t.failed ? `${fmt(t.failed)} failed` : `${fmt(t.delivered)} people`, Icon: CheckCheck },
+        { label: 'Read', value: pct(wa.read, wa.people), sub: `${fmt(wa.read)} people`, Icon: MailOpen },
         { label: 'Invited', value: fmt(t.people), sub: t.invites === 1 ? '1 invite' : `${fmt(t.invites)} invites`, Icon: Send },
         { label: 'Coming', value: fmt(t.yes), sub: 'RSVP yes', Icon: CalendarCheck },
     ];
@@ -178,7 +179,7 @@ const Hub: React.FC<{
     const t = totalsOf(invites);
     // The hub's four doors: a tile each, two to a row on phones.
     const doors: { title: string; line: string; tint: string; icon: React.ReactNode; page: Page; badge?: React.ReactNode }[] = [
-        { title: 'Replies', line: unread ? `${fmt(unread)} unread` : 'WhatsApp chats', tint: 'home-tint-green', icon: <MessagesSquare size={18} />, page: 'replies', badge: countBadge(unread, 'unread') },
+        { title: 'Replies', line: unread ? `${fmt(unread)} unread` : 'WhatsApp chats', tint: 'home-tint-green', icon: <WhatsAppLogo size={18} />, page: 'replies', badge: countBadge(unread, 'unread') },
         { title: 'Templates', line: `${fmt(approved.whatsapp + approved.email)} approved`, tint: 'home-tint-gold', icon: <FileText size={18} />, page: 'templates' },
         { title: 'Who got them', line: t.failed ? `${fmt(t.failed)} failed` : 'Delivery per person', tint: 'home-tint-blue', icon: <UserCheck size={18} />, page: 'people' },
         { title: 'Audience', line: 'Tags and opt-outs', tint: 'home-tint-violet', icon: <Users size={18} />, page: 'audience' },
@@ -1065,7 +1066,7 @@ const TemplatesPage: React.FC<{
 }> = ({ channel, onChannel, ready, sender, canSend, onNew, onUse, onOpen, onCopy }) => (
     <div className="space-y-3">
         <Segmented label="Channel" value={channel} onChange={onChannel} options={[
-            { key: 'whatsapp', label: 'WhatsApp', Icon: MessageCircle }, { key: 'email', label: 'Email', Icon: Mail },
+            { key: 'whatsapp', label: 'WhatsApp', Icon: WhatsAppLogo }, { key: 'email', label: 'Email', Icon: Mail },
         ]} />
         <p className="px-3 text-[12px] text-[var(--neu-text-dim)]">
             {channel === 'whatsapp'

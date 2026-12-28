@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Image as ImageIcon, Info } from 'lucide-react';
+import { Check, Image as ImageIcon, Info } from './icons';
 import type { Artwork, ArtworkStatus } from '../types';
 import { getThumbUrl } from '../services/storageService';
 import { SearchBar } from './SearchBar';

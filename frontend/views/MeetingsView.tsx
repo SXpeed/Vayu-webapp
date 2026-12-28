@@ -3,7 +3,7 @@
 // (views/meetings/MeetingDetail.tsx). Server: meetings.ts. Read needs the
 // "meetings" role section at view; recording and the AI tools need edit.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Keyboard, Loader2, MessagesSquare, Mic, Plus, Search, Sparkles, Users } from 'lucide-react';
+import { Keyboard, Loader2, MessagesSquare, Mic, Plus, Search, Sparkles, Users } from '../components/icons';
 import { PageRoot, PageHeader, PageBody, PrimaryIconButton, Button, Input, EmptyState } from '../components/ui';
 import { typeLabel, type Meeting } from '../meetingRules';
 import { meetingService, type MeetingList } from '../services/meetingService';

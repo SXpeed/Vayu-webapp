@@ -6,7 +6,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useBackClose } from '../../hooks/useBackClose';
 import { createPortal } from 'react-dom';
-import { Check, CheckCheck, Copy, Forward, Info, Pencil, Plus, Reply, Trash2, Users, X } from 'lucide-react';
+import { Check, CheckCheck, Copy, Forward, Info, Pencil, Plus, Reply, Trash2, Users, X } from '../../components/icons';
 import type { Message } from '../../types';
 import { MORE_REACTIONS, QUICK_REACTIONS } from '../../chatReactions';
 

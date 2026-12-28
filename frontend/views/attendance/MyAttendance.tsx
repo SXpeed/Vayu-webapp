@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ChevronLeft, ChevronRight, Clock, Loader2, LogIn, LogOut, MapPin, RefreshCw, TriangleAlert, XCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, Loader2, LogIn, LogOut, MapPin, RefreshCw, TriangleAlert, XCircle } from '../../components/icons';
 import { AttendanceRecord, StoreConfig } from '../../types';
 import { attendanceService } from '../../services/attendanceService';
 import {

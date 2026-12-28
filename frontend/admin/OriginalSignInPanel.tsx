@@ -4,7 +4,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { History } from 'lucide-react';
+import { History } from '../components/icons';
 import { Button } from '../components/ui';
 import { api, type ApiError, type Reauth } from './api';
 import { Section, SkeletonRows, StatusPill, useDialogs } from './kit';

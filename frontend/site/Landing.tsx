@@ -12,7 +12,7 @@
 import React, { useRef, useState } from 'react';
 import {
     ArrowRight, BookOpen, CalendarDays, Clock, FileText, History, Image, Library, MessageCircle, Search, ShieldCheck,
-} from 'lucide-react';
+} from '../components/icons';
 import { content } from './content';
 import { PlanCard, SIGNUP_URL, SiteFooter, SiteHeader, Text, usePublicPlans } from './common';
 import { useActiveId, useMarketingScroll, useReached, useReducedMotion, useReveals } from './motion';

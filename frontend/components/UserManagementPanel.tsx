@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { X, UserPlus, Trash2, Eye, EyeOff, Edit2, Check, Bell, BellOff, Smartphone, LogOut } from 'lucide-react';
+import { X, UserPlus, Trash2, Eye, EyeOff, Edit2, Check, Bell, BellOff, Smartphone, LogOut } from './icons';
 import toast from 'react-hot-toast';
 import { Button } from './ui';
 import { authService, AuthUser } from '../services/authService';

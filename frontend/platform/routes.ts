@@ -40,6 +40,8 @@
 //   POST|DELETE     /api/v2/admin/orgs/:id/logo              set (raw image body) / remove it
 //   GET|PATCH       /api/v2/admin/settings/branding          name, tagline, accent colour
 //   POST            /api/v2/admin/settings/branding/logo     upload a logo (raw image body)
+//   GET|PUT         /api/v2/admin/settings/ai                which AI model does each job { job, model }
+//   GET             /api/v2/admin/settings/ai/models         the models the AI service offers
 //   POST            /api/v2/webhooks/razorpay/:orgId         signed, per organization
 //   POST            /api/v2/webhooks/billing/razorpay        signed, the platform's own account (plan payments)
 //   GET             /api/v2/admin/secrets?verify=1          which key each stored credential uses (owners, admins)
@@ -68,6 +70,7 @@ import {
   parseLoginMethods, rememberLoginMethods, saveLoginMethodsStmt, validateLoginMethods, type LoginMethods,
 } from './settings';
 import { auditStmt } from './audit';
+import { getAiSettings, listAiModels, setAiModel } from './aiSettings';
 import { deleteMyAccount, exportMyData } from './myAccount';
 import {
   OrgError, addMember, createOrganization, createUserAccount, getOrganization,
@@ -256,6 +259,15 @@ const SETTINGS_ROUTES: AdminRoute[] = [
     run: async (c) => reply(await updateBranding(c.db, await c.request.json().catch(() => ({})) as Record<string, unknown>, { userId: c.actor.userId, ip: c.actor.ip })),
   },
   { path: '/admin/settings/branding/logo', methods: ['POST'], run: async (c) => reply(await uploadLogo(c.env, c.db, c.request, { userId: c.actor.userId, ip: c.actor.ip })) },
+  // Which AI model does each job. Models differ a lot in price, so support may look but not change.
+  { path: '/admin/settings/ai', methods: ['GET'], run: async (c) => reply(await getAiSettings(c.env)) },
+  { path: '/admin/settings/ai/models', methods: ['GET'], run: async (c) => reply({ models: await listAiModels(c.env) }) },
+  {
+    path: '/admin/settings/ai', methods: ['PUT'],
+    run: async (c) => (managesSecrets(c)
+      ? reply(await setAiModel(c.env, c.db, await jsonBody(c.request), c.actor))
+      : fail(403, 'forbidden', 'Only provider owners and admins can change the AI models.')),
+  },
   {
     path: '/admin/audit', methods: ['GET'],
     run: async (c) => {

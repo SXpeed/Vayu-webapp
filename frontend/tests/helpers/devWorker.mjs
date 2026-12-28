@@ -93,10 +93,11 @@ async function firstResponse(origin) {
 
 /**
  * Applies the platform migrations to a fresh local database, creates one
- * provider admin, and starts the Worker.
+ * provider admin, and starts the Worker. With `storage` (a folder), starts on
+ * what that folder holds instead, untouched: nothing at all when it is empty.
  */
-export async function startDevWorker({ port, inspectorPort, adminEmail = 'admin@example.com', adminPassword = 'provider-admin-password', seedLegacy, vars = {} } = {}) {
-    const persistDir = mkdtempSync(join(tmpdir(), 'as-dev-'));
+export async function startDevWorker({ port, inspectorPort, adminEmail = 'admin@example.com', adminPassword = 'provider-admin-password', seedLegacy, vars = {}, storage } = {}) {
+    const persistDir = storage ?? mkdtempSync(join(tmpdir(), 'as-dev-'));
 
     /** Runs SQL against a local D1 database in this test's storage. */
     const execSql = (binding, sql) => {
@@ -113,14 +114,16 @@ export async function startDevWorker({ port, inspectorPort, adminEmail = 'admin@
         runWrangler(['kv', 'key', 'put', key, text, '--binding', 'VAYU_KV', '--local', '-c', 'wrangler.json', '--persist-to', persistDir], { stdio: 'pipe' });
     }
 
-    runWrangler(['d1', 'migrations', 'apply', 'PLATFORM_DB', '--local', '-c', 'wrangler.json', '--persist-to', persistDir], { stdio: 'pipe' });
-    execFileSync(process.execPath, [join(frontend, 'scripts/create-provider-admin.mjs'),
-        '--email', adminEmail, '--name', 'Test Admin', '--persist-to', persistDir],
-        { cwd: frontend, stdio: 'pipe', env: { ...process.env, ADMIN_PASSWORD: adminPassword } });
+    if (!storage) {
+        runWrangler(['d1', 'migrations', 'apply', 'PLATFORM_DB', '--local', '-c', 'wrangler.json', '--persist-to', persistDir], { stdio: 'pipe' });
+        execFileSync(process.execPath, [join(frontend, 'scripts/create-provider-admin.mjs'),
+            '--email', adminEmail, '--name', 'Test Admin', '--persist-to', persistDir],
+            { cwd: frontend, stdio: 'pipe', env: { ...process.env, ADMIN_PASSWORD: adminPassword } });
+    }
 
     const run = await spawnWorker(persistDir, { port, inspectorPort, vars });
     const { origin } = run;
-    await firstResponse(origin);
+    if (!vars.RESTORE_FROM) await firstResponse(origin); // while restoring, every request is refused
 
     /** One simulated browser: its own cookie jar. */
     function browser() {

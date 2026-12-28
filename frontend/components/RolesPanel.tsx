@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Loader2, Lock, Plus, ShieldCheck, Trash2 } from 'lucide-react';
+import { Loader2, Lock, Plus, ShieldCheck, Trash2 } from './icons';
 import { authService, AuthUser } from '../services/authService';
 import { TypeDeleteDialog } from './TypeDeleteDialog';
 import {

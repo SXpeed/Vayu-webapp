@@ -104,7 +104,8 @@ deletes. Tests: `tests/privateRooms.integration.test.mjs`.
 - [x] Privacy policy and terms pages (`/legal`) — **placeholders until real text arrives** (§1.3)
 - [ ] Real About text, contact email and address (§1.3), in `frontend/site/content.ts`
 - [x] Make the landing page the root of `ateliersupport.com` (hosting split, §2b)
-- [ ] Bot protection on sign-up and contact (Turnstile)
+- [x] Bot protection on sign-up and "Forgot password?" (Turnstile)
+- [ ] Owner: make the Turnstile widget and save its two keys (`PLATFORM_AUTH.md`); System health says while they are missing
 - [ ] A contact form (today the Contact section shows the address and email only)
 
 ### 3.3 Sign-up and approval flow (Phase C) — built
@@ -202,8 +203,9 @@ Seats and inventory items are enforced. Still to wire up (each is labelled
 
 ### 3.13 Backups and lifecycle (Phase H)
 - [ ] Per-organization export
-- [ ] Nightly independent backup to R2, separate from Cloudflare's own recovery
-- [ ] Tested restore procedure and a written retention policy
+- [x] Nightly independent backup to a bucket in another account (`platform/backup.ts`, 2026-12-29)
+- [x] Tested restore procedure and a written retention policy (`RECOVERY.md`)
+- [ ] Owner: set the backup bucket up (`RECOVERY.md` §5), then rehearse once with a real night (§6)
 - [ ] Closure and scheduled deletion; recovery from failed provisioning
 
 ### 3.14 Security and correctness
@@ -218,15 +220,17 @@ Security review of 2026-09-23 — fixed locally, **not yet deployed** (commits a
 Production steps, each needing the owner's go-ahead:
 - [ ] Deploy the commits above, then check sign-in, chat, uploads and images on the live app
 - [ ] A day later: `FILE_AUTH=on` (see §3.11 and `DEPLOYMENT.md`); test images in the installed PWA
-- [ ] After staff have moved to app.ateliersupport.com (it is still a legacy host in `brand.ts`): `workers_dev: false`, so the workers.dev address can't bypass zone rules
-- [ ] Cloudflare dashboard (owner): two-factor on the account, Bot Fight Mode, managed WAF rules, a usage/billing alert
+- [x] `workers_dev: false`, so the workers.dev address can't bypass zone rules (2026-12-29)
+- [ ] Cloudflare dashboard (owner): two-factor on the account, minimum TLS 1.2, managed WAF rules, a usage/billing alert. **Not** Bot Fight Mode: no rule can exempt the API from it, so it can block Razorpay's payment webhooks
 
 Still open:
-- [ ] Rate limits on expensive organization endpoints (auth endpoints are covered)
-- [ ] Dependency and secret scanning in CI (gitleaks, `npm audit`)
-- [ ] A script-src content security policy (needs testing with the PDF and background-removal libraries)
-- [ ] Move the old app's sign-in token out of `localStorage` into an HttpOnly cookie, as the new platform already does
-- [ ] Before opening public sign-up: Turnstile on sign-up and applications, email verification, `ADMIN_HOST`, Cloudflare Access in front of `/admin`
+- [x] Rate limits on expensive organization endpoints (`rateLimits.ts`)
+- [x] Dependency and secret scanning in CI (gitleaks, `npm audit`)
+- [x] A script-src content security policy (2026-12-19)
+- [x] The old app's sign-in token moved out of `localStorage` into an HttpOnly cookie
+- [x] Two-step sign-in for owners and staff, optional (Profile, 2026-12-29)
+- [ ] Request logs for 180 days, which CERT-In asks for (Cloudflare keeps 7)
+- [ ] Before opening public sign-up: the Turnstile keys, Cloudflare Access in front of `/admin`
 - [ ] Split the old worker's KV user lists, which stop at 1,000 and break the team list
 - [ ] Concurrency review of the remaining inventory paths as they move over
 

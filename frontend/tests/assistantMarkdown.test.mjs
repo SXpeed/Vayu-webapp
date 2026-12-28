@@ -40,3 +40,11 @@ test('spoken: plain sentences, tables as heading: value, no code', () => {
         'Sales', 'You sold 3 works for ₹1.5 lakh.', 'Two were prints.', 'Title: Dawn, Price: ₹50,000', 'INQ-7 is open', 'The code is on the screen.',
     ]);
 });
+
+test('the artworks an answer names by code, in order and once each', () => {
+    const byCode = new Map(['A-102', 'VA_7', '12'].map(customId => [customId.toLowerCase(), { customId }]));
+    const found = md => m.artworksIn(md, byCode).map(a => a.customId);
+    assert.deepEqual(found('Two match: Monsoon (`VA_7`) and **Dawn** (a-102, Raza). Dawn (A-102) is sold.'), ['VA_7', 'A-102']);
+    assert.deepEqual(found('| Code | Pieces |\n|---|---|\n| **A-102** | 12 |'), ['A-102']); // 12 is a count, not the artwork 12
+    assert.deepEqual(found('Nothing here about A-102x (or others)'), []);
+});

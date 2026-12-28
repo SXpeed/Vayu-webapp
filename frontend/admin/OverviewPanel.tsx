@@ -8,7 +8,7 @@ import React, { useCallback, useEffect, useReducer, useRef, useState } from 'rea
 import toast from 'react-hot-toast';
 import {
     AlertTriangle, ArrowRight, Building2, CheckCircle2, ClipboardList, CreditCard, Hourglass, Mail, RefreshCw, Users, Wrench,
-} from 'lucide-react';
+} from '../components/icons';
 import { api, timeAgo, type ApiError } from './api';
 import { PageHeader, STAT_TILE_H, Section, Skeleton, StatTile, StatusPill } from './kit';
 

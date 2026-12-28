@@ -27,7 +27,7 @@ import {
   bearerToken, getSession, getRoles, permissionsFor, primeSession, saveRoles, SESSION_TTL_DAYS,
   type StoredUser,
 } from './workerRoles';
-import { originalSignInOpen } from './platform/originalSignIn';
+import { originalNeedsCode, originalSignInOpen } from './platform/originalSignIn';
 import { verifyLegacyPbkdf2 } from './platform/auth';
 import { ORG_PATH, forgetOrgAccess, forgetPlanActive, openOrgRequest, orgMemberDevices, orgMemberRecords, signOutOrgMemberDevices } from './orgApp';
 import { orgAccountRoutes } from './orgTeam';
@@ -73,6 +73,7 @@ import { OrgError } from './platform/orgs';
 import { planAndUsage } from './planUsage';
 import { deliverOutbox } from './platform/notify';
 import { recordRun, runJob } from './platform/jobs';
+import { runBackup, runRestore } from './platform/backup';
 import { emailConfigured } from './platform/email';
 import {
   deviceLimit, enforceDeviceLimit, forgetAllDevices, forgetDevice, listDevices,
@@ -755,6 +756,9 @@ async function handleAuthLogin(ctx: Ctx): Promise<Response> {
   }
   const user: StoredUser = JSON.parse(raw);
   if (!await verifyLegacyPbkdf2(password, user.hashedPassword)) return err('Invalid email or password', 401);
+  if (await originalNeedsCode(ctx.env.PLATFORM_DB, emailKey, user.id)) {
+    return json({ error: 'This account uses two-step sign-in. Sign in with your current password and a code.', code: 'two_factor_required' }, 403);
+  }
   const token = generateToken();
   const session: SessionData = {
     userId: user.id, email: user.email, name: user.name,
@@ -4553,8 +4557,7 @@ function handleRealtimeWs(ctx: Ctx): Response | Promise<Response> {
 
 /**
  * This Worker is the API only; the pages are other Workers (docs/HOSTING.md).
- * A browser opening a page on one of its own addresses (api., or the old
- * workers.dev address of the app) is sent to the app.
+ * A browser opening a page on its own address (api.) is sent to the app.
  */
 function pageVisit(request: Request): Response | null {
   if (request.headers.get('Sec-Fetch-Mode') !== 'navigate') return null;
@@ -4709,6 +4712,8 @@ async function safeDispatch(ctx: Ctx, env: Env, orgUser: Parameters<typeof dispa
 
 export default {
   async fetch(request: Request, env: Env, execCtx: ExecutionContext): Promise<Response> {
+    // Putting a backup back (platform/backup.ts): nothing else may read or write until it is done.
+    if (env.RESTORE_FROM) return json({ error: 'We are restoring the app. Please try again later.' }, 503);
     const startedAt = Date.now();
     useSetupStore(env.VAYU_KV);
     const accessChange = changesAccess(request);
@@ -4784,6 +4789,11 @@ export default {
    * fails on its own; one failing never stops the others.
    */
   scheduled(_controller: ScheduledController, env: Env, execCtx: ExecutionContext): void {
+    // Recovering into an empty deployment (docs/RECOVERY.md), instead of the usual jobs.
+    if (env.RESTORE_FROM) {
+      execCtx.waitUntil(runRestore(env).catch(e => console.error('restore failed:', e)));
+      return;
+    }
     const db = env.PLATFORM_DB;
     if (!db) {
       execCtx.waitUntil(reconcileAllWorkspaces(env, execCtx).catch(e => console.error('scheduled payment reconciliation failed', safeError(e))));
@@ -4804,5 +4814,6 @@ export default {
     execCtx.waitUntil(runJob(db, 'payment-reconciliation', () => reconcileAllWorkspaces(env, execCtx)));
     execCtx.waitUntil(runJob(db, 'invites', () => deliverDueInvites(env)));
     execCtx.waitUntil(runJob(db, 'invite-resend', () => autoResendDue(env)));
+    execCtx.waitUntil(runJob(db, 'backup', () => runBackup(env, db)));
   },
 };

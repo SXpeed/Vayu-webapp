@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { UserProfile } from '../types';
-import { Moon, Sun, LogOut, Loader2, Check, Bell, BellOff, Pencil, X, Type, Image as ImageIcon, Palette, Contrast } from 'lucide-react';
+import { Moon, Sun, LogOut, Loader2, Check, Bell, BellOff, Pencil, X, Type, Image as ImageIcon, Palette, Contrast } from '../components/icons';
 import { pushService } from '../services/pushService';
 import { MyDevicesCard } from '../components/MyDevicesCard';
-import { EmailCard, MyDataCard, PasswordCard, WorkspaceCard } from '../components/AccountCards';
+import { EmailCard, MyDataCard, PasswordCard, TwoFactorCard, WorkspaceCard } from '../components/AccountCards';
 import { getUiSize, setUiSize, type UiSize } from '../uiSize';
 import { TILE_BACKDROPS, getTileBackdrop, setTileBackdrop, type TileBackdrop } from '../tileBackdrop';
 import { APP_STYLES, getAppStyle, setAppStyle as saveAppStyle, getOled, setOled, type AppStyle } from '../appStyle';
@@ -176,6 +176,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, onUpdateProfi
                 <WorkspaceCard />
                 <EmailCard />
                 <PasswordCard />
+                <TwoFactorCard />
                 <MyDevicesCard />
                 <MyDataCard />
 

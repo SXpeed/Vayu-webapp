@@ -233,6 +233,7 @@ test('the overview and system health report state without secrets', async () => 
     const health = await admin.call('/admin/health');
     assert.equal(health.status, 200);
     assert.ok(health.body.checks.some(c => c.name === 'Two-factor for admins' && c.ok === false), 'reports 2FA is off here');
+    assert.equal(health.body.checks.find(c => c.name === 'Sign-up bot check')?.ok, false, 'sign-up is open here without Turnstile');
     assert.ok(health.body.migrations.length === 0 || health.body.migrations.includes('0005_applications.sql'));
     assert.ok(!health.text.includes(h.env.BETTER_AUTH_SECRET), 'the secret itself is never shown');
 

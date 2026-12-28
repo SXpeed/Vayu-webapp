@@ -23,7 +23,7 @@ export interface JobOutcome {
   error?: string;
 }
 
-const upsert = (db: D1Database, key: string, value: unknown) => db.prepare(
+export const upsert = (db: D1Database, key: string, value: unknown) => db.prepare(
   `INSERT INTO platform_settings (key, value, updated_at, updated_by) VALUES (?, ?, ?, NULL)
    ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
 ).bind(key, JSON.stringify(value), Date.now());

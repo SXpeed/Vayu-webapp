@@ -1,6 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
 import QuickPinchZoom, { make3dTransformValue } from 'react-quick-pinch-zoom';
-import { Loader2 } from 'lucide-react';
+import { Loader2 } from './icons';
 import { getThumbUrl } from '../services/storageService';
 import { PreviewOnlyNote } from './PreviewOnlyNote';
 

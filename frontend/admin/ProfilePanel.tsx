@@ -4,7 +4,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { AtSign, Check, Copy, KeyRound, LogOut, Monitor, Moon, ShieldCheck, Smartphone, Sun } from 'lucide-react';
+import { AtSign, Check, Copy, KeyRound, LogOut, Monitor, Moon, ShieldCheck, Smartphone, Sun } from '../components/icons';
 import { Button, Field, Input, ReadOnlyValue, ToggleRow } from '../components/ui';
 import { api, authClient, timeAgo, type ApiError, type Reauth } from './api';
 import { Avatar, PageHeader, Section, Skeleton, SkeletonRows, StatusPill, device, useDialogs } from './kit';
@@ -418,7 +418,7 @@ const AppearanceCard: React.FC = () => {
     const toggle = () => {
         const next = theme === 'dark' ? 'light' : 'dark';
         document.documentElement.classList.toggle('dark', next === 'dark');
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#141416' : '#f2f2f4');
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#08070a' : '#f0f0f5');
         try { localStorage.setItem(THEME_KEY, next); } catch { /* private mode */ }
         setTheme(next);
     };

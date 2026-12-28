@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import {
     Edit2, Download, Share2, Printer, Loader2, Send, CheckCircle2, XCircle, Receipt, Truck, FileMinus, FilePlus, Copy,
     Ban, IndianRupee, Link2, PackageCheck, Undo2, Phone, Mail, MapPin, Trash2, UserPlus, ChevronDown, Check,
-} from 'lucide-react';
+} from '../../components/icons';
 import { Button, Field, Input, Select, Textarea } from '../../components/ui';
 import { useBilling, type BillingApi } from './billingContext';
 import {

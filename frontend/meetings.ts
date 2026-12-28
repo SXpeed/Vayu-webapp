@@ -5,7 +5,8 @@
 // reads and asks (view) and who records, changes and runs the AI (edit); the
 // plan's "meetings" module switches it on per org.
 //
-// AI: any OpenAI-compatible service, set in wrangler.jsonc (docs/MEETINGS.md).
+// AI: any OpenAI-compatible service, set in wrangler.jsonc; which model does what is
+// chosen in the control centre (platform/aiSettings.ts, docs/MEETINGS.md).
 //
 // Storage: one table in the workspace's own database, created on first use;
 // audio lives in R2 under the uploader's uploads/ folder, in parts of a few
@@ -17,6 +18,7 @@ import {
     actionItemsMessages, askMessages, chunkText, parseActionItems, parseMeeting, pickRelevant, speakerMessages, summaryMessages, translateMessages,
     type AudioPart, type Meeting, type MeetingType,
 } from './meetingRules';
+import { aiTargets, type AiTarget } from './platform/aiSettings';
 import { fileUrl, type Ctx, type Env, type SessionData } from './workerEnv';
 import { getSession } from './workerRoles';
 
@@ -126,23 +128,7 @@ const reply = async (ctx: Ctx, id: string, extra: Record<string, unknown> = {}) 
 /** The parts' text, in order: the transcript while a recording comes in. */
 const joinParts = (parts: StoredPart[]) => parts.map(p => p.text.trim()).filter(Boolean).join('\n');
 
-// ── AI settings ─────────────────────────────────────────────────────────────
-
-export interface AiTarget { url: string; key: string; model: string }
-type Ai = { text: AiTarget | null; transcribe: AiTarget | null };
-
-const noTrailingSlash = (url: string) => (url.endsWith('/') ? url.slice(0, -1) : url);
-
-export function aiTargets(env: Env): Ai {
-    const base = noTrailingSlash(env.MEETING_AI_URL ?? '');
-    const key = env.MEETING_AI_KEY ?? '';
-    const tBase = noTrailingSlash(env.MEETING_TRANSCRIBE_URL ?? '') || base;
-    const tKey = env.MEETING_TRANSCRIBE_KEY || key;
-    return {
-        text: base && key && env.MEETING_TEXT_MODEL ? { url: base, key, model: env.MEETING_TEXT_MODEL } : null,
-        transcribe: tBase && tKey && env.MEETING_TRANSCRIBE_MODEL ? { url: tBase, key: tKey, model: env.MEETING_TRANSCRIBE_MODEL } : null,
-    };
-}
+// ── AI ──────────────────────────────────────────────────────────────────────
 
 const AI_TIMEOUT_MS = 5 * 60_000;
 const notSetUp = () => err('AI for meetings is not set up yet. Ask the platform team to add the key.', 503);
@@ -198,8 +184,8 @@ const list: Handler = async (ctx) => {
     const session = await caller(ctx);
     if (session instanceof Response) return session;
     const { results } = await ctx.env.VAYU_DB.prepare('SELECT * FROM meetings ORDER BY held_at DESC LIMIT ?').bind(MAX_MEETINGS).all();
-    const ai = aiTargets(ctx.env);
-    return json({ meetings: results.map(r => toMeeting(ctx.env, r as Record<string, unknown>)), ai: { text: !!ai.text, transcribe: !!ai.transcribe } });
+    const ai = await aiTargets(ctx.env);
+    return json({ meetings: results.map(r => toMeeting(ctx.env, r as Record<string, unknown>)), ai: { text: !!ai.meetings, transcribe: !!ai.transcribe } });
 };
 
 /** POST /meetings — typed text, or { recording: true } to start one whose audio arrives in parts. */
@@ -273,7 +259,7 @@ const addPart: Handler = async (ctx) => {
     parts.push({ key, type: head.httpMetadata?.contentType ?? '', sec, text: '' });
     await saveParts(ctx, id, parts);
 
-    const t = aiTargets(ctx.env).transcribe;
+    const t = (await aiTargets(ctx.env)).transcribe;
     if (!t) return reply(ctx, id);
     const heard = await transcribePart(ctx.env, t, parts[index]);
     if (heard instanceof Response) return reply(ctx, id, { transcribeError: (await heard.json<{ error?: string }>()).error });
@@ -289,7 +275,7 @@ const retranscribe: Handler = async (ctx) => {
     const [, id, i] = PART_PATH.exec(ctx.path)!;
     const row = await meetingOr404(ctx, id);
     if (row instanceof Response) return row;
-    const t = aiTargets(ctx.env).transcribe;
+    const t = (await aiTargets(ctx.env)).transcribe;
     if (!t) return notSetUp();
     const parts = storedParts(row);
     const part = parts[Number(i)];
@@ -317,10 +303,9 @@ type AiStep = (ctx: Ctx, meeting: Meeting, t: AiTarget) => Promise<Response>;
 
 const summarize: AiStep = async (ctx, m, t) => {
     if (!m.transcript.trim()) return err('There is no text to summarize yet.');
-    const s = ctx.env.MEETING_SUMMARY_MODEL ? { ...t, model: ctx.env.MEETING_SUMMARY_MODEL } : t; // a stronger model where quality matters most
     const [summary, items] = await Promise.all([
-        chat(s, summaryMessages(m.type, m.title, m.transcript, m.attendees, m.heldAt)),
-        chat(s, actionItemsMessages(m.title, m.heldAt, m.transcript, m.attendees)),
+        chat(t, summaryMessages(m.type, m.title, m.transcript, m.attendees, m.heldAt)),
+        chat(t, actionItemsMessages(m.title, m.heldAt, m.transcript, m.attendees)),
     ]);
     if (summary instanceof Response) return summary;
     // The summary still counts when the list fails: it lists action items too.
@@ -393,7 +378,8 @@ const runAi: Handler = async (ctx) => {
     const [, id, action] = AI_PATH.exec(ctx.path)!;
     const row = await meetingOr404(ctx, id);
     if (row instanceof Response) return row;
-    const t = aiTargets(ctx.env).text;
+    const ai = await aiTargets(ctx.env);
+    const t = action === 'summarize' ? ai.summary : ai.meetings;
     if (!t) return notSetUp();
     return AI_STEPS[action](ctx, toMeeting(ctx.env, row), t);
 };
@@ -402,7 +388,7 @@ const runAi: Handler = async (ctx) => {
 const askAll: Handler = async (ctx) => {
     const session = await caller(ctx);
     if (session instanceof Response) return session;
-    const t = aiTargets(ctx.env).text;
+    const t = (await aiTargets(ctx.env)).meetings;
     if (!t) return notSetUp();
     const raw = await body(ctx);
     const { results } = await ctx.env.VAYU_DB.prepare('SELECT id, title, held_at, summary, transcript FROM meetings ORDER BY held_at DESC LIMIT ?').bind(MAX_MEETINGS).all();

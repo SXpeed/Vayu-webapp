@@ -7,7 +7,7 @@
 // Draft, Sent or Paid.
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, FileText, Pause, Play } from 'lucide-react';
+import { Check, FileText, Pause, Play } from '../components/icons';
 import { useReducedMotion } from './motion';
 
 interface Work { title: string; medium: string; price: string; status: 'Available' | 'Reserved' | 'Sold'; paint: string }

@@ -3,7 +3,7 @@ import { useBackClose } from '../hooks/useBackClose';
 import { CalendarEvent, UserProfile } from '../types';
 import { apiCall } from '../services/apiClient';
 import { eventColor, eventTimeLabel } from '../services/eventService';
-import { ChevronLeft, ChevronRight, ChevronDown, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronDown, X } from '../components/icons';
 import { PageRoot, PageHeader, Button } from '../components/ui';
 import { DayTasks } from './tasks/TaskList';
 import { dayKeyOf } from './tasks/taskModel';

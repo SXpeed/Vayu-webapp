@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Artwork, CalendarEvent, Inquiry, ViewState, UserProfile } from '../types';
 import { eventColor, eventTimeLabel } from '../services/eventService';
-import { HandCoins, Eye, EyeOff, ChevronLeft, Palette, CalendarDays, Check, ChevronDown, ChevronRight, User, MapPin, Settings, Settings2, Plus, CalendarClock, Inbox, MessageCircle } from 'lucide-react';
+import { HandCoins, Eye, EyeOff, ChevronLeft, Palette, CalendarDays, Check, ChevronDown, ChevronRight, User, MapPin, Settings, Settings2, Plus, CalendarClock, Inbox, MessageCircle } from '../components/icons';
 import { useInbox } from '../hooks/useInbox';
 import { PageRoot, PageHeader, PageBody, GhostIconButton } from '../components/ui';
 import { BellButton, PushNudge } from '../components/NotificationBell';
@@ -326,12 +326,12 @@ const DesktopHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, u
                                 onClick={() => onNavigate('calendar')}
                                 aria-label="Open full calendar"
                                 title="Open full calendar"
-                                className="text-[11px] font-medium uppercase tracking-wider flex items-center gap-1 px-1 text-gray-700 dark:text-gray-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors active-scale"
+                                className="text-[11px] font-medium uppercase tracking-wider flex items-center gap-1 px-2 py-2 -my-2 rounded-lg text-gray-700 dark:text-gray-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors active-scale"
                             >
                                 <CalendarDays size={12} /> Calendar
                             </button>
                             {canEditEvents && (
-                                <button onClick={() => openAdmin('events')} className="text-[11px] font-medium text-gold-700 dark:text-gold-300 uppercase tracking-wider flex items-center gap-1 active-scale">
+                                <button onClick={() => openAdmin('events')} className="text-[11px] font-medium text-gold-700 dark:text-gold-300 uppercase tracking-wider flex items-center gap-1 px-2 py-2 -my-2 rounded-lg active-scale">
                                     <Settings2 size={12} /> Manage
                                 </button>
                             )}

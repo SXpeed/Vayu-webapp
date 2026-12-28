@@ -4,7 +4,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { CopyPlus, FileUp, Loader2 } from 'lucide-react';
+import { CopyPlus, FileUp, Loader2 } from '../../components/icons';
 import { Button } from '../../components/ui';
 import { addDays, leaveOn, type StaffShift } from '../../staffRosterRules';
 import { staffRosterService, type ShiftInput, type StaffRosterData } from '../../services/staffRosterService';

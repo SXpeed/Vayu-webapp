@@ -3,7 +3,7 @@
 
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Plus, Trash2, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
+import { Plus, Trash2, CheckCircle2, AlertTriangle, Loader2 } from '../../components/icons';
 import { Field, Input, Select, Textarea, ToggleRow, Button, Pill } from '../../components/ui';
 import { useBilling } from './billingContext';
 import {

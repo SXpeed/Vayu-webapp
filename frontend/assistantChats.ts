@@ -3,17 +3,21 @@
 // owns the thread (it edits and regenerates answers) and saves it whole.
 
 import { err, json, runSetupOnce, text } from './rows';
+import { parseCard, type SheetCard } from './sheetRules';
 import type { Ctx, SessionData } from './workerEnv';
 import { getSession } from './workerRoles';
 
 const ID_PATH = /^\/assistant\/chats\/([\w-]{1,64})$/;
 const MAX_CHATS = 200; // per person; the oldest go first
 const MAX_TURNS = 100;
-const MAX_BODY = 1_000_000;
+const MAX_BODY = 1_800_000; // bytes: a stored row must stay under 2 MB
+const MAX_PHOTOS = 4; // with one question
+const PHOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+/]{1,80000}={0,2}$/; // the small copies the screen keeps
 
 type Handler = (ctx: Ctx) => Promise<Response>;
 type Row = Record<string, unknown>;
-export interface Turn { q: string; a: string }
+/** A question and its answer, with the photos asked about (small copies) and the Excel sheets made. */
+export interface Turn { q: string; a: string; photos?: string[]; sheets?: SheetCard[] }
 
 function ensureTable(db: D1Database): Promise<void> {
     return runSetupOnce(db, 'assistantChatsTable', async () => {
@@ -45,7 +49,9 @@ export function parseChat(raw: unknown): { title: string; turns: Turn[] } | { pr
     for (const t of b.turns) {
         const r = (t && typeof t === 'object' ? t : {}) as Row;
         if (typeof r.q !== 'string' || typeof r.a !== 'string' || !r.q.trim()) return { problem: 'That chat is not in the right shape.' };
-        turns.push({ q: r.q.slice(0, 1000), a: r.a.slice(0, 20_000) });
+        const photos = (Array.isArray(r.photos) ? r.photos : []).filter((p): p is string => typeof p === 'string' && PHOTO.test(p)).slice(0, MAX_PHOTOS);
+        const sheets = (Array.isArray(r.sheets) ? r.sheets : []).slice(0, 10).map(parseCard);
+        turns.push({ q: r.q.slice(0, 4000), a: r.a.slice(0, 20_000), ...(photos.length ? { photos } : {}), ...(sheets.length ? { sheets } : {}) });
     }
     const title = (typeof b.title === 'string' && b.title.trim() ? b.title : turns[0].q).trim().slice(0, 100);
     return { title, turns };
@@ -75,10 +81,10 @@ const get: Handler = async (ctx) => {
 const save: Handler = async (ctx) => {
     const session = await caller(ctx);
     if (session instanceof Response) return session;
-    const raw = await ctx.request.text();
-    if (raw.length > MAX_BODY) return err('That chat is too long to save. Start a new chat.', 413);
+    const raw = await ctx.request.arrayBuffer();
+    if (raw.byteLength > MAX_BODY) return err('That chat is too long to save. Start a new chat.', 413);
     let body: unknown = null;
-    try { body = JSON.parse(raw); } catch { /* reported below */ }
+    try { body = JSON.parse(new TextDecoder().decode(raw)); } catch { /* reported below */ }
     const c = parseChat(body);
     if ('problem' in c) return err(c.problem);
     const id = ID_PATH.exec(ctx.path)![1];

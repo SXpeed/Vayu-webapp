@@ -10,7 +10,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { AlertTriangle, CheckCircle2, ClipboardList, MessageSquare, Search, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ClipboardList, MessageSquare, Search, XCircle } from '../components/icons';
 import { Field, Input, Select } from '../components/ui';
 import { api, guarded, postJson, timeAgo, type ApiError, type Reauth } from './api';
 import { Detail, Drawer, EmptyState, PageHeader, Section, Segmented, SkeletonRows, StatusPill, useDialogs } from './kit';

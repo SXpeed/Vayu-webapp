@@ -14,7 +14,7 @@ html[data-skin='atelier'] {
     --neu-bg: #ecebe6;
     --neu-bg-hi: #ffffff;
     --neu-bg-lo: #ffffff;
-    --neu-shadow-dark: rgba(30, 28, 20, 0.08);
+    --neu-shadow-dark: transparent; /* flat: no soft-UI raised or pressed-in shadows */
     --neu-shadow-light: transparent;
     --neu-highlight: transparent;
     --neu-text: #151515;
@@ -33,7 +33,6 @@ html.dark[data-skin='atelier'] {
     --neu-bg: #0e0e0f;
     --neu-bg-hi: #19191b;
     --neu-bg-lo: #19191b;
-    --neu-shadow-dark: rgba(0, 0, 0, 0.5);
     --neu-text: #f1efe9;
     --neu-text-dim: #a3a19b;
     --neu-line: rgba(255, 255, 255, 0.08);

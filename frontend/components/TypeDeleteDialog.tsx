@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useBackClose } from '../hooks/useBackClose';
 import { createPortal } from 'react-dom';
-import { TriangleAlert } from 'lucide-react';
+import { TriangleAlert } from './icons';
 
 interface TypeDeleteDialogProps {
     isOpen: boolean;

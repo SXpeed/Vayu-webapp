@@ -4,7 +4,7 @@ import { Catalog, Artwork, PdfOptions, CatalogTheme, LogoPlacement } from '../..
 import {
     ChevronLeft, ChevronRight, Check, Upload, Eye, X, Loader2, FileText, Folder,
     Type, Box, Tag, AlignLeft, Image as ImageIcon, TriangleAlert, Plus, Trash2, RotateCcw,
-} from 'lucide-react';
+} from '../../components/icons';
 import { THEME_INFO } from '../CatalogsView';
 import storageService, { getThumbUrl } from '../../services/storageService';
 import { settingsService } from '../../services/settingsService';

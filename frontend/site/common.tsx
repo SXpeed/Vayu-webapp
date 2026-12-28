@@ -2,7 +2,7 @@
 // pricing cards fed from the plans published in the control centre.
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Menu, X } from 'lucide-react';
+import { Check, Menu, X } from '../components/icons';
 import { useBranding } from '../useBranding';
 import type { Copy } from './content';
 import { content } from './content';

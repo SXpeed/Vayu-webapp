@@ -2,7 +2,7 @@
 // artworks, tick the ones you like and send an inquiry. Talks only to
 // /api/viewing/:token/* (see frontend/viewingRooms.ts).
 import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, ImageOff, Lock, Send, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, ImageOff, Lock, Send, X } from '../components/icons';
 import { Button, Card, Field, Input, Textarea } from '../components/ui';
 
 interface RoomInfo { name: string; clientName: string; message: string; sharedBy: string; showPrices: boolean; expiresAt: number }

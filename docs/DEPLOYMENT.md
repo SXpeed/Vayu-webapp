@@ -25,8 +25,9 @@ rolling back now means reverting the code. Realtime still stays off without
 
 ## Scheduled jobs and alerts
 
-The cron (every 10 minutes) runs email delivery, key rotation and payment
-reconciliation as separate jobs (`platform/jobs.ts`). Each outcome is kept;
+The cron (every 10 minutes) runs email delivery, key rotation, payment
+reconciliation, due invites and the nightly backup (`RECOVERY.md`) as separate
+jobs (`platform/jobs.ts`). Each outcome is kept;
 System health shows "Scheduled jobs" (last run, and any job failing), and a
 failing job emails the **provider notification address** (control centre →
 Notifications) at most once an hour per job. Set that address, or failures only

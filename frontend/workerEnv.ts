@@ -120,6 +120,16 @@ export interface Env {
   // test config starts with it off so tests opt in).
   EMAIL_SENDING?: string;
 
+  // The nightly backup (platform/backup.ts, docs/RECOVERY.md): the bucket's
+  // address (https://<account>.r2.cloudflarestorage.com/<bucket>, in another
+  // account) and its access key. All three are secrets; unset, no backup runs.
+  BACKUP_URL?: string;
+  BACKUP_KEY_ID?: string;
+  BACKUP_KEY_SECRET?: string;
+  // Recovery only: the backup (a folder name under data/) the cron puts into
+  // this empty deployment, instead of its usual jobs.
+  RESTORE_FROM?: string;
+
   // Meetings AI (meetings.ts, docs/MEETINGS.md): any OpenAI-compatible
   // service. Unset, meetings still record and save; the AI buttons explain.
   MEETING_AI_URL?: string;

@@ -1,5 +1,5 @@
 import React, { useId, useMemo, useState } from 'react';
-import { User } from 'lucide-react';
+import { User } from './icons';
 import type { Contact } from '../types';
 import { searchContacts } from '../contactSearch';
 

@@ -13,16 +13,15 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { createAuthClient } from 'better-auth/react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock, Eye, EyeOff, LogOut, MessageSquare, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock, Eye, EyeOff, LogOut, MessageSquare, XCircle } from '../components/icons';
 import { Button, Card, Field, Input, Select, Textarea } from '../components/ui';
 import { useBranding } from '../useBranding';
 import { HOME_URL, PlanCard, SiteHeader, usePublicPlans, type PublicPlan } from './common';
 import { fieldValue } from '../formFields';
 import './site.css';
 import { CAPTCHA_MISSING, useCaptcha } from '../components/Turnstile';
-
-const authClient = createAuthClient({ basePath: '/api/v2/auth' });
+import { needsCode, TwoFactorStep } from '../components/TwoFactorStep';
+import { authClient } from '../services/workspace';
 
 interface ApiError { status: number; code?: string; message: string }
 
@@ -321,6 +320,7 @@ const AccountStep: React.FC<{ initialMode: Mode; returnError: string | null; onD
     const [busy, setBusy] = useState<Busy>(null);
     const [problem, setProblem] = useState<string | null>(returnError ? googleErrorText(returnError) : null);
     const [forgot, setForgot] = useState(false);
+    const [codeStep, setCodeStep] = useState(false);
     // Bot protection on creating an account (components/Turnstile.tsx), when on.
     const captcha = useCaptcha(mode === 'signup' ? methods?.turnstileSiteKey : null);
 
@@ -349,6 +349,7 @@ const AccountStep: React.FC<{ initialMode: Mode; returnError: string | null; onD
         setBusy(null);
         if (mode === 'signup') captcha.used();
         if (result.error) { setProblem(result.error.message || 'That did not work. Check the details and try again.'); return; }
+        if (needsCode(result.data)) { setCodeStep(true); return; }
         onDone();
     };
 
@@ -357,6 +358,13 @@ const AccountStep: React.FC<{ initialMode: Mode; returnError: string | null; onD
         return (
             <main className="max-w-md mx-auto px-5 pt-10 pb-16 mk-settle">
                 <ForgotPassword siteKey={methods?.turnstileSiteKey} onBack={() => { setForgot(false); switchMode('signin'); }} />
+            </main>
+        );
+    }
+    if (codeStep) {
+        return (
+            <main className="max-w-md mx-auto px-5 pt-10 pb-16 mk-settle">
+                <Card padding="lg" className="!p-6 sm:!p-8"><TwoFactorStep client={authClient} onDone={onDone} onBack={() => setCodeStep(false)} /></Card>
             </main>
         );
     }

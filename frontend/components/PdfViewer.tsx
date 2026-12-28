@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Download, Loader2, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { Download, Loader2, X, ZoomIn, ZoomOut } from './icons';
 import { FullScreenPortal } from './FullScreenPortal';
 import { useBackClose } from '../hooks/useBackClose';
 import { loadPdfjs } from '../services/pdfThumbnail';

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Crosshair, Loader2, MapPin, Pencil, Plus, Store as StoreIcon, Trash2, Users } from 'lucide-react';
+import { Crosshair, Loader2, MapPin, Pencil, Plus, Store as StoreIcon, Trash2, Users } from '../../components/icons';
 import { AuthUser } from '../../services/authService';
 import { StoreConfig } from '../../types';
 import { attendanceService } from '../../services/attendanceService';

@@ -4,7 +4,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ChevronDown, CreditCard, IndianRupee, Receipt, RefreshCw, TriangleAlert } from 'lucide-react';
+import { ChevronDown, CreditCard, IndianRupee, Receipt, RefreshCw, TriangleAlert, RazorpayLogo } from '../components/icons';
 import { Button, Field, Input } from '../components/ui';
 import { Detail, EmptyState, STAT_TILE_H, Section, Segmented, Skeleton, SkeletonRows, StatTile, StatusPill, useDialogs, type Tone } from './kit';
 import { api, guarded as sharedGuarded, timeAgo, type ApiError, type Reauth } from './api';
@@ -219,7 +219,7 @@ const AccountCard: React.FC<{ info: Account; reauth: Reauth; onChange: (a: Accou
     return (
         <Section title="Plan payments account"
             description="The platform's own Razorpay account: what organizations pay for their plans lands here. Separate from each organization's account for its customers. Secrets are stored encrypted and never shown again."
-            actions={<CreditCard size={16} className="ac-faint" />}>
+            actions={<RazorpayLogo size={16} />}>
             {!info.secretsConfigured && (
                 <p className="mb-4 text-[13px] text-[var(--ac-bad)]">Credential storage isn't configured on the server (PAYMENT_SECRETS_KEY), so keys can't be saved yet.</p>
             )}
