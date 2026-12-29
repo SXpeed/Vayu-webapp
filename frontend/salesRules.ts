@@ -66,12 +66,46 @@ export interface SaleInput {
     tags: string[];
     /** Used only when artworkId is null. */
     photoUrls: string[];
+    /** The same for items sold together: they share one sale number. */
+    groupId?: string;
+}
+
+/** Items sold together, shown as one sale: the first item's record with every item's name and the whole amount. */
+export interface CombinedSale extends Sale { items: Sale[] }
+
+/**
+ * The ledger's rows (newest first) as sales: items sharing a sale number, or a tax
+ * invoice, are one, in the place of their newest item.
+ */
+export function combineSales(sales: readonly Sale[]): CombinedSale[] {
+    const groups = new Map<string, Sale[]>();
+    for (const s of sales) {
+        const key = s.invoiceId ?? s.saleNumber;
+        const items = groups.get(key);
+        if (items) items.unshift(s); else groups.set(key, [s]);
+    }
+    return [...groups.values()].map(items => {
+        const [first] = items;
+        if (items.length === 1) return { ...first, items };
+        // Invoices from before items shared a number have one for each line.
+        const last = items.at(-1)!.saleNumber;
+        return {
+            ...first, items,
+            saleNumber: last === first.saleNumber ? last : `${first.saleNumber}–${last}`,
+            itemTitle: items.map(i => (i.qty > 1 ? `${i.itemTitle} × ${i.qty}` : i.itemTitle)).join(', '),
+            qty: 1,
+            amount: items.reduce((sum, i) => addRupees(sum, i.amount), 0),
+            imageUrl: items.find(i => i.imageUrl)?.imageUrl ?? null,
+            photoUrls: [...new Set(items.flatMap(i => [i.imageUrl, ...i.photoUrls]).filter((u): u is string => !!u))],
+        };
+    });
 }
 
 export interface SalesSummary {
+    /** Items sold. */
     count: number;
     totalAmount: number;
-    /** Only the modes that have sales in the range. */
+    /** Only the modes that have sales in the range; their count is of sales, not items. */
     byMode: Partial<Record<PaymentMode, { count: number; amount: number }>>;
 }
 
@@ -136,13 +170,15 @@ export const isAmount = (v: unknown): v is number =>
 /** Money adds up in paise, so ₹0.10 + ₹0.20 is ₹0.30 and not 0.30000000000000004. */
 const addRupees = (a: number, b: number): number => (Math.round(a * 100) + Math.round(b * 100)) / 100;
 
-export function summarize(sales: readonly Pick<Sale, 'amount' | 'paymentMode'>[]): SalesSummary {
+export function summarize(sales: readonly Pick<Sale, 'amount' | 'paymentMode' | 'saleNumber'>[]): SalesSummary {
     const byMode: SalesSummary['byMode'] = {};
+    const counted = new Set<string>();
     let totalAmount = 0;
     for (const s of sales) {
         totalAmount = addRupees(totalAmount, s.amount);
         const m = byMode[s.paymentMode] ?? { count: 0, amount: 0 };
-        byMode[s.paymentMode] = { count: m.count + 1, amount: addRupees(m.amount, s.amount) };
+        byMode[s.paymentMode] = { count: m.count + Number(!counted.has(s.saleNumber)), amount: addRupees(m.amount, s.amount) };
+        counted.add(s.saleNumber);
     }
     return { count: sales.length, totalAmount, byMode };
 }
@@ -164,7 +200,7 @@ export function saleFieldErrors(s: SaleInput): string[] {
 }
 
 /**
- * Problems with several items sold together (one sale each, sharing the buyer,
+ * Problems with several items sold together (one sale, sharing the buyer,
  * day and mode): the shared ones once, then each item's own, named when there
  * are several. `stockProblems[i]` is item i's stock problem, '' for none.
  */

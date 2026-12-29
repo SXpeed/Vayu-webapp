@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { startTransition, useState, useEffect, useRef } from 'react';
 import { ViewState, Artwork } from '../types';
 import { artworkThumb, withSharedElement, withViewTransition } from '../appStyle';
 import { pathOfView, viewOfPath } from '../components/navConfig';
@@ -30,7 +30,9 @@ export function useNavigation() {
     };
 
     const handleArtworkClick = (artwork: Artwork) => {
-        withSharedElement(() => setSelectedArtwork(artwork), { from: artworkThumb(artwork.id) });
+        // No view transition: the page grows in by itself (PageRoot), which phones run without a pause to snapshot the screen.
+        // startTransition: the first time, the list stays on screen while the product screen gets ready, instead of blinking out.
+        startTransition(() => setSelectedArtwork(artwork));
         // In the address too, so a refresh or a shared link opens the same piece.
         globalThis.history.pushState({ view: currentView, modal: 'artwork', artworkId: artwork.id }, '', `${pathOfView(currentView)}?piece=${encodeURIComponent(artwork.id)}`);
     };
@@ -64,7 +66,7 @@ export function useNavigation() {
             };
             // Closing an artwork shrinks its picture back into its tile; a real
             // screen change blurs across; anything else just applies.
-            if (closingArtwork && (!nextView || nextView === currentView)) withSharedElement(update, { to: artworkThumb(selectedArtwork.id) });
+            if (closingArtwork && (!nextView || nextView === currentView)) withSharedElement(update, artworkThumb(selectedArtwork.id));
             else if (nextView && nextView !== currentView) withViewTransition(update);
             else update();
         };

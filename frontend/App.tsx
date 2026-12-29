@@ -99,11 +99,11 @@ async function takeStoredPushTarget(): Promise<PushTarget | null> {
 // imports *inside* the views, so warming a view never pulls them in.
 const viewLoaders = {
     ArtworksView: () => import('./views/ArtworksView'),
+    ArtworkDetailView: () => import('./views/ArtworkDetailView'), // early: warmed in this order, and a product is often the next tap
     CatalogsView: () => import('./views/CatalogsView'),
     BillingView: () => import('./views/billing/BillingView'),
     CollectionsView: () => import('./views/CollectionsView'),
     ProfileView: () => import('./views/ProfileView'),
-    ArtworkDetailView: () => import('./views/ArtworkDetailView'),
     InquiryView: () => import('./views/InquiryView'),
     MessagingView: () => import('./views/MessagingView'),
     ActivityLogView: () => import('./views/ActivityLogView'),

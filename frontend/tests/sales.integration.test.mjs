@@ -358,3 +358,39 @@ test('pieces from before stock counts: one each, none once sold', async () => {
     assert.equal((await api(accounts, '/sales', { method: 'POST', body: sale({ artworkId: 'art_sold_before_stock' }) })).body.code, 'low_stock');
     assert.equal((await api(accounts, '/sales', { method: 'POST', body: sale({ artworkId: 'art_open_before_stock' }) })).status, 201);
 });
+
+test('items sold together are one sale: one number, one count, shared details', async () => {
+    const day = '2026-05-12';
+    const range = `/sales?from=${day}&to=${day}`;
+    const groupId = 'sale_group_of_three';
+    const piece = await artwork('Grouped piece', 1000);
+    const post = async (extra) => {
+        const res = await api(accounts, '/sales', { method: 'POST', body: sale({ saleDate: day, ...extra }) });
+        assert.equal(res.status, 201, res.text);
+        return res.body;
+    };
+    const first = await post({ groupId, artworkId: piece, amount: 1000 });
+    // Someone else's sale lands between the items: it takes the next number, and the group keeps its own.
+    const other = await post({ itemTitle: 'Alone', amount: 5 });
+    const second = await post({ groupId, itemTitle: 'Frame', amount: 200 });
+    const third = await post({ groupId, itemTitle: 'Card', amount: 0.5 });
+    const next = await post({ itemTitle: 'After', amount: 5 });
+    const n = (s) => Number(s.saleNumber.slice(4));
+    assert.deepEqual([second.saleNumber, third.saleNumber], [first.saleNumber, first.saleNumber]);
+    assert.deepEqual([n(other), n(next)], [n(first) + 1, n(first) + 2], 'no numbers skipped or shared');
+
+    const { summary } = (await api(staff, range)).body;
+    assert.deepEqual([summary.count, summary.totalAmount, summary.byMode.UPI.count], [5, 1210.5, 3], '5 items in 3 sales');
+
+    // The amount is the item's; the buyer and payment are the sale's.
+    assert.equal((await api(accounts, `/sales/${second.id}`, { method: 'PUT', body: { ...second, amount: 250, buyerName: 'New Buyer', paymentMode: 'Cash' } })).status, 200);
+    const rows = (await api(staff, range)).body.sales;
+    const of = (s) => rows.find(r => r.id === s.id);
+    for (const s of [first, second, third]) assert.deepEqual([of(s).buyerName, of(s).paymentMode], ['New Buyer', 'Cash']);
+    assert.deepEqual([of(first).amount, of(second).amount, of(other).buyerName], [1000, 250, 'Meera Kapoor']);
+
+    // One item goes back to stock; the rest of the sale stays, and its number still isn't reused.
+    assert.equal((await api(accounts, `/sales/${first.id}`, { method: 'DELETE' })).status, 200);
+    assert.equal(await statusOf(piece), 'Available');
+    assert.equal((await api(staff, range)).body.sales.filter(r => r.saleNumber === first.saleNumber).length, 2);
+});

@@ -5,7 +5,7 @@ import { Button, Pill } from '../../components/ui';
 import { useBackClose } from '../../hooks/useBackClose';
 import { StatStrip, type Stat } from '../../components/StatStrip';
 import { getThumbUrl } from '../../services/storageService';
-import type { PaymentMode, Sale, SalesSummary, TagTotal } from '../../salesRules';
+import type { CombinedSale, PaymentMode, Sale, SalesSummary, TagTotal } from '../../salesRules';
 import { itemsText, rupees } from '../../components/SalesSummary';
 import { CountUp } from '../../components/CountUp';
 
@@ -31,6 +31,20 @@ export const ItemThumb: React.FC<{ sale: Pick<Sale, 'artworkId' | 'inInventory' 
     return <span className={`neu-inset tile-backdrop shrink-0 ${size} rounded-xl overflow-hidden flex items-center justify-center text-[var(--neu-text-dim)]`}>{inner}</span>;
 };
 
+/** A sale's picture: with several items, up to four of their photos in one tile. */
+const SaleThumb: React.FC<{ sale: CombinedSale; size?: string }> = ({ sale, size = 'w-11 h-11' }) => {
+    const photos = [...new Set(sale.items.map(i => i.imageUrl).filter((u): u is string => !!u))].slice(0, 4);
+    if (photos.length < 2) return <ItemThumb sale={sale} size={size} />;
+    return (
+        <span className={`neu-inset tile-backdrop shrink-0 ${size} rounded-xl overflow-hidden grid grid-cols-2 gap-px`}>
+            {photos.map((u, i) => (
+                <img key={u} src={getThumbUrl(u)} alt="" loading="lazy" decoding="async"
+                    className={`w-full h-full min-h-0 object-cover ${photos.length === 2 || (photos.length === 3 && i === 0) ? 'row-span-2' : ''}`} />
+            ))}
+        </span>
+    );
+};
+
 /** "Removed from inventory" / "Not in inventory", under the item's title. */
 export const ItemNote: React.FC<{ sale: Pick<Sale, 'artworkId' | 'inInventory'> }> = ({ sale }) => {
     if (sale.artworkId && !sale.inInventory) return <span className="block text-[12px] sr-open-text">Removed from inventory</span>;
@@ -38,17 +52,19 @@ export const ItemNote: React.FC<{ sale: Pick<Sale, 'artworkId' | 'inInventory'> 
     return null;
 };
 
-/** "Not in inventory" as a short note for the list's meta line, or null. */
-function itemNoteText(sale: Pick<Sale, 'artworkId' | 'inInventory' | 'invoiceId' | 'referenceNo'>): string | null {
-    if (sale.invoiceId) return `Invoice ${sale.referenceNo}`;
+/** "3 items", "Invoice …" or "Not in inventory" as a short note for the list's meta line, or null. */
+function itemNoteText(sale: CombinedSale): string | null {
+    const several = sale.items.length > 1 ? itemsText(sale.items.length) : '';
+    if (sale.invoiceId) return [several, `Invoice ${sale.referenceNo}`].filter(Boolean).join(' · ');
+    if (several) return several;
     if (sale.artworkId && !sale.inInventory) return 'Removed from inventory';
     return sale.artworkId ? null : 'Not in inventory';
 }
 
 /** Under an item's title: its sale number, where it came from, and its tags. */
-const MetaLine: React.FC<{ sale: Sale; number?: boolean }> = ({ sale, number = true }) => {
+const MetaLine: React.FC<{ sale: CombinedSale; number?: boolean }> = ({ sale, number = true }) => {
     const note = itemNoteText(sale);
-    const removed = !!sale.artworkId && !sale.inInventory;
+    const removed = sale.items.length === 1 && !!sale.artworkId && !sale.inInventory;
     return (
         <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] text-[var(--neu-text-dim)]">
             {number && <span className="tabular-nums">{sale.saleNumber}</span>}
@@ -59,10 +75,10 @@ const MetaLine: React.FC<{ sale: Sale; number?: boolean }> = ({ sale, number = t
     );
 };
 
-interface DayGroup { date: string; sales: Sale[]; total: number }
+interface DayGroup { date: string; sales: CombinedSale[]; total: number }
 
 /** The sales in their order, a group per day. */
-function groupByDay(sales: Sale[]): DayGroup[] {
+function groupByDay(sales: CombinedSale[]): DayGroup[] {
     const groups: DayGroup[] = [];
     for (const s of sales) {
         const last = groups.at(-1);
@@ -96,20 +112,20 @@ const DayHeading: React.FC<{ group: DayGroup; today: string }> = ({ group, today
 );
 
 /** One sale on a phone: item, buyer and mode, and the amount. */
-const EditButton: React.FC<{ sale: Sale; onEdit: (s: Sale) => void }> = ({ sale, onEdit }) => (
+const EditButton: React.FC<{ sale: CombinedSale; onEdit: (s: CombinedSale) => void }> = ({ sale, onEdit }) => (
     <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(sale); }} aria-label={`Edit ${sale.saleNumber}`} title="Edit"
         className="neu-icon-btn-sm active-scale shrink-0"><Pencil size={14} /></button>
 );
 
-const PhoneRow: React.FC<{ sale: Sale; onOpen: (s: Sale) => void; onEdit?: (s: Sale) => void }> = ({ sale: s, onOpen, onEdit }) => (
+const PhoneRow: React.FC<{ sale: CombinedSale; onOpen: (s: CombinedSale) => void; onEdit?: (s: CombinedSale) => void }> = ({ sale: s, onOpen, onEdit }) => (
     <li className="flex items-center pr-3">
         <button type="button" onClick={() => onOpen(s)}
             className="min-w-0 flex-1 pl-3 pr-2 py-2.5 flex items-center gap-3 text-left active-scale">
-            <ItemThumb sale={s} />
+            <SaleThumb sale={s} />
             <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium text-[14px] text-[var(--neu-text)]">{s.itemTitle}{s.qty > 1 ? ` × ${s.qty}` : ''}</span>
                 <span className="block truncate text-[12px] text-[var(--neu-text-dim)]">{s.buyerName} · {s.paymentMode}</span>
-                {(s.tags.length > 0 || !s.artworkId || !s.inInventory) && <MetaLine sale={s} number={false} />}
+                {(s.items.length > 1 || s.tags.length > 0 || !s.artworkId || !s.inInventory) && <MetaLine sale={s} number={false} />}
             </span>
             <span className="shrink-0 text-right">
                 <span className="block font-semibold tabular-nums text-[var(--neu-gold)]">{rupees(s.amount)}</span>
@@ -121,11 +137,11 @@ const PhoneRow: React.FC<{ sale: Sale; onOpen: (s: Sale) => void; onEdit?: (s: S
 );
 
 /** One sale in the table. The title is a button too, for the keyboard. */
-const TableRow: React.FC<{ sale: Sale; onOpen: (s: Sale) => void; onEdit?: (s: Sale) => void }> = ({ sale: s, onOpen, onEdit }) => (
+const TableRow: React.FC<{ sale: CombinedSale; onOpen: (s: CombinedSale) => void; onEdit?: (s: CombinedSale) => void }> = ({ sale: s, onOpen, onEdit }) => (
     <tr onClick={() => onOpen(s)} className="border-t border-[var(--neu-line)] cursor-pointer hover:bg-black/[0.025] dark:hover:bg-white/[0.03]">
         <td className="pl-4 pr-2 py-2.5">
             <span className="flex items-center gap-3 min-w-0">
-                <ItemThumb sale={s} size="w-10 h-10" />
+                <SaleThumb sale={s} size="w-10 h-10" />
                 <span className="min-w-0">
                     <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(s); }} className="block max-w-full truncate font-medium text-left hover:underline">{s.itemTitle}{s.qty > 1 ? ` × ${s.qty}` : ''}</button>
                     <MetaLine sale={s} />
@@ -146,7 +162,7 @@ const TableRow: React.FC<{ sale: Sale; onOpen: (s: Sale) => void; onEdit?: (s: S
 );
 
 /** The sales shown, a group per day: cards on a phone, a table elsewhere. Opening one shows it; editing needs "Record". */
-export const SalesList: React.FC<{ sales: Sale[]; phone: boolean; today: string; onOpen: (s: Sale) => void; onEdit?: (s: Sale) => void }> = ({ sales, phone, today, onOpen, onEdit }) => {
+export const SalesList: React.FC<{ sales: CombinedSale[]; phone: boolean; today: string; onOpen: (s: CombinedSale) => void; onEdit?: (s: CombinedSale) => void }> = ({ sales, phone, today, onOpen, onEdit }) => {
     if (!sales.length) return null;
     const groups = groupByDay(sales);
     if (phone) {
@@ -244,7 +260,11 @@ function filterNote(activeTag: string | null, all: SalesSummary, shown: SalesSum
     return `Figures are for the sales shown${which}.${rest}`;
 }
 
-const averageText = (s: SalesSummary): string => (s.count ? rupees(Math.round(s.totalAmount / s.count)) : '—');
+/** Per sale, however many items each had. */
+function averageText(s: SalesSummary): string {
+    const sales = Object.values(s.byMode).reduce((n, m) => n + m.count, 0);
+    return sales ? rupees(Math.round(s.totalAmount / sales)) : '—';
+}
 
 /** The headline figures: three side by side, or on a phone the takings with the rest under them. */
 function salesStats(summary: SalesSummary, phone: boolean): Stat[] {
@@ -292,9 +312,29 @@ const DetailRow: React.FC<{ label: string; children: React.ReactNode }> = ({ lab
     </div>
 );
 
+/** The items of a sale with several, each with its own amount and Edit. */
+const SaleItems: React.FC<{ items: Sale[]; onEdit?: (s: Sale) => void }> = ({ items, onEdit }) => (
+    <ul className="mt-4 neu-card overflow-hidden divide-y divide-[var(--neu-line)]" aria-label="Items">
+        {items.map(i => (
+            <li key={i.id} className="flex items-center gap-3 p-2.5">
+                <ItemThumb sale={i} size="w-10 h-10" />
+                <span className="min-w-0 flex-1">
+                    <span className="block text-[14px] text-[var(--neu-text)] break-words">{i.itemTitle}{i.qty > 1 ? ` × ${i.qty}` : ''}</span>
+                    <ItemNote sale={i} />
+                </span>
+                <span className="shrink-0 text-[14px] tabular-nums text-[var(--neu-text)]">{rupees(i.amount)}</span>
+                {onEdit && !i.invoiceId && (
+                    <button type="button" onClick={() => onEdit(i)} aria-label={`Edit ${i.itemTitle}`} title="Edit" className="neu-icon-btn-sm active-scale shrink-0"><Pencil size={14} /></button>
+                )}
+            </li>
+        ))}
+    </ul>
+);
+
 /** One sale in a popup: its photos large, and everything recorded about it. */
-export const SaleDetails: React.FC<{ sale: Sale; today: string; onClose: () => void; onEdit?: (s: Sale) => void }> = ({ sale: s, today, onClose, onEdit }) => {
+export const SaleDetails: React.FC<{ sale: CombinedSale; today: string; onClose: () => void; onEdit?: (s: Sale) => void }> = ({ sale: s, today, onClose, onEdit }) => {
     useBackClose(true, onClose);
+    const several = s.items.length > 1;
     const photos = [...new Set([s.imageUrl, ...s.photoUrls].filter((u): u is string => !!u))];
     const [shown, setShown] = useState(0);
     useEffect(() => {
@@ -326,25 +366,26 @@ export const SaleDetails: React.FC<{ sale: Sale; today: string; onClose: () => v
                 <div className="p-4 sm:p-5">
                     <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                            <h2 className="text-lg font-serif text-[var(--neu-text)] break-words">{s.itemTitle}{s.qty > 1 ? ` × ${s.qty}` : ''}</h2>
-                            <ItemNote sale={s} />
+                            <h2 className="text-lg font-serif text-[var(--neu-text)] break-words">{several ? itemsText(s.items.length) : s.itemTitle}{s.qty > 1 ? ` × ${s.qty}` : ''}</h2>
+                            {!several && <ItemNote sale={s} />}
                             <TagChips tags={s.tags} />
                         </div>
                         <span className="shrink-0 text-xl font-semibold tabular-nums text-[var(--neu-gold)]">{rupees(s.amount)}</span>
                     </div>
+                    {several && <SaleItems items={s.items} onEdit={onEdit} />}
                     <dl className="mt-4 text-[13px]">
                         <DetailRow label="Sale">{s.saleNumber}</DetailRow>
                         <DetailRow label="Date">{groupLabel(s.saleDate, today)}</DetailRow>
                         <DetailRow label="Buyer">{s.buyerName || '—'}</DetailRow>
                         {s.buyerPhone && <DetailRow label="Phone"><a href={`tel:${s.buyerPhone}`} className="underline">{s.buyerPhone}</a></DetailRow>}
-                        <DetailRow label="Price">{rupees(s.itemPrice)}{s.qty > 1 ? ` × ${s.qty}` : ''}</DetailRow>
+                        {!several && <DetailRow label="Price">{rupees(s.itemPrice)}{s.qty > 1 ? ` × ${s.qty}` : ''}</DetailRow>}
                         <DetailRow label="Payment">{s.paymentMode}</DetailRow>
                         {s.referenceNo && <DetailRow label="Reference">{s.referenceNo}</DetailRow>}
                         {s.notes && <DetailRow label="Notes"><span className="whitespace-pre-wrap">{s.notes}</span></DetailRow>}
                         {s.createdByName && <DetailRow label="Recorded by">{s.createdByName}</DetailRow>}
                     </dl>
                     {s.invoiceId && <p className="mt-4 text-[13px] text-[var(--neu-text-dim)]">Recorded from tax invoice {s.referenceNo}. To change it, edit or cancel the invoice in Billing.</p>}
-                    {onEdit && !s.invoiceId && (
+                    {onEdit && !several && !s.invoiceId && (
                         <Button variant="primary" onClick={() => onEdit(s)} icon={<Pencil size={14} />} className="mt-4 w-full justify-center">Edit sale</Button>
                     )}
                 </div>

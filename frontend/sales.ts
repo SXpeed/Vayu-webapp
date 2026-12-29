@@ -17,6 +17,8 @@
 // Sale numbers (SAL-001, …) are assigned here, never by the app: a sale
 // recorded offline carries only its id until it reaches the server, and that
 // id makes a retried upload return the same sale instead of a second one.
+// Items sold together are a row each (stock and photos are per item) with one
+// group_id and one sale number; the app shows them as one sale.
 //
 // Storage: one table in the workspace's own database, created on first use.
 // Like the staff roster, sales don't go through change_log: a change sends a
@@ -90,7 +92,17 @@ const ADDED_COLUMNS: Record<string, string> = {
     location_id: 'TEXT',
     /** The tax invoice this sale was recorded from (invoices.ts); such a sale changes only with its invoice. */
     invoice_id: 'TEXT',
+    /** The same for items sold together. */
+    group_id: 'TEXT',
 };
+
+/**
+ * The next row's place (n) and sale number: the group's number if the group has one, else the next.
+ * Binds the group id. shortcut: reads the whole table, index the number once a workspace has ~100,000 sales.
+ */
+const NUMBERED = `(SELECT COALESCE(MAX(seq), 0) + 1 AS n, COALESCE(
+    (SELECT sale_number FROM sales WHERE group_id = ? LIMIT 1),
+    printf('SAL-%03d', COALESCE(MAX(CAST(substr(sale_number, 5) AS INTEGER)), 0) + 1)) AS number FROM sales)`;
 
 // ── Rows ────────────────────────────────────────────────────────────────────
 
@@ -140,13 +152,13 @@ const SELECT_SALE = `SELECT s.*, a.id AS art_id, a.image_urls AS art_images
 /** The range's totals from the database, so they cover every sale and not only the rows listed. */
 function summaryOf(rows: Record<string, unknown>[]): SalesSummary {
     const byMode: SalesSummary['byMode'] = {};
-    let count = 0;
+    let count = 0; // items; each mode counts sales
     let paise = 0;
     for (const r of rows) {
         const mode: PaymentMode = isPaymentMode(r.payment_mode) ? r.payment_mode : 'Other';
         const m = byMode[mode] ?? { count: 0, amount: 0 };
         byMode[mode] = { count: m.count + Number(r.count), amount: (Math.round(m.amount * 100) + Number(r.paise)) / 100 };
-        count += Number(r.count);
+        count += Number(r.items);
         paise += Number(r.paise);
     }
     return { count, totalAmount: paise / 100, byMode };
@@ -162,7 +174,7 @@ const istDay = (ms: number) => new Date(ms + 330 * 60_000).toISOString().slice(0
 
 /**
  * The sales an issued tax invoice records: one per line, amounts with tax, in
- * rupees. Stock is NOT taken here (the invoice takes it). Any earlier sales of
+ * rupees, under one sale number. Stock is NOT taken here (the invoice takes it). Any earlier sales of
  * the same invoice are archived first, so issuing twice can't double them.
  * Call ensureSalesTable first; then signal { entity: 'sales' } so screens refresh.
  */
@@ -171,16 +183,17 @@ export function invoiceSaleStmts(db: D1Database, session: SessionData,
     lineTotalsPaise: number[]): D1PreparedStatement[] {
     const now = Date.now();
     const day = istDay(doc.date);
+    const groupId = `inv_${doc.id}_${now}`;
     return [
         invoiceSaleRemoveStmt(db, session, doc.id),
         ...doc.lines.map((line, i) => db.prepare(
             `INSERT INTO sales (id, seq, sale_number, artwork_id, item_title, item_price, contact_id, buyer_name, buyer_phone,
-                sale_date, recorded_at, amount, payment_mode, reference_no, notes, tags, photo_urls, created_by, created_by_name, updated_at, updated_by, qty, location_id, invoice_id)
-             SELECT ?, n, printf('SAL-%03d', n), ?, ?, ?, NULL, ?, ?, ?, ?, ?, 'Other', ?, ?, '[]', '[]', ?, ?, ?, ?, ?, NULL, ?
-             FROM (SELECT COALESCE(MAX(seq), 0) + 1 AS n FROM sales)`,
-        ).bind(`inv_${doc.id}_${now}_${i}`, line.artworkId || null, line.description.slice(0, 200) || 'Item', line.ratePaise / 100,
+                sale_date, recorded_at, amount, payment_mode, reference_no, notes, tags, photo_urls, created_by, created_by_name, updated_at, updated_by, qty, location_id, invoice_id, group_id)
+             SELECT ?, n, number, ?, ?, ?, NULL, ?, ?, ?, ?, ?, 'Other', ?, ?, '[]', '[]', ?, ?, ?, ?, ?, NULL, ?, ?
+             FROM ${NUMBERED}`,
+        ).bind(`${groupId}_${i}`, line.artworkId || null, line.description.slice(0, 200) || 'Item', line.ratePaise / 100,
             doc.party.name.slice(0, 120), doc.party.phone.slice(0, 40), day, now, (lineTotalsPaise[i] ?? 0) / 100, doc.number,
-            `From tax invoice ${doc.number}`, session.userId, session.name, now, session.userId, Math.max(1, Math.round(line.qty)), doc.id)),
+            `From tax invoice ${doc.number}`, session.userId, session.name, now, session.userId, Math.max(1, Math.round(line.qty)), doc.id, groupId, groupId)),
     ];
 }
 
@@ -232,6 +245,7 @@ function readInput(raw: Record<string, unknown>): SaleInput {
         tags: cleanTags(raw.tags),
         // Checked by saleFieldErrors (isFileUrl, at most MAX_PHOTOS).
         photoUrls: Array.isArray(raw.photoUrls) ? [...new Set(raw.photoUrls as string[])] : [],
+        groupId: typeof raw.groupId === 'string' && CLIENT_ID.test(raw.groupId) ? raw.groupId : undefined,
     };
 }
 
@@ -304,7 +318,7 @@ async function notForSale(db: D1Database, artworkId: string): Promise<Response> 
 }
 
 /**
- * Saves the sale with the next number, in a single statement so two sales
+ * Saves the sale with the next number (or its group's), in a single statement so two sales
  * recorded at once can't share one (seq is UNIQUE besides). Deleted sales
  * keep theirs: numbers are never reused. Selling an inventory piece marks it
  * Sold (only if still Available) in the same batch, and the sale is saved
@@ -328,12 +342,12 @@ async function insertSale(ctx: Ctx, session: SessionData, id: string, input: Sal
     );
     stmts.push(db.prepare(
         `INSERT INTO sales (id, seq, sale_number, artwork_id, item_title, item_price, contact_id, buyer_name, buyer_phone,
-            sale_date, recorded_at, amount, payment_mode, reference_no, notes, tags, photo_urls, created_by, created_by_name, updated_at, updated_by, qty, location_id)
-         SELECT ?, n, printf('SAL-%03d', n), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-         FROM (SELECT COALESCE(MAX(seq), 0) + 1 AS n FROM sales)${input.artworkId ? ' WHERE changes() = 1' : ''}`,
+            sale_date, recorded_at, amount, payment_mode, reference_no, notes, tags, photo_urls, created_by, created_by_name, updated_at, updated_by, qty, location_id, group_id)
+         SELECT ?, n, number, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+         FROM ${NUMBERED}${input.artworkId ? ' WHERE changes() = 1' : ''}`,
     ).bind(id, input.artworkId, item.title, item.price, input.contactId, input.buyerName, input.buyerPhone,
         input.saleDate, now, input.amount, input.paymentMode, input.referenceNo, input.notes,
-        JSON.stringify(input.tags), JSON.stringify(photoUrls), session.userId, session.name, now, session.userId, input.qty, at));
+        JSON.stringify(input.tags), JSON.stringify(photoUrls), session.userId, session.name, now, session.userId, input.qty, at, input.groupId ?? null, input.groupId ?? null));
     // The total follows the locations; the last unit makes it Sold.
     if (input.artworkId) stmts.push(recountStmt(db, input.artworkId), changeLogStmt(db, ctx.env, 'artwork', input.artworkId, 'put', { actorId: session.userId }));
     const results = await db.batch(stmts);
@@ -371,7 +385,7 @@ export function salesRoutes(deps: SalesDeps): SalesRoute[] {
             return d.toISOString().slice(0, 7);
         });
         const rows = await db.prepare(
-            `SELECT substr(sale_date, 1, 7) AS month, COUNT(*) AS count, COALESCE(SUM(amount), 0) AS amount
+            `SELECT substr(sale_date, 1, 7) AS month, COUNT(DISTINCT sale_number) AS count, COALESCE(SUM(amount), 0) AS amount
              FROM sales WHERE deleted_at IS NULL AND sale_date >= ? GROUP BY month`,
         ).bind(`${months[0]}-01`).all<{ month: string; count: number; amount: number }>();
         const by = new Map((rows.results || []).map(r => [r.month, r]));
@@ -390,7 +404,7 @@ export function salesRoutes(deps: SalesDeps): SalesRoute[] {
         // One row past the limit tells the screen there are more than it shows.
         const [listed, totals] = await db.batch<Record<string, unknown>>([
             db.prepare(`${SELECT_SALE} WHERE s.deleted_at IS NULL AND s.sale_date >= ? AND s.sale_date <= ? ORDER BY s.sale_date DESC, s.seq DESC LIMIT ${MAX_ROWS + 1}`).bind(from, to),
-            db.prepare(`SELECT payment_mode, COUNT(*) AS count, SUM(ROUND(amount * 100)) AS paise FROM sales
+            db.prepare(`SELECT payment_mode, COUNT(*) AS items, COUNT(DISTINCT sale_number) AS count, SUM(ROUND(amount * 100)) AS paise FROM sales
                 WHERE deleted_at IS NULL AND sale_date >= ? AND sale_date <= ? GROUP BY payment_mode`).bind(from, to),
         ]);
         const rows = listed.results || [];
@@ -436,7 +450,8 @@ export function salesRoutes(deps: SalesDeps): SalesRoute[] {
     /**
      * PUT /sales/:id — change the buyer, date, amount, payment or notes. The
      * piece sold stays as it is: to correct it, delete the sale and record it
-     * again (which puts the first piece back on sale).
+     * again (which puts the first piece back on sale). What items sold together
+     * share (buyer, day, payment, notes, tags) changes for all of them.
      */
     const update: Handler = async (ctx) => {
         const session = await caller(ctx);
@@ -456,11 +471,15 @@ export function salesRoutes(deps: SalesDeps): SalesRoute[] {
         const errors = saleFieldErrors(input);
         if (errors.length) return err(errors[0]);
         if (input.contactId && !(await contactExists(db, input.contactId))) input.contactId = null;
-        await db.prepare(
-            `UPDATE sales SET item_title = ?, item_price = ?, contact_id = ?, buyer_name = ?, buyer_phone = ?, sale_date = ?, amount = ?,
-               payment_mode = ?, reference_no = ?, notes = ?, tags = ?, photo_urls = ?, updated_at = ?, updated_by = ? WHERE id = ? AND deleted_at IS NULL`,
-        ).bind(input.itemTitle, input.itemPrice, input.contactId, input.buyerName, input.buyerPhone, input.saleDate, input.amount,
-            input.paymentMode, input.referenceNo, input.notes, JSON.stringify(input.tags), JSON.stringify(input.photoUrls), Date.now(), session.userId, id).run();
+        await db.batch([
+            db.prepare('UPDATE sales SET item_title = ?, item_price = ?, amount = ?, photo_urls = ? WHERE id = ? AND deleted_at IS NULL')
+                .bind(input.itemTitle, input.itemPrice, input.amount, JSON.stringify(input.photoUrls), id),
+            db.prepare(
+                `UPDATE sales SET contact_id = ?, buyer_name = ?, buyer_phone = ?, sale_date = ?, payment_mode = ?, reference_no = ?, notes = ?, tags = ?,
+                   updated_at = ?, updated_by = ? WHERE sale_number = ? AND deleted_at IS NULL`,
+            ).bind(input.contactId, input.buyerName, input.buyerPhone, input.saleDate, input.paymentMode, input.referenceNo, input.notes,
+                JSON.stringify(input.tags), Date.now(), session.userId, existing.saleNumber),
+        ]);
         const sale = await loadSale(db, id);
         if (!sale) return err('That sale no longer exists.', 404);
         deps.logChange(ctx, session, 'updated', 'sale', id, `Changed sale ${sale.saleNumber} ("${sale.itemTitle}", ${rupees(sale.amount)})`);

@@ -67,6 +67,19 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
 
     const imageCount = artwork.imageUrls.length;
 
+    // The first photo opens as the tile's small picture (already on the device) and turns
+    // into the full one once that can be drawn, so nothing pops in while the page opens.
+    const firstUrl = artwork.imageUrls[0];
+    const [fullUrl, setFullUrl] = useState('');
+    useEffect(() => {
+        if (!firstUrl) return;
+        let current = true;
+        const full = new Image();
+        full.src = firstUrl;
+        full.decode().then(() => { if (current) setFullUrl(firstUrl); }).catch(() => { /* the small one stays */ });
+        return () => { current = false; };
+    }, [firstUrl]);
+
     /** Dots are tappable: scroll the carousel; its onScroll syncs the index. */
     const goToImage = (idx: number) => {
         const el = mainCarouselRef.current;
@@ -125,8 +138,8 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
     const stockLine = [`${stockOf(artwork)} in stock`, where].filter(Boolean).join(' · ');
 
     return (
-        <div data-artwork-detail className="absolute inset-0 bg-[var(--neu-bg)] z-[60] flex flex-col animate-fade-in-up">
-            <PageRoot width="wide">
+        <div data-artwork-detail className="absolute inset-0 z-[60] flex flex-col">
+            <PageRoot width="wide" className="bg-[var(--neu-bg)]">
                 <PageHeader title={artwork.title || 'Untitled'} subtitle={artistLine || undefined} onBack={onClose}
                     actions={
                         <IfCan section="inventory">
@@ -156,12 +169,13 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
                                             className="w-full h-full snap-center shrink-0 p-3 sm:p-5 border-none bg-transparent cursor-zoom-in flex items-center justify-center"
                                         >
                                             <img
-                                                src={url}
-                                                // The tile's picture morphs into this one (Atelier style; appStyle.ts).
+                                                // 0.1x: the small picture is laid out as if ten times its size, so it fills the frame like the full photo.
+                                                {...(idx === 0 && fullUrl !== url ? { srcSet: `${getThumbUrl(url)} 0.1x` } : { src: url })}
+                                                // Going back, this shrinks into the tile's picture (appStyle.ts).
                                                 style={idx === 0 ? { viewTransitionName: 'at-art' } : undefined}
                                                 alt={`${artwork.title} - ${idx + 1}`}
                                                 loading={idx === 0 ? 'eager' : 'lazy'}
-                                                decoding="async"
+                                                decoding={idx === 0 ? 'sync' : 'async'}
                                                 className="max-w-full max-h-full object-contain rounded-lg shadow-[0_18px_36px_-16px_rgba(0,0,0,0.45)]"
                                             />
                                         </button>
@@ -199,7 +213,7 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
 
                     <div className="space-y-2.5">
                         {/* One surface, like an inquiry: parts split by a hairline, facts one per line. */}
-                        <section className="home-glass rounded-2xl overflow-hidden animate-fade-in-up">
+                        <section className="home-glass rounded-2xl overflow-hidden">
                             <div className="px-3.5 pt-3.5 pb-3">
                                 <div className="flex items-center justify-between gap-3">
                                     <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-medium neu-status ${statusClass}`}>

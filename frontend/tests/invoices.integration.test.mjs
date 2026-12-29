@@ -257,7 +257,7 @@ test('issuing, cancelling and returns move inventory on the server', async () =>
     await piece('art_sold');
     await piece('art_out');
 
-    const sale = draft('tax', { lines: [line(100000, { artworkId: 'art_sold' })] });
+    const sale = draft('tax', { lines: [line(100000, { artworkId: 'art_sold' }), line(1000)] });
     await save(sale);
     assert.equal(await statusOf('art_sold'), 'Available', 'a draft moves nothing');
     await issue(sale.id);
@@ -265,8 +265,10 @@ test('issuing, cancelling and returns move inventory on the server', async () =>
     // The issued invoice is in the Sales ledger once, with tax, and changes only with its invoice.
     const ist = (ms) => new Date(ms + 330 * 60_000).toISOString().slice(0, 10);
     const salesNow = async () => (await api(owner, `/sales?from=${ist(Date.now() - 300 * 86_400_000)}&to=${ist(Date.now() + 30 * 86_400_000)}`)).body.sales.filter(x => x.invoiceId === sale.id);
-    const [recorded, ...extra] = await salesNow();
-    assert.equal(extra.length, 0);
+    const recordedLines = await salesNow();
+    const recorded = recordedLines.find(x => x.artworkId);
+    assert.equal(recordedLines.length, 2);
+    assert.equal(recordedLines[0].saleNumber, recordedLines[1].saleNumber, 'an invoice is one sale, however many lines');
     assert.deepEqual([recorded.artworkId, recorded.amount, recorded.qty], ['art_sold', 105000, 1]);
     assert.equal((await api(owner, `/sales/${recorded.id}`, { method: 'DELETE' })).status, 409, 'deleting it in Sales would return the stock twice');
     assert.equal((await api(owner, `/sales/${recorded.id}`, { method: 'PUT', body: { ...recorded, amount: 1 } })).status, 409);

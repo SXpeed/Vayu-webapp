@@ -117,23 +117,16 @@ const quiet = (t: ViewTransition) => { t.ready.catch(() => undefined); return t;
 
 /**
  * Like withViewTransition, with one element morphing between the screens:
- * `from` (on the old screen) grows into whatever carries
- * view-transition-name: at-art on the new one, or, going back, `to` (on the
- * new screen) is what the named element shrinks into.
+ * whatever carries view-transition-name: at-art on the old screen shrinks
+ * into `to` on the new one.
  */
-export function withSharedElement(update: () => void, ends: { from?: HTMLElement | null; to?: HTMLElement | null }): void {
+export function withSharedElement(update: () => void, to: HTMLElement | null): void {
     if (!canTransition()) { update(); return; }
-    const { from, to } = ends;
-    if (from) from.style.viewTransitionName = 'at-art';
     const t = startTransition(() => {
-        if (from) from.style.viewTransitionName = '';
         update();
         if (to) to.style.viewTransitionName = 'at-art';
     });
-    const clear = () => {
-        if (from) from.style.viewTransitionName = '';
-        if (to) to.style.viewTransitionName = '';
-    };
+    const clear = () => { if (to) to.style.viewTransitionName = ''; };
     void t.finished.then(clear, clear);
 }
 

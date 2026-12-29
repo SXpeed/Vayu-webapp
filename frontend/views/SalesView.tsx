@@ -11,10 +11,10 @@ import { useAppChrome } from '../components/Layout';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { realtimeService } from '../services/realtimeService';
 import { db } from '../services/db';
-import { salesService, type PendingSale, type SalesData } from '../services/salesService';
+import { newSaleId, salesService, type PendingSale, type SalesData } from '../services/salesService';
 import {
-    MAX_PHOTOS, MAX_TAG_LENGTH, MAX_TAGS, PAYMENT_MODES, cartErrors, cleanTags, monthRange, saleFieldErrors, shiftMonth, summarize, summarizeByTag, todayIso,
-    type PaymentMode, type Sale, type SaleInput, type SalesSummary,
+    MAX_PHOTOS, MAX_TAG_LENGTH, MAX_TAGS, PAYMENT_MODES, cartErrors, cleanTags, combineSales, monthRange, saleFieldErrors, shiftMonth, summarize, summarizeByTag, todayIso,
+    type CombinedSale, type PaymentMode, type Sale, type SaleInput, type SalesSummary,
 } from '../salesRules';
 import { addDays, mondayOf } from '../staffRosterRules';
 import { stockOf, type Artwork, type Contact } from '../types';
@@ -233,7 +233,7 @@ const newLine = (art: Artwork | null, title = ''): Line => ({
     qty: 1, amountText: numberText(art?.price ?? 0), touched: false, locationId: null, photoUrls: [],
 });
 
-/** The sale recorded for one item: the shared buyer, day and payment, and the item's own fields. */
+/** What is recorded for one item: the shared buyer, day and payment, and the item's own fields. */
 function lineInput(s: SaleInput, l: Line): SaleInput {
     const amount = l.amountText.trim() ? Number(l.amountText) : 0;
     const piece = !!l.artworkId;
@@ -367,7 +367,7 @@ export const SalesView: React.FC<SalesViewProps> = ({ artworks, contacts, sell, 
     const [tagFilter, setTagFilter] = useState<TagFilter>({ kind: 'all' });
     const [query, setQuery] = useState('');
     const [editor, setEditor] = useState<Editor>(null);
-    const [viewing, setViewing] = useState<Sale | null>(null);
+    const [viewing, setViewing] = useState<CombinedSale | null>(null);
     useEffect(() => {
         if (!sell || !canRecord) return;
         onSellStarted?.();
@@ -417,7 +417,8 @@ export const SalesView: React.FC<SalesViewProps> = ({ artworks, contacts, sell, 
 
     const q = query.trim().toLowerCase();
     // Mode and search first; the tag breakdown shows every tag among these.
-    const matching = useMemo(() => (data?.sales ?? []).filter(s => matchesFilters(s, mode, q)), [data, mode, q]);
+    const combined = useMemo(() => combineSales(data?.sales ?? []), [data]);
+    const matching = useMemo(() => combined.filter(s => matchesFilters(s, mode, q)), [combined, mode, q]);
     const shown = useMemo(() => (tagFilter.kind === 'all' ? matching : matching.filter(s => hasTag(s, tagFilter.tag))), [matching, tagFilter]);
     const byTag = useMemo(() => summarizeByTag(matching), [matching]);
     const anyTagged = byTag.some(r => r.tag !== '');
@@ -426,7 +427,7 @@ export const SalesView: React.FC<SalesViewProps> = ({ artworks, contacts, sell, 
     // Unfiltered, the server's totals count every sale, past the listed rows too.
     const summary = useMemo(() => {
         if (!data) return null;
-        return filtered ? summarize(shown) : data.summary;
+        return filtered ? summarize(shown.flatMap(s => s.items)) : data.summary;
     }, [data, shown, filtered]);
     const activeTag = tagFilter.kind === 'tag' ? tagFilter.tag : null;
 
@@ -484,7 +485,7 @@ export const SalesView: React.FC<SalesViewProps> = ({ artworks, contacts, sell, 
 
             <PageBody space="md">
                 {data?.offline && <OfflineNote savedAt={data.savedAt} canRecord={canRecord} />}
-                {data?.truncated && <Msg kind="info">Showing the latest {data.sales.length.toLocaleString('en-IN')} sales. The totals count all {data.summary.count.toLocaleString('en-IN')}; choose shorter dates to see the rest.</Msg>}
+                {data?.truncated && <Msg kind="info">Showing the latest {data.sales.length.toLocaleString('en-IN')} items sold. The totals count all {data.summary.count.toLocaleString('en-IN')}; choose shorter dates to see the rest.</Msg>}
 
                 {anyTagged && <TagFilterBar byTag={byTag} allCount={matching.length} activeTag={activeTag} onAll={() => setTagFilter({ kind: 'all' })} onPick={pickTag} />}
 
@@ -496,7 +497,9 @@ export const SalesView: React.FC<SalesViewProps> = ({ artworks, contacts, sell, 
 
                 <SalesBody error={error} data={data} shown={shown} rangeText={rangeLabel(range)} canRecord={canRecord} onRetryLoad={() => { void load(); }} onShowAll={showAll}>
                     <PendingSection pending={data?.pending ?? []} artworks={artworks} canRecord={canRecord} onRetry={p => { void retry(p); }} onDiscard={discard} />
-                    <SalesList sales={shown} phone={isPhone} today={today} onOpen={setViewing} onEdit={canRecord ? s => setEditor({ sale: s }) : undefined} />
+                    <SalesList sales={shown} phone={isPhone} today={today} onOpen={setViewing}
+                        // With several items, the sale opens so the one to change can be chosen.
+                        onEdit={canRecord ? s => (s.items.length > 1 ? setViewing(s) : setEditor({ sale: s })) : undefined} />
                 </SalesBody>
             </PageBody>
 
@@ -508,6 +511,7 @@ export const SalesView: React.FC<SalesViewProps> = ({ artworks, contacts, sell, 
                 <SaleEditor
                     key={editor.sale?.id ?? 'new'}
                     sale={editor.sale}
+                    together={combined.find(c => c.items.some(i => i.id === editor.sale?.id))?.items.length ?? 1}
                     piece={editor.piece}
                     artworks={artworks}
                     contacts={contacts}
@@ -640,7 +644,7 @@ function withBuyer(s: SaleInput, name: string, contacts: Map<string, Contact>): 
 }
 
 /**
- * Records each item as its own sale, in order. A failure stops there and hands back the
+ * Records each item in order; their shared groupId makes them one sale. A failure stops there and hands back the
  * items not recorded yet, so trying again can't record one twice.
  */
 async function recordAll(lines: Line[], inputs: SaleInput[]): Promise<{ numbers: string[]; waiting: number; left: Line[]; error?: string }> {
@@ -650,7 +654,7 @@ async function recordAll(lines: Line[], inputs: SaleInput[]): Promise<{ numbers:
         try {
             const result = await salesService.record(input);
             if ('pending' in result) waiting++;
-            else numbers.push(result.sale.saleNumber);
+            else if (!numbers.includes(result.sale.saleNumber)) numbers.push(result.sale.saleNumber);
         } catch (e) {
             return { numbers, waiting, left: lines.slice(i), error: (e as Error).message || 'Could not save the sale' };
         }
@@ -658,12 +662,11 @@ async function recordAll(lines: Line[], inputs: SaleInput[]): Promise<{ numbers:
     return { numbers, waiting, left: [] };
 }
 
-/** "Sales S-12–S-14 recorded.", and what waits on this device. */
+/** "Sale SAL-012 recorded.", and what waits on this device. */
 function recordedMessage(numbers: string[], waiting: number): string {
     const parts: string[] = [];
-    if (numbers.length) parts.push(numbers.length === 1 ? `Sale ${numbers[0]} recorded.` : `Sales ${numbers[0]}–${numbers.at(-1)} recorded.`);
-    if (waiting === 1) parts.push('Saved on this device. It uploads, and gets its number, when you’re back online.');
-    if (waiting > 1) parts.push(`${waiting} sales saved on this device. They upload, and get their numbers, when you’re back online.`);
+    if (numbers.length) parts.push(`Sale ${numbers.join(', ')} recorded.`);
+    if (waiting) parts.push('Saved on this device. It uploads, and gets its number, when you’re back online.');
     return parts.join(' ');
 }
 
@@ -712,7 +715,7 @@ const PaymentFields: React.FC<{ s: SaleInput; amountText?: string; onAmount: (v:
 
 const EditorFooter: React.FC<{ isNew: boolean; count: number; busy: boolean; uploading: boolean; onDelete: () => void; onSave: () => void }> = ({ isNew, count, busy, uploading, onDelete, onSave }) => {
     let label = isNew ? 'Record sale' : 'Save';
-    if (isNew && count > 1) label = `Record ${count} sales`;
+    if (isNew && count > 1) label = `Record sale · ${count} items`;
     if (uploading) label = 'Uploading photos…';
     const waiting = busy || uploading;
     return (
@@ -807,6 +810,8 @@ const Cart: React.FC<{
 /** Record a sale (one item or several), or change one. Recording needs "Record"; the server checks again. */
 const SaleEditor: React.FC<{
     sale: Sale | null;
+    /** How many items the sale being changed has. */
+    together: number;
     /** A new sale starts with this piece chosen. */
     piece?: Artwork;
     artworks: Artwork[];
@@ -817,10 +822,12 @@ const SaleEditor: React.FC<{
     reserved: ReadonlySet<string>;
     onClose: () => void;
     onSaved: () => void;
-}> = ({ sale, piece, artworks, contacts, allTags, reserved, onClose, onSaved }) => {
+}> = ({ sale, together, piece, artworks, contacts, allTags, reserved, onClose, onSaved }) => {
     const isNew = !sale;
     const settings = useInventorySettings();
     const [carriedTags] = useState(() => (sale ? [] : lastTags()));
+    // Kept while the editor is open, so items tried again after a failure join the ones already recorded.
+    const [groupId] = useState(newSaleId);
     const [s, setS] = useState<SaleInput>(() => firstDraft(sale, carriedTags));
     const available = useMemo(() => artworks.filter(a => a.status === 'Available' && stockOf(a) > 0 && !reserved.has(a.id)), [artworks, reserved]);
     // A new sale's items; it opens on Custom with one to type in.
@@ -839,7 +846,7 @@ const SaleEditor: React.FC<{
 
     const set = (patch: Partial<SaleInput>) => setS(prev => ({ ...prev, ...patch }));
     const artOf = (l: Line) => artworks.find(a => a.id === l.artworkId) ?? null;
-    const inputs = sale ? [buildInput(s, priceText, amountText)] : chosen.map(l => lineInput(s, l));
+    const inputs = sale ? [buildInput(s, priceText, amountText)] : chosen.map(l => ({ ...lineInput(s, l), groupId }));
     const errors = sale
         ? saleFieldErrors(inputs[0])
         : cartErrors(inputs, chosen.map(l => artOf(l)?.title || l.itemTitle), chosen.map(l => saleSource(artOf(l), settings, l.locationId, l.qty).short));
@@ -910,7 +917,7 @@ const SaleEditor: React.FC<{
         setBusy(true);
         try {
             await salesService.remove(sale.id);
-            toast.success(piecesBack(sale) ? 'Sale deleted. The piece is back in stock.' : 'Sale deleted');
+            toast.success(`${together > 1 ? 'Item' : 'Sale'} deleted${piecesBack(sale) ? '. The piece is back in stock.' : ''}`);
             onSaved();
         } catch (e) {
             toast.error((e as Error).message || 'Could not delete the sale');
@@ -942,6 +949,7 @@ const SaleEditor: React.FC<{
                     onAddFree={title => setLines(prev => [...prev, newLine(null, title)])} onUploading={markUploading} />
             )}
 
+            {together > 1 && <Msg kind="info">This sale has {together} items. The buyer, day, payment, tags and notes below change for all of them.</Msg>}
             <BuyerFields s={s} contacts={contacts} onBuyer={name => set(withBuyer(s, name, contactsByName))} onPhone={buyerPhone => set({ buyerPhone })}
                 onPick={c => set({ buyerName: c.name, buyerPhone: c.phone || s.buyerPhone, contactId: c.id })} />
             <PaymentFields s={s} amountText={sale ? amountText : undefined} onAmount={setAmountText} set={set} />
@@ -957,9 +965,9 @@ const SaleEditor: React.FC<{
             <TypeDeleteDialog
                 isOpen={confirmDelete}
                 onClose={() => setConfirmDelete(false)}
-                title="Delete this sale?"
+                title={together > 1 ? 'Delete this item from the sale?' : 'Delete this sale?'}
                 itemName={`${sale?.saleNumber ?? ''} · ${sale?.itemTitle ?? ''}`}
-                message={piecesBack(sale) ? 'The piece goes back into stock in the inventory. The sale is archived and its number isn’t reused.' : 'The sale is archived and its number isn’t reused.'}
+                message={`${piecesBack(sale) ? 'The piece goes back into stock in the inventory. ' : ''}${together > 1 ? 'The sale’s other items stay.' : 'The sale is archived and its number isn’t reused.'}`}
                 onConfirm={() => { void remove(); }}
             />
         </Drawer>

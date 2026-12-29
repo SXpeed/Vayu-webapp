@@ -70,7 +70,7 @@ export function salesTotals(db: D1Database, a: Args, limit: number): Promise<Row
     const [where, binds] = salesWhere(a);
     // Only the artist needs the inventory; a workspace that never opened it has no such table.
     const join = by === 'artist' ? ' LEFT JOIN artworks a ON a.id = s.artwork_id' : '';
-    return rows(db, `SELECT ${TOTALS_BY[by]} AS name, COUNT(*) AS sales, SUM(s.qty) AS pieces, SUM(s.amount) AS rupees FROM sales s${join}
+    return rows(db, `SELECT ${TOTALS_BY[by]} AS name, COUNT(DISTINCT s.sale_number) AS sales, SUM(s.qty) AS pieces, SUM(s.amount) AS rupees FROM sales s${join}
         WHERE ${where} GROUP BY 1 ORDER BY ${by === 'month' || by === 'day' ? '1' : 'rupees DESC'} LIMIT ?`, ...binds, limit);
 }
 

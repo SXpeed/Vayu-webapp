@@ -179,11 +179,11 @@ const TOOLS: Record<string, Tool> = {
     },
     sales_between: {
         section: 'sales',
-        description: `Sales recorded between two dates: the count, the total, and the latest ${MAX_ROWS} sales.`,
+        description: `Sales recorded between two dates: the count, the total, and the latest ${MAX_ROWS} items sold. Items with the same number are one sale.`,
         params: { ...RANGE, query: { type: 'string', description: 'Only sales with this buyer, item, payment mode or staff member. Leave out for all.' } },
         async run({ db }, a) {
             const [where, binds] = salesWhere(a);
-            const [sum] = await rows(db, `SELECT COUNT(*) AS n, COALESCE(SUM(s.amount), 0) AS total FROM sales s WHERE ${where}`, ...binds);
+            const [sum] = await rows(db, `SELECT COUNT(DISTINCT s.sale_number) AS n, COALESCE(SUM(s.amount), 0) AS total FROM sales s WHERE ${where}`, ...binds);
             const latest = await rows(db, `SELECT s.* FROM sales s WHERE ${where} ORDER BY s.sale_date DESC LIMIT ${MAX_ROWS}`, ...binds);
             return { count: sum?.n ?? 0, totalRupees: sum?.total ?? 0, sales: latest.map(r => ({ number: r.sale_number, date: r.sale_date, item: r.item_title, qty: r.qty, amountRupees: r.amount, buyer: r.buyer_name, paidBy: r.payment_mode })) };
         },

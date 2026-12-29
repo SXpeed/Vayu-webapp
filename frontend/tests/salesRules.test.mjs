@@ -46,3 +46,20 @@ test('several items: shared problems once, each item’s own named', () => {
     ]);
     assert.deepEqual(r.cartErrors([{ ...base, buyerName: 'A', itemTitle: '' }], [''], ['']), ['Choose the piece sold, or type what it was.']);
 });
+
+test('items with one sale number, or one invoice, are shown as one sale', () => {
+    const row = (id, saleNumber, extra = {}) => ({ id, saleNumber, invoiceId: null, itemTitle: id, qty: 1, amount: 0.1, imageUrl: null, photoUrls: [], tags: [], paymentMode: 'Cash', ...extra });
+    // Newest first, as the ledger lists them, with another sale in between.
+    const rows = [
+        row('frame', 'SAL-002', { amount: 0.2, qty: 2, imageUrl: '/f.jpg' }), row('alone', 'SAL-003'), row('vase', 'SAL-002'),
+        row('line2', 'SAL-006', { invoiceId: 'inv1' }), row('line1', 'SAL-005', { invoiceId: 'inv1' }),
+    ];
+    const sales = r.combineSales(rows);
+    assert.deepEqual(sales.map(s => [s.saleNumber, s.itemTitle, s.amount, s.items.map(i => i.id)]), [
+        ['SAL-002', 'vase, frame × 2', 0.3, ['vase', 'frame']],
+        ['SAL-003', 'alone', 0.1, ['alone']],
+        ['SAL-005–SAL-006', 'line1, line2', 0.2, ['line1', 'line2']],
+    ]);
+    assert.equal(sales[0].imageUrl, '/f.jpg');
+    assert.deepEqual(r.summarize(rows.slice(0, 3)), { count: 3, totalAmount: 0.4, byMode: { Cash: { count: 2, amount: 0.4 } } });
+});
