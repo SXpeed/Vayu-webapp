@@ -469,7 +469,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
             {/* Archived Conversations */}
             {showArchived && (
                 <FullScreenPortal>
-                    <div className="neu-sheet z-50 animate-fade-in-up">
+                    <div className="neu-sheet z-50 grow-in">
                         <div className="flex items-center gap-3 p-3 pt-[calc(1.75rem+var(--safe-top))] z-10">
                             <button onClick={() => setShowArchived(false)} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale">
                                 <ArrowLeft size={20} />
@@ -918,8 +918,8 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
 
     return (
         <div className={inline
-            ? 'flex-1 min-w-0 h-full flex flex-col bg-[var(--neu-bg)] zoom-settle'
-            : 'neu-sheet z-50 zoom-settle'}>
+            ? 'flex-1 min-w-0 h-full flex flex-col bg-[var(--neu-bg)] grow-in'
+            : 'neu-sheet z-50 grow-in'}>
             {/* Chat Header */}
             <div className={`flex items-center gap-3 p-3 z-10 ${inline ? 'lg:px-5 lg:pt-5' : 'pt-[calc(1.75rem+var(--safe-top))]'}`}>
                 {/* The list stays on screen beside this pane on desktop, so
@@ -1067,7 +1067,7 @@ const EditGroupModal: React.FC<EditGroupModalProps> = ({ conversation, teamMembe
     const canSave = groupName.trim().length > 0 && selectedIds.size >= 2;
 
     return (
-        <div className="neu-sheet z-[60] animate-fade-in-up">
+        <div className="neu-sheet z-[60] grow-in">
             <div className="flex justify-between items-center p-3 pt-[calc(1.75rem+var(--safe-top))] z-10">
                 <button onClick={onClose} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale">
                     <X size={20} />
@@ -1219,7 +1219,7 @@ const NewChatModal: React.FC<NewChatModalProps> = ({ teamMembers, onClose, onSel
     const headerTitle = mode === 'group' ? groupTitle : 'New Message';
 
     return (
-        <div className="neu-sheet z-[60] animate-fade-in-up">
+        <div className="neu-sheet z-[60] grow-in">
             <div className="flex justify-between items-center p-3 pt-[calc(1.75rem+var(--safe-top))] z-10">
                 <button
                     onClick={onClose}

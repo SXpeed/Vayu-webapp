@@ -14,8 +14,8 @@ import { analyzeLogo, prepareLogo, type LogoAnalysis, type ProcessedLogo } from 
 
 /** The app's page colours (--neu-bg), light and dark. */
 const SURFACES = [
-    { label: 'Light', bg: '#f0f0f5', fg: '#4b5563' },
-    { label: 'Dark', bg: '#08070a', fg: '#9ca3af' },
+    { label: 'Light', bg: '#ecebe6', fg: '#4b5563' },
+    { label: 'Dark', bg: '#0e0e0f', fg: '#9ca3af' },
 ] as const;
 
 interface Draft {

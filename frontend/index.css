@@ -380,8 +380,8 @@ html.dark {
 /* Vibrant gold accent — primary CTAs (Soft UI Evolution signature):
  * filled gradient + dark text for strong affordance and AA contrast */
 .neu-accent {
-    background: linear-gradient(145deg, #f0d68a, #d4af37);
-    color: #241c04;
+    background: var(--neu-gold);
+    color: var(--neu-bg-hi);
     box-shadow: 4px 4px 10px var(--neu-shadow-dark), -3px -3px 8px var(--neu-shadow-light);
 }
 
@@ -544,11 +544,12 @@ html {
     --color-brand-900: #0d0d0d;
     --color-brand-950: #000000;
 
-    --color-gold-300: #f3e5ab;
-    --color-gold-400: #e6c27a;
-    --color-gold-500: #d4af37;
-    --color-gold-600: #c5a028;
-    --color-gold-700: #aa8520;
+    /* "gold" is the accent: ink here (black and white look), the Branding accent when one is set (theme-revamp.css). */
+    --color-gold-300: #d9d9d9;
+    --color-gold-400: #b3b3b3;
+    --color-gold-500: #151515;
+    --color-gold-600: #151515;
+    --color-gold-700: #151515;
 
     --color-art-50: #f9f9f9;
     --color-art-100: #f0f0f0;
@@ -613,7 +614,7 @@ html {
 }
 
 ::selection {
-    background: rgba(212, 175, 55, 0.28);
+    background: color-mix(in srgb, var(--neu-gold) 28%, transparent);
 }
 
 body {
@@ -628,7 +629,7 @@ body {
 
 /* Gold serif gradient for premium brand moments */
 .gold-text {
-    background: linear-gradient(145deg, #e6c27a, #aa8520);
+    background: var(--neu-gold);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -645,7 +646,7 @@ body {
     --neu-text: #1f2430;
     --neu-text-dim: #5a6376;
     --neu-line: rgba(163, 177, 198, 0.35);
-    --neu-gold: #aa8520;
+    --neu-gold: #151515;
     --neu-radius: 1rem;
 }
 
@@ -653,7 +654,10 @@ html.dark { /* NOSONAR: this section's own tokens, kept beside it */
     --neu-text: #eef1f6;
     --neu-text-dim: #a5aec1;
     --neu-line: rgba(255, 255, 255, 0.06);
-    --neu-gold: #e6c27a;
+    --neu-gold: #f1efe9;
+    --color-gold-300: #f1efe9;
+    --color-gold-400: #d5d3cd;
+    --color-gold-500: #f1efe9;
 }
 
 @layer components {
@@ -778,8 +782,8 @@ html.dark { /* NOSONAR: this section's own tokens, kept beside it */
 
     /* Gold primary — the single call-to-action treatment app-wide. */
     .neu-button-primary {
-        background: linear-gradient(145deg, #f0d68a, #d4af37);
-        color: #241c04;
+        background: var(--neu-gold);
+        color: var(--neu-bg-hi);
         box-shadow: 4px 4px 10px var(--neu-shadow-dark), -3px -3px 8px var(--neu-shadow-light);
     }
 
@@ -867,12 +871,12 @@ html.dark { /* NOSONAR: this section's own tokens, kept beside it */
 
     .neu-toggle[data-on="true"] .neu-toggle-knob {
         transform: translateX(1.25rem);
-        background: linear-gradient(145deg, #f0d68a, #d4af37);
+        background: var(--neu-gold);
     }
 
     .neu-toggle[data-on="true"] {
         box-shadow: inset 3px 3px 6px var(--neu-shadow-dark), inset -3px -3px 6px var(--neu-shadow-light),
-            inset 0 0 0 1px rgba(212, 175, 55, 0.25);
+            inset 0 0 0 1px color-mix(in srgb, var(--neu-gold) 25%, transparent);
     }
 
     /* ── Modal / dialog ────────────────────────────────────────────────── */
@@ -1011,7 +1015,7 @@ html.dark { /* NOSONAR: this section's own tokens, kept beside it */
     position: absolute;
     inset: 0;
     border-radius: 9999px;
-    background: linear-gradient(145deg, #f0d68a, #d4af37);
+    background: var(--neu-gold);
     box-shadow: 3px 3px 7px var(--neu-shadow-dark), -3px -3px 7px var(--neu-shadow-light),
         inset 0 1px 0 rgba(255, 255, 255, 0.45);
     opacity: 0;
@@ -1029,7 +1033,7 @@ html.dark { /* NOSONAR: this section's own tokens, kept beside it */
 }
 
 .search-group:focus-within .search-chip svg {
-    color: #241c04;
+    color: var(--neu-bg-hi);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1244,9 +1248,9 @@ html.dark { /* NOSONAR: this section's own tokens, kept beside it */
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-        background: linear-gradient(145deg, #f0d68a, #d4af37);
+        background: var(--neu-gold);
         box-shadow: 2px 2px 5px var(--neu-shadow-dark), -1px -1px 3px var(--neu-shadow-light);
-        color: #241c04;
+        color: var(--neu-bg-hi);
         transition: box-shadow var(--dur-panel) var(--ease-out), color var(--dur-panel) var(--ease-out), background var(--dur-panel) var(--ease-out);
     }
 
@@ -1848,34 +1852,30 @@ html.dark { /* NOSONAR: this section's own tokens, kept beside it */
     overflow: hidden;
 }
 
-/* Notifications: the panel grows out of the bell's corner, then its rows
-   settle in one after another (--i is the row's place); an opened chat
-   zooms in from just past full size, as it does in the Monefy shot. */
-@keyframes bell-panel-in {
-    from { opacity: 0; transform: scale(0.94) translateY(-8px); }
-    to { opacity: 1; transform: none; }
+/* Every page and full pop-up grows out of what was tapped (appStyle.ts sets the
+   origin; theme-revamp.css does the same for screen changes). In notifications
+   the rows then settle in one after another (--i is the row's place). */
+@keyframes grow-in {
+    from { opacity: 0; transform: scale(0.94); }
 }
 @keyframes bell-row-in {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: none; }
 }
-@keyframes zoom-settle {
-    from { opacity: 0; transform: scale(1.04); }
-    to { opacity: 1; transform: none; }
+/* `backwards`, not `both`: a kept transform would trap fixed children inside the page. */
+.grow-in {
+    animation: grow-in var(--dur-slow) var(--ease-out) backwards;
 }
-.bell-panel-in {
-    transform-origin: top right;
-    animation: bell-panel-in var(--dur-slow) var(--ease-out) both;
+/* A page shown inside another (Admin's sections) arrives with it. */
+.grow-in [data-page-root] {
+    animation: none;
 }
 .bell-row-in {
     animation: bell-row-in var(--dur-slow) var(--ease-out) both;
     animation-delay: calc(90ms + min(var(--i, 0), 8) * 40ms);
 }
-.zoom-settle {
-    animation: zoom-settle var(--dur-slow) var(--ease-out) both;
-}
 @media (prefers-reduced-motion: reduce) {
-    .bell-panel-in, .bell-row-in, .zoom-settle { animation: none; }
+    .grow-in, .bell-row-in { animation: none; }
 }
 
 /* Sheets (phones) rise; the inspector (computers) slides in from the right. */
@@ -1990,13 +1990,13 @@ html.dark .home-live { background: linear-gradient(110deg, rgba(225, 29, 72, 0.2
 .home-tint-green { background: #d9f2df; color: #1d6b37; }
 .home-tint-amber { background: #f6e8cc; color: #8a5a12; }
 .home-tint-rose { background: #fbe1e6; color: #a1203d; }
-.home-tint-gold { background: #f3ead2; color: #7a5c14; }
+.home-tint-gold { background: #ebeae6; color: #151515; }
 html.dark .home-tint-blue { background: #23344d; color: #a9c8f2; }
 html.dark .home-tint-green { background: #1f3a29; color: #9fe0b2; }
 html.dark .home-tint-amber { background: #3d3020; color: #f0c98a; }
 html.dark .home-tint-rose { background: #4a2230; color: #f6a8ba; }
-html.dark .home-tint-gold { background: #3a3220; color: #e6c27a; }
+html.dark .home-tint-gold { background: #2c2c2f; color: #f1efe9; }
 .home-tint-violet { background: #ebe3fa; color: #5b3a9e; }
-.home-tint-gray { background: #e8eaee; color: #4a505b; }
+.home-tint-gray { background: #ebeae6; color: #4c4c52; }
 html.dark .home-tint-violet { background: #342a4a; color: #cbb6f5; }
-html.dark .home-tint-gray { background: #2c2f36; color: #c3c7cf; }
+html.dark .home-tint-gray { background: #2c2c2f; color: #c9c7c1; }

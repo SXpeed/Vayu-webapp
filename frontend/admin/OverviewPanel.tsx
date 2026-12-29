@@ -234,7 +234,7 @@ export const OverviewPanel: React.FC<{ navigate: Navigate }> = ({ navigate }) =>
                                 <div key={p.plan} className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)_2.5rem] items-center gap-3 text-sm">
                                     <span className="truncate">{p.plan}</span>
                                     <span className="h-2.5 rounded-full neu-inset overflow-hidden">
-                                        <span className="block h-full rounded-full bg-gradient-to-r from-[#f0d68a] to-[#d4af37] transition-[width] duration-500" style={{ width: `${Math.round((p.n / total) * 100)}%` }} />
+                                        <span className="block h-full rounded-full bg-gold-500 transition-[width] duration-500" style={{ width: `${Math.round((p.n / total) * 100)}%` }} />
                                     </span>
                                     <span className="text-right tabular-nums ac-muted">{p.n}</span>
                                 </div>

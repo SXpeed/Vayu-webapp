@@ -418,7 +418,7 @@ const AppearanceCard: React.FC = () => {
     const toggle = () => {
         const next = theme === 'dark' ? 'light' : 'dark';
         document.documentElement.classList.toggle('dark', next === 'dark');
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#08070a' : '#f0f0f5');
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#0e0e0f' : '#ecebe6');
         try { localStorage.setItem(THEME_KEY, next); } catch { /* private mode */ }
         setTheme(next);
     };

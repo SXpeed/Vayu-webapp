@@ -477,7 +477,7 @@ const InquiryChatModal: React.FC<InquiryChatModalProps> = ({ inquiry, messages, 
     }, [messages, chatSearchQuery]);
 
     return (
-        <div className="neu-sheet z-50 animate-fade-in-up">
+        <div className="neu-sheet z-50 grow-in">
             <div className="flex items-center gap-3 p-3 pt-[calc(1.75rem+var(--safe-top))] z-10">
                 <button onClick={onClose} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale" aria-label="Back">
                     <ArrowLeft size={20} />
@@ -716,7 +716,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
     const row = 'flex items-start gap-2 py-1.5 text-[13.5px] text-[var(--neu-text)]';
 
     return (
-        <div className="neu-sheet z-50 animate-fade-in-up lg:!h-auto lg:max-h-[92%]">
+        <div className="neu-sheet z-50 grow-in lg:!h-auto lg:max-h-[92%]">
             <div className="flex items-center gap-2 px-3 lg:px-5 pt-[calc(0.75rem+var(--safe-top))] lg:pt-3 pb-1.5">
                 <button onClick={onClose} aria-label="Back" className={roundBtn}><ArrowLeft size={17} /></button>
                 <p className="flex-1 min-w-0 text-[13px] text-[var(--neu-text-dim)] truncate">{inquiry.inquiryNumber}</p>
@@ -1042,7 +1042,7 @@ const InquiryFormModal: React.FC<InquiryFormModalProps> = ({ initialData, artwor
     };
 
     return (
-        <div className="neu-sheet z-[70] animate-fade-in-up">
+        <div className="neu-sheet z-[70] grow-in">
             <div className="flex justify-between items-center gap-2 p-3 pt-[calc(1.75rem+var(--safe-top))] z-10">
                 <button onClick={onClose} aria-label="Close" className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale">
                     <X size={20} />

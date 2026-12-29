@@ -50,7 +50,7 @@ export const Drawer: React.FC<{ title: string; onClose: () => void; footer?: Rea
         <FullScreenPortal>
             <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 w-full h-full cursor-default neu-scrim hidden lg:block" tabIndex={-1} />
             <dialog open ref={box} aria-modal="true" aria-label={title}
-                className="absolute inset-0 lg:left-auto lg:w-[440px] bg-[var(--neu-bg)] flex flex-col lg:shadow-[-18px_0_40px_var(--neu-shadow-dark)] animate-fade-in-up lg:animate-fade-in">
+                className="absolute inset-0 lg:left-auto lg:w-[440px] bg-[var(--neu-bg)] flex flex-col lg:shadow-[-18px_0_40px_var(--neu-shadow-dark)] grow-in">
                 <div className="flex items-center justify-between gap-3 px-4 pb-2" style={{ paddingTop: 'calc(0.9rem + var(--safe-top))' }}>
                     <h2 className="font-serif text-xl text-gray-900 dark:text-white truncate">{title}</h2>
                     <button type="button" onClick={onClose} aria-label="Close" className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale"><X size={18} /></button>

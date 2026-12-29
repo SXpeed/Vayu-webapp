@@ -5,6 +5,7 @@ Cloudflare and GitHub: on a bad day those may be what you can't open.
 
 | What happened | Go to |
 |---|---|
+| The app broke right after a release | [1](#1-undo-a-mistake) |
 | Something was deleted or changed by mistake | [1](#1-undo-a-mistake) |
 | The data, or the whole Cloudflare account, is gone | [2](#2-put-the-backup-back) |
 | Someone got in, or a key leaked | [3](#3-someone-got-in) |
@@ -16,6 +17,11 @@ Cloudflare account, so the most that can be lost is about a day.
 
 ## 1. Undo a mistake
 
+- **A release that broke the app.** In Cloudflare: Workers & Pages → `vayu-webapp` →
+  Deployments → the three dots beside the last version that worked → Rollback. Do the
+  same for `ateliersupport-app`, `ateliersupport-admin` and `ateliersupport-welcome`:
+  the four are released together. No data changes. Then undo the change in GitHub too,
+  or the next release brings it back.
 - **A shared database, up to 30 days back.** From the repository's folder, with the
   time in UTC (India time minus 5:30). `PLATFORM_DB` holds accounts, shops and
   billing; `VAYU_DB` the original app's data:

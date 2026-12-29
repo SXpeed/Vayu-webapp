@@ -72,7 +72,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 ${isActive ? 'side-row-active font-semibold' : 'text-[var(--neu-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'}`}
         >
             <span className={`w-8 h-8 shrink-0 rounded-[10px] flex items-center justify-center ${tint}`}>
-                <Icon size={18} />
+                <Icon size={18} strokeWidth={isActive ? 2.5 : 2} />
             </span>
             {!collapsed && <span className="flex-1 min-w-0 text-[13.5px] leading-[1.35] truncate">{label}</span>}
             {count > 0 && (collapsed

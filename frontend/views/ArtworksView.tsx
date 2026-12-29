@@ -385,7 +385,7 @@ const ImportPreview: React.FC<{ pending: PendingImport; onCancel: () => void; on
     useEffect(() => () => thumbs.forEach(urls => urls.forEach(u => URL.revokeObjectURL(u))), [thumbs]);
     const adds = pending.items.filter(it => it.isNew).length;
     return (
-        <div className="neu-sheet z-50 animate-fade-in-up">
+        <div className="neu-sheet z-50 grow-in">
             <div className="flex justify-between items-center p-3" style={{ paddingTop: 'calc(1rem + var(--safe-top))' }}>
                 <button onClick={onCancel} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale" aria-label="Cancel import">
                     <X size={20} />
@@ -584,7 +584,7 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
     const tile = 'aspect-square rounded-2xl flex flex-col items-center justify-center gap-1.5 text-[12px] font-medium active-scale disabled:opacity-60 transition-colors';
 
     return (
-        <div className="neu-sheet z-50 animate-fade-in-up" {...dropProps}>
+        <div className="neu-sheet z-50 grow-in" {...dropProps}>
             <div className="flex justify-between items-center gap-2 p-3" style={{ paddingTop: 'calc(1rem + var(--safe-top))' }}>
                 <button type="button" onClick={onClose} aria-label="Close" className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale">
                     <X size={20} />

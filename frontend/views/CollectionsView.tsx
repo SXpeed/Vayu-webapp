@@ -239,7 +239,7 @@ export const CollectionDetailModal: React.FC<CollectionDetailModalProps> = ({ co
     };
 
     return (
-        <div className="neu-sheet z-50 animate-fade-in-up">
+        <div className="neu-sheet z-50 grow-in">
             <div className="px-3 pb-2.5 z-10" style={{ paddingTop: 'calc(1.75rem + var(--safe-top))' }}>
                 <div className="flex justify-between items-center gap-2 mb-3">
                     <div className="flex items-center gap-2 min-w-0">
@@ -386,7 +386,7 @@ export const CollectionFormModal: React.FC<CollectionFormModalProps> = ({ initia
     };
 
     return (
-        <div className="neu-sheet z-[70] animate-fade-in-up">
+        <div className="neu-sheet z-[70] grow-in">
             <div className="flex justify-between items-center p-3 pt-[calc(1.75rem+var(--safe-top))]">
                 <button onClick={onClose} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale">
                     <X size={20} />

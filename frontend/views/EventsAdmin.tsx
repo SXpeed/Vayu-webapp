@@ -185,7 +185,7 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
 
             {showForm && (
                 <FullScreenPortal>
-                    <div className="neu-sheet z-50 animate-fade-in-up">
+                    <div className="neu-sheet z-50 grow-in">
                         <div className="flex justify-between items-center p-3 pt-[calc(1.75rem+var(--safe-top))] z-10">
                             <button onClick={() => setShowForm(false)} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale" aria-label="Close">
                                 <X size={20} />

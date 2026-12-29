@@ -114,7 +114,7 @@ export function jumpToMessage(id: string, from: HTMLElement): void {
     }
     const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     row.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
-    row.animate([{ backgroundColor: 'rgba(212, 175, 55, 0.28)' }, { backgroundColor: 'rgba(212, 175, 55, 0)' }], { duration: 1600, delay: reduced ? 0 : 300, easing: 'ease-out' });
+    row.animate([{ backgroundColor: 'rgba(128, 128, 128, 0.28)' }, { backgroundColor: 'rgba(128, 128, 128, 0)' }], { duration: 1600, delay: reduced ? 0 : 300, easing: 'ease-out' });
 }
 
 export const messageTime =(timestamp: number) => new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });

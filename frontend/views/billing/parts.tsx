@@ -17,7 +17,7 @@ export function Sheet({ title, subtitle, onClose, close = 'back', actions, z = '
 }>) {
     useBackClose(true, onClose);
     return (
-        <dialog open className={`neu-sheet ${z} animate-fade-in-up`} aria-label={title}>
+        <dialog open className={`neu-sheet ${z} grow-in`} aria-label={title}>
             <div className="flex justify-between items-center gap-2 p-3 pt-[calc(1.75rem+var(--safe-top))] lg:pt-4 z-10">
                 <button type="button" onClick={onClose} aria-label={close === 'back' ? 'Back' : 'Close'} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale shrink-0">
                     {close === 'back' ? <ArrowLeft size={20} /> : <X size={20} />}

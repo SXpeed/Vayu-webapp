@@ -302,7 +302,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentUserId, onClose, 
     if (section === 'leave') {
         return (
             <FullScreenPortal>
-                <div className="neu-sheet-wide z-50 animate-fade-in-up">
+                <div className="neu-sheet-wide z-50 grow-in">
                     <React.Suspense fallback={<Spinner />}>
                         <StaffRosterView initialView="requests" onBack={toMenu} />
                     </React.Suspense>
@@ -327,7 +327,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentUserId, onClose, 
     const onPhoneSection = !isDesktop && !!current;
     return (
         <FullScreenPortal>
-            <div className="neu-sheet-wide z-50 animate-fade-in-up">
+            <div className="neu-sheet-wide z-50 grow-in">
                 <PageRoot width="wide">
                     <PageHeader
                         title={onPhoneSection ? current.label : 'Admin'}
@@ -344,7 +344,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ currentUserId, onClose, 
                             )}
                             {!isDesktop && !current && <SectionList groups={groups} onOpen={setPicked} />}
                             {current && (
-                                <section aria-label={current.label} className="min-w-0 animate-fade-in" key={current.id}>
+                                <section aria-label={current.label} className="min-w-0 grow-in" key={current.id}>
                                     {isDesktop && (
                                         <header className="mb-4 px-1">
                                             <h2 className="font-serif text-xl text-[var(--neu-text)]">{current.label}</h2>

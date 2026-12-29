@@ -19,7 +19,7 @@ interface Branding {
     accentColor: string | null;
 }
 
-const DEFAULT_ACCENT = '#b8860b';
+const DEFAULT_ACCENT = '#151515';
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const LOGO_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
@@ -212,7 +212,7 @@ export const BrandingPanel: React.FC = () => {
                             <Input id="br-tag" maxLength={80} value={tagline} onChange={e => setTagline(e.target.value)} />
                         </Field>
                         <Field label="Accent colour" htmlFor="br-accent"
-                            hint={accentValid ? 'Empty keeps the default gold.' : 'Use six hex digits, like #b8860b.'}>
+                            hint={accentValid ? 'Empty keeps the default black and white.' : 'Use six hex digits, like #b8860b.'}>
                             <div className="flex items-center gap-2">
                                 <label className="relative shrink-0 w-10 h-10 rounded-xl neu-inset p-1.5 cursor-pointer" title="Pick a colour">
                                     <span className="block w-full h-full rounded-lg" style={{ background: shownAccent }} />

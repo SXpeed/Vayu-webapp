@@ -424,7 +424,7 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
     };
 
     return (
-        <div className="absolute inset-0 bg-[var(--neu-bg)] z-50 flex flex-col lg:flex-row animate-fade-in-up">
+        <div className="absolute inset-0 bg-[var(--neu-bg)] z-50 flex flex-col lg:flex-row grow-in">
 
             {/* ═══════════════════ Settings column ═══════════════════ */}
             <div className="flex flex-col flex-1 min-w-0 min-h-0 lg:flex-none lg:w-[27rem] xl:w-[29rem] lg:shrink-0 lg:h-full lg:border-r lg:border-gray-200/60 dark:lg:border-white/5">

@@ -21,8 +21,8 @@
     --ac-muted: var(--neu-text-dim);
     --ac-faint: #7d8698;
     --ac-accent: var(--neu-gold);
-    --ac-accent-soft: rgba(212, 175, 55, 0.14);
-    --ac-ring: rgba(212, 175, 55, 0.55);
+    --ac-accent-soft: color-mix(in srgb, var(--neu-gold) 14%, transparent);
+    --ac-ring: color-mix(in srgb, var(--neu-gold) 55%, transparent);
     --ac-line: var(--neu-line);
     --ac-press: inset 3px 3px 7px var(--neu-shadow-dark), inset -3px -3px 7px var(--neu-shadow-light);
     --ac-press-soft: inset 2px 2px 5px var(--neu-shadow-dark), inset -2px -2px 5px var(--neu-shadow-light);
@@ -44,8 +44,8 @@
 
   html.dark .ac {
     --ac-faint: #8b93a5;
-    --ac-accent-soft: rgba(230, 194, 122, 0.12);
-    --ac-ring: rgba(230, 194, 122, 0.5);
+    --ac-accent-soft: color-mix(in srgb, var(--neu-gold) 12%, transparent);
+    --ac-ring: color-mix(in srgb, var(--neu-gold) 50%, transparent);
     --ac-ok: #4ade80;       --ac-ok-bg: rgba(74, 222, 128, 0.08);
     --ac-warn: #facc15;     --ac-warn-bg: rgba(250, 204, 21, 0.08);
     --ac-bad: #f87171;      --ac-bad-bg: rgba(248, 113, 113, 0.08);
@@ -84,7 +84,7 @@
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 1.25rem; height: 1.25rem; padding: 0 0.35rem; border-radius: 9999px;
     font-size: 0.625rem; font-weight: 700; line-height: 1;
-    color: #241c04; background: linear-gradient(145deg, #f0d68a, #d4af37);
+    color: var(--neu-bg-hi); background: var(--neu-gold);
     box-shadow: 1px 1px 3px var(--neu-shadow-dark);
   }
 
@@ -126,10 +126,10 @@
   .ac-check.is-locked { cursor: default; }
   .ac-check .box {
     flex-shrink: 0; width: 1.2rem; height: 1.2rem; margin-top: 0.05rem; border-radius: 0.4rem;
-    display: flex; align-items: center; justify-content: center; color: #241c04;
+    display: flex; align-items: center; justify-content: center; color: var(--neu-bg-hi);
     box-shadow: var(--ac-press-soft);
   }
-  .ac-check.is-on .box { background: linear-gradient(145deg, #f0d68a, #d4af37); box-shadow: 1px 1px 3px var(--neu-shadow-dark); }
+  .ac-check.is-on .box { background: var(--neu-gold); box-shadow: 1px 1px 3px var(--neu-shadow-dark); }
   .ac-check:has(input:focus-visible) { outline: 2px solid var(--ac-ring); outline-offset: 2px; }
 
   /* The version in force is ringed in gold. */

@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useLayoutEffe
 import { NAV_GROUPS } from './navConfig';
 import { ArrowLeft, Search } from './icons';
 import { useMediaQuery } from '../hooks/useMediaQuery';
+import { changingScreen } from '../appStyle';
 
 /* ------------------------------------------------------------------ */
 /*  Neumorphic page primitives.                                        */
@@ -176,6 +177,7 @@ export const PageRoot: React.FC<PageRootProps> = ({ children, width = 'default',
     const rootRef = useRef<HTMLDivElement>(null);
     const isPhone = useMediaQuery(PHONE_QUERY);
     const [collapsed, setCollapsed] = useState(false);
+    const [grows] = useState(() => !changingScreen()); // a screen change already grows the whole page
     const expand = useCollapseOnScroll(rootRef, isPhone, setCollapsed);
     const chrome = useMemo(() => ({ width, isPhone, collapsed: isPhone && collapsed, expand }), [width, isPhone, collapsed, expand]);
 
@@ -183,7 +185,7 @@ export const PageRoot: React.FC<PageRootProps> = ({ children, width = 'default',
     // inherits the outer page's value; a floating tools row overrides it inline.
     return (
         <PageChromeContext.Provider value={chrome}>
-            <div ref={rootRef} data-page-root className={`flex flex-col h-full min-h-0 w-full [--page-tools-h:0px] ${className}`}>
+            <div ref={rootRef} data-page-root className={`flex flex-col h-full min-h-0 w-full [--page-tools-h:0px] ${grows ? 'grow-in' : ''} ${className}`}>
                 {children}
             </div>
         </PageChromeContext.Provider>

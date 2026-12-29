@@ -62,8 +62,46 @@ const motionIn = (...skins: string[]): boolean =>
 /** True when the Atelier motion should run. */
 export const atelierMotion = (): boolean => motionIn('atelier');
 
-/** Screen changes animate in Atelier and Lite (Lite only cross-fades: theme-lite.css). */
+/** Screen changes animate in Atelier and Lite. */
 const canTransition = (): boolean => motionIn('atelier', 'lite') && typeof document.startViewTransition === 'function';
+
+/** Where the last tap was, on screen; a key press counts as the middle of its button. */
+let tap = { x: 0, y: 0, at: 0 };
+
+/** The point a page grows from: the last tap, or the middle when nothing was just tapped (the phone's Back). */
+const tapPoint = () => (Date.now() - tap.at < 1000 ? tap : { x: innerWidth / 2, y: innerHeight / 2 });
+
+/** Makes everything with the `grow-in` class grow out of what was tapped. Called once, at start. */
+export function growFromTaps(): void {
+    document.addEventListener('click', e => {
+        const box = e.detail === 0 && e.target instanceof Element ? e.target.getBoundingClientRect() : null;
+        tap = { x: box ? box.x + box.width / 2 : e.clientX, y: box ? box.y + box.height / 2 : e.clientY, at: Date.now() };
+    }, true);
+    // Fires while the page is still see-through, so setting the origin here doesn't show as a jump.
+    document.addEventListener('animationstart', e => {
+        if (e.animationName !== 'grow-in' || !(e.target instanceof HTMLElement)) return;
+        const box = e.target.getBoundingClientRect();
+        const { x, y } = tapPoint();
+        e.target.style.transformOrigin = `${growOrigin(x, box.left, box.width)}% ${growOrigin(y, box.top, box.height)}%`;
+    });
+}
+
+/** How far along a side the point is, in percent, kept within the page. */
+export const growOrigin = (point: number, start: number, size: number): number =>
+    size > 0 ? Math.round(Math.min(1, Math.max(0, (point - start) / size)) * 100) : 50;
+
+let changing = false;
+/** True while a screen change is drawing the new screen. */
+export const changingScreen = (): boolean => changing;
+
+function startTransition(update: () => void): ViewTransition {
+    const { x, y } = tapPoint();
+    document.documentElement.style.setProperty('--grow-from', `${x}px ${y}px`);
+    return quiet(document.startViewTransition(() => {
+        changing = true;
+        try { flushSync(update); } finally { changing = false; }
+    }));
+}
 
 /**
  * Runs a screen change inside a view transition when Atelier or Lite motion is
@@ -71,7 +109,7 @@ const canTransition = (): boolean => motionIn('atelier', 'lite') && typeof docum
  */
 export function withViewTransition(update: () => void): void {
     if (!canTransition()) { update(); return; }
-    quiet(document.startViewTransition(() => flushSync(update)));
+    startTransition(update);
 }
 
 /** A transition cut short by the next tap rejects `ready`: expected, the update itself still ran. */
@@ -87,11 +125,11 @@ export function withSharedElement(update: () => void, ends: { from?: HTMLElement
     if (!canTransition()) { update(); return; }
     const { from, to } = ends;
     if (from) from.style.viewTransitionName = 'at-art';
-    const t = quiet(document.startViewTransition(() => {
+    const t = startTransition(() => {
         if (from) from.style.viewTransitionName = '';
-        flushSync(update);
+        update();
         if (to) to.style.viewTransitionName = 'at-art';
-    }));
+    });
     const clear = () => {
         if (from) from.style.viewTransitionName = '';
         if (to) to.style.viewTransitionName = '';

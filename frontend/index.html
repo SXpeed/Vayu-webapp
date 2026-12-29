@@ -7,7 +7,7 @@
         content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <!-- Single theme-color; the inline theme script below keeps it in sync
          with the user's app-level theme preference (from localStorage). -->
-    <meta name="theme-color" content="#f0f0f5">
+    <meta name="theme-color" content="#ecebe6">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <!-- `default`, not `black-translucent`: with the translucent bar, iOS drew
          the installed app from the very top of the screen but sized it as if
@@ -36,9 +36,9 @@
             const savedTheme = localStorage.getItem('vayu_theme') || 'light';
             if (savedTheme === 'dark') {
                 document.documentElement.classList.add('dark');
-                document.querySelector('meta[name="theme-color"]').setAttribute('content', '#08070a');
+                document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0e0e0f');
             } else {
-                document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f0f0f5');
+                document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ecebe6');
             }
         } catch (e) {
             console.warn('Failed to apply theme', e);
@@ -80,7 +80,7 @@
             html.dataset.oled = oled;
             const dark = html.classList.contains('dark');
             const colour = dark && oled === 'on' ? '#000000'
-                : { atelier: dark ? '#0e0e0f' : '#ecebe6', lite: dark ? '#08070a' : '#f0f0f5' }[skin];
+                : { atelier: dark ? '#0e0e0f' : '#ecebe6', lite: dark ? '#0e0e0f' : '#ecebe6' }[skin];
             if (colour) document.querySelector('meta[name="theme-color"]').setAttribute('content', colour);
         })();
     </script>
@@ -115,7 +115,7 @@
 
         body {
             /* Same as --neu-bg, so nothing behind the shell ever reads as a band */
-            background-color: #f0f0f5;
+            background-color: #ecebe6;
             margin: 0;
             font-family: 'Google Sans', 'Inter', sans-serif;
             -webkit-tap-highlight-color: transparent;
@@ -146,7 +146,7 @@
 
         /* Dark mode fallback for body before React loads */
         html.dark body {
-            background-color: #08070a;
+            background-color: #0e0e0f;
         }
 
         /* Prevent double-tap-to-zoom completely on the app

@@ -88,9 +88,9 @@ export const HeroArt: React.FC = () => {
                                     </div>
                                     {pick >= 0 && (
                                         <span className={`mk-loop mk-pick-${pick + 1} absolute inset-0 pointer-events-none`}
-                                            style={{ borderRadius: '2.4cqw', boxShadow: '0 0 0 2px #d4af37' }}>
-                                            <span className="absolute -top-[1.4cqw] -right-[1.4cqw] w-[5cqw] h-[5cqw] min-w-[16px] min-h-[16px] rounded-full flex items-center justify-center text-[#241c04]"
-                                                style={{ background: 'linear-gradient(145deg, #f0d68a, #d4af37)', boxShadow: '2px 2px 5px var(--neu-shadow-dark)' }}>
+                                            style={{ borderRadius: '2.4cqw', boxShadow: '0 0 0 2px var(--neu-gold)' }}>
+                                            <span className="absolute -top-[1.4cqw] -right-[1.4cqw] w-[5cqw] h-[5cqw] min-w-[16px] min-h-[16px] rounded-full flex items-center justify-center text-[var(--neu-bg-hi)]"
+                                                style={{ background: 'var(--neu-gold)', boxShadow: '2px 2px 5px var(--neu-shadow-dark)' }}>
                                                 <Check className="w-[60%] h-[60%]" strokeWidth={3} />
                                             </span>
                                         </span>
@@ -116,8 +116,8 @@ export const HeroArt: React.FC = () => {
                             </div>
                         ))}
                     </div>
-                    <span className="mk-loop mk-chip mt-[2.2cqw] inline-flex items-center gap-[0.8cqw] rounded-full px-[1.8cqw] py-[0.8cqw] text-[clamp(7px,1.6cqw,10px)] font-semibold uppercase tracking-[0.1em] text-[#241c04]"
-                        style={{ background: 'linear-gradient(145deg, #f0d68a, #d4af37)' }}>
+                    <span className="mk-loop mk-chip mt-[2.2cqw] inline-flex items-center gap-[0.8cqw] rounded-full px-[1.8cqw] py-[0.8cqw] text-[clamp(7px,1.6cqw,10px)] font-semibold uppercase tracking-[0.1em] text-[var(--neu-bg-hi)]"
+                        style={{ background: 'var(--neu-gold)' }}>
                         <FileText className="w-[1.2em] h-[1.2em]" /> PDF ready
                     </span>
                 </div>
@@ -157,7 +157,7 @@ const Progress: React.FC<{ steps: string[]; current: number }> = ({ steps, curre
         {steps.map((s, n) => (
             <li key={s} className="flex flex-col items-center gap-1.5 text-center min-w-0">
                 <span className={`w-full h-1.5 rounded-full ${n <= current ? '' : 'neu-inset'}`}
-                    style={n <= current ? { background: 'linear-gradient(90deg, #d4af37, #f0d68a)' } : undefined} />
+                    style={n <= current ? { background: 'var(--neu-gold)' } : undefined} />
                 <span className={`text-[9.5px] uppercase tracking-[0.06em] ${n === current ? 'text-gold-700 dark:text-gold-300 font-semibold' : 'text-gray-500 dark:text-gray-400'}`}>{s}</span>
             </li>
         ))}

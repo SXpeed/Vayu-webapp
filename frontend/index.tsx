@@ -5,10 +5,13 @@ import './theme-revamp.css';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import { growFromTaps } from './appStyle';
 import { APP_ORIGIN, LEGACY_APP_HOSTS, MOVED_NOTICE } from './brand';
 import { MovedNotice } from './components/MovedNotice';
 import { JoinView } from './views/JoinView';
 import { ErrorBoundary, reloadForStaleChunk } from './components/ErrorBoundary';
+
+growFromTaps();
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

@@ -58,7 +58,7 @@ const ThreadRows: React.FC<{ threads: ReplyThread[]; onOpen: (phone: string) => 
                         </span>
                         <span className="flex flex-col items-end gap-1 shrink-0">
                             <span className="text-[11px] text-[var(--neu-text-dim)]">{time(t.lastAt)}</span>
-                            {t.unread > 0 && <span className="min-w-5 h-5 px-1.5 rounded-full bg-gold-500 text-white text-[11px] font-semibold flex items-center justify-center" aria-label={`${t.unread} unread`}>{t.unread}</span>}
+                            {t.unread > 0 && <span className="min-w-5 h-5 px-1.5 rounded-full bg-gold-500 text-[var(--neu-bg-hi)] text-[11px] font-semibold flex items-center justify-center" aria-label={`${t.unread} unread`}>{t.unread}</span>}
                         </span>
                     </button>
                 </li>

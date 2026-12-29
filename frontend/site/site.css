@@ -33,7 +33,7 @@
      sits the same distance under the header. */
   .mk [id] { scroll-margin-top: calc(var(--mk-header) + 16px); }
   .mk section[id] { scroll-margin-top: calc(var(--mk-header) - 24px); }
-  .mk :focus-visible { outline: 2px solid rgba(212, 175, 55, 0.7); outline-offset: 3px; border-radius: 0.5rem; }
+  .mk :focus-visible { outline: 2px solid color-mix(in srgb, var(--neu-gold) 70%, transparent); outline-offset: 3px; border-radius: 0.5rem; }
   .mk section:focus { outline: none; }
 
   /* ── Hero entrance ───────────────────────────────────────────────────
@@ -100,7 +100,7 @@
     .mk-plan { transition: transform var(--mk-medium) var(--mk-ease), box-shadow var(--mk-medium) var(--mk-ease); }
     .mk-plan:hover { transform: translate3d(0, -4px, 0); box-shadow: 12px 12px 28px var(--neu-shadow-dark), -12px -12px 28px var(--neu-shadow-light), inset 0 1px 0 var(--neu-highlight); }
   }
-  .mk-plan:focus-within { box-shadow: 9px 9px 22px var(--neu-shadow-dark), -9px -9px 22px var(--neu-shadow-light), 0 0 0 2px rgba(212, 175, 55, 0.55); }
+  .mk-plan:focus-within { box-shadow: 9px 9px 22px var(--neu-shadow-dark), -9px -9px 22px var(--neu-shadow-light), 0 0 0 2px color-mix(in srgb, var(--neu-gold) 55%, transparent); }
 
   /* Buttons answer a press at once. */
   .mk .neu-button:active:not(:disabled) { transform: translate3d(0, 1px, 0) scale(0.985); transition-duration: 80ms; }
@@ -116,15 +116,15 @@
     transition-delay: calc(var(--i, 0) * 140ms);
   }
   .mk-step[data-reached] .mk-step-num {
-    color: #241c04; background: linear-gradient(145deg, #f0d68a, #d4af37);
+    color: var(--neu-bg-hi); background: var(--neu-gold);
     box-shadow: 3px 3px 8px var(--neu-shadow-dark), -3px -3px 7px var(--neu-shadow-light);
   }
   .mk-step .mk-rail > span {
-    display: block; width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #d4af37, #f0d68a);
+    display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--neu-gold);
     transform: scaleX(0); transform-origin: left center;
     transition: transform 700ms var(--mk-ease); transition-delay: calc(var(--i, 0) * 140ms + 120ms);
   }
-  .mk-step .mk-rail-v > span { transform: scaleY(0); transform-origin: center top; background: linear-gradient(180deg, #d4af37, #f0d68a); }
+  .mk-step .mk-rail-v > span { transform: scaleY(0); transform-origin: center top; background: var(--neu-gold); }
   .mk-step[data-reached] .mk-rail > span { transform: none; }
 
   /* ── Product story ───────────────────────────────────────────────────

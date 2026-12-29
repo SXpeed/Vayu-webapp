@@ -119,7 +119,7 @@ export const NotificationSheet: React.FC<{ onClose: () => void }> = ({ onClose }
     let row = 0;
     return (
         <FullScreenPortal>
-            <dialog open aria-modal="true" aria-label="Notifications" className="neu-sheet lg:w-[min(440px,94%)]! z-50 bell-panel-in">
+            <dialog open aria-modal="true" aria-label="Notifications" className="neu-sheet lg:w-[min(440px,94%)]! z-50 grow-in">
                 <div className="flex items-center gap-2 p-3 pl-5 pt-[calc(1.75rem+var(--safe-top))] lg:pt-4">
                     <h2 className="flex-1 text-lg font-serif text-gold-700 dark:text-gold-300">Notifications</h2>
                     {shown.length > 0 && (

@@ -267,7 +267,7 @@ const Progress: React.FC<{ current: number }> = ({ current }) => (
             const done = i < current;
             const here = i === current;
             let badge = 'neu-inset text-gray-600 dark:text-gray-400';
-            if (here) badge = 'neu-accent text-[#241c04]';
+            if (here) badge = 'neu-accent';
             else if (done) badge = 'bg-gold-500/15 text-gold-700 dark:text-gold-300';
             return (
                 <li key={label} aria-current={here ? 'step' : undefined} className="flex flex-col gap-2">
@@ -518,7 +518,7 @@ const EmailForm: React.FC<{
             )}
             {signup && (
                 <label className="flex items-start gap-2.5 text-[13px] text-gray-700 dark:text-gray-300">
-                    <input type="checkbox" className="mt-0.5 accent-[#c9a227]" checked={agree} onChange={e => setAgree(e.target.checked)} required />
+                    <input type="checkbox" className="mt-0.5 accent-[var(--neu-gold)]" checked={agree} onChange={e => setAgree(e.target.checked)} required />
                     <span>I agree to the <a href="/legal#terms" className="underline underline-offset-2">terms</a> and <a href="/legal#privacy" className="underline underline-offset-2">privacy policy</a>.</span>
                 </label>
             )}

@@ -20,7 +20,7 @@ html[data-skin='atelier'] {
     --neu-text: #151515;
     --neu-text-dim: #5f5f66;
     --neu-line: rgba(20, 20, 20, 0.08);
-    --neu-gold: #aa8520;
+    --neu-gold: #151515;
     --neu-radius: 1.4rem;
     --at-well: #f4f3ef;
     --at-ink: #151515;
@@ -36,7 +36,7 @@ html.dark[data-skin='atelier'] {
     --neu-text: #f1efe9;
     --neu-text-dim: #a3a19b;
     --neu-line: rgba(255, 255, 255, 0.08);
-    --neu-gold: #e6c27a;
+    --neu-gold: #f1efe9;
     --at-well: #232326;
     --at-ink: #f1efe9;
     --at-on-ink: #151515;
@@ -49,22 +49,7 @@ html[data-skin='atelier'] :is(.neu-inset, .neu-field, .neu-search, .neu-toggle, 
     background: var(--at-well);
 }
 
-/* The well colour above is a background shorthand, which also wiped the
-   dropdown chevron index.css draws on select.neu-field — every Atelier dropdown
-   looked like a plain box. Put the chevron back over the well. The :not() only
-   adds weight: the well rule's :is() counts as its heaviest entry (0,2,0). */
-html[data-skin='atelier'] select.neu-field:not(.tile-backdrop) {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f5f66' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 0.8rem center;
-    background-size: 12px auto;
-}
-
-html.dark[data-skin='atelier'] select.neu-field:not(.tile-backdrop) {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a19b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-}
-
-/* The phone dock's sliding well becomes a soft gold pill: the ink pill was the
+/* The phone dock's sliding well becomes a soft accent pill: the ink pill was the
    loudest thing on every screen, louder than the page it pointed at. */
 html[data-skin='atelier'] .neu-dock-well {
     background: color-mix(in srgb, var(--neu-gold) 15%, var(--neu-bg-hi));
@@ -118,43 +103,16 @@ html[data-skin='atelier'] .animate-fade-in {
 }
 
 /* index.css pins delays to 0 with !important; siblings get a short stagger
- * back (capped at 200ms). Sheets and dialogs always open at once. */
-html[data-skin='atelier'] .animate-fade-in-up:not(.neu-sheet, .neu-sheet-wide, .neu-modal):nth-child(2) { animation-delay: 40ms !important; } /* NOSONAR: beats index.css's !important 0ms */
-html[data-skin='atelier'] .animate-fade-in-up:not(.neu-sheet, .neu-sheet-wide, .neu-modal):nth-child(3) { animation-delay: 80ms !important; } /* NOSONAR: same */
-html[data-skin='atelier'] .animate-fade-in-up:not(.neu-sheet, .neu-sheet-wide, .neu-modal):nth-child(4) { animation-delay: 120ms !important; } /* NOSONAR: same */
-html[data-skin='atelier'] .animate-fade-in-up:not(.neu-sheet, .neu-sheet-wide, .neu-modal):nth-child(5) { animation-delay: 160ms !important; } /* NOSONAR: same */
-html[data-skin='atelier'] .animate-fade-in-up:not(.neu-sheet, .neu-sheet-wide, .neu-modal):nth-child(n + 6) { animation-delay: 200ms !important; } /* NOSONAR: same */
+ * back (capped at 200ms), in Lite too. Sheets and dialogs always open at once. */
+html[data-skin] .animate-fade-in-up:not(.neu-sheet, .neu-sheet-wide, .neu-modal):nth-child(2) { animation-delay: 40ms !important; } /* NOSONAR: beats index.css's !important 0ms */
+html[data-skin] .animate-fade-in-up:not(.neu-sheet, .neu-sheet-wide, .neu-modal):nth-child(3) { animation-delay: 80ms !important; } /* NOSONAR: same */
+html[data-skin] .animate-fade-in-up:not(.neu-sheet, .neu-sheet-wide, .neu-modal):nth-child(4) { animation-delay: 120ms !important; } /* NOSONAR: same */
+html[data-skin] .animate-fade-in-up:not(.neu-sheet, .neu-sheet-wide, .neu-modal):nth-child(5) { animation-delay: 160ms !important; } /* NOSONAR: same */
+html[data-skin] .animate-fade-in-up:not(.neu-sheet, .neu-sheet-wide, .neu-modal):nth-child(n + 6) { animation-delay: 200ms !important; } /* NOSONAR: same */
 /* Only the first screenful animates; cards further down are simply there. */
 html[data-skin='atelier'] .animate-fade-in-up:not(.neu-sheet, .neu-sheet-wide, .neu-modal):nth-child(n + 9) { animation: none; }
 
-/* ── Page transitions (View Transitions; appStyle.ts starts them) ───────
- * Phones: a fade with a slight settle, no full-screen blur. Computers keep the blur. */
-@keyframes at-page-out {
-    to { opacity: 0; transform: scale(0.99); }
-}
-
-@keyframes at-page-in {
-    from { opacity: 0; transform: scale(1.015); }
-}
-
-@media (hover: hover) and (pointer: fine) {
-    @keyframes at-page-out {
-        to { opacity: 0; filter: blur(8px); }
-    }
-
-    @keyframes at-page-in {
-        from { opacity: 0; filter: blur(10px); }
-    }
-}
-
-html[data-skin='atelier']::view-transition-old(root) {
-    animation: at-page-out 0.18s var(--ease-out) both;
-}
-
-html[data-skin='atelier']::view-transition-new(root) {
-    animation: at-page-in 0.34s var(--at-ease) both;
-}
-
+/* ── Page transitions (appStyle.ts starts them; the growing page itself is in theme-revamp.css) ── */
 /* The dock and sidebar stay put while the page changes behind them. */
 html[data-skin='atelier'] .neu-dock-scrim { view-transition-name: at-dock; }
 html[data-skin='atelier'] [data-app-sidebar] { view-transition-name: at-sidebar; }

@@ -160,13 +160,6 @@ const initialsOf = (c: Contact): string => {
     if (words.length === 0) return initialOf(c);
     return (words[0].charAt(0) + (words.length > 1 ? words[words.length - 1].charAt(0) : '')).toUpperCase();
 };
-/** A steady colour per person (from their name), so a long list isn't one colour. */
-const AVATAR_TINTS = ['home-tint-blue', 'home-tint-green', 'home-tint-amber', 'home-tint-rose', 'home-tint-violet', 'home-tint-teal'];
-const tintOf = (c: Contact): string => {
-    let h = 0;
-    for (const ch of displayName(c)) h = (h * 31 + (ch.codePointAt(0) ?? 0)) >>> 0;
-    return AVATAR_TINTS[h % AVATAR_TINTS.length];
-};
 /** "1 duplicate", "3 duplicates". */
 const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
 const dateText = (at?: number) => (at ? new Date(at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
@@ -440,7 +433,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                                 />
                                 {selecting
                                     ? <span className="w-10 h-10 flex items-center justify-center shrink-0 text-gold-600 dark:text-gold-400">{isSelected ? <CheckSquare size={18} /> : <Unchecked size={18} />}</span>
-                                      : <span className={`w-10 h-10 rounded-full ${tintOf(contact)} flex items-center justify-center font-semibold text-[13px] shrink-0`}>{initialsOf(contact)}</span>}
+                                      : <span className={`w-10 h-10 rounded-full home-tint-gray flex items-center justify-center font-semibold text-[13px] shrink-0`}>{initialsOf(contact)}</span>}
                                 <div className="flex-1 min-w-0 pointer-events-none">
                                     <div className="flex items-baseline gap-2">
                                         <h3 className="flex-1 min-w-0 font-semibold text-[15px] leading-snug text-[var(--neu-text)] truncate">{displayName(contact)}</h3>
@@ -517,7 +510,7 @@ const Popup = React.forwardRef<HTMLDivElement, { label: string; width: string; o
             <button type="button" tabIndex={-1} aria-label="Close" onClick={onClose} className="absolute inset-0 w-full h-full cursor-default" />
             <div
                 ref={ref}
-                className="relative neu-raised rounded-t-3xl lg:rounded-3xl bg-[var(--neu-bg)] w-full max-h-full flex flex-col overflow-hidden sheet-in pb-[var(--safe-bottom-ui,0px)] lg:pb-0"
+                className="relative neu-raised rounded-t-3xl lg:rounded-3xl bg-[var(--neu-bg)] w-full max-h-full flex flex-col overflow-hidden grow-in pb-[var(--safe-bottom-ui,0px)] lg:pb-0"
                 style={{ maxWidth: width }}
             >
                 {children}

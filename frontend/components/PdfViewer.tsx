@@ -79,7 +79,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({ url, data: given, name, on
 
     return (
         <FullScreenPortal>
-            <dialog open aria-modal="true" aria-label={name} className="absolute inset-0 z-[80] bg-neutral-900 flex flex-col animate-fade-in">
+            <dialog open aria-modal="true" aria-label={name} className="absolute inset-0 z-[80] bg-neutral-900 flex flex-col grow-in">
                 <div className="flex items-center gap-2 px-3 pt-[calc(0.75rem+var(--safe-top))] pb-3 text-white">
                     <button type="button" onClick={onClose} className={iconBtn} aria-label="Close PDF"><X size={20} /></button>
                     <div className="flex-1 min-w-0">

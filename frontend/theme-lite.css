@@ -10,32 +10,32 @@
  * colours and depth only, never sizes or positions. Spinners keep spinning. */
 
 /* ── Lite tokens ──────────────────────────────────────────────────────── */
-/* Neutral greys after flowmusic.app's "mono" palette: grey stage, solid panels, raised wells, 8% hairlines. */
+/* Black and white: warm paper stage, solid panels, ink text, hairlines (Atelier's palette). */
 html[data-skin='lite'] {
-    --neu-bg: #f0f0f5;
+    --neu-bg: #ecebe6;
     --neu-bg-hi: #ffffff;
     --neu-bg-lo: #ffffff;
     --neu-shadow-dark: transparent;
     --neu-shadow-light: transparent;
     --neu-highlight: transparent;
-    --neu-text: #050506;
-    --neu-text-dim: #626167;
-    --neu-line: rgba(5, 5, 6, 0.08);
-    --lite-well: #ebeced;
-    --lite-ink: #050506;
+    --neu-text: #151515;
+    --neu-text-dim: #5f5f66;
+    --neu-line: rgba(20, 20, 20, 0.1);
+    --lite-well: #f4f3ef;
+    --lite-ink: #151515;
     --lite-on-ink: #ffffff;
 }
 
 html.dark[data-skin='lite'] {
-    --neu-bg: #08070a;
-    --neu-bg-hi: #18191f;
-    --neu-bg-lo: #18191f;
-    --neu-text: #ffffff;
-    --neu-text-dim: #898b96;
-    --neu-line: rgba(255, 255, 255, 0.08);
-    --lite-well: #28272f;
-    --lite-ink: #ffffff;
-    --lite-on-ink: #121317;
+    --neu-bg: #0e0e0f;
+    --neu-bg-hi: #19191b;
+    --neu-bg-lo: #19191b;
+    --neu-text: #f1efe9;
+    --neu-text-dim: #a3a19b;
+    --neu-line: rgba(255, 255, 255, 0.1);
+    --lite-well: #232326;
+    --lite-ink: #f1efe9;
+    --lite-on-ink: #151515;
 }
 
 /* Flat surfaces read wells and the active dock tab from a fill, not a shadow. */
@@ -44,14 +44,14 @@ html[data-skin='lite'] :is(.neu-inset, .neu-field, .neu-search, .neu-toggle, .ne
 }
 
 html[data-skin='lite'] .neu-dock-well {
-    background: var(--lite-ink);
+    background: var(--flow-fill-hi);
     /* Its own "transform 0.45s, opacity 0.25s", in the order of the Lite
      * property list below (opacity, then transform). */
     transition-duration: var(--dur-panel), var(--dur-slow) !important; /* NOSONAR: pairs with that !important list */
 }
 
 html[data-skin='lite'] .neu-dock-item[aria-current='page'] {
-    color: var(--lite-on-ink);
+    color: var(--neu-text);
 }
 
 /* ── Lite: light motion, no blur ──────────────────────────────────────── */
@@ -82,13 +82,7 @@ html[data-skin='lite'] *::after {
     }
 }
 
-/* Screen changes: a short cross-fade, nothing else (appStyle.ts starts it). */
-html[data-skin='lite']::view-transition-old(root),
-html[data-skin='lite']::view-transition-new(root) {
-    animation-duration: var(--dur-micro);
-    animation-timing-function: ease-out;
-}
-
+/* Screen changes (appStyle.ts starts them): the dock and sidebar stay put. */
 html[data-skin='lite'] .neu-dock-scrim { view-transition-name: at-dock; }
 html[data-skin='lite'] [data-app-sidebar] { view-transition-name: at-sidebar; }
 

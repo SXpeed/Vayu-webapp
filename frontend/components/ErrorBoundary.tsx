@@ -45,7 +45,7 @@ export class ErrorBoundary extends React.Component<Props, { error: unknown; key:
     render() {
         if (!this.state.error) return this.props.children;
         return (
-            <div role="alert" className={`${this.props.fullScreen ? 'min-h-dvh' : 'h-full'} flex items-center justify-center p-6 text-center bg-[var(--neu-bg,#f0f0f5)] text-[var(--neu-text,#1c1917)]`}>
+            <div role="alert" className={`${this.props.fullScreen ? 'min-h-dvh' : 'h-full'} flex items-center justify-center p-6 text-center bg-[var(--neu-bg,#ecebe6)] text-[var(--neu-text,#1c1917)]`}>
                 <div className="max-w-sm space-y-3">
                     <h1 className="text-lg font-semibold">Something went wrong on this screen</h1>
                     <p className="text-sm opacity-75">Your saved work is safe. Reload to try again.</p>
