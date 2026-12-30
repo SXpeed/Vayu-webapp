@@ -19,6 +19,8 @@ interface CatalogsViewProps {
     artworks: Artwork[];
     onAddCatalog: (catalog: Omit<Catalog, 'id' | 'createdAt'> & { id?: string }) => Promise<Catalog | void> | void;
     onUpdateCatalog: (catalog: Catalog) => void;
+    /** Puts a finished PDF on its catalog as it is now; undefined if it was deleted meanwhile. */
+    onCatalogPdfReady: (id: string, pdfUrl: string) => Promise<Catalog | undefined>;
     onDeleteCatalog: (id: string) => void;
 }
 
@@ -26,6 +28,7 @@ import { CatalogStudioView } from './CatalogStudio/CatalogStudioView';
 import { generateCatalogPdf } from './CatalogStudio/catalogPdfClient';
 import { CatalogCover, uploadedCover } from '../components/CatalogCover';
 import type { CatalogPdfProgress } from './CatalogStudio/catalogPdf';
+import { setRunningCatalogPdf, useRunningCatalogPdf } from '../services/runningCatalogPdf';
 import { FullScreenPortal } from '../components/FullScreenPortal';
 import { useIsDesktop } from '../hooks/useMediaQuery';
 import { IfCan } from '../components/Layout';
@@ -76,10 +79,10 @@ const CardMenu: React.FC<{ name: string; items: { label: string; icon: React.Rea
     );
 };
 
-export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, onAddCatalog, onUpdateCatalog, onDeleteCatalog }) => {
+export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, onAddCatalog, onUpdateCatalog, onCatalogPdfReady, onDeleteCatalog }) => {
     const isDesktop = useIsDesktop();
-    const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
-    const [pdfProgress, setPdfProgress] = useState<CatalogPdfProgress | null>(null);
+    const pdfProgress = useRunningCatalogPdf()?.progress ?? null;
+    const isGeneratingPDF = pdfProgress !== null;
     const [searchQuery, setSearchQuery] = useState('');
     const [tab, setTab] = useState<'catalogs' | 'create'>('catalogs');
     const [isUploadingPdf, setIsUploadingPdf] = useState(false);
@@ -184,7 +187,7 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
 
     const handleGeneratePDF = async (options: PdfOptions, themeId: CatalogTheme) => {
         if (!catalogToDownload || isGeneratingPDF) return;
-        setIsGeneratingPDF(true);
+        const setPdfProgress = (progress: CatalogPdfProgress) => setRunningCatalogPdf({ name: catalogToDownload.name, progress });
         setPdfProgress({ stage: 'preparing' });
 
         try {
@@ -192,7 +195,6 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
 
             if (catalogArtworks.length === 0) {
                 toast.error('No artworks in this catalog to generate PDF.');
-                setIsGeneratingPDF(false);
                 return;
             }
 
@@ -216,11 +218,15 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
             try {
                 const pdfFile = new File([blob], pdfName(catalogToDownload.name), { type: 'application/pdf' });
                 const uploaded = await storageService.upload(pdfFile);
-                const updated: Catalog = { ...catalogToDownload, pdfUrl: uploaded.url, source: 'generated' };
-                onUpdateCatalog(updated);
-                setCatalogToDownload(updated);
-                inCatalogs = true;
-                toast.success('Catalog PDF saved to Catalogs');
+                // It may have been renamed, edited or deleted since: people leave the studio while this runs.
+                const updated = await onCatalogPdfReady(catalogToDownload.id, uploaded.url);
+                if (updated) {
+                    setCatalogToDownload(shown => (shown?.id === updated.id ? updated : shown));
+                    inCatalogs = true;
+                    toast.success('Catalog PDF saved to Catalogs');
+                } else {
+                    toast.error('That catalog was deleted, so its PDF is not in Catalogs.');
+                }
             } catch (uploadError) {
                 console.error('Saving generated catalog PDF failed:', uploadError);
                 toast.error('Saving to Catalogs failed. Keep the copy on this device, or generate it again.');
@@ -239,8 +245,7 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
         } finally {
             // Stay in the studio after generating so options can be tweaked
             // and the PDF regenerated without re-opening it.
-            setIsGeneratingPDF(false);
-            setPdfProgress(null);
+            setRunningCatalogPdf(null);
         }
     };
 

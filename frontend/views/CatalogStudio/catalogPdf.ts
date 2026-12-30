@@ -293,12 +293,11 @@ const shouldRemoveBackground = (options: PdfOptions, themeId: CatalogTheme): boo
 
 /**
  * Where the build is, stage by stage, for the studio's progress panel:
- * preparing → (AI model, only when removing backgrounds) → pages → assembling.
+ * preparing → pages → assembling.
  * 'saving' is added by the page after the worker is done.
  */
 export type CatalogPdfProgress =
     | { stage: 'preparing' }
-    | { stage: 'model'; fraction: number }
     | { stage: 'pages'; done: number; total: number; title?: string }
     | { stage: 'assembling' }
     | { stage: 'saving' };
@@ -329,7 +328,7 @@ const loadImageInfo = async (
             try {
                 const { removeBackgroundToBlob } = await import('../../services/imageCutoutService');
                 source = await removeBackgroundToBlob(imgUrl);
-                isPng = true; // cutouts are transparent PNGs
+                isPng = true; // cutouts are transparent
                 isCutout = true;
             } catch (e) {
                 console.error("Background removal failed, falling back to original image", e);
@@ -578,15 +577,16 @@ const drawPlannedPage = (ctx: CatalogDrawContext, page: PlannedPage, imgInfo: Pd
 /**
  * How many pages' photos are prepared ahead of the page being drawn. Fetching,
  * decoding and re-encoding run on the browser's own threads, so several at
- * once use several cores; background removal still takes one image at a time
- * (imageCutoutService), since each run already uses the GPU or every core.
+ * once use several cores. Cutouts are mostly waiting on the server, so a
+ * computer asks for more of them at once.
  */
-const prefetchDepth = (): number => {
+const prefetchDepth = (removingBackgrounds: boolean): number => {
     const nav = globalThis.navigator as (Navigator & { deviceMemory?: number }) | undefined;
     // Phones (and anything reporting little memory): the page being drawn plus
     // one ahead. Several full photos at once is what ran them out of memory.
     const phone = /Android|iPhone|iPad|Mobile/i.test(nav?.userAgent ?? '') || (nav?.deviceMemory ?? 8) <= 4;
     if (phone) return 2;
+    if (removingBackgrounds) return 5;
     return Math.max(2, Math.min(3, (nav?.hardwareConcurrency ?? 4) - 1));
 };
 
@@ -634,8 +634,7 @@ export interface CatalogPdfJob {
 
 /** Build the whole catalog and return the finished PDF's bytes. */
 export const buildCatalogPdf = async (job: CatalogPdfJob, callbacks: CatalogPdfCallbacks): Promise<ArrayBuffer> => {
-    const { artworks, themeId, catalogName, catalogCoverUrl } = job;
-    let { options } = job;
+    const { artworks, options, themeId, catalogName, catalogCoverUrl } = job;
     const doc = new jsPDF();
     const palette = getThemePalette(themeId, options);
 
@@ -646,20 +645,6 @@ export const buildCatalogPdf = async (job: CatalogPdfJob, callbacks: CatalogPdfC
         resolveLogo(customLogo || catalogCoverUrl),
     ]);
 
-    // Background removal: the AI model is downloaded and started first, as its
-    // own step, and only then are photos processed. If it can't be loaded the
-    // catalog is made with the original photos (one warning, not one per page).
-    if (shouldRemoveBackground(options, themeId)) {
-        callbacks.onProgress({ stage: 'model', fraction: 0 });
-        try {
-            const { preloadCutoutModel } = await import('../../services/imageCutoutService');
-            await preloadCutoutModel(fraction => callbacks.onProgress({ stage: 'model', fraction }));
-        } catch (e) {
-            console.error('Background removal model failed to load', e);
-            callbacks.onWarning("The background-removal model couldn't be loaded — using the original photos.");
-            options = { ...options, removeBackground: false };
-        }
-    }
     const [background, logo] = await shared;
     // The backdrop, decoded once, for laying cutouts onto (see Matte).
     const backdrop = background && shouldRemoveBackground(options, themeId)
@@ -684,7 +669,7 @@ export const buildCatalogPdf = async (job: CatalogPdfJob, callbacks: CatalogPdfC
         doc, options, palette, background, logo, catalogName, pageCount: { value: 0 },
         framed: THEME_STYLES[themeId].framedImages,
     };
-    const depth = prefetchDepth();
+    const depth = prefetchDepth(shouldRemoveBackground(options, themeId));
     for (let k = 0; k < pages.length; k++) {
         for (let ahead = k; ahead < Math.min(pages.length, k + depth); ahead++) prepare(ahead);
         callbacks.onProgress({ stage: 'pages', done: k, total: pages.length, title: pages[k].art.title });
