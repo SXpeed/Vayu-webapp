@@ -212,7 +212,7 @@ const PlanList: React.FC<{ onOpen: (id: string) => void }> = ({ onOpen }) => {
                                 <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2">
                                     {HEADLINE.map(k => (
                                         <div key={k} className="min-w-0">
-                                            <dt className="text-[11px] ac-faint truncate">{labelOf(k)}</dt>
+                                            <dt className="text-[12px] ac-faint truncate">{labelOf(k)}</dt>
                                             <dd className="text-sm tabular-nums">{limits ? limitText(limits.limits?.[k]) : '—'}</dd>
                                         </div>
                                     ))}
@@ -508,7 +508,7 @@ const VersionCard: React.FC<{
                             return (
                                 <Detail key={f.key} label={f.label}>
                                     <span className="tabular-nums">{limitText(value)}</span>
-                                    {changed && <span className="ml-1.5 text-[11px] ac-faint">was {limitText(before)}</span>}
+                                    {changed && <span className="ml-1.5 text-[12px] ac-faint">was {limitText(before)}</span>}
                                 </Detail>
                             );
                         })}
@@ -656,7 +656,7 @@ const VersionEditor: React.FC<{
                                     <div key={f.key} className="min-w-0">
                                         <div className="flex items-baseline justify-between gap-2">
                                             <label htmlFor={`lim-${f.key}`} className="neu-label !mb-1.5 truncate">{f.label}</label>
-                                            {changed && <span className="text-[11px] ac-faint whitespace-nowrap">was {limitText(before)}</span>}
+                                            {changed && <span className="text-[12px] ac-faint whitespace-nowrap">was {limitText(before)}</span>}
                                         </div>
                                         <div className="flex items-center gap-2">
                                             <Input id={`lim-${f.key}`} inputMode="numeric" className="flex-1 min-w-0 tabular-nums" disabled={d.unlimited}
@@ -667,7 +667,7 @@ const VersionEditor: React.FC<{
                                                     title="Unlimited" className={`neu-button !px-3 !h-10 ${d.unlimited ? '!text-[var(--ac-accent)] ![box-shadow:var(--ac-press)]' : ''}`}>∞</button>
                                             )}
                                         </div>
-                                        <p className="mt-1 text-[11px] ac-faint">{f.hint}{f.enforced === false ? ' Not enforced yet.' : ''}</p>
+                                        <p className="mt-1 text-[12px] ac-faint">{f.hint}{f.enforced === false ? ' Not enforced yet.' : ''}</p>
                                     </div>
                                 );
                             })}
@@ -684,7 +684,7 @@ const VersionEditor: React.FC<{
                                         <span className="box">{checked && (f.alwaysOn ? <Lock size={12} /> : <Check size={14} />)}</span>
                                         <span className="min-w-0">
                                             <span className="block text-sm font-medium">{f.label}</span>
-                                            <span className="block text-[11px] ac-muted">{f.hint}{f.enforced === false ? ' Not enforced yet.' : ''}</span>
+                                            <span className="block text-[12px] ac-muted">{f.hint}{f.enforced === false ? ' Not enforced yet.' : ''}</span>
                                         </span>
                                     </label>
                                 );

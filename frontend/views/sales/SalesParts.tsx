@@ -190,7 +190,7 @@ export const SalesList: React.FC<{ sales: CombinedSale[]; phone: boolean; today:
                     <col className="w-12" />
                 </colgroup>
                 <thead>
-                    <tr className="text-left text-[12px] uppercase tracking-widest text-[var(--neu-text-dim)]">
+                    <tr className="text-left text-[12px] text-[var(--neu-text-dim)]">
                         <th scope="col" className="pl-4 pr-2 py-3 font-semibold">Item</th>
                         <th scope="col" className="px-2 py-3 font-semibold">Buyer</th>
                         <th scope="col" className="px-2 py-3 font-semibold">Payment</th>
@@ -224,7 +224,7 @@ const ModeSplit: React.FC<{ summary: SalesSummary }> = ({ summary }) => {
     const total = summary.totalAmount;
     return (
         <div className="min-w-0 col-span-2 sm:col-span-3 lg:col-span-1">
-            <span className="flex items-center h-4 text-[12px] font-semibold uppercase tracking-widest text-gray-700 dark:text-gray-300">By payment mode</span>
+            <span className="flex items-center h-4 text-[12px] font-semibold text-gray-700 dark:text-gray-300">By payment mode</span>
             {rows.length === 0 ? <p className="mt-1.5 text-[12px] text-[var(--neu-text-dim)]">No sales match.</p> : (
                 <>
                     <span className="mt-2 flex h-2 gap-0.5 rounded-full overflow-hidden neu-inset" aria-hidden="true">

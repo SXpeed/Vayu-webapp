@@ -27,7 +27,7 @@ export const MediaSheet: React.FC<{
     const items = useMemo(() => messages.filter(m => m.attachment && m.status !== 'failed').sort((a, b) => b.timestamp - a.timestamp), [messages]);
     const shown = items.filter(m => m.attachment!.type === tab);
     const caption = (m: WithAttachment) => `${m.senderId === currentUserId ? 'You' : resolveName(m.senderId, m.senderName)} · ${chatDayLabel(m.timestamp)}, ${messageTime(m.timestamp)}`;
-    const tabClass = (on: boolean) => `flex-1 py-2 rounded-xl text-[12px] font-semibold uppercase tracking-wider ${on ? 'neu-raised-sm text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`;
+    const tabClass = (on: boolean) => `flex-1 py-2 rounded-xl text-[12px] font-semibold ${on ? 'neu-raised-sm text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`;
 
     return (
         <Sheet title="Media & docs" onClose={onClose}>

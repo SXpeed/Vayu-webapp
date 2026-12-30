@@ -191,7 +191,8 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
         () => Object.fromEntries(TAB_KEYS.map(t => [t, inquiries.filter(i => TAB_FILTERS[t](i)).length])),
         [inquiries],
     );
-    const withMessages = useMemo(() => new Set(inquiryMessages.map(m => m.inquiryId)), [inquiryMessages]);
+    // Oldest first, so the last one set is the newest.
+    const lastMessages = useMemo(() => new Map(inquiryMessages.map(m => [m.inquiryId, m])), [inquiryMessages]);
 
     return (
         <PageRoot>
@@ -199,7 +200,7 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
                 title="Inquiries"
                 actions={<IfCan section="inquiries"><PrimaryIconButton onClick={() => setIsAdding(true)} label="New inquiry" icon={<Plus size={16} />} /></IfCan>}
             >
-                <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Search inquiries..." />
+                <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Search" />
             </PageHeader>
 
             <PageBody space="md">
@@ -228,6 +229,11 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
                         const coverImage = coverArtwork?.imageUrls?.[0] ?? inquiry.imageUrls?.[0];
                         const photoCount = inquiry.imageUrls?.length ?? 0;
                         const unread = unreadInquiryIds.has(inquiry.id);
+                        const lastMessage = lastMessages.get(inquiry.id);
+                        // Unread also covers a new inquiry, so the chat only counts when a teammate wrote last.
+                        const messageWaiting = unread && !!lastMessage && lastMessage.senderId !== currentUserId;
+                        const startedLook = lastMessage ? 'chat-started' : 'neu-icon-btn';
+                        const startedLabel = lastMessage ? ' (has messages)' : '';
                         return (
                             <div
                                 key={inquiry.id}
@@ -261,7 +267,7 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
                                                 <span className="truncate">{inquiry.customerName}</span>
                                             </h3>
                                             {/* One line: the date drops its year within this year (it used to wrap onto a line of its own). */}
-                                            <p className="text-[12px] text-gray-700 dark:text-gray-300 tracking-wide mt-0.5 whitespace-nowrap">
+                                            <p className="text-[12px] text-gray-700 dark:text-gray-300 mt-0.5 whitespace-nowrap">
                                                 {inquiry.inquiryNumber} · {shortDay(inquiry.date)}
                                             </p>
                                             {addedBy(inquiry) && (
@@ -278,8 +284,8 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
                                         <button
                                             type="button"
                                             onClick={() => setChatInquiry(inquiry)}
-                                            aria-label={`Open chat for ${inquiry.customerName}${withMessages.has(inquiry.id) ? ' (has messages)' : ''}`}
-                                            className={`pointer-events-auto neu-icon-btn active-scale ${withMessages.has(inquiry.id) ? 'text-gold-600 dark:text-gold-400' : 'text-gray-600 dark:text-gray-300'}`}
+                                            aria-label={`Open chat for ${inquiry.customerName}${messageWaiting ? ' (unread message)' : startedLabel}`}
+                                            className={`pointer-events-auto w-10 h-10 rounded-full flex items-center justify-center active-scale ${messageWaiting ? 'unread-glow' : startedLook}`}
                                         >
                                             <MessageCircle size={18} />
                                         </button>
@@ -488,7 +494,7 @@ const InquiryChatModal: React.FC<InquiryChatModalProps> = ({ inquiry, messages, 
                 </div>
                 <div className="flex-1 min-w-0">
                     <h2 className="text-sm font-serif text-gray-900 dark:text-white truncate">{inquiry.customerName}</h2>
-                    <p className="text-[12px] uppercase tracking-widest font-medium text-gray-600 dark:text-gray-300">{inquiry.inquiryNumber} • Inquiry Chat</p>
+                    <p className="text-[12px] font-medium text-gray-600 dark:text-gray-300">{inquiry.inquiryNumber} • Inquiry Chat</p>
                 </div>
                 </button>
                 <button
@@ -502,7 +508,7 @@ const InquiryChatModal: React.FC<InquiryChatModalProps> = ({ inquiry, messages, 
 
             {showSearch && (
                 <div className="px-3 py-2 animate-fade-in">
-                    <SearchBar value={chatSearchQuery} onChange={setChatSearchQuery} placeholder="Search in this chat..." />
+                    <SearchBar value={chatSearchQuery} onChange={setChatSearchQuery} placeholder="Search in this chat" />
                 </div>
             )}
 
@@ -712,8 +718,8 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
     const reach = 'w-9 h-9 shrink-0 rounded-full flex items-center justify-center active-scale';
     // One surface: parts are split by a hairline, never by separate boxes.
     const part = 'px-3.5 py-3 border-t border-[var(--neu-line)]';
-    const label = 'w-[5.5rem] shrink-0 text-[12.5px] text-[var(--neu-text-dim)]';
-    const row = 'flex items-start gap-2 py-1.5 text-[13.5px] text-[var(--neu-text)]';
+    const label = 'w-[5.5rem] shrink-0 text-[13px] text-[var(--neu-text-dim)]';
+    const row = 'flex items-start gap-2 py-1.5 text-[14px] text-[var(--neu-text)]';
 
     return (
         <div className="neu-sheet z-50 grow-in lg:!h-auto lg:max-h-[92%]">
@@ -771,7 +777,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                         <div className={row}>
                             <span className={label}>Catalog</span>
                             <button type="button" onClick={handleToggleCatalogShared} aria-pressed={!!inquiry.catalogShared}
-                                className={`text-[12.5px] px-2.5 py-0.5 rounded-full font-medium active-scale ${inquiry.catalogShared ? 'home-tint-green' : 'home-tile text-[var(--neu-text)]'}`}>
+                                className={`text-[13px] px-2.5 py-0.5 rounded-full font-medium active-scale ${inquiry.catalogShared ? 'home-tint-green' : 'home-tile text-[var(--neu-text)]'}`}>
                                 {inquiry.catalogShared ? 'Shared ✓' : 'Not shared · mark shared'}
                             </button>
                         </div>
@@ -784,15 +790,15 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
 
                     {inquiry.notes && (
                         <div className={part}>
-                            <p className="text-[12.5px] text-[var(--neu-text-dim)]">Notes</p>
-                            <p className="mt-0.5 text-[13.5px] leading-relaxed text-[var(--neu-text)] whitespace-pre-line">{inquiry.notes}</p>
+                            <p className="text-[13px] text-[var(--neu-text-dim)]">Notes</p>
+                            <p className="mt-0.5 text-[14px] leading-relaxed text-[var(--neu-text)] whitespace-pre-line">{inquiry.notes}</p>
                         </div>
                     )}
 
                     {/* The pieces they asked about */}
                     {linkedArtworks.length > 0 && (
                         <div className={part}>
-                            <p className="text-[12.5px] text-[var(--neu-text-dim)]">Interested in · {linkedArtworks.length}</p>
+                            <p className="text-[13px] text-[var(--neu-text-dim)]">Interested in · {linkedArtworks.length}</p>
                             <ul className="mt-1">
                                 {linkedArtworks.map(art => (
                                     <li key={art.id}>
@@ -801,7 +807,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                                                 ? <img loading="lazy" decoding="async" src={getThumbUrl(art.imageUrls[0])} alt="" className="w-10 h-10 shrink-0 rounded-lg object-contain p-0.5 tile-backdrop" />
                                                 : <span className="w-10 h-10 shrink-0 rounded-lg tile-backdrop flex items-center justify-center text-gray-400"><ImageIcon size={14} /></span>}
                                             <span className="min-w-0 flex-1">
-                                                <span className="block text-[13.5px] font-medium text-[var(--neu-text)] truncate">{art.title}</span>
+                                                <span className="block text-[14px] font-medium text-[var(--neu-text)] truncate">{art.title}</span>
                                                 <span className="block text-[12px] text-[var(--neu-text-dim)] tabular-nums">₹{art.price.toLocaleString('en-IN')}</span>
                                             </span>
                                             <span className={`shrink-0 text-[12px] px-1.5 py-0.5 rounded-full font-medium ${ARTWORK_STATUS_BADGE[art.status]}`}>{art.status}</span>
@@ -815,13 +821,13 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                     {/* Proformas made from this inquiry */}
                     {proformas.length > 0 && (
                         <div className={part}>
-                            <p className="text-[12.5px] text-[var(--neu-text-dim)]">Proformas · {proformas.length}</p>
+                            <p className="text-[13px] text-[var(--neu-text-dim)]">Proformas · {proformas.length}</p>
                             <ul className="mt-1">
                                 {proformas.map(proforma => (
                                     <li key={proforma.id} className="flex items-center gap-2.5 py-1.5">
                                         <FileText size={15} className="shrink-0 text-amber-600 dark:text-amber-400" />
                                         <span className="min-w-0 flex-1">
-                                            <span className="block text-[13.5px] font-medium text-[var(--neu-text)] truncate">{proforma.number || 'Draft'}</span>
+                                            <span className="block text-[14px] font-medium text-[var(--neu-text)] truncate">{proforma.number || 'Draft'}</span>
                                             <span className="block text-[12px] text-[var(--neu-text-dim)] truncate">
                                                 {rupeesText(docTotals(proforma, billing.settings).total)} · {proforma.lines.length} {proforma.lines.length === 1 ? 'item' : 'items'} · {proforma.status}
                                             </span>
@@ -899,7 +905,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                         <div className="p-5 space-y-4">
                             <div>
                                 <h3 className="font-serif text-xl text-gray-900 dark:text-white leading-tight">{selectedArtworkForPopup.title}</h3>
-                                <p className="text-[12.5px] text-[var(--neu-text-dim)] mt-1">
+                                <p className="text-[13px] text-[var(--neu-text-dim)] mt-1">
                                     {selectedArtworkForPopup.artist && `${selectedArtworkForPopup.artist} • `}{selectedArtworkForPopup.customId}
                                 </p>
                             </div>
@@ -939,8 +945,8 @@ const ContactLink: React.FC<{ inquiry: Inquiry; contacts: Contact[] }> = ({ inqu
     const linked = contacts.find(c => c.id === inquiry.contactId);
     if (linked) {
         return (
-            <div className="flex items-start gap-2 py-1.5 text-[13.5px] text-[var(--neu-text)]">
-                <span className="w-[5.5rem] shrink-0 text-[12.5px] text-[var(--neu-text-dim)]">Name</span>
+            <div className="flex items-start gap-2 py-1.5 text-[14px] text-[var(--neu-text)]">
+                <span className="w-[5.5rem] shrink-0 text-[13px] text-[var(--neu-text-dim)]">Name</span>
                 <span className="min-w-0 truncate">{linked.name || linked.phone || linked.email}</span>
             </div>
         );

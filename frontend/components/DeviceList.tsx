@@ -55,7 +55,7 @@ export const DeviceList: React.FC<{
                     <span className="flex-1 min-w-0">
                         <span className="block text-[13px] text-[var(--neu-text)] truncate">
                             {d.label}
-                            {d.current && <span className="ml-1.5 text-[12px] font-semibold uppercase tracking-wider text-green-600 dark:text-green-400">This device</span>}
+                            {d.current && <span className="ml-1.5 text-[12px] font-semibold text-green-600 dark:text-green-400">This device</span>}
                         </span>
                         <span className="block text-[12px] text-[var(--neu-text-dim)]">
                             {d.current ? 'In use now' : `Last used ${timeAgo(d.lastUsedAt)}`}

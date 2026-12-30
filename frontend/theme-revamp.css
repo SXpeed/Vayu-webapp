@@ -57,7 +57,9 @@ html[data-skin] .neu-picture-well.neu-picture-well-sm::after { content: none; }
  * text, gold rings, four "selected" looks). Shape, type and colour are set
  * here once; widths and paddings that shape a layout stay with each page. */
 
-/* Buttons: one pill. Secondary is an outline, primary solid ink, danger red ink. */
+/* Buttons: one pill. Secondary is an outline, primary solid gold (the one coloured button), danger red ink. */
+:root { --btn: #c9a24a; --btn-ink: #1c1606; }
+html.dark { --btn: #d6b05c; }
 html[data-skin] :is(.neu-button, .neu-button-primary, .neu-accent) {
     border-radius: 9999px;
     text-transform: none;
@@ -75,10 +77,12 @@ html[data-skin] .neu-button {
     html[data-skin] .neu-button { min-height: 44px; }
 }
 html[data-skin] :is(.neu-accent, .neu-button-primary) {
-    background: var(--neu-text);
-    color: var(--neu-bg-hi);
+    background: var(--btn);
+    color: var(--btn-ink);
     box-shadow: none;
 }
+/* Marks that are not a page's main action (logo, initials, ticks, the dock's Ask AI): solid ink. */
+.neu-mark { background: var(--neu-text); color: var(--neu-bg-hi); }
 html[data-skin] .neu-button-danger {
     color: #c0392b;
     box-shadow: inset 0 0 0 1px color-mix(in srgb, #c0392b 35%, transparent);
@@ -156,7 +160,7 @@ html[data-skin] .search-group:focus-within .search-chip svg { color: var(--neu-b
 
 /* Chat: your own messages in a flat accent tint, theirs on the panel. */
 html[data-skin] :is(.neu-bubble-in, .neu-bubble-out) { box-shadow: 0 0 0 1px var(--neu-line); }
-html[data-skin] .neu-bubble-out { background: color-mix(in srgb, var(--color-gold-500) 16%, var(--neu-bg-hi)); }
+html[data-skin] .neu-bubble-out { background: color-mix(in srgb, var(--color-gold-500) 12%, var(--neu-bg-hi)); }
 
 /* Scrollbars: a plain grey thumb (the old one was drawn with the soft shadows). */
 html[data-skin] * { scrollbar-color: var(--flow-fill-hi) transparent; }
@@ -166,6 +170,8 @@ html[data-skin] ::-webkit-scrollbar-thumb { background: var(--flow-fill-hi); bac
 /* Every gold shade is derived from the one colour, so text-gold-*, bg-gold-*,
  * the toggles and the chosen tabs all follow it. */
 html[data-accent] {
+    --btn: var(--accent);
+    --btn-ink: var(--accent-ink);
     --color-gold-300: color-mix(in srgb, var(--accent) 45%, white);
     --color-gold-400: color-mix(in srgb, var(--accent) 70%, white);
     --color-gold-500: var(--accent);
@@ -222,6 +228,14 @@ html[data-skin] .neu-modal {
     border-radius: 1.5rem;
     box-shadow: var(--flow-float);
 }
+@media (min-width: 1024px) {
+    /* Sheets opened outside FullScreenPortal have no backdrop: they dim the page themselves. */
+    html[data-skin] :is(.neu-sheet, .neu-sheet-wide):not(.neu-portal-scrim *) { box-shadow: var(--flow-float), 0 0 0 100vmax rgba(5, 5, 6, 0.32); }
+    html.dark[data-skin] :is(.neu-sheet, .neu-sheet-wide):not(.neu-portal-scrim *) { box-shadow: var(--flow-float), 0 0 0 100vmax rgba(0, 0, 0, 0.6); }
+}
+/* Dark mode: the browser's own parts (date icons) and toasts. */
+html.dark input { color-scheme: dark; }
+html.dark [data-rht-toaster] > * > * { background: var(--neu-bg-hi); color: var(--neu-text); box-shadow: 0 0 0 1px var(--neu-line); }
 /* Backdrops: a plain dim, no blur (a live blur re-renders the screen every frame). */
 html[data-skin] :is(.neu-scrim, .neu-portal-scrim) {
     background: rgba(5, 5, 6, 0.32);
@@ -241,11 +255,10 @@ html.dark[data-skin] :is(.neu-scrim, .neu-portal-scrim) {
 html[data-skin] .font-serif {
     font-family: inherit;
     font-weight: 600;
-    letter-spacing: -0.02em;
 }
 /* Status badges: a soft tint of their own text colour instead of a grey well. */
 html[data-skin] .neu-status {
-    background: color-mix(in srgb, currentColor 14%, transparent);
+    background: color-mix(in srgb, currentColor 6%, transparent);
     box-shadow: none;
 }
 
@@ -305,69 +318,27 @@ html[data-skin] :is(.neu-picture-well, .art-frame) {
 }
 html[data-skin] :is(.neu-picture-well, .art-frame)::after { content: none; }
 
-/* ── Unread badges and dots: glowing green, like a progress bar ─────────── */
-/* A plain green dot got lost on busy or green-tinted icons; the gradient,
- * halo and moving shine make it stand out in both themes. */
+/* ── Unread: solid green badges and dots, ringed in the page colour so they stand clear of icons ── */
 .unread-glow {
-    background: linear-gradient(180deg, #4ade80 0%, #16a34a 55%, #15803d 100%);
+    background: #15803d;
     color: #fff;
-    text-shadow: 0 1px 1px rgba(0, 60, 20, 0.45);
-    box-shadow: 0 0 0 2px var(--neu-bg), 0 0 10px 2px rgba(34, 197, 94, 0.65);
-    overflow: hidden;
-    isolation: isolate;
+    box-shadow: 0 0 0 2px var(--neu-bg);
 }
-.unread-glow:not(.absolute) { position: relative; }
-html.dark .unread-glow {
-    background: linear-gradient(180deg, #86efac 0%, #22c55e 55%, #16a34a 100%);
-    box-shadow: 0 0 0 2px var(--neu-bg), 0 0 12px 3px rgba(74, 222, 128, 0.55);
-}
-/* The shine: a light band sweeping across, moved with transform (cheap, and allowed by the Lite skin). */
-.unread-glow::after {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 55%;
-    z-index: -1;
-    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.5) 50%, transparent 100%);
-    transform: translateX(-110%);
-}
-@media (prefers-reduced-motion: no-preference) {
-    .unread-glow::after { animation: unread-shine 2.4s ease-in-out infinite; }
-    .unread-glow { animation: unread-pulse 2.4s ease-in-out infinite; }
-}
-@keyframes unread-shine {
-    0%, 35% { transform: translateX(-110%); }
-    85%, 100% { transform: translateX(200%); }
-}
-@keyframes unread-pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.85; }
-}
+html.dark .unread-glow { background: #4ade80; color: #052e16; }
 
-/* ── Unread card (Inquiries, Messages): the inside of the card glows green ── */
-/* All of the glow stays inside the card's edge. !important: the card hairline rules above are more specific. */
+/* An unread card (Inquiries, Messages): a green gradient, no edge line. !important: the card hairline rules above are more specific. */
 .unread-card {
-    isolation: isolate;
-    box-shadow: inset 0 0 0 1.5px rgba(34, 197, 94, 0.75), inset 0 0 18px rgba(34, 197, 94, 0.3) !important;
+    background: linear-gradient(100deg, color-mix(in srgb, #16a34a 20%, var(--neu-bg-hi)), color-mix(in srgb, #16a34a 4%, var(--neu-bg-hi))) border-box !important;
+    box-shadow: none !important;
 }
-html.dark .unread-card {
-    box-shadow: inset 0 0 0 1.5px rgba(74, 222, 128, 0.7), inset 0 0 20px rgba(74, 222, 128, 0.22) !important;
-}
-/* A flat green tint, painted above the card's own background but under all of its content. */
-.unread-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    background: color-mix(in srgb, #22c55e 9%, transparent);
-}
+.unread-card .unread-glow { box-shadow: none; }
+
+/* An inquiry's chat button once its chat has messages (not home-tint-blue: icon wells lose their tint above). Unread ones use .unread-glow. */
+.chat-started { background: #dbe7f7; color: #1e4f8f; }
+html.dark .chat-started { background: #23344d; color: #a9c8f2; }
 
 /* ── Lite: as light as a low-end phone needs ─────────────────────────────
- * Kept: pages growing in, the fade-up (shorter), taps, sheets, the dock pill,
- * the unread shine (it only moves a layer). */
-html[data-skin='lite'] .unread-glow { animation: none; }
+ * Kept: pages growing in, the fade-up (shorter), taps, sheets, the dock pill. */
 @media (prefers-reduced-motion: no-preference) {
     /* Opening sections snap: animating height lays the page out on every frame. */
     html[data-skin='lite'] .reveal-rows { transition-duration: 0s !important; } /* NOSONAR: beats the reveal glide above */

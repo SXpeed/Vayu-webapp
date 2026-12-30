@@ -22,7 +22,7 @@ export const Text: React.FC<{ copy: Copy; className?: string }> = ({ copy, class
         ? <span className={className}>{copy}</span>
         : (
             <span className={`inline-block border border-dashed border-amber-500/70 rounded-lg px-2 py-1 text-amber-800 dark:text-amber-300 bg-amber-50/60 dark:bg-amber-900/10 ${className}`}>
-                <span className="text-[10px] uppercase tracking-[0.14em] font-semibold mr-1">Placeholder</span>{copy.note}
+                <span className="text-[12px] font-semibold mr-1">Placeholder</span>{copy.note}
             </span>
         );
 

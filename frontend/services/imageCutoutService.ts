@@ -1,66 +1,31 @@
-import { preload, removeBackground } from '@imgly/background-removal';
+import { removeBackground } from '@imgly/background-removal';
 
 /**
  * Background removal for catalog PDFs.
+ *
+ * Cloudflare does it (GET /cutouts/…, worker.ts): BiRefNet cuts cleaner than a
+ * model this size can on the device, with nothing to download. If that fails
+ * (monthly allowance used up, a photo it can't read, no Images locally), the
+ * photo is cut out here instead; the model is downloaded only then.
  *
  * Runs inside the catalog-PDF Web Worker, never on the page: on the main
  * thread each image froze the UI for seconds. So nothing here may touch the
  * DOM — decoding goes through createImageBitmap and drawing through
  * OffscreenCanvas.
- *
- * Speed: the model runs on the GPU (WebGPU) where the device has one; the
- * library falls back to the CPU by itself when it doesn't. On the CPU it
- * uses every core when the app is cross-origin isolated (see the app's
- * _headers in scripts/build-sites.mjs) and a single core otherwise.
- *
- * Order: the PDF generator calls preloadCutoutModel() first, so the model is
- * downloaded and started before any photo is processed.
  */
 
-/** Progress messages ("Downloading AI model 45%", "Removing background…"). */
-export type CutoutProgress = (message: string) => void;
-
-// Let the library resolve its own CDN URL based on its internal PACKAGE_VERSION.
-// Do NOT hardcode publicPath — the library already uses the correct default.
-
-/**
- * The library memoises its setup keyed on JSON.stringify(config) — which drops
- * functions — so it keeps calling the progress callback from the *first*
- * image for every later one (image 3 reported itself as "Image 1"). All
- * progress therefore goes through one stable function that forwards to the
- * image currently being processed. Images are processed one at a time.
- */
-let currentProgress: CutoutProgress | undefined;
-/** Download progress (0–1) while the model is being fetched by preloadCutoutModel. */
-let currentDownload: ((fraction: number) => void) | undefined;
-
-/**
- * The model file is fetched first, then the runtime's own files; the model is
- * by far the largest, so it counts for most of the bar. Everything seen so
- * far is kept, so the fraction only goes up.
- */
-const downloads = new Map<string, { current: number; total: number }>();
-const MODEL_SHARE = 0.85;
-const downloadFraction = (): number => {
-    let model = 0;
-    let rest = { current: 0, total: 0 };
-    for (const [key, d] of downloads) {
-        if (d.total <= 0) continue;
-        if (key.includes('/models/')) model = d.current / d.total;
-        else rest = { current: rest.current + d.current, total: rest.total + d.total };
+/** The photo cut out by Cloudflare, or null when it has to be done here. */
+const cutoutFromServer = async (imgUrl: string): Promise<Blob | null> => {
+    const url = imgUrl.replace(/^(\/api\/(?:o\/[A-Za-z0-9-]+\/)?)files\//, '$1cutouts/');
+    if (url === imgUrl) return null; // not one of our stored photos
+    try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+        if (res.ok) return await res.blob();
+        console.warn(`Cutout from the server failed (${res.status}); cutting out on this device.`);
+    } catch (e) {
+        console.warn('Cutout from the server failed; cutting out on this device.', e);
     }
-    return MODEL_SHARE * model + (1 - MODEL_SHARE) * (rest.total ? rest.current / rest.total : 0);
-};
-
-const forwardProgress = (key: string, current: number, total: number) => {
-    if (key.startsWith('fetch:')) {
-        downloads.set(key, { current, total });
-        const fraction = downloadFraction();
-        currentDownload?.(fraction);
-        currentProgress?.(`Downloading AI model ${Math.round(fraction * 100)}%`);
-    } else {
-        currentProgress?.('Removing background…');
-    }
+    return null;
 };
 
 /**
@@ -77,14 +42,12 @@ let gpuUsable = !/Android|iPhone|iPad|Mobile/i.test(globalThis.navigator?.userAg
 /**
  * Phones get the quantized model: half the download (~44MB vs ~88MB) and much
  * faster on a phone CPU, which was too slow with the default fp16 model.
- * Same object for preload and runs: the library caches its setup per config.
  */
 const cpuModel = gpuUsable ? {} : { model: 'isnet_quint8' as const };
 
 /**
- * One model run at a time. Each run already uses the whole GPU (or every CPU
- * core), and the progress forwarding above assumes a single image in flight;
- * the PDF generator still prepares other pages' photos alongside.
+ * One model run at a time: each already uses the whole GPU (or every CPU core).
+ * The PDF generator still prepares other pages' photos alongside.
  */
 let modelQueue: Promise<unknown> = Promise.resolve();
 const exclusive = <T>(task: () => Promise<T>): Promise<T> => {
@@ -93,44 +56,19 @@ const exclusive = <T>(task: () => Promise<T>): Promise<T> => {
     return next;
 };
 
-const runModel = async (image: Blob, onProgress?: CutoutProgress): Promise<Blob> => exclusive(async () => {
-    currentProgress = onProgress;
+const runModel = async (image: Blob): Promise<Blob> => exclusive(async () => {
     if (gpuUsable) {
         try {
-            return await removeBackground(image, { progress: forwardProgress, device: 'gpu' });
+            return await removeBackground(image, { device: 'gpu' });
         } catch (e) {
             gpuUsable = false;
             console.warn('Background removal on the GPU failed; using the CPU from now on.', e);
         }
     }
-    return removeBackground(image, { ...cpuModel, progress: forwardProgress, device: 'cpu' });
+    return removeBackground(image, { ...cpuModel, device: 'cpu' });
 });
 
-/**
- * Download and start the model before any photo is processed. Resolves when
- * it is ready (at once if it already is); `onFraction` gets 0–1 while the
- * files download. Throws if the model can't be loaded on either device.
- */
-export const preloadCutoutModel = (onFraction?: (fraction: number) => void): Promise<void> => exclusive(async () => {
-    currentDownload = onFraction;
-    try {
-        if (gpuUsable) {
-            try {
-                await preload({ progress: forwardProgress, device: 'gpu' });
-                return;
-            } catch (e) {
-                gpuUsable = false;
-                console.warn('Starting background removal on the GPU failed; using the CPU from now on.', e);
-            }
-        }
-        await preload({ ...cpuModel, progress: forwardProgress, device: 'cpu' });
-    } finally {
-        onFraction?.(1);
-        currentDownload = undefined;
-    }
-});
-
-/** Cutouts, kept for the worker's lifetime so regenerating is quick. Few: each is a large PNG held in memory. */
+/** Cutouts made here, kept for the worker's lifetime so regenerating is quick (the browser keeps Cloudflare's). Few: each is a large PNG held in memory. */
 const cutoutCache = new Map<string, Blob>();
 const MAX_CACHE = 6;
 
@@ -205,13 +143,13 @@ async function onOriginalCanvas(cutout: Blob, original: Blob): Promise<Blob> {
 }
 
 /**
- * Remove the background from an image; returns a transparent PNG with the
+ * Remove the background from an image; returns a transparent image with the
  * photo's own framing and proportions (nothing trimmed), at most
  * CUTOUT_MAX_EDGE_PX on its longest side.
  */
-export async function removeBackgroundToBlob(imgUrl: string, onProgress?: CutoutProgress): Promise<Blob> {
-    const cached = cutoutCache.get(imgUrl);
-    if (cached) return cached;
+export async function removeBackgroundToBlob(imgUrl: string): Promise<Blob> {
+    const ready = cutoutCache.get(imgUrl) ?? await cutoutFromServer(imgUrl);
+    if (ready) return ready;
 
     // In a worker, location is the worker script's URL — same origin, so a
     // root-relative /api/files/… path still resolves to the right place.
@@ -221,9 +159,7 @@ export async function removeBackgroundToBlob(imgUrl: string, onProgress?: Cutout
     // The model and everything after it work on a page-sized copy.
     const original = await withinSize(await res.blob(), CUTOUT_MAX_EDGE_PX);
 
-    const transparentBlob = await runModel(original, onProgress);
-    onProgress?.('Removing background…');
-
+    const transparentBlob = await runModel(original);
     const result = await onOriginalCanvas(transparentBlob, original);
 
     if (cutoutCache.size >= MAX_CACHE) {

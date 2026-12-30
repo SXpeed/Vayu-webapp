@@ -1,6 +1,7 @@
 // Small pieces shared by the billing screens, in the app's own surface styles.
 
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft, X } from '../../components/icons';
 import { useBackClose } from '../../hooks/useBackClose';
@@ -43,8 +44,9 @@ export function Modal({ title, onClose, children, footer }: Readonly<{ title: st
         globalThis.addEventListener('keydown', onKey);
         return () => globalThis.removeEventListener('keydown', onKey);
     }, [onClose]);
-    return (
-        <dialog open aria-modal="true" aria-label={title} className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-black/40 p-3">
+    // On the body: inside <main> the phone's bottom bar covered the buttons.
+    return createPortal(
+        <dialog open aria-modal="true" aria-label={title} className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-black/40 p-3 pb-[max(var(--safe-bottom-ui,0px),12px)]">
             <button type="button" aria-label="Close" className="absolute inset-0 cursor-default" onClick={onClose} />
             <div className="relative neu-card w-full max-w-md p-5 space-y-4 max-h-[85dvh] overflow-y-auto no-scrollbar animate-fade-in-up">
                 <div className="flex items-center justify-between">
@@ -54,7 +56,8 @@ export function Modal({ title, onClose, children, footer }: Readonly<{ title: st
                 {children}
                 {footer && <div className="flex gap-2 justify-end pt-1">{footer}</div>}
             </div>
-        </dialog>
+        </dialog>,
+        document.body,
     );
 }
 

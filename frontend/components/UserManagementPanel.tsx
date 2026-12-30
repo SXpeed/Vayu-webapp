@@ -378,7 +378,7 @@ const UserManagementPanel: React.FC<Props> = ({ currentUserId }) => {
                   </div>
                 ) : (
                   <div className="flex items-center gap-3 px-2.5 py-3">
-                    <span className={`w-10 h-10 rounded-full neu-inset flex items-center justify-center shrink-0 text-[12px] font-semibold tracking-wide ${u.role === ADMIN_ROLE_ID ? 'text-[var(--neu-gold)]' : 'text-[var(--neu-text-dim)]'}`}>
+                    <span className={`w-10 h-10 rounded-full neu-inset flex items-center justify-center shrink-0 text-[12px] font-semibold ${u.role === ADMIN_ROLE_ID ? 'text-[var(--neu-gold)]' : 'text-[var(--neu-text-dim)]'}`}>
                       {initials(u.name)}
                     </span>
                     <div className="flex-1 min-w-0">
@@ -409,7 +409,7 @@ const UserManagementPanel: React.FC<Props> = ({ currentUserId }) => {
                         </button>
                       )}
                     </div>
-                    <span className={`neu-status text-[12px] font-bold uppercase tracking-widest px-2.5 py-1 shrink-0 ${u.role === ADMIN_ROLE_ID ? 'text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>
+                    <span className={`neu-status text-[12px] font-semibold px-2.5 py-1 shrink-0 ${u.role === ADMIN_ROLE_ID ? 'text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>
                       {roleName(u.role)}
                     </span>
                     <button

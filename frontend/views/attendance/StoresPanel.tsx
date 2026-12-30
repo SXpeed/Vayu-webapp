@@ -95,7 +95,7 @@ export const StoresPanel: React.FC<StoresPanelProps> = ({ stores, team, onChange
                 <div className="flex items-center justify-between px-1">
                     <h3 className="neu-label !mb-0">{stores.length} {stores.length === 1 ? 'store' : 'stores'}</h3>
                     {editing === null && (
-                        <button type="button" onClick={openAdd} className="neu-raised-sm neu-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-[var(--neu-gold)] active-scale">
+                        <button type="button" onClick={openAdd} className="neu-raised-sm neu-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[12px] font-semibold text-[var(--neu-gold)] active-scale">
                             <Plus size={14} /> Add store
                         </button>
                     )}

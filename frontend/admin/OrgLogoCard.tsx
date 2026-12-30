@@ -34,7 +34,7 @@ const Previews: React.FC<{ src: string | null; busy?: boolean }> = ({ src, busy 
                         ? <img src={src} alt="" className={`max-w-full max-h-20 object-contain transition-opacity ${busy ? 'opacity-40' : ''}`} />
                         : <span className="text-[12px]" style={{ color: s.fg }}>Platform logo</span>}
                 </div>
-                <span className="text-[11px] uppercase tracking-[0.14em]" style={{ color: s.fg }}>{s.label}</span>
+                <span className="text-[12px]" style={{ color: s.fg }}>{s.label}</span>
             </div>
         ))}
     </div>

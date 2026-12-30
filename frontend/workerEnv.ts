@@ -19,6 +19,8 @@ export interface Env {
   WEBHOOK_INGRESS_LIMITER?: RateLimit;
   VAYU_KV: KVNamespace;
   VAYU_R2: R2Bucket;
+  /** Cloudflare Images, for cutouts. Absent locally: the app then cuts out on the device. */
+  IMAGES?: ImagesBinding;
   VAYU_DB: D1Database;
   // Razorpay credentials — set via `wrangler secret put <NAME>`.
   RAZORPAY_KEY_ID?: string;

@@ -7,10 +7,10 @@
 import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import {
-    AlertTriangle, ArrowRight, Building2, CheckCircle2, ClipboardList, CreditCard, Hourglass, Mail, RefreshCw, Users, Wrench,
+    AlertTriangle, ArrowRight, CheckCircle2, ClipboardList, CreditCard, Hourglass, Mail, RefreshCw, Wrench,
 } from '../components/icons';
 import { api, timeAgo, type ApiError } from './api';
-import { PageHeader, STAT_TILE_H, Section, Skeleton, StatTile, StatusPill } from './kit';
+import { PageHeader, Section, Skeleton, StatusPill } from './kit';
 
 interface Overview {
     organizations: Record<string, number>;
@@ -44,13 +44,17 @@ const TONE_TEXT = { bad: 'text-[var(--ac-bad)]', warn: 'text-[var(--ac-warn)]', 
 const sum = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0);
 const readable = (action: string) => action.replace(/[._]/g, ' ').replace(/^./, c => c.toUpperCase());
 
-/** A metric tile. The number is tabular, so updates never change its width. */
-// Six tiles: two rows of three on a computer, three rows of two on a phone.
-const TILE_GRID = 'grid grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-5';
-
-const Tile: React.FC<{ icon: React.ReactNode; label: string; value: number; hint?: string; tone?: 'warn' | 'bad'; onClick?: () => void }> = ({ hint, ...rest }) => (
-    <StatTile {...rest} foot={hint} />
-);
+/** One figure in the strip; a button when it leads somewhere. The number is tabular, so updates never change its width. */
+const Tile: React.FC<{ label: string; value: number; hint?: string; tone?: 'warn'; onClick?: () => void }> = ({ label, value, hint, tone, onClick }) => {
+    const Tag = onClick ? 'button' : 'div';
+    return (
+        <Tag type={onClick && 'button'} onClick={onClick} className={`block min-w-0 p-3 rounded-xl text-left ${onClick ? 'ac-row' : ''}`}>
+            <span className="block text-[13px] font-medium ac-muted truncate">{label}</span>
+            <span className={`block mt-1 text-2xl font-semibold tabular-nums ${tone ? 'text-[var(--ac-warn)]' : 'text-[var(--neu-text)]'}`}>{value}</span>
+            <span className="block mt-0.5 text-[12px] ac-faint">{hint}</span>
+        </Tag>
+    );
+};
 
 
 /**
@@ -158,7 +162,7 @@ export const OverviewPanel: React.FC<{ navigate: Navigate }> = ({ navigate }) =>
             <div className="space-y-6">
                 {header}
                 <Skeleton className="h-28 rounded-2xl" />
-                <div className={TILE_GRID}>{[0, 1, 2, 3, 4, 5].map(i => <Skeleton key={i} className={`${STAT_TILE_H} rounded-2xl`} />)}</div>
+                <Skeleton className="h-28 rounded-2xl" />
                 <div className="grid gap-6 lg:grid-cols-2"><Skeleton className="h-64 rounded-2xl" /><Skeleton className="h-64 rounded-2xl" /></div>
             </div>
         );
@@ -180,14 +184,14 @@ export const OverviewPanel: React.FC<{ navigate: Navigate }> = ({ navigate }) =>
                 <AttentionList items={attention} />
             </Section>
 
-            <div className={TILE_GRID}>
-                <Tile icon={<ClipboardList size={16} />} label="To review" value={pending} hint={`${waitingOn} waiting on applicant`} tone={pending ? 'warn' : undefined} onClick={() => navigate('applications')} />
-                <Tile icon={<Building2 size={16} />} label="Organizations" value={sum(data.organizations)} hint={`${data.organizations.active ?? 0} active · ${data.organizations.suspended ?? 0} suspended`} onClick={() => navigate('orgs')} />
-                <Tile icon={<Users size={16} />} label="Accounts" value={data.totals.users} hint={`${data.totals.new_users_7d} new this week`} onClick={() => navigate('accounts')} />
-                <Tile icon={<CreditCard size={16} />} label="Unpaid" value={awaitingPayment} tone={awaitingPayment ? 'warn' : undefined} hint="Approved, not yet paid" />
-                <Tile icon={<Hourglass size={16} />} label="Trials ending" value={data.trialsEndingThisWeek} hint="In the next 7 days" />
-                <Tile icon={<Mail size={16} />} label="Notices" value={notices} hint={mail.hint} onClick={() => navigate('notifications')} />
-            </div>
+            <section aria-label="Figures" className="neu-card p-2 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-1">
+                <Tile label="To review" value={pending} hint={`${waitingOn} waiting on applicant`} tone={pending ? 'warn' : undefined} onClick={() => navigate('applications')} />
+                <Tile label="Organizations" value={sum(data.organizations)} hint={`${data.organizations.active ?? 0} active · ${data.organizations.suspended ?? 0} suspended`} onClick={() => navigate('orgs')} />
+                <Tile label="Accounts" value={data.totals.users} hint={`${data.totals.new_users_7d} new this week`} onClick={() => navigate('accounts')} />
+                <Tile label="Unpaid" value={awaitingPayment} tone={awaitingPayment ? 'warn' : undefined} hint="Approved, not yet paid" />
+                <Tile label="Trials ending" value={data.trialsEndingThisWeek} hint="In the next 7 days" />
+                <Tile label="Notices" value={notices} hint={mail.hint} onClick={() => navigate('notifications')} />
+            </section>
 
             <div className="grid gap-6 grid-cols-1 lg:grid-cols-2">
                 <Section title="Waiting for you" actions={<button type="button" className="text-[12px] text-[var(--ac-accent)] font-medium" onClick={() => navigate('applications')}>All applications</button>}>

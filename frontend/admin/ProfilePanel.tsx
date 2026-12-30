@@ -74,7 +74,7 @@ export const ProfilePanel: React.FC<{
                     <div className="mt-2.5 flex flex-wrap items-center gap-2">
                         <StatusPill tone="accent">Provider {me.role}</StatusPill>
                         <StatusPill tone={twoFactor ? 'ok' : 'warn'}>{twoFactor ? '2FA on' : '2FA off'}</StatusPill>
-                        <span className="text-[11px] font-light text-gray-600 dark:text-gray-400">
+                        <span className="text-[12px] font-light text-gray-600 dark:text-gray-400">
                             Signs in with {account.loginMethods.map(m => (m === 'credential' ? 'password' : m[0].toUpperCase() + m.slice(1))).join(' and ') || 'password'}
                             {' · '}joined {new Date(account.user.created_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}
                         </span>
@@ -92,7 +92,7 @@ export const ProfilePanel: React.FC<{
                 <div className="space-y-6 min-w-0">
                     <TwoFactorCard on={twoFactor} dialogs={dialogs} onChanged={() => { void load(); onSecurityChange(); }} />
                     <AppearanceCard />
-                    <Button variant="danger" block onClick={onSignOut} icon={<LogOut size={16} />} className="uppercase tracking-wider">
+                    <Button variant="danger" block onClick={onSignOut} icon={<LogOut size={16} />} className="">
                         Sign out
                     </Button>
                 </div>
@@ -395,7 +395,7 @@ const DevicesCard: React.FC<{ sessions: SessionRow[]; currentId: string | null; 
                                         <span className="truncate">{d.label}</span>
                                         {mine && <StatusPill tone="ok">This device</StatusPill>}
                                     </p>
-                                    <p className="text-[11px] font-light text-gray-600 dark:text-gray-400 truncate">
+                                    <p className="text-[12px] font-light text-gray-600 dark:text-gray-400 truncate">
                                         {[s.ip || null, `active ${timeAgo(s.last_active)}`, `since ${timeAgo(s.created_at)}`].filter(Boolean).join(' · ')}
                                     </p>
                                 </div>

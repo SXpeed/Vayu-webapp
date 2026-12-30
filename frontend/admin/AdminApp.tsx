@@ -186,8 +186,8 @@ const ControlCentre: React.FC = () => {
                         <div className="w-full max-w-sm space-y-10 ac-enter">
                             <div className="text-center space-y-1">
                                 {branding.logoUrl && <img src={branding.logoUrl} alt="" width={80} height={80} className="w-20 h-20 mx-auto mb-2 rounded-2xl object-contain" />}
-                                <h1 className="text-4xl sm:text-5xl font-serif text-gold-500 tracking-wide break-words">{branding.appName}</h1>
-                                <p className="text-[11px] text-gold-600 dark:text-gold-400 tracking-[0.24em] uppercase">Control centre</p>
+                                <h1 className="text-4xl sm:text-5xl font-serif text-gold-500 break-words">{branding.appName}</h1>
+                                <p className="text-[12px] text-gold-600 dark:text-gold-400">Control centre</p>
                             </div>
                             {screen.kind === 'loading' && <div className="neu-raised rounded-3xl p-8"><SkeletonRows rows={2} /></div>}
                             {screen.kind === 'unavailable' && <div className="neu-raised rounded-3xl p-8 text-sm text-center">{screen.message}</div>}
@@ -195,13 +195,13 @@ const ControlCentre: React.FC = () => {
                             {screen.kind === 'not-admin' && (
                                 <div className="neu-raised rounded-3xl p-8 text-center space-y-6">
                                     <p className="text-sm font-light">This account is not a provider administrator.</p>
-                                    <button type="button" onClick={signOut} className="w-full neu-raised-sm neu-btn text-gold-700 dark:text-gold-300 rounded-full py-3 text-sm font-medium tracking-wide active-scale">Sign out</button>
+                                    <button type="button" onClick={signOut} className="w-full neu-raised-sm neu-btn text-gold-700 dark:text-gold-300 rounded-full py-3 text-sm font-medium active-scale">Sign out</button>
                                 </div>
                             )}
                             {screen.kind === 'setup-2fa' && (
                                 <>
                                     <SetupTwoFactor onDone={refresh} />
-                                    <button type="button" onClick={signOut} className="w-full text-[11px] uppercase tracking-[0.16em] text-gray-600 dark:text-gray-400">Sign out</button>
+                                    <button type="button" onClick={signOut} className="w-full text-[12px] text-gray-600 dark:text-gray-400">Sign out</button>
                                 </>
                             )}
                         </div>
@@ -298,7 +298,7 @@ const ControlCentre: React.FC = () => {
                     <dialog open className="ac-dialog neu-modal p-6" aria-modal="true" aria-label="Confirm it's you">
                         <SignIn email={screen.email} title="Confirm it's you" compact onDone={() => { reauthResolve(true); setReauthResolve(null); }} />
                         <div className="mt-3 flex justify-center">
-                            <button type="button" className="text-[11px] uppercase tracking-[0.16em] text-gray-600 dark:text-gray-400 py-2"
+                            <button type="button" className="text-[12px] text-gray-600 dark:text-gray-400 py-2"
                                 onClick={() => { reauthResolve(false); setReauthResolve(null); }}>Cancel</button>
                         </div>
                     </dialog>
@@ -345,7 +345,7 @@ const SignIn: React.FC<{ onDone: () => void; email?: string; title?: string; com
         if (error) toast.error(error.message || 'Google sign-in failed');
     };
 
-    const pillButton = 'w-full neu-raised-sm neu-btn text-gold-700 dark:text-gold-300 rounded-full py-3 text-sm font-medium tracking-wide active-scale disabled:opacity-50';
+    const pillButton = 'w-full neu-accent rounded-full py-3 text-sm font-medium active-scale disabled:opacity-50';
 
     if (codeStep) {
         return (
@@ -357,8 +357,8 @@ const SignIn: React.FC<{ onDone: () => void; email?: string; title?: string; com
     return (
         <form onSubmit={submit} className={compact ? 'space-y-5' : 'space-y-6 neu-raised rounded-3xl p-8'}>
             <div className="text-center">
-                <h2 className="text-lg font-serif text-gray-800 dark:text-gray-200">{title ?? 'Welcome back'}</h2>
-                {fixedEmail && <p className="text-[11px] text-gray-600 dark:text-gray-300 mt-1 break-all">{fixedEmail}</p>}
+                <h2 className="text-lg font-serif text-gray-800 dark:text-gray-200">{title ?? 'Sign in'}</h2>
+                {fixedEmail && <p className="text-[12px] text-gray-600 dark:text-gray-300 mt-1 break-all">{fixedEmail}</p>}
             </div>
             {methods?.emailPassword.signIn !== false && (
                 <>
@@ -415,13 +415,13 @@ const SetupTwoFactor: React.FC<{ onDone: () => void }> = ({ onDone }) => {
         onDone();
     };
 
-    const pillButton = 'w-full neu-raised-sm neu-btn text-gold-700 dark:text-gold-300 rounded-full py-3 text-sm font-medium tracking-wide active-scale disabled:opacity-50';
+    const pillButton = 'w-full neu-accent rounded-full py-3 text-sm font-medium active-scale disabled:opacity-50';
 
     return (
         <div className="neu-raised rounded-3xl p-8 space-y-6">
             <div className="text-center">
                 <h2 className="text-lg font-serif text-gray-800 dark:text-gray-200">Set up two-factor</h2>
-                <p className="text-[11px] text-gray-600 dark:text-gray-300 mt-1">Provider administrators must use an authenticator app.</p>
+                <p className="text-[12px] text-gray-600 dark:text-gray-300 mt-1">Provider administrators must use an authenticator app.</p>
             </div>
             {!secret ? (
                 <form onSubmit={start} className="space-y-6">
@@ -597,7 +597,7 @@ const AuditPanel: React.FC = () => {
                 <Segmented value={area} onChange={setArea} options={AUDIT_AREAS.map(a => ({ value: a.value, label: a.label }))} />
                 <div className="relative md:w-72">
                     <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 ac-faint pointer-events-none" />
-                    <Input className="!pl-9" placeholder="Search actions, people, details…" value={q} onChange={e => setQ(e.target.value)} />
+                    <Input className="!pl-9" placeholder="Search actions, people, details" value={q} onChange={e => setQ(e.target.value)} />
                 </div>
             </div>
             {!entries && <SkeletonRows rows={8} />}
@@ -618,7 +618,7 @@ const AuditPanel: React.FC = () => {
                                 </span>
                             </button>
                             {open === e.id && e.details && (
-                                <pre className="mx-2 mb-3 neu-inset rounded-xl p-3 text-[11px] font-mono whitespace-pre-wrap break-all ac-enter-soft">
+                                <pre className="mx-2 mb-3 neu-inset rounded-xl p-3 text-[12px] font-mono whitespace-pre-wrap break-all ac-enter-soft">
                                     {(() => { try { return JSON.stringify(JSON.parse(e.details), null, 2); } catch { return e.details; } })()}
                                 </pre>
                             )}

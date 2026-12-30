@@ -229,7 +229,7 @@ const TaskEditor: React.FC<{
     });
 
     const eventDay = dayKeyOf(new Date(item.event.date));
-    const label = 'block text-[12px] font-medium uppercase tracking-[0.12em] text-[var(--neu-text-dim)] mb-1.5';
+    const label = 'block text-[13px] font-medium text-[var(--neu-text-dim)] mb-1.5';
     return createPortal(
         <dialog open className="fixed inset-0 z-[90]" aria-modal="true" aria-label="Task">
             <button
@@ -322,7 +322,7 @@ const TaskEditor: React.FC<{
                             onChange={e => set({ notes: e.target.value })}
                             rows={3}
                             maxLength={2000}
-                            placeholder="Details, links, who to call…"
+                            placeholder="Details, links, who to call"
                             className="neu-field [field-sizing:content] min-h-[5rem] max-h-64"
                         />
                     </div>

@@ -227,7 +227,7 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
                     </IfCan>
                 </>}
             >
-                <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Search title, artist, code…" />
+                <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Search title, artist, code" />
                 <div className="flex items-center gap-2">
                     <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} aria-label="Filter by status" className="flex-1 min-w-0 sm:flex-none sm:!w-44 !text-[13px] !py-2">
                         <option value="All">Status</option>
@@ -251,7 +251,9 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
                     const status = statusOf(artwork, settings);
                     const stock = stockByLocation(artwork, settings);
                     const where = activeLocations.length > 1 ? stockLabel(stock, settings) : '';
-                    const meta = [artwork.artist, artwork.customId, artwork.medium].filter(Boolean).join(' · ');
+                    // Captioned like a gallery wall label: title, then artist and year, then medium and size.
+                    const artistLine = [artwork.artist, artwork.artworkYear].filter(Boolean).join(', ');
+                    const materials = [artwork.medium, artwork.dimensions].filter(Boolean).join(', ');
                     const imageCount = artwork.imageUrls.length;
                     const isPicked = selected.has(artwork.id);
                     const pick = dragPick(artwork.id);
@@ -282,13 +284,13 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
                                     {status.name}
                                 </span>
                                 {selecting && (
-                                    <span className={`absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center ${isPicked ? 'bg-[var(--neu-gold)] text-white' : 'neu-chip-float !static border border-[var(--neu-line)]'}`} aria-hidden="true">
+                                    <span className={`absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center ${isPicked ? 'bg-[var(--neu-gold)] text-[var(--neu-bg-hi)] ring-2 ring-[var(--neu-bg-hi)]' : 'neu-chip-float !static border border-[var(--neu-line)]'}`} aria-hidden="true">
                                         {isPicked && <Check size={14} />}
                                     </span>
                                 )}
-                                <span className="neu-chip-float bottom-2 left-2 text-[var(--neu-text)] tracking-normal tabular-nums">Qty {stockOf(artwork)}</span>
+                                <span className="neu-chip-float bottom-2 left-2 text-[var(--neu-text)] tabular-nums">Qty {stockOf(artwork)}</span>
                                 {imageCount > 1 && (
-                                    <span className="neu-chip-float bottom-2 right-2 text-[var(--neu-text)] tracking-normal">
+                                    <span className="neu-chip-float bottom-2 right-2 text-[var(--neu-text)]">
                                         <ImageIcon size={12} /> {imageCount}
                                     </span>
                                 )}
@@ -296,14 +298,15 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
 
                             <div className="flex-1 flex flex-col px-1.5 pt-3 pb-1 min-w-0">
                                 <h3 className="font-serif text-[15px] leading-snug text-[var(--neu-text)] line-clamp-2">{artwork.title}</h3>
-                                {meta && <p className="mt-1 text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)] truncate">{meta}</p>}
+                                {artistLine && <p className="mt-1 text-[13px] text-[var(--neu-text)] truncate">{artistLine}</p>}
+                                {materials && <p className="mt-0.5 text-[12px] text-[var(--neu-text-dim)] truncate">{materials}</p>}
                                 {where && <p className="mt-0.5 text-[12px] text-[var(--neu-text-dim)] truncate">{where}</p>}
                                 <div className="mt-auto pt-2.5 flex items-baseline justify-between gap-2">
                                     <p className="text-sm font-semibold text-[var(--neu-gold)] whitespace-nowrap">
                                         ₹{artwork.price.toLocaleString('en-IN')}
                                         {artwork.plusGst && <span className="ml-1 text-[12px] font-medium text-[var(--neu-text-dim)]">+GST</span>}
                                     </p>
-                                    {artwork.dimensions && <p className="text-[12px] text-[var(--neu-text-dim)] truncate min-w-0">{artwork.dimensions}</p>}
+                                    {artwork.customId && <p className="text-[12px] text-[var(--neu-text-dim)] truncate min-w-0">{artwork.customId}</p>}
                                 </div>
                             </div>
                         </button>
@@ -391,7 +394,7 @@ const ImportPreview: React.FC<{ pending: PendingImport; onCancel: () => void; on
                     <X size={20} />
                 </button>
                 <h2 className="text-base font-serif text-gray-900 dark:text-white">Check the import</h2>
-                <button onClick={onConfirm} className="text-gold-700 dark:text-gold-300 font-medium px-2 py-2 uppercase tracking-wider text-xs active-scale">
+                <button onClick={onConfirm} className="text-gold-700 dark:text-gold-300 font-medium px-2 py-2 text-xs active-scale">
                     Import
                 </button>
             </div>
@@ -772,7 +775,7 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
                             <input id="artwork-description-title" name="descriptionTitle" value={formData.descriptionTitle} onChange={handleChange} className="neu-field" placeholder="e.g. Provenance or Exhibition History" />
                         </Field>
                         <Field label="Description" htmlFor="artwork-description">
-                            <textarea id="artwork-description" name="description" value={formData.description} onChange={handleChange} rows={3} className="neu-field" placeholder="Details about the artwork…" />
+                            <textarea id="artwork-description" name="description" value={formData.description} onChange={handleChange} rows={3} className="neu-field" placeholder="Details about the artwork" />
                         </Field>
                     </section>
                 </form>

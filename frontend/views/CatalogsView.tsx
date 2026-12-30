@@ -19,6 +19,8 @@ interface CatalogsViewProps {
     artworks: Artwork[];
     onAddCatalog: (catalog: Omit<Catalog, 'id' | 'createdAt'> & { id?: string }) => Promise<Catalog | void> | void;
     onUpdateCatalog: (catalog: Catalog) => void;
+    /** Puts a finished PDF on its catalog as it is now; undefined if it was deleted meanwhile. */
+    onCatalogPdfReady: (id: string, pdfUrl: string) => Promise<Catalog | undefined>;
     onDeleteCatalog: (id: string) => void;
 }
 
@@ -26,6 +28,7 @@ import { CatalogStudioView } from './CatalogStudio/CatalogStudioView';
 import { generateCatalogPdf } from './CatalogStudio/catalogPdfClient';
 import { CatalogCover, uploadedCover } from '../components/CatalogCover';
 import type { CatalogPdfProgress } from './CatalogStudio/catalogPdf';
+import { setRunningCatalogPdf, useRunningCatalogPdf } from '../services/runningCatalogPdf';
 import { FullScreenPortal } from '../components/FullScreenPortal';
 import { useIsDesktop } from '../hooks/useMediaQuery';
 import { IfCan } from '../components/Layout';
@@ -76,10 +79,10 @@ const CardMenu: React.FC<{ name: string; items: { label: string; icon: React.Rea
     );
 };
 
-export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, onAddCatalog, onUpdateCatalog, onDeleteCatalog }) => {
+export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, onAddCatalog, onUpdateCatalog, onCatalogPdfReady, onDeleteCatalog }) => {
     const isDesktop = useIsDesktop();
-    const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
-    const [pdfProgress, setPdfProgress] = useState<CatalogPdfProgress | null>(null);
+    const pdfProgress = useRunningCatalogPdf()?.progress ?? null;
+    const isGeneratingPDF = pdfProgress !== null;
     const [searchQuery, setSearchQuery] = useState('');
     const [tab, setTab] = useState<'catalogs' | 'create'>('catalogs');
     const [isUploadingPdf, setIsUploadingPdf] = useState(false);
@@ -184,7 +187,7 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
 
     const handleGeneratePDF = async (options: PdfOptions, themeId: CatalogTheme) => {
         if (!catalogToDownload || isGeneratingPDF) return;
-        setIsGeneratingPDF(true);
+        const setPdfProgress = (progress: CatalogPdfProgress) => setRunningCatalogPdf({ name: catalogToDownload.name, progress });
         setPdfProgress({ stage: 'preparing' });
 
         try {
@@ -192,7 +195,6 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
 
             if (catalogArtworks.length === 0) {
                 toast.error('No artworks in this catalog to generate PDF.');
-                setIsGeneratingPDF(false);
                 return;
             }
 
@@ -216,11 +218,15 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
             try {
                 const pdfFile = new File([blob], pdfName(catalogToDownload.name), { type: 'application/pdf' });
                 const uploaded = await storageService.upload(pdfFile);
-                const updated: Catalog = { ...catalogToDownload, pdfUrl: uploaded.url, source: 'generated' };
-                onUpdateCatalog(updated);
-                setCatalogToDownload(updated);
-                inCatalogs = true;
-                toast.success('Catalog PDF saved to Catalogs');
+                // It may have been renamed, edited or deleted since: people leave the studio while this runs.
+                const updated = await onCatalogPdfReady(catalogToDownload.id, uploaded.url);
+                if (updated) {
+                    setCatalogToDownload(shown => (shown?.id === updated.id ? updated : shown));
+                    inCatalogs = true;
+                    toast.success('Catalog PDF saved to Catalogs');
+                } else {
+                    toast.error('That catalog was deleted, so its PDF is not in Catalogs.');
+                }
             } catch (uploadError) {
                 console.error('Saving generated catalog PDF failed:', uploadError);
                 toast.error('Saving to Catalogs failed. Keep the copy on this device, or generate it again.');
@@ -239,8 +245,7 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
         } finally {
             // Stay in the studio after generating so options can be tweaked
             // and the PDF regenerated without re-opening it.
-            setIsGeneratingPDF(false);
-            setPdfProgress(null);
+            setRunningCatalogPdf(null);
         }
     };
 
@@ -275,14 +280,14 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                 }
             >
                 {/* Search — above the tabs, shared by both sections */}
-                <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder={tab === 'create' ? 'Search catalogs to edit...' : 'Search catalogs...'} />
+                <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder={tab === 'create' ? 'Search catalogs to edit' : 'Search'} />
 
                 {/* Sections: saved catalogs vs. the create flow */}
                 <div className="flex gap-2 lg:w-fit">
                     <button
                         type="button"
                         onClick={() => setTab('catalogs')}
-                        className={`flex-1 lg:flex-none lg:px-8 py-2 rounded-full text-[12px] font-bold uppercase tracking-widest transition-colors active-scale ${tab === 'catalogs'
+                        className={`flex-1 lg:flex-none lg:px-8 py-2 rounded-full text-[12px] font-semibold transition-colors active-scale ${tab === 'catalogs'
                             ? 'neu-inset text-gold-700 dark:text-gold-300'
                             : 'neu-raised-sm neu-btn text-gray-700 dark:text-gray-300'
                             }`}
@@ -292,12 +297,12 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                     <button
                         type="button"
                         onClick={() => setTab('create')}
-                        className={`flex-1 lg:flex-none lg:px-8 py-2 rounded-full text-[12px] font-bold uppercase tracking-widest transition-colors active-scale ${tab === 'create'
+                        className={`flex-1 lg:flex-none lg:px-8 py-2 rounded-full text-[12px] font-semibold transition-colors active-scale ${tab === 'create'
                             ? 'neu-inset text-gold-700 dark:text-gold-300'
                             : 'neu-raised-sm neu-btn text-gray-700 dark:text-gray-300'
                             }`}
                     >
-                        Create Catalog
+                        Create catalog
                     </button>
                 </div>
             </PageHeader>
@@ -328,7 +333,7 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                             </div>
                             <div className="flex-1 flex flex-col px-1.5 pt-3 pb-1 min-w-0">
                                 <h3 className="font-serif text-[15px] leading-snug text-[var(--neu-text)] line-clamp-2 min-h-[2.75em]">{catalog.name}</h3>
-                                <p className="mt-1 text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)]">
+                                <p className="mt-1 text-[12px] text-[var(--neu-text-dim)]">
                                     {catalog.artworkIds.length} {catalog.artworkIds.length === 1 ? 'artwork' : 'artworks'}
                                 </p>
                                 {catalog.description && (
@@ -340,7 +345,7 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                                         onClick={(e) => { e.stopPropagation(); handleDownloadClick(catalog); }}
                                         disabled={isGeneratingPDF}
                                         title="Open PDF generator"
-                                        className="relative z-[2] neu-raised-sm neu-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300 active-scale disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="relative z-[2] neu-raised-sm neu-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[12px] font-semibold text-gold-700 dark:text-gold-300 active-scale disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         <Download size={14} /> Make PDF
                                     </button>
@@ -379,7 +384,7 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                         </div>
                         <div className="flex-1 flex flex-col px-1.5 pt-3 pb-1 min-w-0">
                             <h3 className="font-serif text-[15px] leading-snug text-[var(--neu-text)] line-clamp-2 min-h-[2.75em]">{catalog.name}</h3>
-                            <p className="mt-1 text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)]">
+                            <p className="mt-1 text-[12px] text-[var(--neu-text-dim)]">
                                 {catalog.source === 'uploaded' ? 'Uploaded' : artworkCount(catalog.artworkIds.length)}
                             </p>
                             {catalog.description && (
@@ -413,7 +418,7 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                     <EmptyState
                         icon={<FileText size={24} />}
                         title="No catalog PDFs yet"
-                        message='Upload a PDF, or build one from the "Create Catalog" tab — generated PDFs are saved here automatically.'
+                        message='Upload a PDF, or build one from the "Create catalog" tab — generated PDFs are saved here automatically.'
                     />
                 )}
             </PageBody>
@@ -615,7 +620,7 @@ export const CatalogFormModal: React.FC<CatalogFormModalProps> = ({ initialData,
                 <button onClick={onClose} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale">
                     <X size={20} />
                 </button>
-                <h2 className="flex-1 text-center text-base font-serif text-gray-900 dark:text-white">{initialData ? 'Edit Catalog' : 'Create Catalog'}</h2>
+                <h2 className="flex-1 text-center text-base font-serif text-gray-900 dark:text-white">{initialData ? 'Edit catalog' : 'Create catalog'}</h2>
                 <div className="flex items-center gap-0.5">
                     {initialData && onDelete && (
                         <button
@@ -633,12 +638,12 @@ export const CatalogFormModal: React.FC<CatalogFormModalProps> = ({ initialData,
                             type="button"
                             onClick={() => { void handleGenerate(); }}
                             title="Save and open the PDF generator"
-                            className="text-brand-900 dark:text-gold-400 font-medium px-2 py-2 uppercase tracking-wider text-xs active-scale flex items-center gap-1"
+                            className="text-brand-900 dark:text-gold-400 font-medium px-2 py-2 text-xs active-scale flex items-center gap-1"
                         >
                             <Download size={14} /> PDF
                         </button>
                     )}
-                    <button onClick={handleSubmit} className="text-gold-700 dark:text-gold-300 font-medium px-2 py-2 uppercase tracking-wider text-xs active-scale">
+                    <button onClick={handleSubmit} className="text-gold-700 dark:text-gold-300 font-medium px-2 py-2 text-xs active-scale">
                         Save
                     </button>
                 </div>
@@ -647,7 +652,7 @@ export const CatalogFormModal: React.FC<CatalogFormModalProps> = ({ initialData,
             <div className="flex-1 overflow-y-auto p-3 pb-[calc(6rem+var(--safe-bottom-ui))] lg:pb-3 no-scrollbar flex flex-col gap-6">
                 <div className="space-y-5 neu-card p-5 lg:p-6 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
                     <div>
-                        <label htmlFor="catalog-name" className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Catalog Name *</label>
+                        <label htmlFor="catalog-name" className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1">Catalog name *</label>
                         <input
                             id="catalog-name"
                             value={name}
@@ -657,22 +662,22 @@ export const CatalogFormModal: React.FC<CatalogFormModalProps> = ({ initialData,
                         />
                     </div>
                     <div>
-                        <label htmlFor="catalog-desc" className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wider">Description</label>
+                        <label htmlFor="catalog-desc" className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-2">Description</label>
                         <textarea
                             id="catalog-desc"
                             value={description}
                             onChange={e => setDescription(e.target.value)}
                             rows={1}
-                            className="w-full bg-transparent border border-gray-300 dark:border-gray-700 rounded-lg py-1.5 px-2 text-xs text-gray-900 dark:text-white focus:outline-none focus:border-[var(--ink-focus)] transition-colors resize-none"
-                            placeholder="Brief description of this catalog..."
+                            className="neu-field"
+                            placeholder="Brief description of this catalog"
                         ></textarea>
                     </div>
                 </div>
 
                 <div className="animate-fade-in-up" style={{ animationDelay: '120ms' }}>
                     <div className="flex justify-between items-end mb-3">
-                        <h3 className="font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest text-[12px]">Select Artworks</h3>
-                        <span className="text-[12px] text-gray-700 dark:text-gray-300 uppercase tracking-wider">{selectedArtworks.size} selected</span>
+                        <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-[13px]">Select artworks</h3>
+                        <span className="text-[12px] text-gray-700 dark:text-gray-300">{selectedArtworks.size} selected</span>
                     </div>
 
                     <ArtworkPicker artworks={artworks} selected={selectedArtworks} onToggle={toggleArtwork}

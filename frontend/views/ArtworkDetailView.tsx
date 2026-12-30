@@ -232,14 +232,14 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
                             {(details.length > 0 || inCollections.length > 0) && (
                                 <dl className="px-3.5 py-2 border-t border-[var(--neu-line)]">
                                     {details.map(d => (
-                                        <div key={d.label} className="flex items-start gap-2 py-1.5 text-[13.5px]">
-                                            <dt className="w-[5.5rem] shrink-0 text-[12.5px] text-[var(--neu-text-dim)] pt-px">{d.label}</dt>
+                                        <div key={d.label} className="flex items-start gap-2 py-1.5 text-[14px]">
+                                            <dt className="w-[5.5rem] shrink-0 text-[13px] text-[var(--neu-text-dim)] pt-px">{d.label}</dt>
                                             <dd className="min-w-0 break-words text-[var(--neu-text)]">{d.value}</dd>
                                         </div>
                                     ))}
                                     {inCollections.length > 0 && (
-                                        <div className="flex items-start gap-2 py-1.5 text-[13.5px]">
-                                            <dt className="w-[5.5rem] shrink-0 text-[12.5px] text-[var(--neu-text-dim)] pt-0.5">Collections</dt>
+                                        <div className="flex items-start gap-2 py-1.5 text-[14px]">
+                                            <dt className="w-[5.5rem] shrink-0 text-[13px] text-[var(--neu-text-dim)] pt-0.5">Collections</dt>
                                             <dd className="min-w-0 flex flex-wrap gap-1.5">
                                                 {inCollections.map(c => (
                                                     <span key={c.id} className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium home-tint-amber"><Library size={12} aria-hidden="true" />{c.name}</span>
@@ -252,8 +252,8 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
 
                             {artwork.description && (
                                 <div className="px-3.5 py-3 border-t border-[var(--neu-line)]">
-                                    <p className="text-[12.5px] text-[var(--neu-text-dim)]">{artwork.descriptionTitle || 'About this piece'}</p>
-                                    <p className="mt-0.5 text-[13.5px] leading-relaxed text-[var(--neu-text)] whitespace-pre-wrap">{artwork.description}</p>
+                                    <p className="text-[13px] text-[var(--neu-text-dim)]">{artwork.descriptionTitle || 'About this piece'}</p>
+                                    <p className="mt-0.5 text-[14px] leading-relaxed text-[var(--neu-text)] whitespace-pre-wrap">{artwork.description}</p>
                                 </div>
                             )}
 
@@ -288,7 +288,7 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
                     <div className="px-3 pb-2 z-20 flex justify-between items-center" style={{ paddingTop: 'calc(1rem + var(--safe-top))' }}>
                         <div className="w-9"></div>
                         {artwork.imageUrls.length > 1 ? (
-                            <span className="neu-status px-3 py-1 text-[12px] font-medium tracking-widest text-[var(--neu-text-dim)]">
+                            <span className="neu-status px-3 py-1 text-[12px] font-medium text-[var(--neu-text-dim)]">
                                 {activeImageIndex + 1} / {artwork.imageUrls.length}
                             </span>
                         ) : <div />}

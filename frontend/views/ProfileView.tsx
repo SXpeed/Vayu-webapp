@@ -96,20 +96,20 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, onUpdateProfi
             <PageBody space="lg">
                 {/* Personal Info */}
                 <Card padding="lg" className="animate-fade-in-up space-y-4">
-                    <SectionTitle>Personal Details</SectionTitle>
+                    <SectionTitle>Personal details</SectionTitle>
 
-                    <Field label="Full Name" htmlFor="profile-name">
+                    <Field label="Full name" htmlFor="profile-name">
                         {isEditing
                             ? <Input id="profile-name" name="name" value={formData.name} onChange={handleChange} />
                             : <ReadOnlyValue className="font-serif text-base">{profile.name}</ReadOnlyValue>}
                     </Field>
 
                     {/* Email is the login, so only admins can change it (User Management). */}
-                    <Field label="Email Address" hint={isEditing ? 'Ask an admin to change your email.' : undefined}>
+                    <Field label="Email address" hint={isEditing ? 'Ask an admin to change your email.' : undefined}>
                         <ReadOnlyValue>{profile.email}</ReadOnlyValue>
                     </Field>
 
-                    <Field label="Phone Number" htmlFor="profile-phone">
+                    <Field label="Phone number" htmlFor="profile-phone">
                         {isEditing
                             ? <Input id="profile-phone" type="tel" name="phone" value={formData.phone} onChange={handleChange} />
                             : <ReadOnlyValue>{profile.phone}</ReadOnlyValue>}
@@ -122,13 +122,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, onUpdateProfi
                     </Field>
                 </Card>
 
-                {/* App Settings */}
+                {/* App settings */}
                 <Card padding="lg" className="animate-fade-in-up space-y-1">
-                    <SectionTitle>App Settings</SectionTitle>
+                    <SectionTitle>App settings</SectionTitle>
 
                     <ToggleRow
                         icon={theme === 'dark' ? <Moon size={18} /> : <Sun size={18} />}
-                        title="Dark Mode"
+                        title="Dark mode"
                         checked={theme === 'dark'}
                         onChange={onToggleTheme}
                     />
@@ -188,9 +188,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ profile, onUpdateProfi
                     disabled={signingOut}
                     aria-busy={signingOut}
                     icon={signingOut ? <Loader2 size={16} className="animate-spin" /> : <LogOut size={16} />}
-                    className="uppercase tracking-wider animate-fade-in-up"
+                    className=" animate-fade-in-up"
                 >
-                    {signingOut ? 'Signing out…' : 'Sign Out'}
+                    {signingOut ? 'Signing out…' : 'Sign out'}
                 </Button>
             </PageBody>
         </PageRoot>
@@ -289,7 +289,7 @@ const UiSizeRow: React.FC = () => {
             <div className="flex items-center gap-3 min-w-0 text-gray-700 dark:text-gray-200">
                 <Type size={18} className="shrink-0" />
                 <div className="min-w-0">
-                    <p className="text-sm font-medium truncate">UI Size</p>
+                    <p className="text-sm font-medium truncate">UI size</p>
                     <p className="text-[12px] text-gray-600 dark:text-gray-400 font-light">On this device</p>
                 </div>
             </div>

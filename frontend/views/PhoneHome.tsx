@@ -1,4 +1,4 @@
-// Home on phones: greeting, two figures, quick actions, what's on now, then
+// Home on phones: the date, two figures, quick actions, what's on now, then
 // Upcoming or Today's tasks. The desktop Home is DesktopHome in HomeView.tsx.
 import React, { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Eye, EyeOff, Settings, Wind, CalendarClock } from '../components/icons';
@@ -14,7 +14,7 @@ import { shiftMonth } from '../salesRules';
 import { TaskBoard } from './tasks/TaskList';
 import { CountUp } from '../components/CountUp';
 import {
-    DueChip, EventDetails, MONTHS_SHORT, QUICK_ACCESS, fmtShortDate, greeting, sameCalendarDay, type HomeViewProps,
+    DueChip, EventDetails, MONTHS_SHORT, QUICK_ACCESS, fmtShortDate, sameCalendarDay, type HomeViewProps,
 } from './HomeView';
 
 /** Quick actions in this order (the first four show before "All"); the rest follow in menu order. */
@@ -65,7 +65,7 @@ const SalesCard: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
 
     return (
         <div className="home-glass relative rounded-3xl p-3.5 flex flex-col min-h-[124px]">
-            <button type="button" onClick={onOpen} aria-label="Open Sales" className="absolute inset-0 rounded-[inherit] active-scale" />
+            <button type="button" onClick={onOpen} aria-label="Open sales" className="absolute inset-0 rounded-[inherit] active-scale" />
             <div className="flex items-center text-[13px] text-[var(--neu-text-dim)]">
                 <span className="flex-1 truncate">Sales · {monthName(month)}</span>
                 <button type="button" onClick={() => setHidden(h => !h)} aria-pressed={!hidden} aria-label={hidden ? 'Show sales amounts' : 'Hide sales amounts'}
@@ -231,14 +231,13 @@ export const PhoneHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembe
     return (
         <PageRoot>
             <PageBody space="none">
-                {/* Greeting */}
+                {/* Today */}
                 <header className="flex items-center gap-3 animate-fade-in-up">
-                    <span aria-hidden className="w-12 h-12 shrink-0 rounded-2xl neu-accent flex items-center justify-center"><Wind size={20} /></span>
+                    <span aria-hidden className="w-12 h-12 shrink-0 rounded-2xl neu-mark flex items-center justify-center"><Wind size={20} /></span>
                     <div className="min-w-0 flex-1">
-                        <h1 className="font-semibold text-[24px] leading-tight text-[var(--neu-text)] truncate">{greeting(userProfile.name).replace(/^Good \w+/, 'Hi')}</h1>
-                        <p className="text-[13px] text-[var(--neu-text-dim)] truncate">
+                        <h1 className="font-semibold text-[24px] leading-tight text-[var(--neu-text)] truncate">
                             {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
-                        </p>
+                        </h1>
                     </div>
                     <div className="home-glass shrink-0 flex items-center gap-0.5 rounded-full p-1">
                         <BellButton className="w-9 h-9 text-[var(--neu-text)]" />
@@ -247,7 +246,7 @@ export const PhoneHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembe
                                 <Settings size={18} />
                             </button>
                         )}
-                        <button type="button" onClick={() => onNavigate('profile')} aria-label="Profile" className="w-9 h-9 rounded-full neu-accent flex items-center justify-center font-semibold text-[15px] active-scale">
+                        <button type="button" onClick={() => onNavigate('profile')} aria-label="Profile" className="w-9 h-9 rounded-full neu-mark flex items-center justify-center font-semibold text-[15px] active-scale">
                             {initial}
                         </button>
                     </div>
@@ -308,7 +307,7 @@ export const PhoneHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembe
                             <span aria-hidden className="home-tab-on absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-full transition-transform duration-300 ease-[var(--ease-out)]" style={{ transform: tab === 'tasks' ? 'translateX(100%)' : 'none' }} />
                             {(['upcoming', 'tasks'] as const).map(t => (
                                 <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-                                    className={`relative rounded-full py-2.5 text-[14px] font-medium transition-opacity ${tab === t ? 'text-[var(--neu-text)]' : 'text-[var(--neu-text-dim)] opacity-80'}`}>
+                                    className={`relative rounded-full py-2.5 text-[14px] font-medium transition-opacity ${tab === t ? 'text-[var(--neu-text)]' : 'text-[var(--neu-text-dim)]'}`}>
                                     {t === 'upcoming' ? `Upcoming (${upcoming.length})` : 'Tasks'}
                                 </button>
                             ))}

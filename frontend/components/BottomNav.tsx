@@ -74,7 +74,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentView, onChangeView,
                     type="button"
                     onClick={() => onChangeView('assistant')}
                     aria-current={currentView === 'assistant' ? 'page' : undefined}
-                    className="pointer-events-auto shrink-0 w-[62px] h-[62px] rounded-full neu-accent flex flex-col items-center justify-center gap-0.5 shadow-lg active-scale"
+                    className="pointer-events-auto shrink-0 w-[62px] h-[62px] rounded-full neu-mark flex flex-col items-center justify-center gap-0.5 shadow-lg active-scale"
                 >
                     <Sparkles size={18} aria-hidden />
                     <span className="text-[11px] font-semibold leading-none">Ask AI</span>

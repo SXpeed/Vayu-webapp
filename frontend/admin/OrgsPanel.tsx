@@ -118,7 +118,7 @@ const OrgList: React.FC<{ onOpen: (id: string) => void }> = ({ onOpen }) => {
     return (
         <Card padding="lg">
             <div className="flex flex-wrap gap-2 mb-4">
-                <Input className="flex-1 min-w-[12rem]" placeholder="Search by name or address name…" value={q} onChange={e => setQ(e.target.value)} />
+                <Input className="flex-1 min-w-[12rem]" placeholder="Search by name or address name" value={q} onChange={e => setQ(e.target.value)} />
                 <Button icon={<Plus size={16} />} onClick={() => setCreating(creating === 'org' ? null : 'org')}>New organization</Button>
                 <Button icon={<UserPlus size={16} />} onClick={() => setCreating(creating === 'user' ? null : 'user')}>New account</Button>
             </div>
@@ -609,7 +609,7 @@ const PlanCard: React.FC<{ orgId: string; info: Entitlements; reauth: Reauth; on
                 ))}
             </dl>
 
-            <p className="mt-6 mb-2.5 text-[11px] font-medium uppercase tracking-[0.08em] text-gray-600 dark:text-gray-400">Included</p>
+            <p className="mt-6 mb-2.5 text-[12px] font-medium text-gray-600 dark:text-gray-400">Included</p>
             <div className="flex flex-wrap gap-1.5">
                 {included.length === 0 ? <span className="text-[13px] ac-faint">Nothing</span>
                     : included.map(f => (

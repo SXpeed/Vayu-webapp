@@ -19,6 +19,8 @@ import {
 } from './catalogLayout';
 import toast from 'react-hot-toast';
 import type { CatalogPdfProgress } from './catalogPdf';
+import { CatalogPdfTrack } from '../../components/CatalogPdfBar';
+import { percentDone, stepDetail } from '../../services/runningCatalogPdf';
 
 /** Stable keys for the six recent-color swatches (filled or empty). */
 const RECENT_COLOR_SLOTS = ['slot-1', 'slot-2', 'slot-3', 'slot-4', 'slot-5', 'slot-6'];
@@ -424,7 +426,7 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
     };
 
     return (
-        <div className="absolute inset-0 bg-[var(--neu-bg)] z-50 flex flex-col lg:flex-row grow-in">
+        <div data-catalog-studio className="absolute inset-0 bg-[var(--neu-bg)] z-50 flex flex-col lg:flex-row grow-in">
 
             {/* ═══════════════════ Settings column ═══════════════════ */}
             <div className="flex flex-col flex-1 min-w-0 min-h-0 lg:flex-none lg:w-[27rem] xl:w-[29rem] lg:shrink-0 lg:h-full lg:border-r lg:border-gray-200/60 dark:lg:border-white/5">
@@ -435,8 +437,8 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
                         <ChevronLeft size={20} />
                     </button>
                     <div className="min-w-0 flex-1">
-                        <h2 className="text-xl font-serif leading-tight tracking-wide text-gold-700 dark:text-gold-300 truncate">Catalog Studio</h2>
-                        <p className="text-[12px] uppercase tracking-[0.12em] text-gray-600 dark:text-gray-400 font-light truncate">
+                        <h2 className="text-xl font-serif leading-tight text-gold-700 dark:text-gold-300 truncate">Catalog studio</h2>
+                        <p className="text-[12px] text-gray-600 dark:text-gray-400 font-light truncate">
                             {catalogName} · {artworkCountLabel}
                         </p>
                     </div>
@@ -451,7 +453,7 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
                                 role="tab"
                                 aria-selected={activeGroup === g.id}
                                 onClick={() => jumpTo(g.id)}
-                                className={`flex-1 py-1.5 text-xs font-medium rounded-full transition-all ${activeGroup === g.id
+                                className={`flex-1 py-1.5 text-xs font-medium rounded-full transition-colors ${activeGroup === g.id
                                     ? 'neu-raised-sm text-gold-700 dark:text-gold-300'
                                     : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
                                     }`}
@@ -509,7 +511,7 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
 
                             {/* Recent colours + hex entry */}
                             <div className="flex items-center gap-3">
-                                <span className="text-[12px] uppercase tracking-[0.12em] text-gray-600 dark:text-gray-400 w-14 shrink-0">Recent</span>
+                                <span className="text-[12px] text-gray-600 dark:text-gray-400 w-14 shrink-0">Recent</span>
                                 <div className="flex gap-1.5 shrink-0">
                                     {RECENT_COLOR_SLOTS.map((slotId, idx) => {
                                         const recent = options.recentColors?.[idx];
@@ -843,12 +845,12 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
                         <button
                             onClick={() => onGeneratePDF(options, selectedTheme)}
                             disabled={isGeneratingPDF || artPageCount === 0}
-                            className="neu-button neu-button-primary flex-1 py-3 text-sm tracking-wide active-scale disabled:opacity-60"
+                            className="neu-button neu-button-primary flex-1 py-3 text-sm active-scale disabled:opacity-60"
                         >
                             {isGeneratingPDF ? (
                                 <span className="flex items-center justify-center gap-2 min-w-0">
                                     <Loader2 size={16} className="animate-spin shrink-0" />
-                                    <span className="truncate">Creating… {Math.round(overallProgress(generationProgress ?? null, removeBackground) * 100)}%</span>
+                                    <span className="truncate">Creating… {generationProgress ? percentDone(generationProgress) : 0}%</span>
                                 </span>
                             ) : (
                                 <span className="flex items-center justify-center gap-2">
@@ -886,7 +888,7 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
             {showMobilePreview && (
                 <div className="absolute inset-0 z-[80] bg-black/70 backdrop-blur-sm lg:hidden flex flex-col animate-fade-in">
                     <div className="flex justify-between items-center px-3 pt-[calc(0.75rem+var(--safe-top))] pb-2">
-                        <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/80 pl-2">
+                        <span className="text-[12px] font-semibold text-white/80 pl-2">
                             {activeThemeInfo.name} · {pageCountLabel}
                         </span>
                         <button className="w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center active-scale" aria-label="Close preview" onClick={() => setShowMobilePreview(false)}>
@@ -931,50 +933,7 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
 /*  Generation progress                                                */
 /* ------------------------------------------------------------------ */
 
-type ProgressStep = 'model' | 'pages' | 'assembling' | 'saving';
-
-/** How much of the whole job each step is, roughly by how long it takes. */
-const stepWeights = (removeBackground: boolean): Record<ProgressStep, number> => (removeBackground
-    ? { model: 0.25, pages: 0.65, assembling: 0.05, saving: 0.05 }
-    : { model: 0, pages: 0.86, assembling: 0.07, saving: 0.07 });
-
-const STEP_ORDER: ProgressStep[] = ['model', 'pages', 'assembling', 'saving'];
-
-/** How far through its own step the build is (0–1); steps without a count show some movement. */
-const stepFraction = (progress: CatalogPdfProgress): number => {
-    if (progress.stage === 'model') return progress.fraction;
-    if (progress.stage === 'pages') return progress.total ? progress.done / progress.total : 0;
-    return 0.4;
-};
-
-/** The whole job, 0–1: finished steps plus the part of the current one. */
-const overallProgress = (progress: CatalogPdfProgress | null, removeBackground: boolean): number => {
-    if (!progress || progress.stage === 'preparing') return 0;
-    const weights = stepWeights(removeBackground);
-    const current = STEP_ORDER.indexOf(progress.stage);
-    const done = STEP_ORDER.slice(0, current).reduce((sum, step) => sum + weights[step], 0);
-    return Math.min(1, done + weights[progress.stage] * stepFraction(progress));
-};
-
-/** What the current step is doing, in plain words. */
-const stepDetail = (progress: CatalogPdfProgress): string => {
-    switch (progress.stage) {
-        case 'model':
-            return progress.fraction < 1
-                ? `Downloading · ${Math.round(progress.fraction * 100)}% (first time on this device only)`
-                : 'Starting it up…';
-        case 'pages': {
-            const page = Math.min(progress.done + 1, progress.total);
-            return `Page ${page} of ${progress.total}${progress.title ? ' · ' + progress.title : ''}`;
-        }
-        case 'assembling':
-            return 'Putting the pages together';
-        case 'saving':
-            return 'Uploading so it appears in Catalogs';
-        default:
-            return 'Getting started…';
-    }
-};
+type ProgressStep = 'pages' | 'assembling' | 'saving';
 
 type StepState = 'done' | 'current' | 'waiting';
 const STEP_TEXT: Record<StepState, string> = {
@@ -992,14 +951,13 @@ const stepState = (i: number, currentIdx: number): StepState => {
 /** Progress panel above the Generate button: one bar for the whole job, then the steps. */
 const GenerationProgress: React.FC<{ progress: CatalogPdfProgress | null; removeBackground: boolean }> = ({ progress, removeBackground }) => {
     const steps: { id: ProgressStep; label: string }[] = [
-        ...(removeBackground ? [{ id: 'model' as const, label: 'Get the AI model ready' }] : []),
         { id: 'pages', label: removeBackground ? 'Remove backgrounds and lay out pages' : 'Lay out pages' },
         { id: 'assembling', label: 'Build the PDF' },
         { id: 'saving', label: 'Save to Catalogs' },
     ];
     const stage = progress?.stage ?? 'preparing';
     const currentIdx = stage === 'preparing' ? -1 : steps.findIndex(step => step.id === stage);
-    const pct = Math.round(overallProgress(progress, removeBackground) * 100);
+    const pct = progress ? percentDone(progress) : 0;
 
     return (
         <div className="mb-3 rounded-2xl neu-inset p-3.5" aria-live="polite">
@@ -1007,16 +965,7 @@ const GenerationProgress: React.FC<{ progress: CatalogPdfProgress | null; remove
                 <p className="text-xs font-semibold text-gray-800 dark:text-gray-100">Creating your catalog</p>
                 <p className="text-sm font-semibold tabular-nums text-gold-700 dark:text-gold-300">{pct}%</p>
             </div>
-            <progress className="sr-only" aria-label="Catalog PDF progress" max={100} value={pct} />
-            <div
-                aria-hidden="true"
-                className="mt-2 h-2 rounded-full bg-gray-300/50 dark:bg-white/10 overflow-hidden"
-            >
-                <div
-                    className="h-full rounded-full bg-gradient-to-r from-gold-400 to-gold-600 transition-[width] duration-500 ease-out"
-                    style={{ width: `${Math.max(pct, 3)}%` }}
-                />
-            </div>
+            <CatalogPdfTrack pct={pct} />
             <ol className="mt-3 space-y-1.5">
                 {steps.map((step, i) => {
                     const state = stepState(i, currentIdx);
@@ -1210,7 +1159,7 @@ const ColourPicker: React.FC<{
 const StudioSection: React.FC<{ title: string; hint?: string; children?: React.ReactNode }> = ({ title, hint, children }) => (
     <section className="neu-card p-4 lg:p-5">
         <div className="mb-3">
-            <h3 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-gray-800 dark:text-gray-100">{title}</h3>
+            <h3 className="text-[13px] font-semibold text-gray-800 dark:text-gray-100">{title}</h3>
             {hint && <p className="mt-0.5 text-[12px] text-gray-600 dark:text-gray-400 font-light truncate">{hint}</p>}
         </div>
         {children}
@@ -1241,7 +1190,7 @@ const MmSlider: React.FC<{
     };
     return (
         <div className="flex items-center gap-2">
-            <label htmlFor={`${id}-range`} className="text-[12px] uppercase tracking-[0.1em] leading-tight text-gray-600 dark:text-gray-400 w-[4.25rem] shrink-0">
+            <label htmlFor={`${id}-range`} className="text-[13px] leading-tight text-gray-600 dark:text-gray-400 w-[4.25rem] shrink-0">
                 {label}
             </label>
             <input
@@ -1565,7 +1514,7 @@ const PreviewToolbar: React.FC<{
 }> = ({ themeName, pageCountLabel, page, pageIdx, pageCount, removeBackground, onPrev, onNext }) => (
     <div className="flex items-center justify-between gap-4 px-8 pt-5 pb-3">
         <div className="min-w-0">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-gray-700 dark:text-gray-200">Live preview</p>
+            <p className="text-[12px] font-semibold text-gray-700 dark:text-gray-200">Live preview</p>
             <p className="text-[12px] text-gray-600 dark:text-gray-400 font-light truncate">
                 {themeName} · A4 portrait · {pageCountLabel}
                 {page && <> · {describePage(page)}</>}

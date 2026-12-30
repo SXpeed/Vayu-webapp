@@ -28,7 +28,7 @@ const d = (ms: number): React.CSSProperties => ({ ['--d' as string]: `${ms}ms` }
 
 const SectionHeading: React.FC<{ eyebrow: string; title: string; body?: string; id?: string; center?: boolean }> = ({ eyebrow, title, body, id, center = false }) => (
     <div className={center ? 'text-center max-w-2xl mx-auto' : 'max-w-2xl'}>
-        <p data-reveal style={i(0)} className="text-[11px] font-medium uppercase tracking-[0.2em] text-gold-700 dark:text-gold-300">{eyebrow}</p>
+        <p data-reveal style={i(0)} className="text-[12px] font-medium text-gold-700 dark:text-gold-300">{eyebrow}</p>
         <h2 id={id} data-reveal style={i(1)} className="mt-3 font-serif text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.12] text-gray-900 dark:text-gray-100">{title}</h2>
         {body && <p data-reveal style={i(2)} className="mt-4 text-base lg:text-lg font-light leading-relaxed text-gray-700 dark:text-gray-300">{body}</p>}
     </div>
@@ -61,7 +61,7 @@ export const Landing: React.FC = () => {
                 <section aria-labelledby="hero-title"
                     className="relative max-w-6xl mx-auto px-5 pt-10 pb-20 sm:pt-16 lg:pt-20 lg:pb-28 grid lg:grid-cols-[1.02fr_0.98fr] gap-14 lg:gap-10 items-center">
                     <div>
-                        <p className="mk-rise text-[11px] sm:text-[12px] uppercase tracking-[0.2em] text-gold-700 dark:text-gold-300" style={d(40)}>{content.hero.eyebrow}</p>
+                        <p className="mk-rise text-[12px] text-gold-700 dark:text-gold-300" style={d(40)}>{content.hero.eyebrow}</p>
                         {/* Words rise one after another; they stay real text, so the heading reads as one sentence. */}
                         <h1 id="hero-title" className="mt-4 font-serif text-[2.4rem] sm:text-5xl lg:text-[3.6rem] leading-[1.06] tracking-[-0.01em] text-gray-900 dark:text-gray-100">
                             {words.map((w, n) => (
@@ -83,16 +83,13 @@ export const Landing: React.FC = () => {
                     </div>
 
                     <div className="relative mk-settle" style={d(260)}>
-                        {/* A soft gold light behind the illustration; drifts slightly as the page scrolls. */}
-                        <div aria-hidden data-parallax className="mk-glow absolute -inset-8 sm:-inset-12 pointer-events-none"
-                            style={{ background: 'radial-gradient(closest-side, color-mix(in srgb, var(--neu-gold) 8%, transparent), color-mix(in srgb, var(--neu-gold) 2%, transparent) 55%, transparent)' }} />
                         <div className="relative"><HeroArt /></div>
                     </div>
                 </section>
 
                 {/* ── What it does ─────────────────────────────────────── */}
                 <section aria-labelledby="what-title" className="max-w-4xl mx-auto px-5 py-14 lg:py-20 text-center">
-                    <p id="what-title" data-reveal style={i(0)} className="text-[11px] font-medium uppercase tracking-[0.2em] text-gold-700 dark:text-gold-300">What it does</p>
+                    <p id="what-title" data-reveal style={i(0)} className="text-[12px] font-medium text-gold-700 dark:text-gold-300">What it does</p>
                     <p data-reveal style={i(1)} className="mt-5 font-serif text-[1.45rem] sm:text-2xl lg:text-[2rem] leading-[1.4] text-gray-900 dark:text-gray-100">
                         {content.whatItDoes}
                     </p>
@@ -129,8 +126,8 @@ export const Landing: React.FC = () => {
                                                 <Scene />
                                                 <div className="mt-3"><Caption>Illustration · sample data</Caption></div>
                                             </div>
-                                            <p data-reveal style={i(0)} className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.2em] text-gold-700 dark:text-gold-300">
-                                                <span className="w-7 h-7 rounded-full neu-inset flex items-center justify-center font-serif text-[13px] tracking-normal">{n + 1}</span>
+                                            <p data-reveal style={i(0)} className="flex items-center gap-3 text-[12px] font-medium text-gold-700 dark:text-gold-300">
+                                                <span className="w-7 h-7 rounded-full neu-inset flex items-center justify-center font-serif text-[13px]">{n + 1}</span>
                                                 {s.label}
                                             </p>
                                             <h3 data-reveal style={i(1)} className="mt-4 font-serif text-2xl lg:text-[2rem] leading-tight text-gray-900 dark:text-gray-100">{s.title}</h3>
@@ -242,8 +239,6 @@ export const Landing: React.FC = () => {
                 {/* ── Closing call to action ───────────────────────────── */}
                 <section aria-labelledby="cta-title" className="max-w-6xl mx-auto px-5 pt-6 pb-4 lg:pt-10">
                     <div data-reveal="scale" className="neu-card relative overflow-hidden px-6 py-12 sm:px-10 lg:px-16 lg:py-16 text-center">
-                        <div aria-hidden className="absolute inset-0 pointer-events-none"
-                            style={{ background: 'radial-gradient(60% 90% at 50% 0%, color-mix(in srgb, var(--neu-gold) 6%, transparent), transparent 70%)' }} />
                         <div className="relative">
                             <h2 id="cta-title" className="font-serif text-3xl sm:text-4xl text-gray-900 dark:text-gray-100">Start your application</h2>
                             <p className="mt-3 font-light text-gray-700 dark:text-gray-300">Every application is reviewed before anything is charged.</p>

@@ -618,6 +618,8 @@ html {
 }
 
 body {
+    /* Text with no colour of its own: without this it stayed black in dark mode. */
+    color: var(--neu-text);
     /* Digits sit on the line (the serif's old-style figures made 0 read as "o"). */
     font-feature-settings: "lnum" 1;
     /* UI size — see "UI size" near the top of this file. */
@@ -734,10 +736,8 @@ html.dark { /* NOSONAR: this section's own tokens, kept beside it */
     .neu-label {
         display: block;
         margin-bottom: 0.4rem;
-        font-size: 0.75rem;
+        font-size: 0.8125rem;
         font-weight: 500;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
         color: var(--neu-text-dim);
     }
 
@@ -1397,8 +1397,6 @@ select.neu-field option {
         font-size: 12px;
         font-weight: 600;
         line-height: 1.2;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
         pointer-events: none;
         /* Near-opaque instead of a backdrop blur: two blurred pills per tile
            across a long inventory measurably slowed first paint. */

@@ -80,10 +80,10 @@ export const PhotoAttachments: React.FC<PhotoAttachmentsProps> = ({ urls, onAdd,
                     </div>
                 ))}
                 <button type="button" onClick={openCamera} className={addTile} title="Take a photo (tap again for each shot)">
-                    <Camera size={18} className="text-blue-600 dark:text-blue-400" /> Camera
+                    <Camera size={18} /> Camera
                 </button>
                 <button type="button" onClick={openGallery} className={addTile} title="Pick one or several photos">
-                    <ImageIcon size={18} className="text-violet-600 dark:text-violet-400" /> Gallery
+                    <ImageIcon size={18} /> Gallery
                 </button>
             </div>
             {inputs}

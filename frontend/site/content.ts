@@ -13,7 +13,7 @@ export const content = {
   hero: {
     eyebrow: 'For artists, studios, galleries and stores',
     headline: 'Run your art business from one calm workspace',
-    subline: 'Inventory with photos, catalogs you can send in minutes, inquiries, invoices and your team — together, on your phone and your desk.',
+    subline: 'Inventory with photos, catalogs you can send in minutes, inquiries, invoices and your team, together on your phone and your desk.',
     primaryCta: 'Get started',
     secondaryCta: 'See pricing',
   },

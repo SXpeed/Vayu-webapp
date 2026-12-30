@@ -166,6 +166,14 @@ export function useHandlers(args: HandlerArgs) {
         sendInBackground('Catalog changes not saved', () => catalogService.updateCatalog(updatedCat), () => before && stores.catalogs.put(before));
     }, [stores]);
 
+    const handleCatalogPdfReady = useCallback(async (id: string, pdfUrl: string) => {
+        const now = await stores.catalogs.find(id);
+        if (!now) return undefined;
+        const updated: Catalog = { ...now, pdfUrl, source: 'generated' };
+        await handleUpdateCatalog(updated);
+        return updated;
+    }, [stores, handleUpdateCatalog]);
+
     const handleDeleteCatalog = useCallback(async (id: string) => {
         const before = await stores.catalogs.find(id);
         await stores.catalogs.drop(id);
@@ -625,7 +633,7 @@ export function useHandlers(args: HandlerArgs) {
         // Artworks
         handleAddArtwork, handleUpdateArtwork, handleDeleteArtwork,
         // Catalogs
-        handleAddCatalog, handleUpdateCatalog, handleDeleteCatalog,
+        handleAddCatalog, handleUpdateCatalog, handleCatalogPdfReady, handleDeleteCatalog,
         // Collections
         handleAddCollection, handleUpdateCollection, handleDeleteCollection,
         // Invoices

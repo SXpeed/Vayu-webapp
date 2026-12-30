@@ -110,14 +110,14 @@ export function ActivityLogView({ onBack, embedded = false }: ActivityLogViewPro
     // embedded) share the next one instead of squeezing the field.
     const filters = (extra?: React.ReactNode) => (
         <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
-            <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Search activity…" className="w-full sm:w-auto sm:flex-1" />
+            <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Search" className="w-full sm:w-auto sm:flex-1" />
             <select
                 value={actionFilter}
                 onChange={(e) => setActionFilter(e.target.value)}
                 aria-label="Filter by action"
                 className="neu-field flex-1 sm:flex-none sm:w-auto text-xs py-2"
             >
-                <option value="all" className="dark:bg-gray-800">All actions</option>
+                <option value="all" className="dark:bg-gray-800">Actions</option>
                 {actionTypes.map((action) => (
                     <option key={action} value={action} className="dark:bg-gray-800">
                         {action}
@@ -126,12 +126,12 @@ export function ActivityLogView({ onBack, embedded = false }: ActivityLogViewPro
             </select>
             <select value={personFilter} onChange={(e) => setPersonFilter(e.target.value)} aria-label="Filter by person"
                 className="neu-field flex-1 sm:flex-none sm:w-auto text-xs py-2">
-                <option value="all" className="dark:bg-gray-800">Everyone</option>
+                <option value="all" className="dark:bg-gray-800">People</option>
                 {people.map(p => <option key={p} value={p} className="dark:bg-gray-800">{p}</option>)}
             </select>
             <select value={entityFilter} onChange={(e) => setEntityFilter(e.target.value)} aria-label="Filter by record type"
                 className="neu-field flex-1 sm:flex-none sm:w-auto text-xs py-2 capitalize">
-                <option value="all" className="dark:bg-gray-800">All records</option>
+                <option value="all" className="dark:bg-gray-800">Records</option>
                 {entityTypes.map(t => <option key={t} value={t} className="dark:bg-gray-800">{t}</option>)}
             </select>
             {extra}
@@ -152,7 +152,7 @@ export function ActivityLogView({ onBack, embedded = false }: ActivityLogViewPro
                 <p className="text-red-600 dark:text-red-400 mb-4 text-sm">{error}</p>
                 <button
                     onClick={loadLogs}
-                    className="px-5 py-2.5 neu-raised-sm neu-btn text-gold-700 dark:text-gold-300 rounded-full text-xs font-medium uppercase tracking-wider active-scale"
+                    className="px-5 py-2.5 neu-raised-sm neu-btn text-gold-700 dark:text-gold-300 rounded-full text-xs font-medium active-scale"
                 >
                     Retry
                 </button>
@@ -196,7 +196,7 @@ export function ActivityLogView({ onBack, embedded = false }: ActivityLogViewPro
                                                     <p className="text-[13px] leading-snug text-[var(--neu-text)] min-w-0">
                                                         <span className="font-semibold">{log.userName}</span>
                                                         {' '}<span className={`font-medium ${color}`}>{log.action}</span>
-                                                        {' '}<span className="text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)]">{log.entity}</span>
+                                                        {' '}<span className="text-[12px] text-[var(--neu-text-dim)]">{log.entity}</span>
                                                     </p>
                                                     <span className="text-[12px] text-[var(--neu-text-dim)] tabular-nums shrink-0">{formatTime(log.timestamp)}</span>
                                                 </div>
@@ -226,7 +226,7 @@ export function ActivityLogView({ onBack, embedded = false }: ActivityLogViewPro
 
     return (
         <PageRoot width="narrow">
-            <PageHeader title="Activity Logs" onBack={onBack} actions={refreshButton}>
+            <PageHeader title="Activity" onBack={onBack} actions={refreshButton}>
                 {filters()}
             </PageHeader>
             <PageBody space="none">

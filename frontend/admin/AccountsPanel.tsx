@@ -44,7 +44,7 @@ export const AccountsPanel: React.FC<{ reauth: Reauth; routeId?: string; go: (se
             <Section>
                 <div className="relative mb-4 md:max-w-sm">
                     <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 ac-faint pointer-events-none" />
-                    <Input className="!pl-9" placeholder="Search by name or email…" value={q} onChange={e => setQ(e.target.value)} />
+                    <Input className="!pl-9" placeholder="Search by name or email" value={q} onChange={e => setQ(e.target.value)} />
                 </div>
                 {!rows && <SkeletonRows rows={7} />}
                 {rows?.length === 0 && (
@@ -160,7 +160,7 @@ const AccountDrawer: React.FC<{ id?: string; reauth: Reauth; onClose: () => void
                     {newPassword && (
                         <div className="neu-inset rounded-xl p-4 ac-enter-soft">
                             <p className="text-[13px] ac-muted">New temporary password — pass it on privately. It is not shown again.</p>
-                            <p className="mt-2 font-mono text-lg tracking-wide select-all break-all">{newPassword}</p>
+                            <p className="mt-2 font-mono text-lg select-all break-all">{newPassword}</p>
                         </div>
                     )}
                     {disabled && d.user.status_reason && (

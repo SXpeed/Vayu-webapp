@@ -134,7 +134,7 @@ const PasscodeForm: React.FC<{ token: string; onOpened: (d: Opened) => void; onG
         <Card padding="lg" className="max-w-sm w-full">
             <form onSubmit={submit} className="text-center">
                 <div className="w-12 h-12 mx-auto mb-4 rounded-full neu-inset flex items-center justify-center text-gold-700 dark:text-gold-300"><Lock size={20} /></div>
-                <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-gold-700 dark:text-gold-300">A private selection</p>
+                <p className="text-[12px] font-semibold text-gold-700 dark:text-gold-300">A private selection</p>
                 <h1 className="mt-1 font-serif text-2xl text-gray-900 dark:text-gray-100">Enter your passcode</h1>
                 <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">It came with the link, in the message you received.</p>
                 <label htmlFor="room-passcode" className="sr-only">Passcode</label>
@@ -152,7 +152,7 @@ const PasscodeForm: React.FC<{ token: string; onOpened: (d: Opened) => void; onG
 
 const Availability: React.FC<{ art: RoomArtwork }> = ({ art }) =>
     art.availability === 'available' ? null : (
-        <span className="neu-status text-[12px] font-semibold uppercase tracking-[0.12em] text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded-full">
+        <span className="neu-status text-[12px] font-semibold text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded-full">
             {art.availability === 'sold' ? 'Sold' : 'Reserved'}
         </span>
     );
@@ -188,7 +188,7 @@ const Room: React.FC<{ token: string; opened: Opened }> = ({ token, opened }) =>
     return (
         <div className="min-h-dvh pb-32">
             <header className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-6">
-                <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-gold-700 dark:text-gold-300">A private selection{room.clientName ? ` for ${room.clientName}` : ''}</p>
+                <p className="text-[12px] font-semibold text-gold-700 dark:text-gold-300">A private selection{room.clientName ? ` for ${room.clientName}` : ''}</p>
                 <h1 className="mt-2 font-serif text-3xl sm:text-4xl text-gray-900 dark:text-gray-100 break-words">{room.name}</h1>
                 {room.message && <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-gray-700 dark:text-gray-300 whitespace-pre-line">{room.message}</p>}
                 <p className="mt-4 text-[12px] text-gray-600 dark:text-gray-400">
@@ -336,7 +336,7 @@ const InterestForm: React.FC<{ token: string; pass: string; artworks: RoomArtwor
                     <Field label="Your name" htmlFor="ri-name"><Input id="ri-name" value={name} onChange={e => setName(e.target.value)} autoComplete="name" required /></Field>
                     <Field label="Phone" htmlFor="ri-phone"><Input id="ri-phone" value={phone} onChange={e => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" /></Field>
                     <Field label="Email" htmlFor="ri-email" hint="A phone number or an email, so we can reply."><Input id="ri-email" type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></Field>
-                    <Field label="Message (optional)" htmlFor="ri-message"><Textarea id="ri-message" value={message} onChange={e => setMessage(e.target.value)} rows={3} placeholder="Questions, a good time to call, a visit…" /></Field>
+                    <Field label="Message (optional)" htmlFor="ri-message"><Textarea id="ri-message" value={message} onChange={e => setMessage(e.target.value)} rows={3} placeholder="Questions, a good time to call, a visit" /></Field>
                     {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
                     <Button type="submit" variant="primary" block disabled={busy || !name.trim() || (!phone.trim() && !email.trim())} icon={<Send size={16} />}>
                         {busy ? 'Sending…' : 'Send inquiry'}

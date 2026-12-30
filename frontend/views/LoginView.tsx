@@ -32,8 +32,8 @@ interface LoginMethods {
 }
 
 const field = 'neu-field';
-const label = 'block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider';
-const primary = 'w-full neu-raised-sm neu-btn text-gold-700 dark:text-gold-300 rounded-full py-3 text-sm font-medium tracking-wide active-scale disabled:opacity-50';
+const label = 'block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1';
+const primary = 'w-full neu-accent rounded-full py-3 text-sm font-medium active-scale disabled:opacity-50';
 
 function googleErrorText(code: string): string {
   if (/not_linked|link/i.test(code)) return 'This email already has an account with a password. Sign in with your email and password; you can link Google afterwards.';
@@ -126,8 +126,8 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLogin }) => {
       <div className="w-full max-w-sm space-y-9 py-6">
         <div className="text-center space-y-1 animate-fade-in-up">
           {branding.logoUrl && <img src={branding.logoUrl} alt="" className="w-20 h-20 mx-auto mb-2 rounded-2xl object-contain" />}
-          <h1 className="text-5xl font-serif text-gold-500 tracking-wide">{branding.appName}</h1>
-          {branding.tagline && <p className="text-sm text-gold-400 tracking-widest uppercase">{branding.tagline}</p>}
+          <h1 className="text-5xl font-serif text-gold-500">{branding.appName}</h1>
+          {branding.tagline && <p className="text-sm text-gold-400">{branding.tagline}</p>}
         </div>
         <div className="neu-raised rounded-3xl p-7 sm:p-8 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
           {body}
@@ -193,7 +193,7 @@ const SignInForm: React.FC<{
 
   return (
     <div className="space-y-6">
-      <h2 className="text-center text-lg font-serif text-gray-800 dark:text-gray-200">Welcome back</h2>
+      <h2 className="text-center text-lg font-serif text-gray-800 dark:text-gray-200">Sign in</h2>
       <ErrorNote text={error} />
       {methods?.google.signIn && (
         <>
@@ -358,14 +358,14 @@ const FirstRunSetup: React.FC<{ onLogin: (user: AuthUser) => void }> = ({ onLogi
   return (
     <form onSubmit={submit} className="space-y-5">
       <div className="text-center">
-        <h2 className="text-lg font-serif text-gray-800 dark:text-gray-200">Create Admin Account</h2>
+        <h2 className="text-lg font-serif text-gray-800 dark:text-gray-200">Create admin account</h2>
         <p className="text-[12px] text-gray-600 dark:text-gray-300 mt-1">First-run setup: set your admin credentials</p>
       </div>
       <ErrorNote text={error} />
-      <div><label htmlFor="setup-name" className={label}>Full Name</label><input id="setup-name" value={name} onChange={e => setName(e.target.value)} className={field} autoComplete="name" /></div>
+      <div><label htmlFor="setup-name" className={label}>Full name</label><input id="setup-name" value={name} onChange={e => setName(e.target.value)} className={field} autoComplete="name" /></div>
       <div><label htmlFor="setup-email" className={label}>Email</label><input id="setup-email" type="email" value={email} onChange={e => setEmail(e.target.value)} className={field} autoComplete="email" /></div>
       <div><label htmlFor="setup-password" className={label}>Password</label><input id="setup-password" type="password" value={password} onChange={e => setPassword(e.target.value)} className={field} autoComplete="new-password" /></div>
-      <button type="submit" disabled={busy} className={primary}>{busy ? 'Setting up…' : 'Create Account & Sign In'}</button>
+      <button type="submit" disabled={busy} className={primary}>{busy ? 'Setting up…' : 'Create account and sign in'}</button>
     </form>
   );
 };

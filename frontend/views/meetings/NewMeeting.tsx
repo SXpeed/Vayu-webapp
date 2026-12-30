@@ -236,9 +236,9 @@ const TypePicker: React.FC<{ value: MeetingType; onChange: (t: MeetingType) => v
         <legend className="mb-2 text-[13px] font-medium">Meeting type</legend>
         <div className="grid grid-cols-2 gap-2">
             {MEETING_TYPES.map(t => (
-                <Pill key={t.id} active={value === t.id} onClick={() => { if (!disabled) onChange(t.id); }} className="!h-auto !py-2 flex-col !items-start text-left">
+                <Pill key={t.id} active={value === t.id} onClick={() => { if (!disabled) onChange(t.id); }} className="!h-auto !py-2 !rounded-2xl flex-col !items-start text-left">
                     <span className="font-medium">{t.label}</span>
-                    <span className="text-[12px] opacity-75">{t.hint}</span>
+                    <span className="text-[12px]">{t.hint}</span>
                 </Pill>
             ))}
         </div>

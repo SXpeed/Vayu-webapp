@@ -25,7 +25,7 @@ export const MonthView: React.FC<{ data: StaffRosterData; d: Derived; monthOf: s
                 <p className="text-[12px] text-[var(--neu-text-dim)]">Staff on shift each day. Choose a day to open it.</p>
             </div>
             <div className="grid grid-cols-7 gap-1.5 lg:gap-2">
-                {DOW.map(x => <span key={x} className="px-1 text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--neu-text-dim)]">{x}</span>)}
+                {DOW.map(x => <span key={x} className="px-1 text-[12px] font-semibold text-[var(--neu-text-dim)]">{x}</span>)}
                 {days.map(date => {
                     const list = data.shifts.filter(s => s.date === date && s.kind === 'shift' && matchesStore(s, filters));
                     const staff = new Set(list.filter(s => s.employeeId && people.has(s.employeeId)).map(s => s.employeeId)).size;
@@ -203,12 +203,12 @@ export const RequestsView: React.FC<{ data: StaffRosterData; d: Derived; onChang
             </form>
 
             <section className="space-y-2.5">
-                <h2 className="px-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text-dim)]">{data.canManage ? 'Waiting for a decision' : 'Your requests waiting'} · {pending.length}</h2>
+                <h2 className="px-1 text-[13px] font-semibold text-[var(--neu-text-dim)]">{data.canManage ? 'Waiting for a decision' : 'Your requests waiting'} · {pending.length}</h2>
                 {pending.length ? <div className={grid}>{pending.map(card)}</div> : <p className="neu-card p-4 lg:p-5 text-[13px] text-[var(--neu-text-dim)]">Nothing is waiting.</p>}
             </section>
             {decided.length > 0 && (
                 <section className="space-y-2.5">
-                    <h2 className="px-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text-dim)]">Decided</h2>
+                    <h2 className="px-1 text-[13px] font-semibold text-[var(--neu-text-dim)]">Decided</h2>
                     <div className={grid}>{decided.map(card)}</div>
                 </section>
             )}

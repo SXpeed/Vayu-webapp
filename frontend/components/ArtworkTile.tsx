@@ -36,7 +36,7 @@ export const ArtworkTile: React.FC<{ art: Artwork; onOpen: () => void; index?: n
             )}
         </span>
         <span className="mt-1 block px-0.5 font-serif text-[13px] leading-tight truncate text-[var(--neu-text)]">{art.title}</span>
-        <span className="block px-0.5 text-[12px] uppercase tracking-wider truncate text-[var(--neu-text-dim)]">{art.customId || art.medium || status.name}</span>
+        <span className="block px-0.5 text-[12px] truncate text-[var(--neu-text-dim)]">{art.customId || art.medium || status.name}</span>
         <span className="block px-0.5 mt-0.5 text-[12px] font-semibold truncate text-[var(--neu-gold)]">
             ₹{art.price.toLocaleString('en-IN')}{art.plusGst ? ' + GST' : ''}
         </span>

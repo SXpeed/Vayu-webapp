@@ -177,7 +177,7 @@ const RoomCard: React.FC<{
                         : <div key={a.id} className="w-11 h-11 rounded-lg neu-inset ring-2 ring-[var(--neu-bg)]" />)}
                 </div>
                 <div className="min-w-0 flex-1">
-                    <p className={`text-[12px] font-bold uppercase tracking-widest ${status.cls}`}>{status.label}{room.status !== 'off' ? ` · until ${day(room.expiresAt)}` : ''}</p>
+                    <p className={`text-[12px] font-semibold ${status.cls}`}>{status.label}{room.status !== 'off' ? ` · until ${day(room.expiresAt)}` : ''}</p>
                     <h3 className="font-serif text-gray-900 dark:text-gray-100 break-words">{room.name}</h3>
                     <p className="text-[12px] text-gray-700 dark:text-gray-300">
                         {room.clientName ? `For ${room.clientName} · ` : ''}{room.artworkIds.length} work{room.artworkIds.length === 1 ? '' : 's'} · {room.showPrices ? 'prices shown' : 'price on request'}
@@ -289,7 +289,7 @@ const RoomForm: React.FC<{ artworks: Artwork[]; initial: StaffRoom | null; onClo
             <div className="flex justify-between items-center p-3 pt-[calc(1.75rem+var(--safe-top))]">
                 <button onClick={onClose} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale" aria-label="Back"><X size={20} /></button>
                 <h2 className="flex-1 text-center text-base font-serif text-gray-900 dark:text-white">{initial ? 'Edit private room' : 'New private room'}</h2>
-                <button onClick={() => void save()} disabled={busy} className="text-gold-700 dark:text-gold-300 font-medium px-2 py-2 uppercase tracking-wider text-xs active-scale">
+                <button onClick={() => void save()} disabled={busy} className="text-gold-700 dark:text-gold-300 font-medium px-2 py-2 text-xs active-scale">
                     {busy ? 'Saving…' : saveLabel}
                 </button>
             </div>
@@ -302,7 +302,7 @@ const RoomForm: React.FC<{ artworks: Artwork[]; initial: StaffRoom | null; onClo
                         <Field label="Email" htmlFor="vr-email"><Input id="vr-email" type="email" value={clientEmail} onChange={e => setClientEmail(e.target.value)} /></Field>
                     </div>
                     <Field label="Message to the client" htmlFor="vr-message" hint="Shown at the top of the room.">
-                        <Textarea id="vr-message" value={message} onChange={e => setMessage(e.target.value)} rows={3} placeholder="A few works I thought you would love…" />
+                        <Textarea id="vr-message" value={message} onChange={e => setMessage(e.target.value)} rows={3} placeholder="A few works I thought you would love" />
                     </Field>
                     <ToggleRow title="Show prices" description={showPrices ? 'Listed prices are shown (not for sold works).' : 'Clients see "Price on request".'} checked={showPrices} onChange={() => setShowPrices(v => !v)} />
                     {!initial && (
@@ -319,8 +319,8 @@ const RoomForm: React.FC<{ artworks: Artwork[]; initial: StaffRoom | null; onClo
 
                 <div>
                     <div className="flex justify-between items-end mb-3 px-1">
-                        <h3 className="font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest text-[12px]">Choose works</h3>
-                        <span className="text-[12px] text-gray-700 dark:text-gray-300 uppercase tracking-wider">{selected.size} selected</span>
+                        <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-[13px]">Choose works</h3>
+                        <span className="text-[12px] text-gray-700 dark:text-gray-300">{selected.size} selected</span>
                     </div>
                     <ArtworkPicker artworks={artworks} selected={selected} onToggle={toggle}
                         onAddMany={ids => setSelected(prev => new Set([...prev, ...ids]))} />

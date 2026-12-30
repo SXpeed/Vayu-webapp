@@ -106,10 +106,6 @@ html.dark[data-oled='on'] {
     --lite-well: var(--oled-well);
 }
 
-html.dark[data-oled='on'] :is(.neu-inset, .neu-field, .neu-search, .neu-toggle, .neu-pill-active, .neu-button-active, .neu-picture-well:not(.tile-backdrop)) {
-    background: var(--oled-well);
-}
-
 /* ── Lite and OLED: a hairline where the soft shadow was ─────────────── */
 /* No blur, so it costs nothing; without it a button on a card disappears. */
 /* (Buttons, pills and icon buttons draw their own edge or fill: theme-revamp.css.) */

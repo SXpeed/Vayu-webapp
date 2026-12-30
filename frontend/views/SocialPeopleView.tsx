@@ -52,7 +52,7 @@ const resendable = (p: PersonTrack) => CHANNELS.flatMap(c => {
 const StatusBadge: React.FC<{ channel: Channel; latest: LatestInvite | null }> = ({ channel, latest }) => {
     const Icon = CHANNEL_ICON[channel];
     return (
-        <Badge className={latest ? TONE[latest.status] ?? '' : 'opacity-60'}>
+        <Badge className={latest ? TONE[latest.status] ?? '' : 'text-[var(--neu-text-dim)]'}>
             <Icon size={12} className="inline -mt-0.5 mr-1" aria-label={CHANNEL_NAME[channel]} />
             {latest ? statusLabel(channel, latest.status) : 'Not sent'}
         </Badge>

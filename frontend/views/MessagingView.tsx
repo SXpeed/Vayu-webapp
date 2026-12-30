@@ -220,7 +220,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
                             <div className="flex items-center gap-1">
                                 {conv.isPinned && <Pin size={12} className="text-gold-500 shrink-0" />}
                                 {conv.title && (
-                                    <p className="text-[12px] font-bold text-gold-700 dark:text-gold-300 uppercase tracking-widest truncate">{conv.title}</p>
+                                    <p className="text-[12px] font-semibold text-gold-700 dark:text-gold-300 truncate">{conv.title}</p>
                                 )}
                             </div>
                         )}
@@ -243,27 +243,27 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
                         {conv.isGroup && onUpdateGroup && (
                             <button
                                 onClick={(e) => { e.stopPropagation(); setOpenMenuId(null); setEditingGroup(conv); }}
-                                className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl text-[13.5px] font-medium text-[var(--neu-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap"
+                                className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl text-[14px] font-medium text-[var(--neu-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap"
                             >
                                 <span className="w-7 h-7 shrink-0 rounded-lg home-tint-blue flex items-center justify-center"><Edit2 size={14} /></span> Edit group
                             </button>
                         )}
                         <button
                             onClick={(e) => { e.stopPropagation(); onTogglePinConversation(conv.id); setOpenMenuId(null); }}
-                            className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl text-[13.5px] font-medium text-[var(--neu-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap"
+                            className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl text-[14px] font-medium text-[var(--neu-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap"
                         >
                             <span className="w-7 h-7 shrink-0 rounded-lg home-tint-amber flex items-center justify-center"><Pin size={14} /></span> {conv.isPinned ? 'Unpin' : 'Pin'}
                         </button>
                         <button
                             onClick={(e) => { e.stopPropagation(); onToggleArchiveConversation(conv.id); setOpenMenuId(null); }}
-                            className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl text-[13.5px] font-medium text-[var(--neu-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap"
+                            className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl text-[14px] font-medium text-[var(--neu-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap"
                         >
                             <span className="w-7 h-7 shrink-0 rounded-lg home-tint-violet flex items-center justify-center"><Archive size={14} /></span> {conv.isArchived ? 'Unarchive' : 'Archive'}
                         </button>
                         {conv.isArchived && onDeleteConversation && (
                             <button
                                 onClick={(e) => { e.stopPropagation(); setDeleteConvId(conv.id); setOpenMenuId(null); }}
-                                className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl text-[13.5px] font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors whitespace-nowrap"
+                                className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl text-[14px] font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors whitespace-nowrap"
                             >
                                 <span className="w-7 h-7 shrink-0 rounded-lg home-tint-rose flex items-center justify-center"><Trash2 size={14} /></span> Delete
                             </button>
@@ -290,7 +290,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
                     <IfCan section="messages"><PrimaryIconButton onClick={() => setShowNewChat(true)} label="New chat" icon={<Plus size={16} />} /></IfCan>
                 )}
             >
-                <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Search messages..." />
+                <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Search" />
             </PageHeader>
 
             <PageBody space="md" scrollClassName="lg:px-5">
@@ -298,7 +298,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
                 {/* Groups: one card, hairline rows (the gold-bordered tiles read as a stack of warnings). */}
                 {groupConversations.length > 0 && (
                     <div className="animate-fade-in-up">
-                    <h2 className="text-[12px] font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest mb-3 px-1">Groups</h2>
+                    <h2 className="text-[13px] font-semibold text-gray-900 dark:text-gray-100 mb-3 px-1">Groups</h2>
                     <ul className="neu-card px-1.5 py-1">
                         {groupConversations.map((group) => {
                             const name = group.groupName || 'Group';
@@ -347,7 +347,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
                                         {onUpdateGroup && (
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); setOpenMenuId(null); setEditingGroup(group); }}
-                                                className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl text-[13.5px] font-medium text-[var(--neu-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap"
+                                                className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl text-[14px] font-medium text-[var(--neu-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap"
                                             >
                                                 <span className="w-7 h-7 shrink-0 rounded-lg home-tint-blue flex items-center justify-center"><Edit2 size={14} /></span> {group.isPrivate ? 'Edit room' : 'Edit group'}
                                             </button>
@@ -355,7 +355,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
                                         {onDeleteConversation && (
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); setDeleteConvId(group.id); setOpenMenuId(null); }}
-                                                className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl text-[13.5px] font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors whitespace-nowrap"
+                                                className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl text-[14px] font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors whitespace-nowrap"
                                             >
                                                 <span className="w-7 h-7 shrink-0 rounded-lg home-tint-rose flex items-center justify-center"><Trash2 size={14} /></span> Delete
                                             </button>
@@ -372,7 +372,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
                 {/* Online Members */}
                 {onlineMembers.length > 0 && (
                     <div className="animate-fade-in-up" style={{ animationDelay: '60ms' }}>
-                        <h2 className="text-[12px] font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest mb-3 px-1">Online Now</h2>
+                        <h2 className="text-[13px] font-semibold text-gray-900 dark:text-gray-100 mb-3 px-1">Online now</h2>
                         <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
                             {onlineMembers.map((member) => (
                                 <div key={member.id} className="flex flex-col items-center gap-1.5 shrink-0">
@@ -392,7 +392,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
                 {/* Pinned Conversations */}
                 {pinnedConversations.length > 0 && (
                     <div className="animate-fade-in-up" style={{ animationDelay: '60ms' }}>
-                        <h2 className="text-[12px] font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest mb-3 px-1 flex items-center gap-1">
+                        <h2 className="text-[13px] font-semibold text-gray-900 dark:text-gray-100 mb-3 px-1 flex items-center gap-1">
                             <Pin size={12} /> Pinned
                         </h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-2 md:space-y-0">
@@ -403,7 +403,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
 
                 {/* Conversations List */}
                 <div>
-                    <h2 className="text-[12px] font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest mb-3 px-1 animate-fade-in-up" style={{ animationDelay: '60ms' }}>Conversations</h2>
+                    <h2 className="text-[13px] font-semibold text-gray-900 dark:text-gray-100 mb-3 px-1 animate-fade-in-up" style={{ animationDelay: '60ms' }}>Conversations</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-2 md:space-y-0">
                         {filteredConversations.map((conv, index) => renderConversationRow(conv, index))}
                         {filteredConversations.length === 0 && pinnedConversations.length === 0 && (
@@ -419,7 +419,7 @@ export const MessagingView: React.FC<MessagingViewProps> = ({ conversations, mes
                 {archivedConversations.length > 0 && (
                     <button
                         onClick={() => setShowArchived(true)}
-                        className="w-full text-center text-[12px] font-medium text-gray-600 dark:text-gray-300 uppercase tracking-wider py-2 flex items-center justify-center gap-1.5 active-scale"
+                        className="w-full text-center text-[12px] font-medium text-gray-600 dark:text-gray-300 py-2 flex items-center justify-center gap-1.5 active-scale"
                     >
                         <Archive size={12} /> Archived ({archivedConversations.length})
                     </button>
@@ -867,13 +867,13 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
                     <div className="flex justify-end gap-2 pt-1">
                         <button
                             onClick={() => setIsEditingDetails(false)}
-                            className="neu-button text-[12px] uppercase tracking-wider px-3 py-1.5"
+                            className="neu-button text-[12px] px-3 py-1.5"
                         >
                             Cancel
                         </button>
                         <button
                             onClick={handleSaveDetails}
-                            className="text-[12px] font-medium uppercase tracking-wider text-gold-700 dark:text-gold-300 neu-inset px-3 py-1.5 rounded-lg flex items-center gap-1 transition-colors active-scale"
+                            className="text-[12px] font-medium text-gold-700 dark:text-gold-300 neu-inset px-3 py-1.5 rounded-lg flex items-center gap-1 transition-colors active-scale"
                         >
                             <Check size={12} /> Save
                         </button>
@@ -893,7 +893,7 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
                             <p className="text-[12px] text-gray-700 dark:text-gray-300 mt-0.5">{conversation.reason}</p>
                         )}
                         {conversation.note && (
-                            <p className="text-[12px] text-gray-600 dark:text-gray-300 mt-0.5 italic">{conversation.note}</p>
+                            <p className="text-[12px] text-gray-600 dark:text-gray-300 mt-0.5">{conversation.note}</p>
                         )}
                     </div>
                     <button
@@ -909,7 +909,7 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
         return (
             <button
                 onClick={() => setIsEditingDetails(true)}
-                className="py-2.5 w-full text-left text-[12px] font-medium text-gold-700 dark:text-gold-300 uppercase tracking-wider flex items-center gap-1.5 active-scale"
+                className="py-2.5 w-full text-left text-[12px] font-medium text-gold-700 dark:text-gold-300 flex items-center gap-1.5 active-scale"
             >
                 <Plus size={12} /> Add title, reason &amp; note
             </button>
@@ -941,7 +941,7 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
                 </div>
                 <div className="flex-1 min-w-0">
                     <h2 className="text-sm font-serif text-gray-900 dark:text-white truncate">{otherParticipant.name}</h2>
-                    <p className={`text-[12px] uppercase tracking-widest font-medium ${statusTextColor}`}>
+                    <p className={`text-[12px] font-medium ${statusTextColor}`}>
                         {statusText}
                     </p>
                 </div>
@@ -957,7 +957,7 @@ const ChatDetailModal: React.FC<ChatDetailModalProps> = ({ conversation, message
             {/* In-chat Search */}
             {showSearch && (
                 <div className="px-3 py-2 animate-fade-in">
-                    <SearchBar value={chatSearchQuery} onChange={setChatSearchQuery} placeholder="Search in this chat..." />
+                    <SearchBar value={chatSearchQuery} onChange={setChatSearchQuery} placeholder="Search in this chat" />
                 </div>
             )}
 
@@ -1072,12 +1072,12 @@ const EditGroupModal: React.FC<EditGroupModalProps> = ({ conversation, teamMembe
                 <button onClick={onClose} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale">
                     <X size={20} />
                 </button>
-                <h2 className="text-base font-serif text-gray-900 dark:text-white">Edit Group</h2>
+                <h2 className="text-base font-serif text-gray-900 dark:text-white">Edit group</h2>
                 <div className="w-9"></div>
             </div>
             <div className="flex-1 overflow-y-auto p-3 space-y-5 no-scrollbar">
                 <div>
-                    <label htmlFor="edit-group-name" className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">Group Name</label>
+                    <label htmlFor="edit-group-name" className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">Group name</label>
                     <input
                         id="edit-group-name"
                         value={groupName}
@@ -1091,8 +1091,8 @@ const EditGroupModal: React.FC<EditGroupModalProps> = ({ conversation, teamMembe
                 </div>
                 <div>
                     <div className="flex items-center justify-between mb-3 px-1">
-                        <h3 className="text-[12px] font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest">Members</h3>
-                        <span className="text-[12px] neu-inset px-2 py-0.5 rounded text-gray-600 dark:text-gray-300 uppercase tracking-wider">{selectedIds.size} selected</span>
+                        <h3 className="text-[13px] font-semibold text-gray-900 dark:text-gray-100">Members</h3>
+                        <span className="text-[12px] neu-inset px-2 py-0.5 rounded text-gray-600 dark:text-gray-300">{selectedIds.size} selected</span>
                     </div>
                     <div className="space-y-2">
                         {teamMembers.map((member, index) => {
@@ -1102,7 +1102,7 @@ const EditGroupModal: React.FC<EditGroupModalProps> = ({ conversation, teamMembe
                                     type="button"
                                     key={member.id}
                                     onClick={() => toggleMember(member.id)}
-                                    className={`w-full text-left rounded-lg shadow-sm p-3 flex items-center gap-3 border animate-fade-in-up cursor-pointer active-scale ${isSelected ? "border-gold-500 bg-gold-50/50 dark:bg-gold-900/10" : "neu-raised border-gray-100 dark:border-gray-800"}`}
+                                    className={`w-full text-left rounded-lg shadow-sm p-3 flex items-center gap-3 border animate-fade-in-up cursor-pointer active-scale ${isSelected ? "border-gold-500 bg-gold-50/50 dark:bg-gold-900/10" : "neu-raised border-transparent"}`}
                                     style={{ animationDelay: `${index * 45}ms` }}
                                 >
                                     <div className="relative">
@@ -1115,7 +1115,7 @@ const EditGroupModal: React.FC<EditGroupModalProps> = ({ conversation, teamMembe
                                     </div>
                                     <div className="flex-1">
                                         <h3 className="font-serif text-gray-900 dark:text-gray-100 text-sm">{member.name}</h3>
-                                        <p className={"text-[12px] uppercase tracking-widest font-medium " + (member.isOnline ? "text-green-500" : "text-gray-600 dark:text-gray-300")}>
+                                        <p className={"text-[12px] font-medium " + (member.isOnline ? "text-green-500" : "text-gray-600 dark:text-gray-300")}>
                                             {member.isOnline ? "Online" : "Offline"}
                                         </p>
                                     </div>
@@ -1129,7 +1129,7 @@ const EditGroupModal: React.FC<EditGroupModalProps> = ({ conversation, teamMembe
                 </div>
 
                 <div>
-                    <label htmlFor="create-announcement-title" className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">Title</label>
+                    <label htmlFor="create-announcement-title" className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">Title</label>
                     <input
                         id="create-announcement-title"
                         value={title}
@@ -1140,7 +1140,7 @@ const EditGroupModal: React.FC<EditGroupModalProps> = ({ conversation, teamMembe
                     />
                 </div>
                 <div>
-                    <label htmlFor="create-announcement-reason" className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">Why are we starting this?</label>
+                    <label htmlFor="create-announcement-reason" className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">Why are we starting this?</label>
                     <input
                         id="create-announcement-reason"
                         value={reason}
@@ -1151,12 +1151,12 @@ const EditGroupModal: React.FC<EditGroupModalProps> = ({ conversation, teamMembe
                     />
                 </div>
                 <div>
-                    <label htmlFor="create-announcement-note" className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">Note</label>
+                    <label htmlFor="create-announcement-note" className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">Note</label>
                     <textarea
                         id="create-announcement-note"
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
-                        placeholder="Any additional details..."
+                        placeholder="Any additional details"
                         rows={3}
                         className="neu-field"
                     />
@@ -1165,9 +1165,9 @@ const EditGroupModal: React.FC<EditGroupModalProps> = ({ conversation, teamMembe
                 <button
                     onClick={() => canSave && onSave(groupName.trim(), Array.from(selectedIds), { title: title.trim() || undefined, reason: reason.trim() || undefined, note: note.trim() || undefined })}
                     disabled={!canSave}
-                    className={"w-full rounded-lg py-3 text-sm font-medium tracking-wide transition-colors shadow-md active-scale " + (canSave ? "neu-raised-sm neu-btn text-gold-700 dark:text-gold-300" : "bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-300")}
+                    className="neu-button neu-button-primary w-full py-3 text-sm active-scale"
                 >
-                    Save Changes
+                    Save changes
                 </button>
             </div>
         </div>
@@ -1215,8 +1215,8 @@ const NewChatModal: React.FC<NewChatModalProps> = ({ teamMembers, onClose, onSel
         }, canCreatePrivate && isPrivate);
     };
 
-    const groupTitle = isPrivate ? 'New Private Room' : 'New Group';
-    const headerTitle = mode === 'group' ? groupTitle : 'New Message';
+    const groupTitle = isPrivate ? 'New private room' : 'New group';
+    const headerTitle = mode === 'group' ? groupTitle : 'New message';
 
     return (
         <div className="neu-sheet z-[60] grow-in">
@@ -1236,27 +1236,27 @@ const NewChatModal: React.FC<NewChatModalProps> = ({ teamMembers, onClose, onSel
             <div className="px-3 pb-2.5 flex gap-2">
                     <button
                         onClick={() => setMode('direct')}
-                        className={`flex-1 py-2 rounded-lg text-[12px] font-bold uppercase tracking-widest transition-all active-scale ${mode === 'direct'
+                        className={`flex-1 py-2 rounded-full text-[13px] font-semibold transition-colors active-scale ${mode === 'direct'
                             ? 'neu-inset text-gold-700 dark:text-gold-300'
                             : 'neu-raised-sm neu-btn text-gray-700 dark:text-gray-300'
                             }`}
                     >
-                        Direct Message
+                        Direct message
                     </button>
                     <button
                         onClick={() => setMode('group')}
-                        className={`flex-1 py-2 rounded-lg text-[12px] font-bold uppercase tracking-widest transition-all active-scale ${mode === 'group'
+                        className={`flex-1 py-2 rounded-full text-[13px] font-semibold transition-colors active-scale ${mode === 'group'
                             ? 'neu-inset text-gold-700 dark:text-gold-300'
                             : 'neu-raised-sm neu-btn text-gray-700 dark:text-gray-300'
                             }`}
                     >
-                        New Group
+                        New group
                     </button>
                 </div>
 
             {mode === 'direct' && (
                 <div className="flex-1 overflow-y-auto p-3 space-y-2 no-scrollbar">
-                    <h3 className="text-[12px] font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest mb-3 px-1">Team Members</h3>
+                    <h3 className="text-[13px] font-semibold text-gray-900 dark:text-gray-100 mb-3 px-1">Team members</h3>
                     {teamMembers.length === 0 ? (
                         <div className="text-center py-16 px-6 animate-fade-in">
                             <div className="w-16 h-16 rounded-full neu-inset flex items-center justify-center mx-auto mb-4 text-gray-600 dark:text-gray-300">
@@ -1285,7 +1285,7 @@ const NewChatModal: React.FC<NewChatModalProps> = ({ teamMembers, onClose, onSel
                             </div>
                             <div className="flex-1">
                                 <h3 className="font-serif text-gray-900 dark:text-gray-100 text-sm">{member.name}</h3>
-                                <p className={`text-[12px] uppercase tracking-widest font-medium ${member.isOnline ? 'text-green-500' : 'text-gray-600 dark:text-gray-300'}`}>
+                                <p className={`text-[12px] font-medium ${member.isOnline ? 'text-green-500' : 'text-gray-600 dark:text-gray-300'}`}>
                                     {member.isOnline ? 'Online' : 'Offline'}
                                 </p>
                             </div>
@@ -1300,7 +1300,7 @@ const NewChatModal: React.FC<NewChatModalProps> = ({ teamMembers, onClose, onSel
             {mode === 'group' && (
                 <div className="flex-1 overflow-y-auto p-3 space-y-5 no-scrollbar">
                     <div>
-                        <label htmlFor="create-group-name" className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">Group Name</label>
+                        <label htmlFor="create-group-name" className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">Group name</label>
                         <input
                             id="create-group-name"
                             value={groupName}
@@ -1322,8 +1322,8 @@ const NewChatModal: React.FC<NewChatModalProps> = ({ teamMembers, onClose, onSel
 
                     <div>
                         <div className="flex items-center justify-between mb-3 px-1">
-                            <h3 className="text-[12px] font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest">Add Members</h3>
-                            <span className="text-[12px] neu-inset px-2 py-0.5 rounded text-gray-600 dark:text-gray-300 uppercase tracking-wider">{selectedGroupMemberIds.size} selected</span>
+                            <h3 className="text-[13px] font-semibold text-gray-900 dark:text-gray-100">Add members</h3>
+                            <span className="text-[12px] neu-inset px-2 py-0.5 rounded text-gray-600 dark:text-gray-300">{selectedGroupMemberIds.size} selected</span>
                         </div>
                         <div className="space-y-2">
                             {teamMembers.length === 0 ? (
@@ -1340,7 +1340,7 @@ const NewChatModal: React.FC<NewChatModalProps> = ({ teamMembers, onClose, onSel
                                         type="button"
                                         key={member.id}
                                         onClick={() => toggleGroupMember(member.id)}
-                                        className={`w-full text-left rounded-lg shadow-sm p-3 flex items-center gap-3 border animate-fade-in-up cursor-pointer active-scale ${isSelected ? 'border-gold-500 bg-gold-50/50 dark:bg-gold-900/10' : 'neu-raised border-gray-100 dark:border-gray-800'
+                                        className={`w-full text-left rounded-lg shadow-sm p-3 flex items-center gap-3 border animate-fade-in-up cursor-pointer active-scale ${isSelected ? 'border-gold-500 bg-gold-50/50 dark:bg-gold-900/10' : 'neu-raised border-transparent'
                                             }`}
                                         style={{ animationDelay: `${index * 45}ms` }}
                                     >
@@ -1354,7 +1354,7 @@ const NewChatModal: React.FC<NewChatModalProps> = ({ teamMembers, onClose, onSel
                                         </div>
                                         <div className="flex-1">
                                             <h3 className="font-serif text-gray-900 dark:text-gray-100 text-sm">{member.name}</h3>
-                                            <p className={`text-[12px] uppercase tracking-widest font-medium ${member.isOnline ? 'text-green-500' : 'text-gray-600 dark:text-gray-300'}`}>
+                                            <p className={`text-[12px] font-medium ${member.isOnline ? 'text-green-500' : 'text-gray-600 dark:text-gray-300'}`}>
                                                 {member.isOnline ? 'Online' : 'Offline'}
                                             </p>
                                         </div>
@@ -1369,7 +1369,7 @@ const NewChatModal: React.FC<NewChatModalProps> = ({ teamMembers, onClose, onSel
                     </div>
 
                     <div>
-                        <label htmlFor="create-group-title" className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">Title</label>
+                        <label htmlFor="create-group-title" className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">Title</label>
                         <input
                             id="create-group-title"
                             value={formData.title}
@@ -1379,7 +1379,7 @@ const NewChatModal: React.FC<NewChatModalProps> = ({ teamMembers, onClose, onSel
                         />
                     </div>
                     <div>
-                        <label htmlFor="create-group-reason" className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">Why are we starting this?</label>
+                        <label htmlFor="create-group-reason" className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">Why are we starting this?</label>
                         <input
                             id="create-group-reason"
                             value={formData.reason}
@@ -1389,7 +1389,7 @@ const NewChatModal: React.FC<NewChatModalProps> = ({ teamMembers, onClose, onSel
                         />
                     </div>
                     <div>
-                        <label htmlFor="create-group-note" className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">Note</label>
+                        <label htmlFor="create-group-note" className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">Note</label>
                         <textarea
                             id="create-group-note"
                             value={formData.note}
@@ -1403,12 +1403,9 @@ const NewChatModal: React.FC<NewChatModalProps> = ({ teamMembers, onClose, onSel
                     <button
                         onClick={handleCreateGroup}
                         disabled={!canCreateGroup}
-                        className={`w-full rounded-lg py-3 text-sm font-medium tracking-wide transition-colors shadow-md active-scale ${canCreateGroup
-                            ? 'neu-raised-sm neu-btn text-gold-700 dark:text-gold-300'
-                            : 'bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-300'
-                            }`}
+                        className="neu-button neu-button-primary w-full py-3 text-sm active-scale"
                     >
-                        Create Group
+                        Create group
                     </button>
                 </div>
             )}

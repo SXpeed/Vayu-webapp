@@ -305,7 +305,7 @@ function HistoryCard({ doc }: Readonly<{ doc: BillingDoc }>) {
                 {[...doc.history].reverse().map(h => (
                     <li key={`${h.at}-${h.text}`} className="text-[12px] text-gray-700 dark:text-gray-300 flex justify-between gap-3">
                         <span>{h.text}</span>
-                        <span className="text-gray-500 shrink-0">{new Date(h.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                        <span className="text-[var(--neu-text-dim)] shrink-0">{new Date(h.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>
                     </li>
                 ))}
             </ol>
@@ -414,7 +414,7 @@ function PaymentModal({ docId, due, onClose }: Readonly<{ docId: string; due: nu
                 <Field label="Amount (₹)" htmlFor="pay-amt"><Input id="pay-amt" type="number" inputMode="decimal" min={0} value={amount} onChange={e => setAmount(e.target.value)} /></Field>
                 <Field label="Date" htmlFor="pay-date"><Input id="pay-date" type="date" value={date} onChange={e => setDate(e.target.value)} /></Field>
                 <Field label="Mode" htmlFor="pay-mode"><Select id="pay-mode" value={mode} onChange={e => setMode(e.target.value as PaymentMode)}>{PAYMENT_MODES.map(m => <option key={m}>{m}</option>)}</Select></Field>
-                <Field label="Reference" htmlFor="pay-ref"><Input id="pay-ref" value={reference} onChange={e => setReference(e.target.value)} placeholder="UTR, cheque No.…" /></Field>
+                <Field label="Reference" htmlFor="pay-ref"><Input id="pay-ref" value={reference} onChange={e => setReference(e.target.value)} placeholder="UTR, cheque No." /></Field>
             </div>
         </Modal>
     );

@@ -11,7 +11,7 @@
  *   - content is visible by default: it is hidden for an entrance only once
  *     the reveal observer is running (.mk-reveal-ready), so a failed script
  *     never leaves anything at opacity 0;
- *   - reduced motion: no smooth scrolling, no parallax, no movement, no loops.
+ *   - reduced motion: no smooth scrolling, no movement, no loops.
  */
 
 @layer components {
@@ -110,7 +110,7 @@
    * one draws in. On a computer the four arrive in sequence. */
   .mk-step .mk-step-num {
     color: var(--neu-gold);
-    background: linear-gradient(145deg, var(--neu-bg-lo), var(--neu-bg-hi));
+    background: var(--neu-bg-hi);
     box-shadow: inset 3px 3px 7px var(--neu-shadow-dark), inset -3px -3px 7px var(--neu-shadow-light);
     transition: color var(--mk-medium) ease, box-shadow var(--mk-medium) var(--mk-ease), background-color var(--mk-medium) ease;
     transition-delay: calc(var(--i, 0) * 140ms);
@@ -136,9 +136,6 @@
   @media (min-width: 1024px) {
     .mk-story-item:not([data-active="true"]) { opacity: 0.45; }
   }
-
-  /* Decorative glow behind the hero visual; drifts a little with scroll. */
-  .mk-glow { transform: translate3d(0, var(--mk-parallax, 0px), 0); will-change: transform; }
 
   /* ── Hero motion graphic: artworks become a catalog ──────────────────
    * One 9-second loop, all on the same clock. Each element's resting style
@@ -179,7 +176,6 @@
     .mk-reveal-ready [data-reveal="scale"]:not([data-reveal-in]) { transform: none; }
     .mk-scene { transition: opacity 200ms linear; }
     .mk-scene:not([data-active="true"]) { transform: none; }
-    .mk-glow { transform: none; will-change: auto; }
     .mk-step .mk-rail > span, .mk-step .mk-step-num { transition-duration: 0ms; transition-delay: 0ms; }
     .mk-menu, .mk-menu[data-open="true"] { transform: none; }
   }

@@ -235,8 +235,7 @@ Still open:
 - [ ] Concurrency review of the remaining inventory paths as they move over
 
 ### 3.15 App to-dos (moved from `IMPROVEMENTS.txt`, 2026-11-06)
-- [ ] Background removal (`services/imageCutoutService.ts`): downscale to ~1536–2048 px before inference; `device: 'gpu'` with CPU fallback; keep cutouts in IndexedDB; self-host and warm up the model files; try `model: 'small'`
-- [ ] Server-side cutout with Workers AI: `POST /api/cutout` reads the R2 original, caches `key__cutout`, falls back to on-device on any failure; add `__cutout` to `deleteUploadedFiles()`. Check model id, cost and input size limit first
+- [x] Server-side cutout: `GET /cutouts/<key>` through Cloudflare Images (BiRefNet), kept as `key__cutout`, on-device as the fallback (2026-12-30)
 - [ ] Native app feel: serve `/.well-known/assetlinks.json` (no URL bar in the Android TWA), rebuild the APK; iOS stays a home-screen PWA, Capacitor later
 - [ ] CI: actions checkout/setup-node Node 20 → 24 deprecation warning
 

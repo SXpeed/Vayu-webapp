@@ -180,7 +180,7 @@ const Bubble: React.FC<{ m: ReplyMessage }> = ({ m }) => {
     return (
         <li className={`flex ${ours ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[85%] sm:max-w-[70%] rounded-2xl px-3 py-2 text-[14px] ${ours ? 'bg-gold-500/15 rounded-br-sm text-gray-900 dark:text-white' : 'neu-card rounded-bl-sm'}`}>
-                {(m.dir === 'invite' || m.template) && <p className="mb-1 text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)]">{m.dir === 'invite' ? 'Invite' : 'Template'}{m.template ? ` · ${m.template}` : ''}</p>}
+                {(m.dir === 'invite' || m.template) && <p className="mb-1 text-[12px] text-[var(--neu-text-dim)]">{m.dir === 'invite' ? 'Invite' : 'Template'}{m.template ? ` · ${m.template}` : ''}</p>}
                 {m.media && <Media media={m.media} caption={time(m.at)} />}
                 {words && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{words}</p>}
                 <p className="mt-1 text-right text-[12px] text-[var(--neu-text-dim)]">{m.byName ? `${m.byName} · ` : ''}{time(m.at)}{m.status ? ` · ${tick(m.status)}` : ''}</p>
@@ -269,7 +269,7 @@ const FreeReply: React.FC<{ phone: string; left: number; onSent: () => Promise<v
     return (
         <>
             <p className="text-[12px] text-[var(--neu-text-dim)] flex items-center gap-1.5"><Clock size={14} aria-hidden />You can reply freely for {hours} more hour{hours === 1 ? '' : 's'}.</p>
-            <Textarea aria-label="Your reply" rows={2} maxLength={4096} value={text} onChange={e => setText(e.target.value)} placeholder={file ? 'Add a caption (optional)…' : 'Type a reply…'}
+            <Textarea aria-label="Your reply" rows={2} maxLength={4096} value={text} onChange={e => setText(e.target.value)} placeholder={file ? 'Add a caption (optional)' : 'Type a reply'}
                 onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void send(); } }} />
             {file && (
                 <p className="flex items-center gap-2 text-[13px] text-[var(--neu-text)] min-w-0">

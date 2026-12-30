@@ -76,7 +76,7 @@ export const TypeDeleteDialog: React.FC<TypeDeleteDialogProps> = ({
                 </div>
                 <div className="mt-4">
                     <label htmlFor="type-delete-input" className="neu-label">
-                        Type <span className="text-red-500 dark:text-red-400 font-bold">{confirmWord}</span> to confirm
+                        Type <span className="text-red-500 dark:text-red-400 font-semibold">{confirmWord}</span> to confirm
                     </label>
                     <input
                         id="type-delete-input"

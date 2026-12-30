@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useRef, useMemo, createContext, useContext } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useOptimistic, startTransition, createContext, useContext } from 'react';
 import { BottomNav } from '../components/BottomNav';
 import { Sidebar } from '../components/Sidebar';
 import { AdminPanel } from '../components/AdminPanel';
+import { CatalogPdfBar } from '../components/CatalogPdfBar';
 import { AuthUser } from '../services/authService';
 import { ViewState } from '../types';
 import { CanFn, makeCan, permissionsOf } from '../access';
@@ -80,6 +81,10 @@ const Layout: React.FC<{
     [isAdmin, can, onNavigate],
   );
 
+  // The tapped tab lights up at once, while its screen is still getting ready.
+  const [shownView, setShownView] = useOptimistic(currentView);
+  const goTo = (view: ViewState) => startTransition(() => { setShownView(view); onNavigate(view); });
+
   const isLogin = currentView === 'login';
   // Going to another screen (sidebar, notification) leaves Admin, instead of opening the screen behind it.
   useEffect(() => { setShowAdmin(false); }, [currentView]);
@@ -96,8 +101,8 @@ const Layout: React.FC<{
               brand mark, primary nav, admin entry and the profile link. */}
           {!isLogin && (
             <Sidebar
-              currentView={currentView}
-              onNavigate={onNavigate}
+              currentView={shownView}
+              onNavigate={goTo}
               isAdmin={isAdmin}
               can={can}
               onOpenAdmin={() => { setAdminSection(null); setShowAdmin(true); }}
@@ -122,8 +127,10 @@ const Layout: React.FC<{
             </main>
 
             {/* Bottom Navigation (phone only) */}
-            {!isLogin && <div className="lg:hidden"><BottomNav currentView={currentView} onChangeView={onNavigate} can={can} /></div>}
+            {!isLogin && <div className="lg:hidden"><BottomNav currentView={shownView} onChangeView={goTo} can={can} /></div>}
           </div>
+
+          <CatalogPdfBar />
 
           {/* Admin (full-screen overlay; it shows each person only their sections) */}
           {showAdmin && userProfile && (

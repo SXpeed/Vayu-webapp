@@ -13,8 +13,6 @@ import 'lenis/dist/lenis.css';
 export const MOTION = {
     /** Smooth-scroll glide for wheel and anchors, in seconds. */
     scrollDuration: 1.05,
-    /** Parallax strength for decorative artwork (fraction of scroll). */
-    parallax: 0.12,
 } as const;
 
 const REDUCE = '(prefers-reduced-motion: reduce)';
@@ -159,8 +157,6 @@ function focusTarget(el: HTMLElement) {
  * stays native. Same-page links glide to their section, stop below the
  * header, update the address (so Back works) and move focus. Turns itself
  * off — and falls back to plain browser behaviour — for reduced motion.
- * Decorative [data-parallax] elements drift a little with the scroll on
- * pointer devices.
  */
 export function useMarketingScroll(enabled: boolean) {
     // Content arrives after the browser's own jump to #hash, so make it again
@@ -201,22 +197,9 @@ export function useMarketingScroll(enabled: boolean) {
         document.addEventListener('click', onClick);
         window.addEventListener('popstate', onPop);
 
-        // Parallax: written straight to the element's style, never to React state.
-        const drifters = globalThis.matchMedia('(pointer: fine)').matches
-            ? Array.from(document.querySelectorAll<HTMLElement>('[data-parallax]'))
-            : [];
-        const unsubscribe = drifters.length
-            ? lenis.on('scroll', (l: Lenis) => {
-                const y = Math.min(l.scroll, 900) * MOTION.parallax;
-                for (const d of drifters) d.style.setProperty('--mk-parallax', `${y.toFixed(1)}px`);
-            })
-            : undefined;
-
         return () => {
-            unsubscribe?.();
             document.removeEventListener('click', onClick);
             window.removeEventListener('popstate', onPop);
-            drifters.forEach(d => d.style.removeProperty('--mk-parallax'));
             lenis.destroy();
         };
     }, [enabled]);

@@ -124,15 +124,15 @@ function readCsvContacts(rows: string[][]): NewContact[] {
 
 // Static class names, so Tailwind keeps them.
 export const TAG_COLORS: Record<string, string> = {
-    gray: 'bg-gray-500/15 text-gray-700 dark:text-gray-300',
-    gold: 'bg-gold-500/15 text-gold-700 dark:text-gold-300',
-    red: 'bg-red-500/15 text-red-700 dark:text-red-300',
-    orange: 'bg-orange-500/15 text-orange-700 dark:text-orange-300',
-    green: 'bg-green-500/15 text-green-700 dark:text-green-300',
-    teal: 'bg-teal-500/15 text-teal-700 dark:text-teal-300',
-    blue: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
-    purple: 'bg-purple-500/15 text-purple-700 dark:text-purple-300',
-    pink: 'bg-pink-500/15 text-pink-700 dark:text-pink-300',
+    gray: 'bg-gray-500/10 text-gray-700 dark:text-gray-300',
+    gold: 'bg-gold-500/10 text-gold-700 dark:text-gold-300',
+    red: 'bg-red-500/10 text-red-700 dark:text-red-300',
+    orange: 'bg-orange-500/10 text-orange-700 dark:text-orange-300',
+    green: 'bg-green-500/10 text-green-700 dark:text-green-300',
+    teal: 'bg-teal-500/10 text-teal-700 dark:text-teal-300',
+    blue: 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
+    purple: 'bg-purple-500/10 text-purple-700 dark:text-purple-300',
+    pink: 'bg-pink-500/10 text-pink-700 dark:text-pink-300',
 };
 
 const TagChip: React.FC<{ tag: ContactTag; onRemove?: () => void }> = ({ tag, onRemove }) => (
@@ -324,7 +324,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                     </>
                 )}
             >
-                <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Search name, phone, email, tag…" />
+                <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Search name, phone, email, tag" />
                 <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
                     {(['all', 'inquiry', 'manual', 'import'] as SourceFilter[]).map(id => (
                         <button key={id} onClick={() => setSource(id)} aria-pressed={source === id} className={chip(source === id)}>
@@ -333,7 +333,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                     ))}
                     {tags.map(t => (
                         <button key={t.id} onClick={() => setTagFilter(prev => toggle(prev, t.id))} aria-pressed={tagFilter.has(t.id)} className={chip(tagFilter.has(t.id))}>
-                            {t.name} <span className="font-normal opacity-70">{tagCounts.get(t.id) ?? 0}</span>
+                            {t.name} <span className="font-normal">{tagCounts.get(t.id) ?? 0}</span>
                         </button>
                     ))}
                 </div>
@@ -351,7 +351,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                         </select>
                     </label>
                     {canEdit && (
-                        <button type="button" onClick={() => { setSelecting(s => !s); setSelected(new Set()); }} className="uppercase tracking-wider text-gray-700 dark:text-gray-300 px-2 py-1">
+                        <button type="button" onClick={() => { setSelecting(s => !s); setSelected(new Set()); }} className=" text-gray-700 dark:text-gray-300 px-2 py-1">
                             {selecting ? 'Done' : 'Select'}
                         </button>
                     )}
@@ -423,7 +423,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                         const selectWord = isSelected ? 'Unselect' : 'Select';
                         return (
                             <React.Fragment key={contact.id}>
-                            {heading && <li aria-hidden className="px-3 pt-2.5 pb-1 text-[12px] font-semibold tracking-[0.14em] text-[var(--neu-gold)]">{heading}</li>}
+                            {heading && <li aria-hidden className="px-3 pt-2.5 pb-1 text-[12px] font-semibold text-[var(--neu-gold)]">{heading}</li>}
                             <li {...dragPick(contact.id)} className={`relative flex items-center gap-3 min-h-[60px] ${isDesktop ? 'neu-raised rounded-2xl p-3' : 'px-2.5 py-2 border-b border-[var(--neu-line)] last:border-b-0'}`}>
                                 <button
                                     type="button"
@@ -461,7 +461,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                     })}
                 </ul>
                 {filtered.length > shown && (
-                    <button type="button" onClick={() => setShown(s => s + PAGE)} className="w-full py-3 text-[12px] uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                    <button type="button" onClick={() => setShown(s => s + PAGE)} className="w-full py-3 text-[12px] text-gray-700 dark:text-gray-300">
                         Show more ({filtered.length - shown})
                     </button>
                 )}
@@ -585,7 +585,7 @@ const TagPicker: React.FC<{ tags: ContactTag[]; selected: string[]; onChange: (n
     if (tags.length === 0) return null;
     return (
         <fieldset>
-            <legend className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">Tags</legend>
+            <legend className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">Tags</legend>
             <div className="flex flex-wrap gap-1.5">
                 {tags.map(t => {
                     const on = selected.includes(t.id);
@@ -650,7 +650,7 @@ const ContactDetails: React.FC<{
                 {!!contact.lastInteractionAt && <><dt>Last inquiry</dt><dd>{dateText(contact.lastInteractionAt)}</dd></>}
             </dl>
             <section>
-                <h3 className="text-[12px] font-bold uppercase tracking-widest text-gray-900 dark:text-gray-100 mb-2">Inquiries ({related.length})</h3>
+                <h3 className="text-[13px] font-semibold text-gray-900 dark:text-gray-100 mb-2">Inquiries ({related.length})</h3>
                 {related.length === 0 && <p className="text-[12px] text-[var(--neu-text-dim)]">None yet.</p>}
                 <ul className="space-y-1.5">
                     {related.map(i => (
@@ -687,7 +687,7 @@ const SheetBar: React.FC<{
         <h2 className="flex-1 min-w-0 text-center text-base font-serif text-gray-900 dark:text-white truncate">{title}</h2>
         {editing ? (
             <button type="button" onClick={onSave} disabled={saveDisabled}
-                className="shrink-0 text-gold-700 dark:text-gold-300 font-medium px-2 py-2 uppercase tracking-wider text-xs disabled:opacity-40">
+                className="shrink-0 text-gold-700 dark:text-gold-300 font-medium px-2 py-2 text-xs disabled:opacity-40">
                 Save
             </button>
         ) : (
@@ -745,7 +745,7 @@ const ContactSheet: React.FC<{
 
     const listEditor = (field: 'phones' | 'emails', label: string, type: string, placeholder: string) => (
         <fieldset>
-            <legend className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">{label}</legend>
+            <legend className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">{label}</legend>
             <div className="space-y-2">
                 {draft[field].map((value, i) => (
                     <div key={i} className="flex gap-2" /* NOSONAR: rows are edited in place; a value-based key would drop focus while typing */>
@@ -776,13 +776,13 @@ const ContactSheet: React.FC<{
                     {editing ? (
                         <>
                             <div>
-                                <label htmlFor="contact-name" className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">Name</label>
+                                <label htmlFor="contact-name" className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">Name</label>
                                 <input id="contact-name" value={draft.name} onChange={e => setDraft(d => ({ ...d, name: e.target.value }))} placeholder="Full name" autoComplete="off" spellCheck={false} className="neu-field" />
                             </div>
                             {listEditor('phones', 'Phone', 'tel', '+91 98765 43210')}
                             {listEditor('emails', 'Email', 'email', 'name@example.com')}
                             <div>
-                                <label htmlFor="contact-notes" className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">Notes</label>
+                                <label htmlFor="contact-notes" className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5">Notes</label>
                                 <textarea id="contact-notes" value={draft.notes} onChange={e => setDraft(d => ({ ...d, notes: e.target.value }))} rows={3} className="neu-field" />
                             </div>
                             <TagPicker tags={tags} selected={draft.tags} onChange={next => setDraft(d => ({ ...d, tags: next }))} />
@@ -859,7 +859,7 @@ const TagManager: React.FC<{
                         }}>
                             <div className="flex gap-2">
                                 <input value={name} onChange={e => setName(e.target.value)} maxLength={40} placeholder="New tag, e.g. Architect" aria-label="New tag name" className="neu-field flex-1" />
-                                <button type="submit" disabled={busy || !name.trim()} className="neu-raised-sm neu-btn rounded-xl px-4 text-[12px] uppercase tracking-wider text-gold-700 dark:text-gold-300 disabled:opacity-40">Add</button>
+                                <button type="submit" disabled={busy || !name.trim()} className="neu-raised-sm neu-btn rounded-xl px-4 text-[12px] text-gold-700 dark:text-gold-300 disabled:opacity-40">Add</button>
                             </div>
                             <ColorPicker value={color} onChange={setColor} />
                         </form>
@@ -955,7 +955,7 @@ const TagRow: React.FC<{
             <li className="neu-card p-3 space-y-3">
                 <input value={name} onChange={e => setName(e.target.value)} maxLength={40} aria-label="Tag name" className="neu-field" />
                 <ColorPicker value={color} onChange={setColor} />
-                <div className="flex justify-end gap-3 text-[12px] uppercase tracking-wider">
+                <div className="flex justify-end gap-3 text-[12px]">
                     <button type="button" onClick={() => { setEditing(false); setName(tag.name); setColor(tag.color); }}>Cancel</button>
                     <button type="button" disabled={busy || !name.trim()} onClick={() => void onSave(name, color).then(() => setEditing(false))} className="text-gold-700 dark:text-gold-300 disabled:opacity-40">Save</button>
                 </div>

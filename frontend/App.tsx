@@ -558,7 +558,7 @@ const App: React.FC = () => {
                         <img src={splashLogo} alt={`${currentWorkspace()?.name ?? branding.appName} logo`}
                             className="w-56 max-w-full h-40 object-contain" />
                     ) : (
-                        <span className="font-serif text-4xl tracking-wide text-gold-700 dark:text-gold-300">
+                        <span className="font-serif text-4xl text-gold-700 dark:text-gold-300">
                             {branding.appName || APP_NAME}
                         </span>
                     )}
@@ -616,7 +616,7 @@ const App: React.FC = () => {
             case 'collections':
                 return <CollectionsView collections={collections} artworks={artworks} onAddCollection={handlers.handleAddCollection} onUpdateCollection={handlers.handleUpdateCollection} onDeleteCollection={handlers.handleDeleteCollection} onArtworkClick={handleArtworkClick} onAddArtwork={handlers.handleAddArtwork} />;
             case 'catalogs':
-                return <CatalogsView catalogs={catalogs} artworks={artworks} onAddCatalog={handlers.handleAddCatalog} onUpdateCatalog={handlers.handleUpdateCatalog} onDeleteCatalog={handlers.handleDeleteCatalog} />;
+                return <CatalogsView catalogs={catalogs} artworks={artworks} onAddCatalog={handlers.handleAddCatalog} onUpdateCatalog={handlers.handleUpdateCatalog} onCatalogPdfReady={handlers.handleCatalogPdfReady} onDeleteCatalog={handlers.handleDeleteCatalog} />;
             case 'schedule':
                 return <StaffRosterView />;
             case 'contacts':

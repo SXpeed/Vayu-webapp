@@ -81,7 +81,7 @@ const PendingSection: React.FC<{ pending: PendingSale[]; artworks: Artwork[]; ca
     if (!pending.length) return null;
     return (
         <section className="neu-card p-4 lg:p-5 space-y-2.5" aria-label="Waiting to upload">
-            <h2 className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-widest text-[var(--neu-text-dim)]"><CloudOff size={14} /> Waiting to upload</h2>
+            <h2 className="flex items-center gap-2 text-[13px] font-semibold text-[var(--neu-text-dim)]"><CloudOff size={14} /> Waiting to upload</h2>
             {pending.map(p => (
                 <div key={p.id} className="flex flex-wrap items-center gap-3 text-[13px]">
                     <ItemThumb sale={{ artworkId: p.input.artworkId, inInventory: true, imageUrl: artworks.find(a => a.id === p.input.artworkId)?.imageUrls[0] ?? p.input.photoUrls?.[0] ?? null }} size="w-9 h-9" />
@@ -762,7 +762,7 @@ const Cart: React.FC<{
         <section aria-label="Items sold" className="space-y-2.5">
             <h3 className="neu-label flex items-baseline justify-between gap-3">
                 <span>Items sold</span>
-                {chosen.length > 1 && <span className="tabular-nums normal-case tracking-normal text-[var(--neu-text)]">Total {rupees(total)}</span>}
+                {chosen.length > 1 && <span className="tabular-nums text-[var(--neu-text)]">Total {rupees(total)}</span>}
             </h3>
             <div className="flex gap-0.5 p-1 rounded-full neu-inset" role="tablist" aria-label="Items">
                 {tabs.map(([k, label]) => (
@@ -794,7 +794,7 @@ const Cart: React.FC<{
                     filters={false}
                     scroll
                     detail={a => [a.customId, rupees(a.price), `${stockOf(a)} in stock`].filter(Boolean).join(' · ')}
-                    searchPlaceholder="Search available pieces…"
+                    searchPlaceholder="Search available pieces"
                     belowSearch={q => q && (
                         <button type="button" onClick={() => addFree(q)} className="neu-pill w-full justify-center !py-2 text-[13px] font-semibold text-gold-700 dark:text-gold-300">
                             <Plus size={14} aria-hidden="true" /><span className="truncate">Add “{q}” as a custom item</span>

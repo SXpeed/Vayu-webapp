@@ -44,6 +44,9 @@
       "migrations_dir": "frontend/platform/migrations"
     }
   ],
+  // Cloudflare Images: cuts catalog photos out of their background (GET /cutouts/…).
+  // Not in frontend/wrangler.json: without it the app cuts out on the device.
+  "images": { "binding": "IMAGES" },
   "durable_objects": {
     "bindings": [
       { "name": "SYNC_HUB", "class_name": "SyncHub" },

@@ -72,7 +72,7 @@ const TONE_TEXT = { ok: 'text-green-700 dark:text-green-400', warn: 'text-amber-
 const barColour = (p: number) => {
     if (p >= 1) return 'bg-red-500';
     if (p >= NEAR) return 'bg-amber-500';
-    return 'bg-gradient-to-r from-gold-400 to-gold-600';
+    return 'bg-gold-500';
 };
 
 /** A plan payment's state in words. */
@@ -143,7 +143,7 @@ export const PlanPanel: React.FC<{ onActive?: () => void }> = ({ onActive }) => 
             <section className="neu-card p-4 lg:p-5">
                 <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                        <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text-dim)]">Your plan</p>
+                        <p className="text-[12px] font-semibold text-[var(--neu-text-dim)]">Your plan</p>
                         <h3 className="mt-0.5 font-serif text-2xl text-[var(--neu-text)] truncate">{info.plan?.name ?? 'Starter (no plan chosen)'}</h3>
                         <p className={`mt-1 text-xs font-semibold first-letter:uppercase ${TONE_TEXT[status.tone]}`}>{status.text}</p>
                     </div>
@@ -191,7 +191,7 @@ export const PlanPanel: React.FC<{ onActive?: () => void }> = ({ onActive }) => 
             <section className="neu-card p-4 lg:p-5">
                 <div className="flex items-center gap-2 mb-3">
                     <Gauge size={16} className="text-gold-700 dark:text-gold-300" />
-                    <h3 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text)]">Usage</h3>
+                    <h3 className="text-[13px] font-semibold text-[var(--neu-text)]">Usage</h3>
                 </div>
                 <ul className="space-y-3.5">
                     {info.usage.map(row => {
@@ -205,7 +205,7 @@ export const PlanPanel: React.FC<{ onActive?: () => void }> = ({ onActive }) => 
                                 <div className="flex items-baseline justify-between gap-3">
                                     <span className="text-[13px] text-[var(--neu-text)] min-w-0 truncate">
                                         {row.label}
-                                        {row.period === 'month' && <span className="ml-1.5 text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)]">This month</span>}
+                                        {row.period === 'month' && <span className="ml-1.5 text-[12px] text-[var(--neu-text-dim)]">This month</span>}
                                     </span>
                                     <span className={`text-[12px] tabular-nums shrink-0 ${p !== null && p >= 1 ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-[var(--neu-text-dim)]'}`}>{figure}</span>
                                 </div>
@@ -235,7 +235,7 @@ export const PlanPanel: React.FC<{ onActive?: () => void }> = ({ onActive }) => 
             {/* What's included */}
             {!!(info.modules?.length || info.features?.length) && (
                 <section className="neu-card p-4 lg:p-5">
-                    <h3 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text)] mb-3">Included</h3>
+                    <h3 className="text-[13px] font-semibold text-[var(--neu-text)] mb-3">Included</h3>
                     <ul className="flex flex-wrap gap-2">
                         {[...(info.modules ?? []), ...(info.features ?? [])].map(name => (
                             <li key={name} className="neu-badge inline-flex items-center gap-1 text-[12px]">
@@ -394,7 +394,7 @@ const PlanChooser: React.FC<{ billing: BillingInfo; usage: UsageRow[]; onClose: 
                             type="button"
                             onClick={() => setPeriod(p)}
                             aria-pressed={period === p}
-                            className={`px-4 py-1.5 rounded-full text-[12px] font-bold uppercase tracking-wider transition-colors ${period === p ? 'neu-raised-sm text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}
+                            className={`px-4 py-1.5 rounded-full text-[12px] font-semibold transition-colors ${period === p ? 'neu-raised-sm text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}
                         >
                             {p === 'monthly' ? 'Monthly' : 'Yearly'}
                         </button>
@@ -506,7 +506,7 @@ const PaymentHistory: React.FC<{ payments: PlanPayment[]; onChanged: () => void 
         <section className="neu-card p-4 lg:p-5">
             <div className="flex items-center gap-2 mb-3">
                 <Receipt size={16} className="text-gold-700 dark:text-gold-300" />
-                <h3 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text)]">Plan payments</h3>
+                <h3 className="text-[13px] font-semibold text-[var(--neu-text)]">Plan payments</h3>
             </div>
             <ul className="space-y-2">
                 {payments.map(p => (
@@ -561,7 +561,7 @@ export const PlanPaymentRow: React.FC<{
                 <div className="min-w-0 flex-1">
                     <p className="text-[13px] text-[var(--neu-text)] truncate">
                         {p.planName} · 1 {periodWord(p.period)}
-                        {p.mode === 'test' && <span className="ml-1.5 text-[12px] uppercase tracking-wider text-blue-700 dark:text-blue-300">Test</span>}
+                        {p.mode === 'test' && <span className="ml-1.5 text-[12px] text-blue-700 dark:text-blue-300">Test</span>}
                     </p>
                     <p className="text-[12px] text-[var(--neu-text-dim)] truncate">
                         {extra}{fmtDate(p.paidAt ?? p.createdAt)}{p.createdByName ? ` · ${p.createdByName}` : ''}
@@ -569,7 +569,7 @@ export const PlanPaymentRow: React.FC<{
                 </div>
                 <div className="text-right shrink-0">
                     <p className="font-serif text-base text-[var(--neu-text)]">{formatRupees(p.amount)}</p>
-                    <p className={`text-[12px] font-semibold uppercase tracking-wider ${state.tone}`}>{state.label}</p>
+                    <p className={`text-[12px] font-semibold ${state.tone}`}>{state.label}</p>
                 </div>
                 <ChevronDown size={14} className={`shrink-0 text-[var(--neu-text-dim)] transition-transform ${open ? 'rotate-180' : ''}`} />
             </button>
@@ -579,7 +579,7 @@ export const PlanPaymentRow: React.FC<{
                         <p className="text-[12px] text-[var(--neu-text-dim)] min-w-0">
                             {checkNote}
                         </p>
-                        <button type="button" onClick={() => void doRecheck()} disabled={checking} className="neu-button inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] uppercase tracking-wider shrink-0">
+                        <button type="button" onClick={() => void doRecheck()} disabled={checking} className="neu-button inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] shrink-0">
                             {checking ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} Recheck
                         </button>
                     </div>

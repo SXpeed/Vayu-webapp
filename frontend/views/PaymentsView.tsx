@@ -374,7 +374,7 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
                         {!showForm && (
                             <button type="button" onClick={() => setFormOpen(true)}
                                 className="w-full neu-card p-4 lg:p-5 flex items-center gap-3 text-left active-scale animate-fade-in-up">
-                                <span className="w-10 h-10 shrink-0 rounded-full neu-accent flex items-center justify-center"><IndianRupee size={16} /></span>
+                                <span className="w-10 h-10 shrink-0 rounded-full neu-mark flex items-center justify-center"><IndianRupee size={16} /></span>
                                 <span className="flex-1 min-w-0">
                                     <span className="block text-[14px] font-medium text-[var(--neu-text)]">New payment link</span>
                                     <span className="block text-[12px] text-[var(--neu-text-dim)]">Send a customer a link to pay by UPI or card</span>
@@ -421,7 +421,7 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
                                 <div className="grid grid-cols-2 gap-3">
                                     <Field label="Phone" htmlFor="pay-phone" className="min-w-0">
                                         <ContactSuggest contacts={contacts} query={customerPhone} onPick={pickContact}>
-                                            {p => <Input id="pay-phone" type="tel" value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} placeholder="+91…" {...p} />}
+                                            {p => <Input id="pay-phone" type="tel" value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} placeholder="+91" {...p} />}
                                         </ContactSuggest>
                                     </Field>
                                     <Field label="Email" htmlFor="pay-email" className="min-w-0">
@@ -655,7 +655,7 @@ const PaymentDetailsPanel: React.FC<{ link: PaymentLink; onUpdated: (link: Payme
                 <p className="text-[12px] text-gray-600 dark:text-gray-400 min-w-0">
                     {checking ? 'Checking with Razorpay…' : note}
                 </p>
-                <Button onClick={() => void recheck(true)} disabled={checking} icon={checking ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} className="shrink-0 text-[12px] uppercase tracking-wider">
+                <Button onClick={() => void recheck(true)} disabled={checking} icon={checking ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} className="shrink-0 text-[12px]">
                     Recheck
                 </Button>
             </div>

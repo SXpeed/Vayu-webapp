@@ -51,6 +51,15 @@ test('a file address alone opens nothing', async () => {
     assert.equal((await get(fileUrl, { Cookie: `vayu_files=${'0'.repeat(64)}` })).status, 401, 'a made-up cookie');
 });
 
+test('cutouts: signed-in only, uploads only, and the app is told when they are not set up', async () => {
+    const cutout = fileUrl.replace('/files/', '/cutouts/');
+    assert.equal((await get(cutout)).status, 401);
+    // The local Worker has no Images binding: the app then cuts out on the device.
+    assert.equal((await get(cutout, { Cookie: cookie })).status, 503);
+    assert.equal((await get(`${cutout}__thumb`, { Cookie: cookie })).status, 404);
+    assert.equal((await get('/api/cutouts/orgs/someone-else/uploads/u1/x.png', { Cookie: cookie })).status, 404, "another organization's photo");
+});
+
 test('the app opens files with its sign-in or its file cookie, privately cached', async () => {
     const withToken = await get(fileUrl, { Authorization: `Bearer ${token}` });
     assert.equal(withToken.status, 200);

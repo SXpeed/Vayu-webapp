@@ -183,7 +183,7 @@ const DeletedItems: React.FC = () => {
                             type="button"
                             onClick={() => setPurgeAll(true)}
                             disabled={isPurging}
-                            className="neu-raised-sm neu-btn rounded-full px-3.5 py-1.5 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-red-600 dark:text-red-400 active-scale disabled:opacity-40"
+                            className="neu-raised-sm neu-btn rounded-full px-3.5 py-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-red-600 dark:text-red-400 active-scale disabled:opacity-40"
                         >
                             <Trash2 size={12} /> Clear all
                         </button>
@@ -199,7 +199,7 @@ const DeletedItems: React.FC = () => {
                                     <div className="flex-1 min-w-0">
                                         <p className="text-[13px] text-[var(--neu-text)] font-medium line-clamp-2">{item.summary || `${label} ${item.entityId}`}</p>
                                         <p className="text-[12px] text-[var(--neu-text-dim)] mt-0.5 truncate">
-                                            <span className="uppercase tracking-wider text-[var(--neu-gold)] font-medium">{label}</span>
+                                            <span className=" text-[var(--neu-gold)] font-medium">{label}</span>
                                             {' · '}{relTime(item.deletedAt)}{item.deletedByName ? ` · by ${item.deletedByName}` : ''}
                                         </p>
                                     </div>

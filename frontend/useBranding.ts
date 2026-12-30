@@ -64,6 +64,12 @@ function applyBrandIcon(logoUrl: string | null): void {
   }
 }
 
+/** Text on an accent colour: dark on a light one, white on a dark one. */
+export function accentInk(accent: string): string {
+  const [r, g, b] = [1, 3, 5].map(i => Number.parseInt(accent.slice(i, i + 2), 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#1c1606' : '#ffffff';
+}
+
 /**
  * The Branding accent colour in place of the built-in gold, everywhere
  * (theme-revamp.css derives every shade from it). Dark text on a light
@@ -76,10 +82,9 @@ export function applyAccent(accent: string | null): void {
     html.style.removeProperty('--accent');
     return;
   }
-  const [r, g, b] = [1, 3, 5].map(i => Number.parseInt(accent.slice(i, i + 2), 16));
   html.dataset.accent = '';
   html.style.setProperty('--accent', accent);
-  html.style.setProperty('--accent-ink', 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#1c1606' : '#ffffff');
+  html.style.setProperty('--accent-ink', accentInk(accent));
 }
 
 /** Asks the platform again and updates every page part using the branding. */

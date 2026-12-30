@@ -22,7 +22,7 @@ interface SearchBarProps {
  * focuses when tapped. Anywhere else — sheets, dialogs — the register call
  * lands on a no-op.
  */
-export const SearchBar: React.FC<SearchBarProps> = ({ value, onChange, placeholder = 'Search…', className = '' }) => {
+export const SearchBar: React.FC<SearchBarProps> = ({ value, onChange, placeholder = 'Search', className = '' }) => {
     const inputRef = useRef<HTMLInputElement>(null);
     const { registerSearch } = useHeaderTools();
 

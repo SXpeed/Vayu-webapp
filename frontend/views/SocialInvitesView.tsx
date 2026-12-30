@@ -157,7 +157,7 @@ const SetupCard: React.FC<{ steps: Step[]; onSettings: () => void; isAdmin: bool
 };
 
 const countBadge = (n: number, label: string) => (n > 0
-    ? <span className="min-w-5 h-5 px-1.5 rounded-full bg-gold-500 text-white text-[12px] font-semibold flex items-center justify-center" aria-label={`${n} ${label}`}>{n}</span>
+    ? <span className="min-w-5 h-5 px-1.5 rounded-full bg-gold-500 text-[var(--neu-bg-hi)] text-[12px] font-semibold flex items-center justify-center" aria-label={`${n} ${label}`}>{n}</span>
     : null);
 
 const SECTION_TITLE = 'text-[13px] font-semibold text-[var(--neu-text)] mb-2 px-1';

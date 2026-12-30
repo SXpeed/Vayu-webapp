@@ -358,7 +358,7 @@ export const MessageInfoSheet: React.FC<{
     const others = othersOf(participantIds, msg.senderId);
     const read = others.filter(id => msg.readBy?.[id]).sort((a, b) => (msg.readBy![b] ?? 0) - (msg.readBy![a] ?? 0));
     const waiting = others.filter(id => !msg.readBy?.[id]);
-    const heading = 'text-[12px] font-semibold uppercase tracking-widest text-[var(--neu-text-dim)] mb-2';
+    const heading = 'text-[13px] font-semibold text-[var(--neu-text-dim)] mb-2';
     return (
         <Sheet title="Message info" onClose={onClose}>
             <p className="text-[13px] text-[var(--neu-text)] neu-inset rounded-2xl px-3.5 py-2.5 mb-4 line-clamp-3">{msg.text || msg.attachment?.name || ''}</p>

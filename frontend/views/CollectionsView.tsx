@@ -75,7 +75,7 @@ export const CollectionsView: React.FC<CollectionsViewProps> = ({ collections, a
                 title="Collections"
                 actions={<IfCan section="collections"><PrimaryIconButton onClick={() => setIsAdding(true)} label="Add collection" icon={<Plus size={16} />} /></IfCan>}
             >
-                <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Search collections..." />
+                <SearchBar value={searchQuery} onChange={setSearchQuery} placeholder="Search" />
             </PageHeader>
 
             <PageBody columns="gallery">
@@ -267,7 +267,7 @@ export const CollectionDetailModal: React.FC<CollectionDetailModalProps> = ({ co
                         </IfCan>
                     </div>
                 </div>
-                <SearchBar value={detailSearchQuery} onChange={setDetailSearchQuery} placeholder="Search artworks..." />
+                <SearchBar value={detailSearchQuery} onChange={setDetailSearchQuery} placeholder="Search" />
             </div>
 
             <div className="flex-1 overflow-y-auto no-scrollbar pb-20 lg:pb-8">
@@ -285,7 +285,7 @@ export const CollectionDetailModal: React.FC<CollectionDetailModalProps> = ({ co
                         onClick={() => fileInputRef.current?.click()}
                         disabled={isUploading}
                         className="absolute top-3 right-4 p-2 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm transition-colors z-10 disabled:opacity-50"
-                        title="Upload Cover Image"
+                        title="Upload cover image"
                     >
                         {isUploading ? <Loader2 size={18} className="animate-spin" /> : <Camera size={18} />}
                     </button>
@@ -391,8 +391,8 @@ export const CollectionFormModal: React.FC<CollectionFormModalProps> = ({ initia
                 <button onClick={onClose} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale">
                     <X size={20} />
                 </button>
-                <h2 className="text-base font-serif text-gray-900 dark:text-white">{initialData ? 'Edit Collection' : 'Create Collection'}</h2>
-                <button onClick={handleSubmit} className="text-gold-700 dark:text-gold-300 font-medium px-2 py-2 uppercase tracking-wider text-xs active-scale">
+                <h2 className="text-base font-serif text-gray-900 dark:text-white">{initialData ? 'Edit collection' : 'Create collection'}</h2>
+                <button onClick={handleSubmit} className="text-gold-700 dark:text-gold-300 font-medium px-2 py-2 text-xs active-scale">
                     Save
                 </button>
             </div>
@@ -400,7 +400,7 @@ export const CollectionFormModal: React.FC<CollectionFormModalProps> = ({ initia
             <div className="flex-1 overflow-y-auto p-3 pb-[calc(6rem+var(--safe-bottom-ui))] lg:pb-3 no-scrollbar flex flex-col gap-6">
                 <div className="space-y-5 neu-card p-5 lg:p-6 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
                     <div>
-                        <label htmlFor="collection-name" className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Collection Name *</label>
+                        <label htmlFor="collection-name" className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1">Collection name *</label>
                         <input
                             id="collection-name"
                             value={name}
@@ -410,22 +410,22 @@ export const CollectionFormModal: React.FC<CollectionFormModalProps> = ({ initia
                         />
                     </div>
                     <div>
-                        <label htmlFor="collection-desc" className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wider">Description</label>
+                        <label htmlFor="collection-desc" className="block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-2">Description</label>
                         <textarea
                             id="collection-desc"
                             value={description}
                             onChange={e => setDescription(e.target.value)}
                             rows={2}
-                            className="w-full bg-transparent border border-gray-300 dark:border-gray-700 rounded-lg p-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-[var(--ink-focus)] transition-colors resize-none"
-                            placeholder="Brief description of this collection..."
+                            className="neu-field"
+                            placeholder="Brief description of this collection"
                         ></textarea>
                     </div>
                 </div>
 
                 <div className="animate-fade-in-up" style={{ animationDelay: '120ms' }}>
                     <div className="flex justify-between items-end mb-3">
-                        <h3 className="font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest text-[12px]">Select Artworks</h3>
-                        <span className="text-[12px] text-gray-700 dark:text-gray-300 uppercase tracking-wider">{selectedArtworks.size} selected</span>
+                        <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-[13px]">Select artworks</h3>
+                        <span className="text-[12px] text-gray-700 dark:text-gray-300">{selectedArtworks.size} selected</span>
                     </div>
 
                     <ArtworkPicker artworks={artworks} selected={selectedArtworks} onToggle={toggleArtwork}

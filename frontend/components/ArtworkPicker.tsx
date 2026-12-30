@@ -44,7 +44,7 @@ const matches = (art: Artwork, q: string) =>
  */
 export const ArtworkPicker: React.FC<ArtworkPickerProps> = ({
     artworks, selected, onToggle, onAddMany, onInfo, detail, statusFilters = true, filters = true,
-    scroll = false, searchPlaceholder = 'Search by title, ID or artist…', belowSearch, className = '',
+    scroll = false, searchPlaceholder = 'Search by title, ID or artist', belowSearch, className = '',
 }) => {
     const settings = useInventorySettings();
     const [query, setQuery] = useState('');
@@ -71,7 +71,7 @@ export const ArtworkPicker: React.FC<ArtworkPickerProps> = ({
                 ))}
                 {onAddMany && (
                     <button type="button" onClick={() => onAddMany(notYetChosen)} disabled={notYetChosen.length === 0}
-                        className="ml-auto shrink-0 pl-2 text-[12px] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300 disabled:opacity-40 active-scale">
+                        className="ml-auto shrink-0 pl-2 text-[12px] font-semibold text-gold-700 dark:text-gold-300 disabled:opacity-40 active-scale">
                         Add all shown
                     </button>
                 )}
@@ -98,12 +98,12 @@ export const ArtworkPicker: React.FC<ArtworkPickerProps> = ({
                                             ) : (
                                                 <span className="w-full h-full flex items-center justify-center tile-backdrop-icon"><ImageIcon size={18} /></span>
                                             )}
-                                            <span className={`absolute top-1 right-1 w-5 h-5 rounded-full flex items-center justify-center ${on ? 'neu-accent' : 'bg-black/25'}`}>
-                                                {on && <Check size={12} className="text-white" />}
+                                            <span className={`absolute top-1 right-1 w-5 h-5 rounded-full flex items-center justify-center ${on ? 'neu-mark ring-2 ring-[var(--neu-bg-hi)]' : 'bg-black/25'}`}>
+                                                {on && <Check size={12} />}
                                             </span>
                                         </span>
                                         <span className="mt-1 block px-0.5 text-[12px] leading-tight truncate text-[var(--neu-text)]">{art.title}</span>
-                                        <span className="block px-0.5 text-[12px] uppercase tracking-wider truncate text-[var(--neu-text-dim)]">{line}</span>
+                                        <span className="block px-0.5 text-[12px] truncate text-[var(--neu-text-dim)]">{line}</span>
                                     </button>
                                     {onInfo && (
                                         <button type="button" onClick={() => onInfo(art)} aria-label={`Details of ${art.title}`} title="Details"

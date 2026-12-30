@@ -41,7 +41,7 @@ const formOf = (ev: CalendarEvent): Form => ({
     todos: [...(ev.todos || [])],
 });
 
-const label = 'block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider';
+const label = 'block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1.5';
 
 /** Admin → Events: every event, upcoming or past, to add, edit, copy or delete. */
 export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, onAddEvent, onUpdateEvent, onDeleteEvent }) => {
@@ -142,8 +142,8 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                 <div className="neu-inset rounded-full p-1 flex shrink-0" role="tablist" aria-label="Which events">
                     {(['upcoming', 'past'] as const).map(t => (
                         <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-                            className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold uppercase tracking-wider active-scale ${tab === t ? 'neu-raised-sm text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>
-                            {t}
+                            className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold active-scale ${tab === t ? 'neu-raised-sm text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>
+                            {t === 'upcoming' ? 'Upcoming' : 'Past'}
                         </button>
                     ))}
                 </div>
@@ -153,7 +153,7 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                     <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search" className="neu-field !pl-8 py-1.5 text-[12px]" />
                 </label>
                 <button type="button" onClick={openAdd}
-                    className="neu-raised-sm neu-btn rounded-full px-3.5 py-1.5 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300 active-scale shrink-0">
+                    className="neu-raised-sm neu-btn rounded-full px-3.5 py-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-gold-700 dark:text-gold-300 active-scale shrink-0">
                     <Plus size={12} /> Add
                 </button>
             </div>
@@ -190,7 +190,7 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                             <button onClick={() => setShowForm(false)} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale" aria-label="Close">
                                 <X size={20} />
                             </button>
-                            <h2 className="text-base font-serif text-gray-900 dark:text-white">{editing ? 'Edit Event' : 'Add Event'}</h2>
+                            <h2 className="text-base font-serif text-gray-900 dark:text-white">{editing ? 'Edit event' : 'Add event'}</h2>
                             {editing ? (
                                 <button onClick={duplicate} className="neu-icon-btn text-gray-700 dark:text-gray-300 active-scale" aria-label="Duplicate event" title="Duplicate">
                                     <Copy size={18} />
@@ -199,7 +199,7 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                         </div>
                         <div className="flex-1 overflow-y-auto p-3 space-y-5 no-scrollbar">
                             <div>
-                                <label htmlFor="event-title" className={label}>Event Title *</label>
+                                <label htmlFor="event-title" className={label}>Event title *</label>
                                 <input id="event-title" value={form.title} onChange={e => setForm(prev => ({ ...prev, title: e.target.value }))}
                                     placeholder="e.g. Gallery visit with client" autoComplete="off" autoCorrect="off" spellCheck={false} className="neu-field" />
                             </div>
@@ -224,11 +224,11 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                                 </div>
                             </div>
                             <div>
-                                <label htmlFor="event-date" className={label}>Date &amp; Time *</label>
+                                <label htmlFor="event-date" className={label}>Date and time *</label>
                                 <input id="event-date" type="datetime-local" value={form.dateTime} onChange={e => setForm(prev => ({ ...prev, dateTime: e.target.value }))} className="neu-field" />
                             </div>
                             <div>
-                                <label htmlFor="event-end-date" className={label}>End Date <span className="normal-case">(optional — multi-day events)</span></label>
+                                <label htmlFor="event-end-date" className={label}>End Date <span className="">(optional — multi-day events)</span></label>
                                 <input id="event-end-date" type="datetime-local" value={form.endDateTime} min={form.dateTime || undefined}
                                     onChange={e => setForm(prev => ({ ...prev, endDateTime: e.target.value }))} className="neu-field" aria-invalid={!isEndAfterStart} />
                                 {!isEndAfterStart && <p className="mt-1 text-[12px] text-red-600 dark:text-red-400">The end is before the start.</p>}
@@ -239,7 +239,7 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                                     rows={3} placeholder="Any details (optional)" className="neu-field" />
                             </div>
                             <div>
-                                <label htmlFor="event-task" className={label}>Tasks &amp; Assignment</label>
+                                <label htmlFor="event-task" className={label}>Tasks and assignment</label>
                                 <div className="space-y-1.5">
                                     {form.todos.map(todo => (
                                         <div key={todo.id} className="flex items-center gap-2 neu-raised rounded-2xl px-2 py-1.5">
@@ -249,7 +249,7 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                                                 {todo.done && <Check size={12} />}
                                             </button>
                                             <span className={`flex-1 min-w-0 text-xs truncate ${todo.done ? 'text-gray-400 line-through' : 'text-gray-700 dark:text-gray-200'}`}>{todo.text}</span>
-                                            {todo.assigneeName && <span className="text-[12px] font-bold text-gold-700 dark:text-gold-300 uppercase tracking-wider shrink-0">{todo.assigneeName}</span>}
+                                            {todo.assigneeName && <span className="text-[12px] font-semibold text-gold-700 dark:text-gold-300 shrink-0">{todo.assigneeName}</span>}
                                             <button type="button" onClick={() => setForm(prev => ({ ...prev, todos: prev.todos.filter(t => t.id !== todo.id) }))}
                                                 aria-label={`Remove task "${todo.text}"`} className="p-1 text-gray-600 dark:text-gray-300 hover:text-red-500 transition-colors shrink-0">
                                                 <X size={12} />
@@ -259,7 +259,7 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                                     {form.todos.length === 0 && <p className="text-[12px] text-gray-600 dark:text-gray-300 font-light">No tasks yet — add one below.</p>}
                                     <div className="flex items-center gap-1.5">
                                         <input id="event-task" value={todoDraft} onChange={e => setTodoDraft(e.target.value)}
-                                            onKeyDown={e => { if (e.key === 'Enter') addTodo(); }} placeholder="Add a task..." autoComplete="off"
+                                            onKeyDown={e => { if (e.key === 'Enter') addTodo(); }} placeholder="Add a task" autoComplete="off"
                                             className="neu-field flex-1 min-w-0 text-[12px] py-1.5" />
                                         <select value={todoAssignee} onChange={e => setTodoAssignee(e.target.value)} aria-label="Assign task to"
                                             className="neu-field text-[12px] py-1.5 px-2 max-w-[110px] shrink-0">
@@ -267,7 +267,7 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                                             {teamMembers.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
                                         </select>
                                         <button type="button" onClick={addTodo} disabled={!todoDraft.trim()} aria-label="Add task"
-                                            className={`p-1.5 rounded-lg shrink-0 transition-colors active-scale ${todoDraft.trim() ? 'neu-raised-sm neu-btn text-gold-700 dark:text-gold-300' : 'bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-300'}`}>
+                                            className={`p-1.5 rounded-lg shrink-0 transition-colors active-scale ${todoDraft.trim() ? 'neu-raised-sm neu-btn text-gold-700 dark:text-gold-300' : 'neu-inset text-[var(--neu-text-dim)]'}`}>
                                             <Plus size={14} />
                                         </button>
                                     </div>
@@ -284,13 +284,13 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                                 </div>
                             </div>
                             <button type="button" onClick={save} disabled={!canSave || isSaving}
-                                className={`w-full rounded-lg py-3 text-sm font-medium tracking-wide transition-colors shadow-md active-scale flex items-center justify-center gap-2 ${canSave ? 'neu-raised-sm neu-btn text-gold-700 dark:text-gold-300' : 'bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-300'}`}>
+                                className="neu-button neu-button-primary w-full py-3 text-sm active-scale">
                                 {isSaving && <Loader2 size={14} className="animate-spin" />}
-                                {editing ? 'Save Changes' : 'Add Event'}
+                                {editing ? 'Save changes' : 'Add event'}
                             </button>
                             {editing && (
                                 <button type="button" onClick={() => setConfirmDelete(true)} className="neu-button neu-button-danger w-full">
-                                    <Trash2 size={14} /> Delete Event
+                                    <Trash2 size={14} /> Delete event
                                 </button>
                             )}
                         </div>

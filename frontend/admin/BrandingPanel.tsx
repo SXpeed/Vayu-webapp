@@ -7,7 +7,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Check, ImageUp, RotateCcw, X } from '../components/icons';
 import { Button, Field, Input } from '../components/ui';
-import { refreshBranding } from '../useBranding';
+import { accentInk, refreshBranding } from '../useBranding';
 import { api, type ApiError } from './api';
 import { Section, Skeleton } from './kit';
 
@@ -19,7 +19,7 @@ interface Branding {
     accentColor: string | null;
 }
 
-const DEFAULT_ACCENT = '#151515';
+const DEFAULT_ACCENT = '#c9a24a'; // --btn in theme-revamp.css
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const LOGO_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
@@ -154,13 +154,13 @@ export const BrandingPanel: React.FC = () => {
                         <figure className="shrink-0 text-center">
                             <img src={liveLogoUrl} alt="Current logo" width={72} height={72}
                                 className="w-[72px] h-[72px] rounded-2xl object-contain neu-inset p-1.5" />
-                            <figcaption className="text-[11px] ac-faint mt-1.5">{staged ? 'Live now' : 'Current'}</figcaption>
+                            <figcaption className="text-[12px] ac-faint mt-1.5">{staged ? 'Live now' : 'Current'}</figcaption>
                         </figure>
                         {staged && (
                             <figure className="shrink-0 text-center">
                                 <img src={staged.url} alt="New logo, not applied yet" width={72} height={72}
                                     className="w-[72px] h-[72px] rounded-2xl object-contain neu-inset p-1.5" />
-                                <figcaption className="text-[11px] mt-1.5 text-[var(--ac-warn)]">Not applied</figcaption>
+                                <figcaption className="text-[12px] mt-1.5 text-[var(--ac-warn)]">Not applied</figcaption>
                             </figure>
                         )}
                         <input
@@ -212,7 +212,7 @@ export const BrandingPanel: React.FC = () => {
                             <Input id="br-tag" maxLength={80} value={tagline} onChange={e => setTagline(e.target.value)} />
                         </Field>
                         <Field label="Accent colour" htmlFor="br-accent"
-                            hint={accentValid ? 'Empty keeps the default black and white.' : 'Use six hex digits, like #b8860b.'}>
+                            hint={accentValid ? 'Colours the main buttons and small details. Empty keeps the default.' : 'Use six hex digits, like #b8860b.'}>
                             <div className="flex items-center gap-2">
                                 <label className="relative shrink-0 w-10 h-10 rounded-xl neu-inset p-1.5 cursor-pointer" title="Pick a colour">
                                     <span className="block w-full h-full rounded-lg" style={{ background: shownAccent }} />
@@ -254,8 +254,8 @@ export const BrandingPanel: React.FC = () => {
                         <div className="mt-5 space-y-2.5 text-left" aria-hidden>
                             <div className="h-9 rounded-xl neu-inset" />
                             <div className="h-9 rounded-xl neu-inset" />
-                            <div className="h-9 rounded-xl flex items-center justify-center text-[13px] font-medium text-white"
-                                style={{ background: shownAccent }}>
+                            <div className="h-9 rounded-xl flex items-center justify-center text-[13px] font-medium"
+                                style={{ background: shownAccent, color: accentInk(shownAccent) }}>
                                 Sign in
                             </div>
                         </div>

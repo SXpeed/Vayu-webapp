@@ -29,7 +29,7 @@ export const SalesTrend: React.FC<{ hidden?: boolean; refreshKey?: unknown }> = 
     return (
         <section className="neu-card p-4 lg:p-5" aria-labelledby="sales-trend-title">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-3">
-                <h2 id="sales-trend-title" className="text-[12px] font-semibold uppercase tracking-wider text-[var(--neu-text-dim)]">Last 12 months</h2>
+                <h2 id="sales-trend-title" className="text-[13px] font-semibold text-[var(--neu-text-dim)]">Last 12 months</h2>
                 {/* The picked month (this month until one is tapped): the bar's figures in text, never colour alone. */}
                 <p className="text-[13px] text-[var(--neu-text)] tabular-nums" aria-live="polite">
                     {monthName(months[shown].month, 'long')} · <span className="font-semibold">{hidden ? '••••' : rupees(months[shown].amount)}</span> · {months[shown].count} sale{months[shown].count === 1 ? '' : 's'}

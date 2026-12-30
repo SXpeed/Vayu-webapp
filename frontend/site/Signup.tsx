@@ -186,7 +186,7 @@ export const Signup: React.FC = () => {
                                         </Select>
                                     </Field>
                                     <Field label="Your name *" htmlFor="b-owner"><Input id="b-owner" required autoComplete="name" value={draft.ownerName ?? ''} onChange={set('ownerName')} /></Field>
-                                    <Field label="Phone *" htmlFor="b-phone"><Input id="b-phone" required type="tel" autoComplete="tel" value={draft.phone ?? ''} onChange={set('phone')} placeholder="+91 …" /></Field>
+                                    <Field label="Phone *" htmlFor="b-phone"><Input id="b-phone" required type="tel" autoComplete="tel" value={draft.phone ?? ''} onChange={set('phone')} placeholder="+91" /></Field>
                                     <Field label="Website" htmlFor="b-web"><Input id="b-web" type="url" value={draft.website ?? ''} onChange={set('website')} placeholder="https://" /></Field>
                                     <Field label="Tax ID (optional)" htmlFor="b-tax" hint="GST or similar, if you have one."><Input id="b-tax" value={draft.taxId ?? ''} onChange={set('taxId')} /></Field>
                                 </FormSection>
@@ -235,7 +235,7 @@ export const Signup: React.FC = () => {
                                     ['Plan', `${plans?.find(p => p.key === app.requestedPlanKey)?.name ?? app.requestedPlanKey} · billed ${app.billingCycle === 'annual' ? 'yearly' : 'monthly'}`],
                                 ].map(([k, v]) => (
                                     <div key={k} className="min-w-0">
-                                        <dt className="text-[11px] uppercase tracking-[0.12em] text-gray-600 dark:text-gray-400">{k}</dt>
+                                        <dt className="text-[12px] text-gray-600 dark:text-gray-400">{k}</dt>
                                         <dd className="mt-0.5 text-gray-900 dark:text-gray-100 break-words">{v}</dd>
                                     </div>
                                 ))}
@@ -267,13 +267,13 @@ const Progress: React.FC<{ current: number }> = ({ current }) => (
             const done = i < current;
             const here = i === current;
             let badge = 'neu-inset text-gray-600 dark:text-gray-400';
-            if (here) badge = 'neu-accent';
+            if (here) badge = 'neu-mark';
             else if (done) badge = 'bg-gold-500/15 text-gold-700 dark:text-gold-300';
             return (
                 <li key={label} aria-current={here ? 'step' : undefined} className="flex flex-col gap-2">
                     <span className={`h-1 rounded-full ${i <= current ? 'bg-gold-500/70' : 'bg-gray-300/70 dark:bg-white/10'}`} />
                     <span className="flex items-center gap-2 min-w-0">
-                        <span className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] font-semibold ${badge}`}>
+                        <span className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[12px] font-semibold ${badge}`}>
                             {done ? <Check size={13} strokeWidth={3} /> : i + 1}
                         </span>
                         <span className={`text-[12px] sm:text-[13px] leading-[1.35] ${here ? 'font-medium text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-400'}`}>{label}</span>
@@ -286,7 +286,7 @@ const Progress: React.FC<{ current: number }> = ({ current }) => (
 
 const FormSection: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
     <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-700 dark:text-gold-300">{title}</legend>
+        <legend className="mb-3 text-[13px] font-semibold text-gold-700 dark:text-gold-300">{title}</legend>
         {children}
     </fieldset>
 );
@@ -377,7 +377,7 @@ const AccountStep: React.FC<{ initialMode: Mode; returnError: string | null; onD
                 ) : (
                     <Card padding="lg" className="!p-6 sm:!p-8">
                         <ModeTabs mode={mode} onChange={switchMode} />
-                        <h1 className="mt-7 font-serif text-[1.7rem] leading-tight text-gray-900 dark:text-gray-100">{mode === 'signup' ? 'Create your account' : 'Welcome back'}</h1>
+                        <h1 className="mt-7 font-serif text-[1.7rem] leading-tight text-gray-900 dark:text-gray-100">{mode === 'signup' ? 'Create your account' : 'Sign in'}</h1>
                         <p className="mt-1.5 text-[13px] text-gray-600 dark:text-gray-400">
                             {mode === 'signup'
                                 ? 'Then tell us about your business. It takes a few minutes, and you can save and come back.'
@@ -423,9 +423,9 @@ const JoinStory: React.FC = () => {
     const brand = useBranding();
     return (
         <section aria-labelledby="signup-story" className="order-2 lg:order-1 lg:pt-6">
-            <p className="mk-rise text-[11px] uppercase tracking-[0.2em] text-gold-700 dark:text-gold-300" style={rise(40)}>Open your workspace</p>
+            <p className="mk-rise text-[12px] text-gold-700 dark:text-gold-300" style={rise(40)}>Open your workspace</p>
             <h2 id="signup-story" className="mk-rise mt-3 font-serif text-[2rem] sm:text-[2.6rem] leading-[1.08] tracking-[-0.01em] text-gray-900 dark:text-gray-100 text-balance" style={rise(110)}>
-                Your inventory, catalogs and clients, in one calm place.
+                Your inventory, catalogs and clients, in one calm place
             </h2>
             <p className="mk-rise mt-4 max-w-lg font-light leading-relaxed text-gray-700 dark:text-gray-300" style={rise(180)}>
                 Joining {brand.appName} takes three steps. You can stop at any point and pick up where you left off.
@@ -745,7 +745,7 @@ const StatusStep: React.FC<{ app: Application; events: AppEvent[]; onEdit: () =>
                 </div>
                 {app.providerMessage && ['needs_information', 'rejected'].includes(app.status) && (
                     <blockquote className="mt-5 neu-inset rounded-xl p-4 text-gray-800 dark:text-gray-200">
-                        <p className="text-[11px] uppercase tracking-[0.12em] text-gray-600 dark:text-gray-400 mb-1">Message from us</p>
+                        <p className="text-[12px] text-gray-600 dark:text-gray-400 mb-1">Message from us</p>
                         {app.providerMessage}
                     </blockquote>
                 )}

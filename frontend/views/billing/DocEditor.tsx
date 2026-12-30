@@ -404,7 +404,7 @@ function ItemsSection({ ed }: Readonly<{ ed: Editor }>) {
             )}>
             {!isNote && picking && (
                 <ArtworkPicker artworks={pickable} selected={selectedArt} onToggle={toggleArtwork} scroll statusFilters={false}
-                    searchPlaceholder="Search available pieces…" detail={a => `₹${a.price.toLocaleString('en-IN')}${a.plusGst ? ' + GST' : ''}`} />
+                    searchPlaceholder="Search available pieces" detail={a => `₹${a.price.toLocaleString('en-IN')}${a.plusGst ? ' + GST' : ''}`} />
             )}
             <datalist id="billing-units">{UNITS.map(u => <option key={u} value={u} />)}</datalist>
             {d.lines.map((l, i) => (
@@ -635,7 +635,7 @@ export function TotalsBlock({ totals: t, mode, pos }: Readonly<{ totals: ReturnT
             {(mode === 'inter' || mode === 'zero') && row('IGST', t.igst)}
             {t.roundOff !== 0 && row('Round off', t.roundOff)}
             {row('Total', t.total, true)}
-            <p className="text-[12px] text-gray-600 dark:text-gray-400 text-right italic">{amountInWords(t.total)}</p>
+            <p className="text-[12px] text-gray-600 dark:text-gray-400 text-right">{amountInWords(t.total)}</p>
         </div>
     );
 }

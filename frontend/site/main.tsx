@@ -2,6 +2,7 @@
 // that loaded this script (welcome.html, signup.html, legal.html).
 import '../index.css';
 import '../theme-lite.css';
+import '../theme-revamp.css';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { Toaster } from 'react-hot-toast';

@@ -38,7 +38,7 @@ const STATUS_FILTERS: Record<Exclude<Tab, 'reports'>, string[]> = {
     notes: ['Draft', 'Issued', 'Cancelled'],
 };
 
-const TAB_LABEL: Record<Tab, string> = { proforma: 'Proforma', tax: 'Tax Invoice', challan: 'Challan', notes: 'Credit / Debit', reports: 'Reports' };
+const TAB_LABEL: Record<Tab, string> = { proforma: 'Proforma', tax: 'Tax invoice', challan: 'Challan', notes: 'Credit / Debit', reports: 'Reports' };
 const TAB_KINDS: Record<Tab, DocKind[]> = { proforma: ['proforma'], tax: ['tax'], challan: ['challan'], notes: ['credit', 'debit'], reports: [] };
 const DRAFT_LABEL: Partial<Record<DocKind, string>> = { credit: 'Credit note draft', debit: 'Debit note draft' };
 
@@ -178,7 +178,7 @@ export function BillingView({ onCollectPayment, sell, onSellStarted }: { readonl
                 </fieldset>
                 {tab !== 'reports' && (
                     <div className="flex flex-wrap gap-2 items-center">
-                        <div className="w-full sm:w-auto sm:flex-1"><SearchBar value={query} onChange={setQuery} placeholder="Search bills…" /></div>
+                        <div className="w-full sm:w-auto sm:flex-1"><SearchBar value={query} onChange={setQuery} placeholder="Search" /></div>
                         <select aria-label="Period" value={period} onChange={e => setPeriod(e.target.value as Period)} className="neu-field !py-1.5 !w-auto !text-xs">
                             {PERIODS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
                         </select>

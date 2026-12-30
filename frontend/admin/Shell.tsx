@@ -27,7 +27,7 @@ export const BrandMark: React.FC<{ brand: Brand; size?: number; onClick?: () => 
     let inner: React.ReactNode = null;
     if (brand.logoUrl) inner = <img src={brand.logoUrl} alt="" width={size} height={size} className="w-full h-full object-contain" />;
     else if (!pending) inner = <span className="font-serif text-lg">{brand.appName.slice(0, 1).toUpperCase()}</span>;
-    const cls = `rounded-2xl shrink-0 flex items-center justify-center overflow-hidden ${brand.logoUrl || pending ? 'neu-raised-sm p-1.5' : 'neu-accent'}`;
+    const cls = `rounded-2xl shrink-0 flex items-center justify-center overflow-hidden ${brand.logoUrl || pending ? 'neu-raised-sm p-1.5' : 'neu-mark'}`;
     const style = { width: size, height: size };
     return onClick
         ? <button type="button" onClick={onClick} aria-label="Go to overview" className={`${cls} neu-btn active-scale`} style={style}>{inner}</button>
@@ -84,7 +84,7 @@ export const Sidebar: React.FC<{
                 <>
                     {/* truncate clips at the line box, so a line height of 1 cut off g, y and p.
                         1.35 gives them room; the negative margin keeps the old layout height. */}
-                    <span className={`flex-1 min-w-0 text-[13px] tracking-wide leading-[1.35] -my-[0.175em] truncate ${active ? 'font-medium' : 'font-light'}`}>{label}</span>
+                    <span className={`flex-1 min-w-0 text-[13px] leading-[1.35] -my-[0.175em] truncate ${active ? 'font-medium' : 'font-light'}`}>{label}</span>
                     {!!badge && <span className="ac-count">{badge}</span>}
                     {trailing}
                 </>
@@ -114,7 +114,7 @@ export const Sidebar: React.FC<{
                 {!collapsed && (
                     <div className="min-w-0 flex-1">
                         <p className="font-serif text-lg leading-tight text-gold-700 dark:text-gold-300 truncate">{brand.appName}</p>
-                        <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">Control centre</p>
+                        <p className="mt-0.5 text-[12px] font-medium text-gray-500 dark:text-gray-400">Control centre</p>
                     </div>
                 )}
             </div>
@@ -133,7 +133,7 @@ export const Sidebar: React.FC<{
                     <div key={group.title}>
                         {collapsed
                             ? (gi >= 0 && <div className="neu-divider w-7 mx-auto mb-2.5" />)
-                            : <p className="px-3 mb-2 text-[11px] font-medium uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">{group.title}</p>}
+                            : <p className="px-3 mb-2 text-[12px] font-medium text-gray-500 dark:text-gray-400">{group.title}</p>}
                         <div className="space-y-1">
                             {group.items.map(item => row({
                                 key: item.tab, label: item.label, icon: item.icon, active: current === item.tab,
@@ -172,7 +172,7 @@ export const PhoneHeader: React.FC<{ brand: Brand; name: string; onOpenPalette: 
         <BrandMark brand={brand} size={38} onClick={onHome} />
         <div className="min-w-0 flex-1">
             <p className="font-serif text-base leading-tight text-gold-700 dark:text-gold-300 truncate">{brand.appName}</p>
-            <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">Control centre</p>
+            <p className="mt-0.5 text-[12px] font-medium text-gray-500 dark:text-gray-400">Control centre</p>
         </div>
         <IconButton label="Search or jump" onClick={onOpenPalette}><Search size={18} className="text-brand-900 dark:text-gold-400" /></IconButton>
         <button type="button" onClick={onOpenProfile} aria-label="Profile" title="Profile" className="rounded-full neu-raised-sm neu-btn active-scale p-[3px]">
@@ -201,9 +201,9 @@ export const Dock: React.FC<{ items: NavItem[]; current: Tab; onNavigate: (t: Ta
                             className="neu-dock-item relative flex-1 min-w-0 h-[52px] flex flex-col items-center justify-center gap-[5px]">
                             <span className="relative">
                                 <Icon size={20} className="neu-dock-icon" />
-                                {!!item.badge && <span className="ac-count absolute -top-2 -right-3 !min-w-[1.05rem] !h-[1.05rem] !text-[11px]">{item.badge}</span>}
+                                {!!item.badge && <span className="ac-count absolute -top-2 -right-3 !min-w-[1.05rem] !h-[1.05rem] !text-[12px]">{item.badge}</span>}
                             </span>
-                            <span className={`max-w-full truncate text-[11px] leading-[1.35] -my-[0.175em] ${item.active ? 'font-semibold' : 'font-medium'}`}>{item.label}</span>
+                            <span className={`max-w-full truncate text-[12px] leading-[1.35] -my-[0.175em] ${item.active ? 'font-semibold' : 'font-medium'}`}>{item.label}</span>
                         </button>
                     );
                 })}
@@ -237,8 +237,8 @@ export const MoreSheet: React.FC<{
                         <Avatar name={name || email} size={44} />
                         <span className="min-w-0 flex-1">
                             <span className="block font-serif text-base text-gray-900 dark:text-gray-100 truncate">{name || 'Your profile'}</span>
-                            <span className="block text-[11px] font-light text-gray-600 dark:text-gray-400 truncate">{email}</span>
-                            <span className="block mt-0.5 text-[11px] font-medium uppercase tracking-[0.16em] text-gold-700 dark:text-gold-300">Provider {role}</span>
+                            <span className="block text-[12px] font-light text-gray-600 dark:text-gray-400 truncate">{email}</span>
+                            <span className="block mt-0.5 text-[12px] font-medium text-gold-700 dark:text-gold-300">Provider {role}</span>
                         </span>
                         <ChevronRight size={16} className="text-gray-400 shrink-0" />
                     </button>
@@ -259,7 +259,7 @@ export const MoreSheet: React.FC<{
                     </div>
                 </div>
                 <footer className="px-4 py-3">
-                    <button type="button" onClick={onSignOut} className="neu-button neu-button-danger w-full uppercase tracking-wider">
+                    <button type="button" onClick={onSignOut} className="neu-button neu-button-danger w-full">
                         <LogOut size={16} /> Sign out
                     </button>
                 </footer>
@@ -334,7 +334,7 @@ export const CommandPalette: React.FC<{ items: NavItem[]; onClose: () => void; n
                 <div className="p-4">
                     <label className="neu-field !py-0 flex items-center gap-2.5 cursor-text">
                         <Search size={16} className="text-gold-600 dark:text-gold-400 shrink-0" />
-                        <input ref={input} value={q} onChange={e => setQ(e.target.value)} placeholder="Jump to a section, organization or account…"
+                        <input ref={input} value={q} onChange={e => setQ(e.target.value)} placeholder="Jump to a section, organization or account"
                             className="flex-1 min-w-0 bg-transparent py-2.5 text-sm outline-none" aria-label="Search" />
                     </label>
                 </div>
@@ -347,13 +347,13 @@ export const CommandPalette: React.FC<{ items: NavItem[]; onClose: () => void; n
                                 <span className={i === active ? 'text-gold-600 dark:text-gold-300' : 'text-gray-500 dark:text-gray-400'}>{h.icon}</span>
                                 <span className="min-w-0 flex-1">
                                     <span className="block text-sm truncate">{h.label}</span>
-                                    <span className="block text-[11px] font-light text-gray-600 dark:text-gray-400 truncate">{h.hint}</span>
+                                    <span className="block text-[12px] opacity-80 truncate">{h.hint}</span>
                                 </span>
                             </button>
                         </li>
                     ))}
                 </ul>
-                <div className="px-4 py-2.5 flex flex-wrap gap-3 text-[11px] ac-faint" style={{ boxShadow: '0 -1px 0 var(--neu-line)' }}>
+                <div className="px-4 py-2.5 flex flex-wrap gap-3 text-[12px] ac-faint" style={{ boxShadow: '0 -1px 0 var(--neu-line)' }}>
                     <span><Kbd>↑</Kbd> <Kbd>↓</Kbd> move</span><span><Kbd>Enter</Kbd> open</span><span><Kbd>Esc</Kbd> close</span>
                 </div>
             </dialog>

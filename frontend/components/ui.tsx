@@ -2,7 +2,6 @@ import React, { createContext, useCallback, useContext, useEffect, useLayoutEffe
 import { NAV_GROUPS } from './navConfig';
 import { ArrowLeft, Search } from './icons';
 import { useMediaQuery } from '../hooks/useMediaQuery';
-import { changingScreen } from '../appStyle';
 
 /* ------------------------------------------------------------------ */
 /*  Neumorphic page primitives.                                        */
@@ -177,7 +176,6 @@ export const PageRoot: React.FC<PageRootProps> = ({ children, width = 'default',
     const rootRef = useRef<HTMLDivElement>(null);
     const isPhone = useMediaQuery(PHONE_QUERY);
     const [collapsed, setCollapsed] = useState(false);
-    const [grows] = useState(() => !changingScreen()); // a screen change already grows the whole page
     const expand = useCollapseOnScroll(rootRef, isPhone, setCollapsed);
     const chrome = useMemo(() => ({ width, isPhone, collapsed: isPhone && collapsed, expand }), [width, isPhone, collapsed, expand]);
 
@@ -185,7 +183,7 @@ export const PageRoot: React.FC<PageRootProps> = ({ children, width = 'default',
     // inherits the outer page's value; a floating tools row overrides it inline.
     return (
         <PageChromeContext.Provider value={chrome}>
-            <div ref={rootRef} data-page-root className={`flex flex-col h-full min-h-0 w-full [--page-tools-h:0px] ${grows ? 'grow-in' : ''} ${className}`}>
+            <div ref={rootRef} data-page-root className={`flex flex-col h-full min-h-0 w-full [--page-tools-h:0px] grow-in ${className}`}>
                 {children}
             </div>
         </PageChromeContext.Provider>
@@ -307,7 +305,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                                 {title}
                             </h1>
                             {subtitle && (
-                                <p className="mt-0.5 text-[12.5px] text-[var(--neu-text-dim)] line-clamp-2 lg:line-clamp-1">
+                                <p className="mt-0.5 text-[13px] text-[var(--neu-text-dim)] line-clamp-2 lg:line-clamp-1">
                                     {subtitle}
                                 </p>
                             )}
@@ -578,7 +576,7 @@ export const SectionTitle: React.FC<{ children?: React.ReactNode; actions?: Reac
     children, actions, className = '',
 }) => (
     <div className={`flex items-center justify-between gap-3 mb-3 ${className}`}>
-        <h3 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-gray-700 dark:text-gray-200">
+        <h3 className="text-[13px] font-semibold text-gray-700 dark:text-gray-200">
             {children}
         </h3>
         {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}

@@ -62,7 +62,7 @@ const motionIn = (...skins: string[]): boolean =>
 /** True when the Atelier motion should run. */
 export const atelierMotion = (): boolean => motionIn('atelier');
 
-/** Screen changes animate in Atelier and Lite. */
+/** The shrinking picture runs in Atelier and Lite. */
 const canTransition = (): boolean => motionIn('atelier', 'lite') && typeof document.startViewTransition === 'function';
 
 /** Where the last tap was, on screen; a key press counts as the middle of its button. */
@@ -90,42 +90,22 @@ export function growFromTaps(): void {
 export const growOrigin = (point: number, start: number, size: number): number =>
     size > 0 ? Math.round(Math.min(1, Math.max(0, (point - start) / size)) * 100) : 50;
 
-let changing = false;
-/** True while a screen change is drawing the new screen. */
-export const changingScreen = (): boolean => changing;
-
-function startTransition(update: () => void): ViewTransition {
-    const { x, y } = tapPoint();
-    document.documentElement.style.setProperty('--grow-from', `${x}px ${y}px`);
-    return quiet(document.startViewTransition(() => {
-        changing = true;
-        try { flushSync(update); } finally { changing = false; }
-    }));
-}
-
-/**
- * Runs a screen change inside a view transition when Atelier or Lite motion is
- * on; otherwise just runs it.
- */
-export function withViewTransition(update: () => void): void {
-    if (!canTransition()) { update(); return; }
-    startTransition(update);
-}
-
 /** A transition cut short by the next tap rejects `ready`: expected, the update itself still ran. */
 const quiet = (t: ViewTransition) => { t.ready.catch(() => undefined); return t; };
 
 /**
- * Like withViewTransition, with one element morphing between the screens:
- * whatever carries view-transition-name: at-art on the old screen shrinks
- * into `to` on the new one.
+ * Runs a screen change with one element morphing between the screens: whatever
+ * carries view-transition-name: at-art on the old screen shrinks into `to` on
+ * the new one. (Other screen changes grow in by themselves: useNavigation, PageRoot.)
  */
 export function withSharedElement(update: () => void, to: HTMLElement | null): void {
     if (!canTransition()) { update(); return; }
-    const t = startTransition(() => {
-        update();
+    const { x, y } = tapPoint();
+    document.documentElement.style.setProperty('--grow-from', `${x}px ${y}px`);
+    const t = quiet(document.startViewTransition(() => {
+        flushSync(update);
         if (to) to.style.viewTransitionName = 'at-art';
-    });
+    }));
     const clear = () => { if (to) to.style.viewTransitionName = ''; };
     void t.finished.then(clear, clear);
 }

@@ -239,7 +239,7 @@ export const ShiftEditor: React.FC<{ data: StaffRosterData; d: Derived; start: E
                     {(['shift', 'off'] as const).map(k => (
                         <button key={k} type="button" role="radio" aria-checked={s.kind === k}
                             onClick={() => set({ kind: k, employeeId: k === 'off' ? (s.employeeId ?? data.people[0]?.id ?? null) : s.employeeId })}
-                            className={`flex-1 rounded-full py-2 text-[12px] font-semibold uppercase tracking-wider ${s.kind === k ? 'neu-inset text-gold-700 dark:text-gold-300' : 'neu-raised-sm text-gray-700 dark:text-gray-300'}`}>
+                            className={`flex-1 rounded-full py-2 text-[12px] font-semibold ${s.kind === k ? 'neu-inset text-gold-700 dark:text-gold-300' : 'neu-raised-sm text-gray-700 dark:text-gray-300'}`}>
                             {k === 'shift' ? 'Shift' : 'Day off'}
                         </button>
                     ))}
@@ -363,7 +363,7 @@ const AssignList: React.FC<{ data: StaffRosterData; d: Derived; shift: StaffShif
             ))}
             {!free.length && !all && <p className="text-[13px] text-[var(--neu-text-dim)]">No one is free for these times.</p>}
             {list.length > shown.length && (
-                <button type="button" onClick={() => setAll(true)} className="text-[12px] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300">Show everyone ({list.length})</button>
+                <button type="button" onClick={() => setAll(true)} className="text-[12px] font-semibold text-gold-700 dark:text-gold-300">Show everyone ({list.length})</button>
             )}
         </fieldset>
     );
@@ -405,7 +405,7 @@ export const OpenShiftsPanel: React.FC<{ data: StaffRosterData; d: Derived; week
             {picking === s.id && (
                 <>
                     <AssignList data={data} d={d} shift={s} busy={busy === s.id} onAssign={c => { void assign(s, c); }} />
-                    <button type="button" onClick={() => onEdit(s)} className="text-[12px] font-semibold uppercase tracking-wider text-[var(--neu-text-dim)]">Edit the shift instead</button>
+                    <button type="button" onClick={() => onEdit(s)} className="text-[12px] font-semibold text-[var(--neu-text-dim)]">Edit the shift instead</button>
                 </>
             )}
         </div>

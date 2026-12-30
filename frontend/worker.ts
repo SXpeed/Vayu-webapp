@@ -1412,6 +1412,42 @@ async function mayRemoveUpload(ctx: Ctx, session: SessionData, key: string): Pro
   return !!(await ctx.env.VAYU_DB.prepare('SELECT 1 FROM artworks WHERE instr(image_urls, ?) > 0 LIMIT 1').bind(`/files/${key}"`).first());
 }
 
+/**
+ * GET /cutouts/<key>: an uploaded photo without its background, for catalog
+ * PDFs. Made once by Cloudflare Images (BiRefNet), then kept beside the photo.
+ * On any failure the app cuts the photo out on the device instead
+ * (services/imageCutoutService.ts).
+ */
+async function handleCutoutGet(ctx: Ctx): Promise<Response> {
+  const key = decodeURIComponent(ctx.path.slice('/cutouts/'.length));
+  if (!isUploadKey(key) || /__(thumb|cutout)$/.test(key)) return err('File not found', 404);
+  if (!(await fileAccessAllowed(ctx))) return err('Unauthorized', 401);
+  const headers = { 'Content-Type': 'image/webp', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': fileCacheHeaders() };
+  const saved = await ctx.env.VAYU_R2.get(`${key}__cutout`);
+  if (saved) return new Response(saved.body, { headers });
+
+  if (!ctx.env.IMAGES) return err('Cutouts are not set up here', 503);
+  // Limited here, not in rateLimits.ts: only making one costs anything, and a big catalog reads many saved ones.
+  if (!(await underLimit(ctx.env.COSTLY_ORG_LIMITER, `cutout:o:${ctx.env.ORG_ID ?? 'original'}`))) {
+    return tooMany('Too many of these in a short time. Wait a minute and try again.');
+  }
+  const photo = await ctx.env.VAYU_R2.get(key);
+  if (!photo) return err('File not found', 404);
+  try {
+    // 2000px: over 240 dpi in the catalog's photo box.
+    const made = await ctx.env.IMAGES.input(photo.body)
+      .transform({ segment: 'foreground', width: 2000, height: 2000, fit: 'scale-down' })
+      .output({ format: 'image/webp', quality: 90 });
+    const cutout = await made.response().arrayBuffer();
+    ctx.execCtx.waitUntil(ctx.env.VAYU_R2.put(`${key}__cutout`, cutout, { httpMetadata: { contentType: 'image/webp' } })
+      .catch(e => console.error('Saving a cutout failed:', e)));
+    return new Response(cutout, { headers });
+  } catch (e) {
+    console.error('Cutout failed:', e);
+    return err('Could not remove the background', 502);
+  }
+}
+
 // Backfill support: originals uploaded before thumbnails existed. Each person
 // sees (and backfills) only their own uploads; an admin sees all of them.
 async function handleFilesMissingThumbs(ctx: Ctx): Promise<Response> {
@@ -1426,7 +1462,7 @@ async function handleFilesMissingThumbs(ctx: Ctx): Promise<Response> {
     const res = await ctx.env.VAYU_R2.list({ prefix, cursor, limit: 1000 }); // NOSONAR: each page needs the previous page's cursor
     for (const obj of res.objects) {
       if (obj.key.endsWith('__thumb')) thumbs.add(obj.key);
-      else originals.push(obj.key);
+      else if (!obj.key.endsWith('__cutout')) originals.push(obj.key);
     }
     cursor = res.truncated ? res.cursor : undefined;
   } while (cursor);
@@ -1467,8 +1503,8 @@ async function handleFileDelete(ctx: Ctx): Promise<Response> {
   if (!(await mayRemoveUpload(ctx, session, key))) return err("You can't remove this file", 403);
   const obj = await ctx.env.VAYU_R2.head(key);
   if (!obj) return err('File not found', 404);
-  // Delete the thumbnail variant too (no-op when none exists).
-  await ctx.env.VAYU_R2.delete([key, `${key}__thumb`]);
+  // Delete the thumbnail and cutout too (no-op when none exists).
+  await ctx.env.VAYU_R2.delete([key, `${key}__thumb`, `${key}__cutout`]);
   return json({ success: true });
 }
 
@@ -2094,14 +2130,14 @@ async function addMissingColumns(db: D1Database, table: MigratedTable): Promise<
   }
 }
 
-/** Deletes uploaded files (and their thumbnails) behind file URLs. */
+/** Deletes uploaded files (and their thumbnails and cutouts) behind file URLs. */
 async function deleteUploadedFiles(r2: R2Bucket, urls: string[]): Promise<void> {
   // The bucket is this organization's own view (orgStorage.ts), so a URL
   // naming another organization can only ever reach this one's files.
   const keys = urls
     .map(fileKeyFromUrl)
     .filter((key): key is string => key !== null)
-    .flatMap(key => [key, `${key}__thumb`]);
+    .flatMap(key => [key, `${key}__thumb`, `${key}__cutout`]);
   if (keys.length === 0) return;
   try {
     await r2.delete(keys);
@@ -4292,6 +4328,7 @@ const routes: Route[] = [
   { method: 'POST', match: isExact('/files-thumbs'), handler: handleThumbBackfillUpload },
   { method: 'GET', match: isPrefix('/files/'), handler: handleFileGet },
   { method: 'DELETE', match: isPrefix('/files/'), handler: handleFileDelete },
+  { method: 'GET', match: isPrefix('/cutouts/'), handler: handleCutoutGet },
 
   // Messaging
   { method: 'GET', match: isExact('/conversations'), handler: handleConversationsList },

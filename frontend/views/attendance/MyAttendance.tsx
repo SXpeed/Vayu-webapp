@@ -33,7 +33,7 @@ function checkLabel(working: boolean, locating: boolean, checkedIn: boolean): st
 
 /** A day in the month strip: chosen, worked, or neither. */
 function dayClass(selected: boolean, worked: boolean): string {
-    if (selected) return 'neu-inset text-[var(--neu-gold)] font-bold';
+    if (selected) return 'neu-inset text-[var(--neu-gold)] font-semibold';
     return worked ? 'bg-gold-500/15 text-gold-700 dark:text-gold-300 font-semibold' : 'text-[var(--neu-text-dim)]';
 }
 /** The clock while checked in, ticking every 30 seconds for the live timer. */
@@ -54,7 +54,7 @@ const OpenStatus: React.FC<{ openRecord: AttendanceRecord | null; stores: StoreC
         <>
             <div className="flex items-center justify-between gap-3">
                 <h3 className="neu-label !mb-0">Today</h3>
-                <span className={`neu-status px-2.5 py-1 text-[12px] font-bold uppercase tracking-wider ${openRecord ? 'text-green-700 dark:text-green-400' : 'text-[var(--neu-text-dim)]'}`}>
+                <span className={`neu-status px-2.5 py-1 text-[12px] font-semibold ${openRecord ? 'text-green-700 dark:text-green-400' : 'text-[var(--neu-text-dim)]'}`}>
                     <span className="w-1.5 h-1.5 rounded-full bg-current" />
                     {openRecord ? 'Checked in' : 'Not checked in'}
                 </span>
@@ -201,7 +201,7 @@ const CheckInCard: React.FC<{ stores: StoreConfig[]; openRecord: AttendanceRecor
                 type="button"
                 disabled={!store || working || locating}
                 onClick={() => { void act(); }}
-                className={`w-full rounded-2xl py-3.5 text-sm font-bold uppercase tracking-widest flex items-center justify-center gap-2 active-scale disabled:opacity-50 ${openRecord
+                className={`w-full rounded-2xl py-3.5 text-sm font-semibold flex items-center justify-center gap-2 active-scale disabled:opacity-50 ${openRecord
                     ? 'neu-raised-sm neu-btn text-red-600 dark:text-red-400'
                     : 'neu-accent'}`}
             >
@@ -354,7 +354,7 @@ const MonthHistory: React.FC<{ userId: string; stores: StoreConfig[]; now: numbe
                 ].map(t => (
                     <div key={t.label} className="neu-inset rounded-2xl px-2 py-2.5 text-center">
                         <p className="text-sm font-semibold tabular-nums text-[var(--neu-text)]">{t.value}</p>
-                        <p className="text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)] mt-0.5">{t.label}</p>
+                        <p className="text-[12px] text-[var(--neu-text-dim)] mt-0.5">{t.label}</p>
                     </div>
                 ))}
             </div>

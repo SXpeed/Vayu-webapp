@@ -66,11 +66,11 @@ export const PageHeader: React.FC<{
             )}
             <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <h1 className="text-[1.35rem] md:text-2xl lg:text-[1.75rem] font-serif leading-tight tracking-wide text-gold-700 dark:text-gold-300 break-words">{title}</h1>
+                    <h1 className="text-[1.35rem] md:text-2xl lg:text-[1.75rem] font-serif leading-tight text-gold-700 dark:text-gold-300 break-words">{title}</h1>
                     {meta}
                 </div>
                 {description && (
-                    <p className="mt-1 text-[11px] uppercase tracking-[0.14em] font-light text-gray-600 dark:text-gray-400 break-words">{description}</p>
+                    <p className="mt-1 text-[12px] font-light text-gray-600 dark:text-gray-400 break-words">{description}</p>
                 )}
             </div>
         </div>
@@ -94,7 +94,7 @@ export const Section: React.FC<{
             <header className="flex flex-wrap items-start justify-between gap-3 px-5 lg:px-6 pt-5 lg:pt-6 pb-3">
                 {/* Takes the free width, so a small action (an icon) stays on the title row. */}
                 <div className="min-w-0 flex-1 basis-[min(100%,16rem)]">
-                    {title && <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-700 dark:text-gray-200">{title}</h2>}
+                    {title && <h2 className="text-[13px] font-semibold text-gray-700 dark:text-gray-200">{title}</h2>}
                     {description && <p className="mt-1.5 text-[12px] font-light leading-relaxed text-gray-600 dark:text-gray-400">{description}</p>}
                 </div>
                 {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
@@ -121,10 +121,10 @@ export const StatTile: React.FC<{
         <>
             <span className="flex items-center gap-2 min-w-0">
                 {icon && <span className="shrink-0 text-gold-500">{icon}</span>}
-                <span className="text-[11px] font-medium uppercase tracking-wider lg:tracking-widest text-gray-700 dark:text-gray-300 truncate">{label}</span>
+                <span className="text-[12px] font-medium text-gray-700 dark:text-gray-300 truncate">{label}</span>
             </span>
             <span className={`block mt-2 text-xl lg:text-2xl font-serif leading-8 tabular-nums truncate ${ink}`}>{value}</span>
-            <span className="block mt-0.5 text-[11px] font-light leading-[18px] text-gray-600 dark:text-gray-400 truncate">{foot || ' '}</span>
+            <span className="block mt-0.5 text-[12px] font-light leading-[18px] text-gray-600 dark:text-gray-400 truncate">{foot || ' '}</span>
             {meter && (
                 <span className="ac-meter absolute left-3 right-3 bottom-2.5 lg:left-4 lg:right-4 lg:bottom-3" data-tone={meter.tone}>
                     <span style={{ transform: `scaleX(${meter.share})` }} />
@@ -221,7 +221,7 @@ export const Segmented: React.FC<{
             <button key={o.value} role="tab" type="button" aria-selected={value === o.value} onClick={() => onChange(o.value)}
                 className={`neu-pill ${value === o.value ? 'neu-pill-active' : ''}`}>
                 {o.label}
-                {o.count !== undefined && o.count > 0 && <span className="text-[11px] opacity-70 tabular-nums">{o.count}</span>}
+                {o.count !== undefined && o.count > 0 && <span className="text-[12px] opacity-70 tabular-nums">{o.count}</span>}
             </button>
         ))}
     </div>
@@ -240,7 +240,7 @@ export const Avatar: React.FC<{ name: string; size?: number }> = ({ name, size =
 /** A labelled value in a detail view — the app's small-caps field label. */
 export const Detail: React.FC<{ label: string; children?: React.ReactNode }> = ({ label, children }) => (
     <div className="min-w-0">
-        <dt className="text-[11px] font-medium uppercase tracking-[0.08em] text-gray-600 dark:text-gray-400">{label}</dt>
+        <dt className="text-[12px] font-medium text-gray-600 dark:text-gray-400">{label}</dt>
         <dd className="mt-1 text-sm break-words">{children === null || children === undefined || children === '' ? <span className="ac-faint">—</span> : children}</dd>
     </div>
 );
@@ -308,7 +308,7 @@ export const Drawer: React.FC<{
                             <h2 className="font-serif text-xl leading-tight text-gold-700 dark:text-gold-300 break-words">{title}</h2>
                             {meta}
                         </div>
-                        {subtitle && <p className="mt-1 text-[11px] uppercase tracking-[0.12em] font-light text-gray-600 dark:text-gray-400 break-words">{subtitle}</p>}
+                        {subtitle && <p className="mt-1 text-[12px] font-light text-gray-600 dark:text-gray-400 break-words">{subtitle}</p>}
                     </div>
                     <IconButton label="Close" onClick={onClose}><X size={16} /></IconButton>
                 </header>

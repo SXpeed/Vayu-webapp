@@ -151,7 +151,7 @@ export const NotificationSheet: React.FC<{ onClose: () => void }> = ({ onClose }
                         const isNew = newKeys.has(key);
                         return (
                             <React.Fragment key={key}>
-                                {heading && <li className="list-none px-2 pt-2 pb-1.5 text-[12px] font-medium uppercase tracking-[0.12em] text-[var(--neu-text-dim)]">{heading}</li>}
+                                {heading && <li className="list-none px-2 pt-2 pb-1.5 text-[12px] font-medium text-[var(--neu-text-dim)]">{heading}</li>}
                                 <li className="group neu-card bell-row-in flex items-start gap-3 p-3 mb-2 transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.035]" style={{ '--i': row++ } as React.CSSProperties}>
                                     <span className="relative w-9 h-9 shrink-0 rounded-full neu-inset flex items-center justify-center text-gold-700 dark:text-gold-300 transition-colors duration-200 group-hover:bg-green-600 group-hover:text-white dark:group-hover:bg-green-500">
                                         <Icon size={16} />

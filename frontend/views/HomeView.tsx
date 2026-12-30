@@ -22,7 +22,7 @@ const StatTile: React.FC<{ icon: React.ReactNode; label: string; onOpen?: () => 
     <Tag type={onOpen ? 'button' : undefined} onClick={onOpen} className={`neu-card p-3 lg:p-4 w-full h-full text-left flex flex-col justify-start ${onOpen ? 'active-scale hover:border-gold-500 transition-colors' : ''}`}>
         <div className="flex items-center gap-2 mb-1.5">
             {icon}
-            <span className="text-[12px] font-medium uppercase tracking-widest text-gray-700 dark:text-gray-300 truncate">{label}</span>
+            <span className="text-[12px] font-medium text-gray-700 dark:text-gray-300 truncate">{label}</span>
         </div>
         <p className="text-2xl lg:text-[32px] leading-tight font-semibold text-gray-900 dark:text-white">{children}</p>
         {footer && <div className="mt-auto pt-1.5 w-full">{footer}</div>}
@@ -42,17 +42,17 @@ const SalesTile: React.FC<{
     const summary = sales.data?.summary;
     let figure: React.ReactNode = <span className="text-gray-500 dark:text-gray-400">…</span>;
     if (sales.failed && !summary) figure = <span className="text-sm font-sans text-gray-500 dark:text-gray-400">Couldn’t load</span>;
-    else if (summary && hidden) figure = <span className="tracking-wider" aria-label="Amount hidden">{HIDDEN_AMOUNT}</span>;
+    else if (summary && hidden) figure = <span aria-label="Amount hidden">{HIDDEN_AMOUNT}</span>;
     else if (summary) figure = <span title={itemsText(summary.count)}><CountUp value={summary.totalAmount} format={rupees} /></span>;
     // The tile's own controls sit above the tap target that opens Sales.
     const arrow = 'relative z-[2] w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-gold-700 dark:text-gold-300 hover:neu-raised-sm active-scale disabled:opacity-30 disabled:pointer-events-none';
 
     return (
         <div className="neu-card relative p-3 lg:p-4 flex flex-col">
-            <button type="button" onClick={onOpen} aria-label="Open Sales" className="absolute inset-0 z-[1] w-full h-full rounded-[inherit] cursor-pointer active-scale" />
+            <button type="button" onClick={onOpen} aria-label="Open sales" className="absolute inset-0 z-[1] w-full h-full rounded-[inherit] cursor-pointer active-scale" />
             <div className="flex items-center gap-2 mb-1.5">
                 <span className="w-7 h-7 rounded-lg flex items-center justify-center home-tint-green"><HandCoins size={14} /></span>
-                <span className="text-[12px] font-medium uppercase tracking-widest text-gray-700 dark:text-gray-300 truncate">Sales</span>
+                <span className="text-[12px] font-medium text-gray-700 dark:text-gray-300 truncate">Sales</span>
                 <button type="button" onClick={onToggleHidden} aria-pressed={!hidden}
                     aria-label={hidden ? 'Show sales amounts' : 'Hide sales amounts'} title={hidden ? 'Show amounts' : 'Hide amounts'}
                     className="relative z-[2] ml-auto -my-1.5 -mr-1.5 w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-gold-700 dark:hover:text-gold-300 active-scale">
@@ -121,7 +121,7 @@ const placeLine = (locations: string[] = []): string => {
 /** Everything about one event, shown when its row on Home is opened. */
 export const EventDetails: React.FC<{ ev: CalendarEvent }> = ({ ev }) => {
     const todos = ev.todos || [];
-    const head = 'text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text-dim)] mb-1';
+    const head = 'text-[13px] font-semibold text-[var(--neu-text-dim)] mb-1';
     return (
         <div id={`event-${ev.id}`} className="pl-[4.25rem] pr-3 pb-3 space-y-3 text-[13px] text-[var(--neu-text)] animate-fade-in">
             <div>
@@ -159,7 +159,7 @@ export const EventDetails: React.FC<{ ev: CalendarEvent }> = ({ ev }) => {
                                     {t.done && <Check size={12} />}
                                 </span>
                                 <span className={`flex-1 min-w-0 ${t.done ? 'line-through text-[var(--neu-text-dim)]' : ''}`}>{t.text}</span>
-                                {t.assigneeName && <span className="text-[12px] font-bold text-gold-700 dark:text-gold-300 uppercase tracking-wider shrink-0">{t.assigneeName}</span>}
+                                {t.assigneeName && <span className="text-[12px] font-semibold text-gold-700 dark:text-gold-300 shrink-0">{t.assigneeName}</span>}
                             </li>
                         ))}
                     </ul>
@@ -168,16 +168,6 @@ export const EventDetails: React.FC<{ ev: CalendarEvent }> = ({ ev }) => {
             {ev.createdByName && <p className="text-[12px] text-[var(--neu-text-dim)]">Added by {ev.createdByName}</p>}
         </div>
     );
-};
-
-/** "Good morning, Asha": the first name, by the time of day. */
-export const greeting = (name: string | undefined): string => {
-    const h = new Date().getHours();
-    let part = 'Good evening';
-    if (h < 12) part = 'Good morning';
-    else if (h < 17) part = 'Good afternoon';
-    const first = (name ?? '').trim().split(/\s+/)[0];
-    return first ? `${part}, ${first}` : part;
 };
 
 export const HomeView: React.FC<HomeViewProps> = (props) => {
@@ -226,8 +216,7 @@ const DesktopHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, u
             {/* The sidebar carries the brand on desktop, so the admin and profile
                 buttons here are phone-only — on lg+ they'd repeat the rail. */}
             <PageHeader
-                title={greeting(userProfile.name)}
-                subtitle={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
+                title={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
                 actions={
                     <div className="flex items-center gap-2 lg:hidden">
                         <BellButton />
@@ -337,12 +326,12 @@ const DesktopHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, u
                                 onClick={() => onNavigate('calendar')}
                                 aria-label="Open full calendar"
                                 title="Open full calendar"
-                                className="text-[12px] font-medium uppercase tracking-wider flex items-center gap-1 px-2 py-2 -my-2 rounded-lg text-gray-700 dark:text-gray-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors active-scale"
+                                className="text-[12px] font-medium flex items-center gap-1 px-2 py-2 -my-2 rounded-lg text-gray-700 dark:text-gray-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors active-scale"
                             >
                                 <CalendarDays size={12} /> Calendar
                             </button>
                             {canEditEvents && (
-                                <button onClick={() => openAdmin('events')} className="text-[12px] font-medium text-gold-700 dark:text-gold-300 uppercase tracking-wider flex items-center gap-1 px-2 py-2 -my-2 rounded-lg active-scale">
+                                <button onClick={() => openAdmin('events')} className="text-[12px] font-medium text-gold-700 dark:text-gold-300 flex items-center gap-1 px-2 py-2 -my-2 rounded-lg active-scale">
                                     <Settings2 size={12} /> Manage
                                 </button>
                             )}
@@ -363,7 +352,7 @@ const DesktopHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, u
                                         <button type="button" onClick={() => setOpenEventId(open ? null : ev.id)} aria-expanded={open} aria-controls={`event-${ev.id}`}
                                             className="w-full flex items-center gap-3 px-2 py-2.5 text-left rounded-xl active-scale">
                                             <span className="w-11 shrink-0 text-center">
-                                                <span className="block text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text-dim)] leading-none">
+                                                <span className="block text-[12px] font-semibold text-[var(--neu-text-dim)] leading-none">
                                                     {MONTHS_SHORT[start.getMonth()]}
                                                 </span>
                                                 <span className="block font-serif text-[22px] leading-tight text-[var(--neu-text)] tabular-nums">{start.getDate()}</span>

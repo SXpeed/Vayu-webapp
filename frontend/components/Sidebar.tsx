@@ -74,7 +74,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <span className={`w-8 h-8 shrink-0 rounded-[10px] flex items-center justify-center ${tint}`}>
                 <Icon size={18} strokeWidth={isActive ? 2.5 : 2} />
             </span>
-            {!collapsed && <span className="flex-1 min-w-0 text-[13.5px] leading-[1.35] truncate">{label}</span>}
+            {!collapsed && <span className="flex-1 min-w-0 text-[14px] leading-[1.35] truncate">{label}</span>}
             {count > 0 && (collapsed
                 ? <span aria-label={`${count} unread`} className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full unread-glow" />
                 : <CountBadge count={count} className="shrink-0" />)}
@@ -109,7 +109,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         onClick={() => onNavigate('home')}
                         {...tipProps(`${branding.appName} · Home`)}
                         aria-label="Go to home"
-                        className="w-10 h-10 shrink-0 rounded-xl neu-accent flex items-center justify-center active-scale"
+                        className="w-10 h-10 shrink-0 rounded-xl neu-mark flex items-center justify-center active-scale"
                     >
                         <Wind size={19} />
                     </button>
@@ -130,7 +130,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         >
                             <Search size={15} className="shrink-0" />
                             <span className="flex-1 text-left">Search</span>
-                            <kbd className="text-[12px] font-sans tracking-wider px-1.5 py-0.5 rounded-md bg-black/[0.05] dark:bg-white/[0.08]">Ctrl K</kbd>
+                            <kbd className="text-[12px] font-sans px-1.5 py-0.5 rounded-md bg-black/[0.05] dark:bg-white/[0.08]">Ctrl K</kbd>
                         </button>
                     )}
                 </div>
@@ -144,7 +144,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         <div key={group.title || 'start'}>
                             {collapsed
                                 ? gi > 0 && <div className="h-px w-7 mx-auto mb-2.5 bg-[var(--neu-line)]" />
-                                : group.title && <p className="px-2 mb-1 text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--neu-text-dim)]">{group.title}</p>}
+                                : group.title && <p className="px-2 mb-1 text-[12px] font-semibold text-[var(--neu-text-dim)]">{group.title}</p>}
                             <div className="space-y-0.5">
                                 {group.items.map(item => renderRow({
                                     key: item.id,
@@ -178,7 +178,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             ${collapsed ? 'justify-center w-11 h-11 mx-auto' : 'w-full gap-2.5 p-1.5 home-tile'}
                             ${currentView === 'profile' ? 'side-row-active' : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'}`}
                     >
-                        <span aria-hidden className="w-8 h-8 shrink-0 rounded-full neu-accent flex items-center justify-center font-semibold text-[12px]">{initials}</span>
+                        <span aria-hidden className="w-8 h-8 shrink-0 rounded-full neu-mark flex items-center justify-center font-semibold text-[12px]">{initials}</span>
                         {!collapsed && (
                             <span className="min-w-0 flex-1">
                                 <span className="block text-[13px] font-medium leading-[1.35] truncate text-[var(--neu-text)]">{userName || 'Profile'}</span>

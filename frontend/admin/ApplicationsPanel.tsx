@@ -83,7 +83,7 @@ export const ApplicationsPanel: React.FC<{ reauth: Reauth; routeId?: string; go:
                         options={FILTERS.map(f => ({ value: f.value, label: f.label, count: f.value ? data?.counts[f.value] : undefined }))} />
                     <div className="relative lg:w-72">
                         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 ac-faint pointer-events-none" />
-                        <Input className="!pl-9" placeholder="Search business, email, plan…" value={q} onChange={e => setQ(e.target.value)} />
+                        <Input className="!pl-9" placeholder="Search business, email, plan" value={q} onChange={e => setQ(e.target.value)} />
                     </div>
                 </div>
 

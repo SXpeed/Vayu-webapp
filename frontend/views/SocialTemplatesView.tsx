@@ -79,7 +79,7 @@ export const Bubble: React.FC<{ t: Pick<TemplateInput, 'header' | 'headerText' |
                 <HeaderPreview t={t} mediaUrl={mediaUrl} values={values} />
                 <p className="text-[14px] leading-relaxed whitespace-pre-line break-words text-gray-900 dark:text-gray-100"><Formatted text={filledBody(t.body, values, t.samples) || 'Your message'} /></p>
                 {t.footer && <p className="mt-1 text-[12px] text-gray-500">{t.footer}</p>}
-                <p className="mt-1 text-right text-[12px] text-gray-500">10:42 <CheckCheck size={12} className="inline text-sky-500" /></p>
+                <p className="mt-1 text-right text-[12px] text-gray-600 dark:text-gray-400">10:42 <CheckCheck size={12} className="inline text-sky-500" /></p>
             </div>
             {t.buttons.map((b, i) => {
                 const Icon = BUTTON_ICON[b.kind];
@@ -472,7 +472,7 @@ const ButtonEditor: React.FC<{ b: TemplateButton; index: number; onChange: (b: T
         <div className="neu-inset rounded-xl p-3 space-y-2">
             <div className="flex items-center gap-2">
                 <Icon size={14} className="text-gold-600 dark:text-gold-400 shrink-0" aria-hidden />
-                <span className="flex-1 text-[12px] font-semibold uppercase tracking-wider text-[var(--neu-text-dim)]">{BUTTON_LIMITS[b.kind].label}</span>
+                <span className="flex-1 text-[12px] font-semibold text-[var(--neu-text-dim)]">{BUTTON_LIMITS[b.kind].label}</span>
                 <GhostIconButton label="Remove this button" onClick={onRemove} icon={<X size={14} />} />
             </div>
             {b.kind === 'copy_code'

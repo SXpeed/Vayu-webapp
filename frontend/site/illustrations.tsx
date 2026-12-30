@@ -32,7 +32,7 @@ const Swatch: React.FC<{ paint: string; className?: string }> = ({ paint, classN
 );
 
 const Caption: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-    <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-gray-500 dark:text-gray-400">{children}</p>
+    <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400">{children}</p>
 );
 
 /* ─────────────────────────── Hero: artworks → catalog ────────────────── */
@@ -71,7 +71,7 @@ export const HeroArt: React.FC = () => {
                 <div className="absolute left-0 top-0 w-[76%] neu-card p-[3.4cqw]" style={{ borderRadius: '4cqw' }}>
                     <div className="flex items-center justify-between gap-2">
                         <span className="font-serif text-gold-700 dark:text-gold-300 text-[clamp(11px,3.4cqw,20px)] leading-none">Inventory</span>
-                        <span className="text-[clamp(7px,1.7cqw,10px)] uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">36 works</span>
+                        <span className="text-[clamp(7px,1.7cqw,10px)] text-gray-500 dark:text-gray-400">36 works</span>
                     </div>
                     <div className="mt-[2.6cqw] grid grid-cols-3 gap-[2.2cqw]">
                         {WORKS.map((w, i) => {
@@ -104,7 +104,7 @@ export const HeroArt: React.FC = () => {
                 {/* The catalog that assembles from them */}
                 <div className="mk-loop mk-page absolute right-0 bottom-0 w-[54%] p-[3.2cqw] bg-[#fbfaf6] dark:bg-[#2b2e35]"
                     style={{ borderRadius: '3.2cqw', boxShadow: '14px 16px 36px var(--neu-shadow-dark), -8px -8px 22px var(--neu-shadow-light)' }}>
-                    <p className="text-[clamp(7px,1.6cqw,10px)] uppercase tracking-[0.18em] text-gold-700 dark:text-gold-300">Catalog</p>
+                    <p className="text-[clamp(7px,1.6cqw,10px)] text-gold-700 dark:text-gold-300">Catalog</p>
                     <p className="mt-[0.6cqw] font-serif text-[clamp(11px,3.2cqw,19px)] leading-tight text-gray-900 dark:text-gray-100">Spring selection</p>
                     <p className="text-[clamp(7px,1.6cqw,10px)] text-gray-500 dark:text-gray-400">3 works</p>
                     <div className="mt-[2cqw] grid grid-cols-3 gap-[1.6cqw]">
@@ -116,7 +116,7 @@ export const HeroArt: React.FC = () => {
                             </div>
                         ))}
                     </div>
-                    <span className="mk-loop mk-chip mt-[2.2cqw] inline-flex items-center gap-[0.8cqw] rounded-full px-[1.8cqw] py-[0.8cqw] text-[clamp(7px,1.6cqw,10px)] font-semibold uppercase tracking-[0.1em] text-[var(--neu-bg-hi)]"
+                    <span className="mk-loop mk-chip mt-[2.2cqw] inline-flex items-center gap-[0.8cqw] rounded-full px-[1.8cqw] py-[0.8cqw] text-[clamp(7px,1.6cqw,10px)] font-semibold text-[var(--neu-bg-hi)]"
                         style={{ background: 'var(--neu-gold)' }}>
                         <FileText className="w-[1.2em] h-[1.2em]" /> PDF ready
                     </span>
@@ -146,7 +146,7 @@ const Frame: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 
 const Chip: React.FC<{ tone?: 'ok' | 'warn' | 'bad' | 'gold' | 'neutral'; children: React.ReactNode }> = ({ tone = 'neutral', children }) => {
     const ink = { ok: 'text-green-700 dark:text-green-400', warn: 'text-amber-700 dark:text-amber-400', bad: 'text-red-700 dark:text-red-400', gold: 'text-gold-700 dark:text-gold-300', neutral: 'text-gray-600 dark:text-gray-400' }[tone];
-    return <span className={`neu-status inline-flex px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.1em] whitespace-nowrap ${ink}`}>{children}</span>;
+    return <span className={`neu-status inline-flex px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${ink}`}>{children}</span>;
 };
 
 const TONE: Record<Work['status'], 'ok' | 'warn' | 'bad'> = { Available: 'ok', Reserved: 'warn', Sold: 'bad' };
@@ -158,7 +158,7 @@ const Progress: React.FC<{ steps: string[]; current: number }> = ({ steps, curre
             <li key={s} className="flex flex-col items-center gap-1.5 text-center min-w-0">
                 <span className={`w-full h-1.5 rounded-full ${n <= current ? '' : 'neu-inset'}`}
                     style={n <= current ? { background: 'var(--neu-gold)' } : undefined} />
-                <span className={`text-[9.5px] uppercase tracking-[0.06em] ${n === current ? 'text-gold-700 dark:text-gold-300 font-semibold' : 'text-gray-500 dark:text-gray-400'}`}>{s}</span>
+                <span className={`text-[11px] ${n === current ? 'text-gold-700 dark:text-gold-300 font-semibold' : 'text-gray-500 dark:text-gray-400'}`}>{s}</span>
             </li>
         ))}
     </ol>
@@ -168,7 +168,7 @@ export const SceneInventory: React.FC = () => (
     <Frame>
         <div className="flex items-center justify-between">
             <p className="font-serif text-xl text-gold-700 dark:text-gold-300">Inventory</p>
-            <p className="text-[10px] uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">36 works</p>
+            <p className="text-[11px] text-gray-500 dark:text-gray-400">36 works</p>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
             {['All', 'Available', 'Reserved', 'Sold'].map(f => (
@@ -191,7 +191,7 @@ export const SceneInventory: React.FC = () => (
 export const SceneCatalog: React.FC = () => (
     <Frame>
         <div className="rounded-2xl p-5 bg-[#fbfaf6] dark:bg-[#2b2e35]" style={{ boxShadow: 'inset 2px 2px 6px var(--neu-shadow-dark), inset -2px -2px 6px var(--neu-shadow-light)' }}>
-            <p className="text-[10px] uppercase tracking-[0.18em] text-gold-700 dark:text-gold-300">Catalog</p>
+            <p className="text-[11px] text-gold-700 dark:text-gold-300">Catalog</p>
             <p className="mt-1 font-serif text-2xl text-gray-900 dark:text-gray-100">Spring selection</p>
             <p className="text-[12px] text-gray-500 dark:text-gray-400">3 works · prepared for a client</p>
             <div className="mt-4 grid grid-cols-3 gap-3">
@@ -199,7 +199,7 @@ export const SceneCatalog: React.FC = () => (
                     <div key={n} className="min-w-0">
                         <Swatch paint={WORKS[n].paint} className="aspect-[4/5]" />
                         <p className="mt-1.5 font-serif text-[12px] leading-tight text-gray-800 dark:text-gray-200 break-words">{WORKS[n].title}</p>
-                        <p className="mt-0.5 text-[10px] leading-tight text-gray-500 dark:text-gray-400 break-words">{WORKS[n].medium}</p>
+                        <p className="mt-0.5 text-[11px] leading-tight text-gray-500 dark:text-gray-400 break-words">{WORKS[n].medium}</p>
                     </div>
                 ))}
             </div>
@@ -236,7 +236,7 @@ export const SceneInquiry: React.FC = () => (
             ))}
         </div>
         <div className="mt-auto pt-5">
-            <p className="text-[10px] uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">Photos from the visit</p>
+            <p className="text-[11px] text-gray-500 dark:text-gray-400">Photos from the visit</p>
             <div className="mt-2 grid grid-cols-4 gap-2">
                 {[1, 3, 5, 2].map(n => <Swatch key={n} paint={WORKS[n].paint} className="aspect-square" />)}
             </div>
@@ -248,7 +248,7 @@ export const SceneInvoice: React.FC = () => (
     <Frame>
         <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-                <p className="text-[10px] uppercase tracking-[0.18em] text-gray-500 dark:text-gray-400">Invoice</p>
+                <p className="text-[11px] text-gray-500 dark:text-gray-400">Invoice</p>
                 <p className="font-serif text-xl text-gray-900 dark:text-gray-100">INV-0142</p>
                 <p className="text-[12px] text-gray-600 dark:text-gray-400">Billed to Ananya R.</p>
             </div>

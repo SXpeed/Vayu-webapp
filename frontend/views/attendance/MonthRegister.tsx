@@ -128,7 +128,7 @@ export const MonthRegister: React.FC<MonthRegisterProps> = ({ team: everyone, st
                 <button type="button" onClick={() => shift(-1)} aria-label="Previous month" className="neu-icon-btn neu-btn active-scale"><ChevronLeft size={16} /></button>
                 <p className="flex-1 text-center font-serif text-lg text-[var(--neu-text)]">{MONTHS[month]} {year}</p>
                 <button type="button" onClick={() => shift(1)} disabled={isCurrentMonth} aria-label="Next month" className="neu-icon-btn neu-btn active-scale disabled:opacity-30"><ChevronRight size={16} /></button>
-                <button type="button" onClick={exportMonth} disabled={loading} className="neu-raised-sm neu-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-[var(--neu-gold)] active-scale disabled:opacity-40 ml-1">
+                <button type="button" onClick={exportMonth} disabled={loading} className="neu-raised-sm neu-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[12px] font-semibold text-[var(--neu-gold)] active-scale disabled:opacity-40 ml-1">
                     <Download size={14} /> Export
                 </button>
             </section>
@@ -149,15 +149,15 @@ export const MonthRegister: React.FC<MonthRegisterProps> = ({ team: everyone, st
                         <table className="border-separate border-spacing-0 text-[12px] tabular-nums">
                             <thead>
                                 <tr>
-                                    <th className="sticky left-0 z-10 bg-[var(--neu-bg)] text-left font-semibold text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)] px-2 py-1.5 min-w-[112px]">Name</th>
+                                    <th className="sticky left-0 z-10 bg-[var(--neu-bg)] text-left font-semibold text-[12px] text-[var(--neu-text-dim)] px-2 py-1.5 min-w-[112px]">Name</th>
                                     {days.map(d => (
                                         <th key={d} data-today={dayStart(d) === today || undefined} className={`font-medium px-0 py-1 w-9 min-w-[36px] text-center ${isWeekend(d) ? 'text-[var(--neu-text-dim)] opacity-60' : 'text-[var(--neu-text-dim)]'} ${dayStart(d) === today ? 'text-[var(--neu-gold)]' : ''}`}>
                                             <span className="block text-[12px]">{WEEKDAY_LETTER[new Date(year, month, d).getDay()]}</span>
                                             <button type="button" onClick={() => onOpenDay(dayStart(d))} disabled={dayStart(d) > today} className="font-semibold hover:text-[var(--neu-gold)] disabled:cursor-default" aria-label={`Open ${toDateInput(dayStart(d))}`}>{d}</button>
                                         </th>
                                     ))}
-                                    <th className="font-semibold text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)] px-2 text-right">Days</th>
-                                    <th className="font-semibold text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)] px-2 text-right">Hours</th>
+                                    <th className="font-semibold text-[12px] text-[var(--neu-text-dim)] px-2 text-right">Days</th>
+                                    <th className="font-semibold text-[12px] text-[var(--neu-text-dim)] px-2 text-right">Hours</th>
                                 </tr>
                             </thead>
                             <tbody>

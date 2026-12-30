@@ -22,8 +22,8 @@ interface Invitation {
 }
 
 const field = 'neu-field';
-const label = 'block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider';
-const primary = 'w-full neu-raised-sm neu-btn text-gold-700 dark:text-gold-300 rounded-full py-3 text-sm font-medium tracking-wide active-scale disabled:opacity-50';
+const label = 'block text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-1';
+const primary = 'w-full neu-accent rounded-full py-3 text-sm font-medium active-scale disabled:opacity-50';
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api/v2${path}`, { ...init, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } });
@@ -72,11 +72,13 @@ export const JoinView: React.FC = () => {
   }, [token, join]);
 
   let body: React.ReactNode = <p className="text-center text-sm text-gray-600 dark:text-gray-400 animate-pulse">Opening your invitation…</p>;
-  if (invitation && invitation.state !== 'open') {
+  if (error && !invitation) {
+    body = <a href="/" className={`${primary} block text-center`}>Go to sign in</a>;
+  } else if (invitation && invitation.state !== 'open') {
     body = (
       <div className="space-y-5 text-center">
         <p className="text-sm text-gray-700 dark:text-gray-300">{STATE_TEXT[invitation.state]}</p>
-        <a href="/" className={`${primary} block`}>Go to sign in</a>
+        <a href="/" className={`${primary} block text-center`}>Go to sign in</a>
       </div>
     );
   } else if (invitation && signedInAs && signedInAs.toLowerCase() !== invitation.email) {
@@ -103,7 +105,7 @@ export const JoinView: React.FC = () => {
       <Toaster position="top-center" />
       <div className="w-full max-w-sm space-y-8 py-6">
         <div className="text-center">
-          <h1 className="text-4xl font-serif text-gold-500 tracking-wide">{branding.appName}</h1>
+          <h1 className="text-4xl font-serif text-gold-500">{branding.appName}</h1>
         </div>
         <div className="neu-raised rounded-3xl p-7 sm:p-8 space-y-6">
           {invitation && (

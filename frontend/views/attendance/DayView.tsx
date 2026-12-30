@@ -187,7 +187,7 @@ export const DayView: React.FC<DayViewProps> = ({ team: everyone, stores, scope,
                 </label>
                 <button type="button" onClick={() => go(1)} disabled={isToday} aria-label="Next day" className="neu-icon-btn neu-btn active-scale disabled:opacity-30"><ChevronRight size={16} /></button>
                 {!isToday && (
-                    <button type="button" onClick={() => onDayChange(today)} className="neu-raised-sm neu-btn rounded-full h-10 px-3 text-[12px] font-semibold uppercase tracking-wider text-[var(--neu-gold)] active-scale">Today</button>
+                    <button type="button" onClick={() => onDayChange(today)} className="neu-raised-sm neu-btn rounded-full h-10 px-3 text-[12px] font-semibold text-[var(--neu-gold)] active-scale">Today</button>
                 )}
                 <button type="button" onClick={exportDay} disabled={loading} aria-label="Export this day" title="Export this day" className="neu-icon-btn neu-btn active-scale text-[var(--neu-gold)] disabled:opacity-40">
                     <Download size={16} />
@@ -207,7 +207,7 @@ export const DayView: React.FC<DayViewProps> = ({ team: everyone, stores, scope,
             {/* Forgotten check-outs */}
             {!loading && attention.length > 0 && (
                 <section className="neu-card px-1.5 py-1">
-                    <p className="px-2.5 pt-2.5 pb-1 text-[12px] font-semibold uppercase tracking-wider text-red-600 dark:text-red-400 flex items-center gap-1.5">
+                    <p className="px-2.5 pt-2.5 pb-1 text-[12px] font-semibold text-red-600 dark:text-red-400 flex items-center gap-1.5">
                         <TriangleAlert size={12} /> Never checked out — set their check-out time
                     </p>
                     {attention.map((r, i) => (
@@ -220,7 +220,7 @@ export const DayView: React.FC<DayViewProps> = ({ team: everyone, stores, scope,
                                         <span className="text-[var(--neu-text-dim)]"> · in {fmtDay(r.checkInAt as number)}, {fmtTime(r.checkInAt)} · {storeName(stores, r.storeId)}</span>
                                     </p>
                                     {closing?.id !== r.id && (
-                                        <button type="button" onClick={() => startClose(r)} className="neu-raised-sm neu-btn rounded-full px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-wider text-[var(--neu-gold)] active-scale shrink-0">Close</button>
+                                        <button type="button" onClick={() => startClose(r)} className="neu-raised-sm neu-btn rounded-full px-3.5 py-1.5 text-[12px] font-semibold text-[var(--neu-gold)] active-scale shrink-0">Close</button>
                                     )}
                                 </div>
                                 {closing?.id === r.id && (
@@ -250,7 +250,7 @@ export const DayView: React.FC<DayViewProps> = ({ team: everyone, stores, scope,
             <section className="neu-card p-2 sm:p-3">
                 <div className="relative mb-2">
                     <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--neu-text-dim)] pointer-events-none" />
-                    <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a person…" aria-label="Find a person" className="neu-field pl-9 py-2 text-sm" />
+                    <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a person" aria-label="Find a person" className="neu-field pl-9 py-2 text-sm" />
                 </div>
                 {loading ? (
                     <div className="py-10 flex justify-center"><Loader2 size={20} className="animate-spin text-gold-500" /></div>
@@ -287,7 +287,7 @@ export const DayView: React.FC<DayViewProps> = ({ team: everyone, stores, scope,
                         {/* Desktop: a table */}
                         <table className="hidden md:table w-full text-[13px]">
                             <thead>
-                                <tr className="text-left text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)]">
+                                <tr className="text-left text-[12px] text-[var(--neu-text-dim)]">
                                     <th className="font-semibold px-2.5 py-2">Name</th>
                                     <th className="font-semibold px-2.5 py-2">Status</th>
                                     <th className="font-semibold px-2.5 py-2">In</th>
