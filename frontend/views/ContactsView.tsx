@@ -497,20 +497,17 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
     );
 };
 
-/**
- * A sheet from the bottom on phones (like every other panel there), a centred
- * card on computers; a tap outside it closes it like the ✕.
- */
+/** A card in the middle of the screen; a tap outside it closes it like the ✕. */
 const Popup = React.forwardRef<HTMLDivElement, { label: string; width: string; onClose: () => void; children: React.ReactNode }>(
     ({ label, width, onClose, children }, ref) => (
         <dialog open aria-modal="true" aria-label={label}
-            className="absolute inset-0 flex items-end lg:items-center justify-center pt-[calc(1rem+var(--safe-top))] lg:p-4 lg:pb-[calc(1rem+var(--safe-bottom-ui,0px))] backdrop-blur-[5px]"
+            className="absolute inset-0 flex items-center justify-center p-4 pt-[calc(1rem+var(--safe-top))] pb-[calc(1rem+var(--safe-bottom-ui,0px))] backdrop-blur-[5px]"
             style={{ backgroundColor: 'rgba(15, 17, 22, 0.45)' }}
         >
             <button type="button" tabIndex={-1} aria-label="Close" onClick={onClose} className="absolute inset-0 w-full h-full cursor-default" />
             <div
                 ref={ref}
-                className="relative neu-raised rounded-t-3xl lg:rounded-3xl bg-[var(--neu-bg)] w-full max-h-full flex flex-col overflow-hidden grow-in pb-[var(--safe-bottom-ui,0px)] lg:pb-0"
+                className="relative neu-raised rounded-3xl bg-[var(--neu-bg)] w-full max-h-full flex flex-col overflow-hidden grow-in"
                 style={{ maxWidth: width }}
             >
                 {children}
