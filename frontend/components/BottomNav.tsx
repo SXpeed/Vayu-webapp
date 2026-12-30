@@ -3,6 +3,7 @@ import { Home, Image, Library, MessageCircle, Inbox, Sparkles } from './icons';
 import { ViewState } from '../types';
 import { CanFn, canOpenView } from '../access';
 import { CountBadge, useInbox } from '../hooks/useInbox';
+import { CatalogPdfPill } from './CatalogPdfBar';
 
 interface BottomNavProps {
     currentView: ViewState;
@@ -41,6 +42,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentView, onChangeView,
             aria-label="Primary"
             className="neu-dock-scrim absolute bottom-0 inset-x-0 z-40 px-3 pt-5 pb-[calc(max(var(--safe-bottom-ui)-18px,0px)+6px)] pointer-events-none"
         >
+            <CatalogPdfPill onOpen={() => onChangeView('catalogs')} />
             <div className="mx-auto max-w-md flex items-center gap-2">
             <div
                 className="neu-dock pointer-events-auto flex-1 min-w-0 flex p-[5px]"

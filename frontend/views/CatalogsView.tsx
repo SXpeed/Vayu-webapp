@@ -28,7 +28,7 @@ import { CatalogStudioView } from './CatalogStudio/CatalogStudioView';
 import { generateCatalogPdf } from './CatalogStudio/catalogPdfClient';
 import { CatalogCover, uploadedCover } from '../components/CatalogCover';
 import type { CatalogPdfProgress } from './CatalogStudio/catalogPdf';
-import { setRunningCatalogPdf, useRunningCatalogPdf } from '../services/runningCatalogPdf';
+import { askOpenStudio, setRunningCatalogPdf, useRunningCatalogPdf } from '../services/runningCatalogPdf';
 import { FullScreenPortal } from '../components/FullScreenPortal';
 import { useIsDesktop } from '../hooks/useMediaQuery';
 import { IfCan } from '../components/Layout';
@@ -81,7 +81,8 @@ const CardMenu: React.FC<{ name: string; items: { label: string; icon: React.Rea
 
 export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, onAddCatalog, onUpdateCatalog, onCatalogPdfReady, onDeleteCatalog }) => {
     const isDesktop = useIsDesktop();
-    const pdfProgress = useRunningCatalogPdf()?.progress ?? null;
+    const runningPdf = useRunningCatalogPdf();
+    const pdfProgress = runningPdf?.progress ?? null;
     const isGeneratingPDF = pdfProgress !== null;
     const [searchQuery, setSearchQuery] = useState('');
     const [tab, setTab] = useState<'catalogs' | 'create'>('catalogs');
@@ -120,6 +121,14 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
         setCatalogToDownload(catalog);
         setShowCatalogStudio(true);
     };
+
+    // The progress pill was tapped: back to the studio of the catalog being made.
+    useEffect(() => {
+        if (!runningPdf?.openStudio) return;
+        askOpenStudio(false);
+        const catalog = catalogs.find(c => c.id === runningPdf.catalogId);
+        if (catalog) handleDownloadClick(catalog);
+    }, [runningPdf, catalogs]);
 
     /** Fetches a stored catalog PDF as a blob — bypasses SW/PWA navigation quirks. */
     const fetchPdfBlob = async (catalog: Catalog): Promise<Blob> => {
@@ -187,7 +196,7 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
 
     const handleGeneratePDF = async (options: PdfOptions, themeId: CatalogTheme) => {
         if (!catalogToDownload || isGeneratingPDF) return;
-        const setPdfProgress = (progress: CatalogPdfProgress) => setRunningCatalogPdf({ name: catalogToDownload.name, progress });
+        const setPdfProgress = (progress: CatalogPdfProgress) => setRunningCatalogPdf({ catalogId: catalogToDownload.id, progress });
         setPdfProgress({ stage: 'preparing' });
 
         try {

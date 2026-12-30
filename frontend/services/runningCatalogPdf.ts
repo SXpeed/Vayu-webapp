@@ -4,7 +4,12 @@
 import { useSyncExternalStore } from 'react';
 import type { CatalogPdfProgress } from '../views/CatalogStudio/catalogPdf';
 
-interface RunningCatalogPdf { name: string; progress: CatalogPdfProgress }
+interface RunningCatalogPdf {
+    catalogId: string;
+    progress: CatalogPdfProgress;
+    /** The progress pill was tapped: Catalogs opens this catalog's studio, then clears it. */
+    openStudio?: boolean;
+}
 
 let running: RunningCatalogPdf | null = null;
 const listeners = new Set<() => void>();
@@ -13,9 +18,14 @@ const subscribe = (l: () => void) => {
     return () => { listeners.delete(l); };
 };
 
+/** Merged, so a progress update doesn't drop a tap Catalogs has not answered yet. */
 export const setRunningCatalogPdf = (next: RunningCatalogPdf | null): void => {
-    running = next;
+    running = next && { ...running, ...next };
     listeners.forEach(l => l());
+};
+
+export const askOpenStudio = (openStudio: boolean): void => {
+    if (running) setRunningCatalogPdf({ ...running, openStudio });
 };
 
 export const useRunningCatalogPdf = () => useSyncExternalStore(subscribe, () => running);

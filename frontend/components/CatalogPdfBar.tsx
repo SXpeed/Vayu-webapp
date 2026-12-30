@@ -1,5 +1,5 @@
 import React from 'react';
-import { percentDone, stepDetail, useRunningCatalogPdf } from '../services/runningCatalogPdf';
+import { askOpenStudio, percentDone, useRunningCatalogPdf } from '../services/runningCatalogPdf';
 
 export const CatalogPdfTrack: React.FC<{ pct: number }> = ({ pct }) => (
     <>
@@ -16,21 +16,33 @@ export const CatalogPdfTrack: React.FC<{ pct: number }> = ({ pct }) => (
     </>
 );
 
-/** How far the catalog PDF is, on every screen but the studio (which shows its own steps). */
-export const CatalogPdfBar: React.FC = () => {
+/** A small ring that fills as the catalog PDF is made; sized like an icon, so the sidebar can use it as one. */
+export const CatalogPdfRing: React.FC<{ size?: number }> = ({ size = 14 }) => {
+    const running = useRunningCatalogPdf();
+    const pct = running ? percentDone(running.progress) : 0;
+    return (
+        <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={3} aria-hidden="true" className="-rotate-90 shrink-0">
+            <circle cx="10" cy="10" r="8" opacity={0.2} />
+            <circle cx="10" cy="10" r="8" pathLength={100} strokeDasharray={`${Math.max(pct, 3)} 100`} className="transition-[stroke-dasharray] duration-500 ease-out" />
+        </svg>
+    );
+};
+
+/** On phones: how far the catalog PDF is, in the strip between the dock and the page. Tap to return to its studio. */
+export const CatalogPdfPill: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
     const running = useRunningCatalogPdf();
     if (!running) return null;
-    const pct = percentDone(running.progress);
+    const label = `Catalog PDF ${percentDone(running.progress)}%`;
     return (
-        <div className="fixed inset-x-0 z-40 px-3 bottom-[calc(5.5rem+var(--safe-bottom-ui))] lg:bottom-6 flex justify-center pointer-events-none [#app-shell:has([data-catalog-studio])_&]:hidden">
-            <div className="neu-raised rounded-2xl p-3.5 w-full max-w-sm">
-                <div className="flex items-baseline justify-between gap-3">
-                    <p className="min-w-0 truncate text-xs font-semibold text-[var(--neu-text)]">Creating “{running.name}”</p>
-                    <p className="text-sm font-semibold tabular-nums text-[var(--neu-text)]">{pct}%</p>
-                </div>
-                <CatalogPdfTrack pct={pct} />
-                <p className="mt-2 text-[12px] text-[var(--neu-text-dim)] truncate">{stepDetail(running.progress)}</p>
-            </div>
-        </div>
+        <button
+            type="button"
+            onClick={() => { askOpenStudio(true); onOpen(); }}
+            aria-label={`${label}, open`}
+            // before: a taller, wider tap area than the pill looks
+            className="pointer-events-auto absolute inset-x-0 -top-2 mx-auto w-fit h-6 px-2.5 flex items-center gap-1.5 rounded-full neu-raised-sm text-[12px] font-medium tabular-nums text-[var(--neu-text)] animate-fade-in before:absolute before:-inset-x-4 before:-top-2 before:bottom-0"
+        >
+            <CatalogPdfRing size={12} />
+            {label}
+        </button>
     );
 };

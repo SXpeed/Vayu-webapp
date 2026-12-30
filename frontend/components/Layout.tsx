@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, useMemo, useOptimistic, startTransi
 import { BottomNav } from '../components/BottomNav';
 import { Sidebar } from '../components/Sidebar';
 import { AdminPanel } from '../components/AdminPanel';
-import { CatalogPdfBar } from '../components/CatalogPdfBar';
 import { AuthUser } from '../services/authService';
 import { ViewState } from '../types';
 import { CanFn, makeCan, permissionsOf } from '../access';
@@ -129,8 +128,6 @@ const Layout: React.FC<{
             {/* Bottom Navigation (phone only) */}
             {!isLogin && <div className="lg:hidden"><BottomNav currentView={shownView} onChangeView={goTo} can={can} /></div>}
           </div>
-
-          <CatalogPdfBar />
 
           {/* Admin (full-screen overlay; it shows each person only their sections) */}
           {showAdmin && userProfile && (

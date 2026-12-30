@@ -9,6 +9,8 @@ import { toBodyPx } from '../uiSize';
 import { CountBadge, useInbox } from '../hooks/useInbox';
 import { NotificationSheet } from './NotificationBell';
 import { NAV_GROUPS } from './navConfig';
+import { CatalogPdfRing } from './CatalogPdfBar';
+import { askOpenStudio, percentDone, useRunningCatalogPdf } from '../services/runningCatalogPdf';
 
 interface SidebarProps {
     currentView: ViewState;
@@ -51,6 +53,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const tipProps = (label: string) => ({ onMouseEnter: showTip(label), onMouseLeave: hideTip, onFocus: showTip(label), onBlur: hideTip });
     const { unreadCount, unreadInquiryIds, unreadChatTotal } = useInbox();
     const [bellOpen, setBellOpen] = useState(false);
+    const catalogPdf = useRunningCatalogPdf();
     const unreadOf: Partial<Record<ViewState, number>> = { inquiry: unreadInquiryIds.size, messaging: unreadChatTotal };
     const words = (userName ?? '').trim().split(/\s+/).filter(Boolean);
     const initials = (words.length > 1 ? words[0][0] + words.at(-1)![0] : words[0]?.[0] ?? '?').toUpperCase();
@@ -162,6 +165,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                 {/* Notifications, admin, and who is signed in. */}
                 <div className="mt-2 pt-2 space-y-0.5 border-t border-[var(--neu-line)]">
+                    {catalogPdf && renderRow({
+                        key: 'catalog-pdf', label: `Catalog PDF ${percentDone(catalogPdf.progress)}%`, icon: CatalogPdfRing, tint: '', isActive: false,
+                        onClick: () => { askOpenStudio(true); onNavigate('catalogs'); },
+                    })}
                     {renderRow({
                         key: 'notifications', label: 'Notifications', icon: Bell, tint: 'home-tint-amber', isActive: bellOpen, onClick: () => setBellOpen(true), count: unreadCount,
                     })}
