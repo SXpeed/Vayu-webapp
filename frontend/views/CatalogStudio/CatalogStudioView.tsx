@@ -436,7 +436,7 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
                     </button>
                     <div className="min-w-0 flex-1">
                         <h2 className="text-xl font-serif leading-tight tracking-wide text-gold-700 dark:text-gold-300 truncate">Catalog Studio</h2>
-                        <p className="text-[11px] uppercase tracking-[0.12em] text-gray-600 dark:text-gray-400 font-light truncate">
+                        <p className="text-[12px] uppercase tracking-[0.12em] text-gray-600 dark:text-gray-400 font-light truncate">
                             {catalogName} · {artworkCountLabel}
                         </p>
                     </div>
@@ -486,7 +486,7 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
                                             className="group flex flex-col items-center gap-1.5 active-scale"
                                         >
                                             <ThemeThumb themeId={theme.id} selected={selected} sample={catalogArtworks[0]} />
-                                            <span className={`text-[11px] leading-tight text-center ${selected ? 'font-semibold text-gold-700 dark:text-gold-300' : 'text-gray-600 dark:text-gray-400'}`}>
+                                            <span className={`text-[12px] leading-tight text-center ${selected ? 'font-semibold text-gold-700 dark:text-gold-300' : 'text-gray-600 dark:text-gray-400'}`}>
                                                 {theme.name}
                                             </span>
                                         </button>
@@ -509,7 +509,7 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
 
                             {/* Recent colours + hex entry */}
                             <div className="flex items-center gap-3">
-                                <span className="text-[11px] uppercase tracking-[0.12em] text-gray-600 dark:text-gray-400 w-14 shrink-0">Recent</span>
+                                <span className="text-[12px] uppercase tracking-[0.12em] text-gray-600 dark:text-gray-400 w-14 shrink-0">Recent</span>
                                 <div className="flex gap-1.5 shrink-0">
                                     {RECENT_COLOR_SLOTS.map((slotId, idx) => {
                                         const recent = options.recentColors?.[idx];
@@ -576,7 +576,7 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
                                                 className={`w-full aspect-[210/297] rounded-md ${selected ? 'ring-2 ring-gold-500 ring-offset-2 ring-offset-[var(--neu-bg)]' : 'neu-raised-sm'}`}
                                                 style={{ background: pageBackgroundCss(selectedTheme, palette.bg, { ...options, gradientStyle: opt }) }}
                                             />
-                                            <span className={`text-[11px] leading-none ${selected ? 'font-semibold text-gold-700 dark:text-gold-300' : 'text-gray-600 dark:text-gray-400'}`}>
+                                            <span className={`text-[12px] leading-none ${selected ? 'font-semibold text-gold-700 dark:text-gold-300' : 'text-gray-600 dark:text-gray-400'}`}>
                                                 {opt}
                                             </span>
                                         </button>
@@ -634,7 +634,7 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
                                                     <span className={`w-3.5 h-3.5 rounded-full ${selected ? 'neu-check-on' : 'neu-check'}`}>
                                                         {selected && <Check size={12} />}
                                                     </span>
-                                                    <span className={`text-[11px] truncate ${selected ? 'font-semibold text-gold-700 dark:text-gold-300' : 'text-gray-700 dark:text-gray-300'}`}>
+                                                    <span className={`text-[12px] truncate ${selected ? 'font-semibold text-gold-700 dark:text-gold-300' : 'text-gray-700 dark:text-gray-300'}`}>
                                                         {caption}
                                                     </span>
                                                 </span>
@@ -722,7 +722,7 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
                                 </div>
                             </div>
                             <div className="mt-3 flex items-center justify-between gap-3">
-                                <p className="text-[11px] text-gray-600 dark:text-gray-400 font-light">
+                                <p className="text-[12px] text-gray-600 dark:text-gray-400 font-light">
                                     Keeps its proportions and stays inside the page border.
                                 </p>
                                 <button
@@ -733,7 +733,7 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
                                         localforage.setItem('vayu-pdf-options', next).catch(console.error);
                                         return next;
                                     })}
-                                    className="shrink-0 inline-flex items-center gap-1 text-[11px] font-medium text-gold-700 dark:text-gold-300 disabled:opacity-40 active-scale"
+                                    className="shrink-0 inline-flex items-center gap-1 text-[12px] font-medium text-gold-700 dark:text-gold-300 disabled:opacity-40 active-scale"
                                 >
                                     <RotateCcw size={12} /> Reset
                                 </button>
@@ -765,7 +765,7 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
                                 })}
                             </div>
                             {descriptionHidden && (
-                                <p className="mt-3 flex items-start gap-2 text-[11px] text-amber-700 dark:text-amber-400">
+                                <p className="mt-3 flex items-start gap-2 text-[12px] text-amber-700 dark:text-amber-400">
                                     <TriangleAlert size={14} className="shrink-0 mt-px" />
                                     Descriptions print on the second-image page — turn on <span className="font-semibold">Second image</span> below.
                                 </p>
@@ -797,7 +797,7 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
                                             </span>
                                             <span className="flex-1 min-w-0">
                                                 <span className={`block text-xs ${on ? 'font-semibold text-gold-700 dark:text-gold-300' : 'font-medium text-gray-800 dark:text-gray-200'}`}>{opt.label}</span>
-                                                <span className="block text-[11px] text-gray-600 dark:text-gray-400 font-light truncate">{opt.desc}</span>
+                                                <span className="block text-[12px] text-gray-600 dark:text-gray-400 font-light truncate">{opt.desc}</span>
                                             </span>
                                             <span className="neu-badge shrink-0 tabular-nums">+{adds}</span>
                                         </button>
@@ -824,7 +824,7 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
                     strip (on the page root) left a band of dead space under it. */}
                 <div className="shrink-0 border-t border-gray-200/70 dark:border-white/5 px-4 pt-3 pb-[calc(0.75rem+var(--safe-bottom-tucked))] bg-[var(--neu-bg)]">
                     {artPageCount === 0 && (
-                        <p className="mb-2 flex items-center gap-1.5 text-[11px] text-amber-700 dark:text-amber-400">
+                        <p className="mb-2 flex items-center gap-1.5 text-[12px] text-amber-700 dark:text-amber-400">
                             <TriangleAlert size={12} className="shrink-0" />
                             These page options produce no pages for this catalog.
                         </p>
@@ -853,7 +853,7 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
                             ) : (
                                 <span className="flex items-center justify-center gap-2">
                                     <span>Generate PDF</span>
-                                    <span className="text-[11px] font-normal opacity-70">· {pageCountLabel}</span>
+                                    <span className="text-[12px] font-normal opacity-70">· {pageCountLabel}</span>
                                 </span>
                             )}
                         </button>
@@ -886,7 +886,7 @@ export const CatalogStudioView: React.FC<CatalogStudioViewProps> = ({
             {showMobilePreview && (
                 <div className="absolute inset-0 z-[80] bg-black/70 backdrop-blur-sm lg:hidden flex flex-col animate-fade-in">
                     <div className="flex justify-between items-center px-3 pt-[calc(0.75rem+var(--safe-top))] pb-2">
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/80 pl-2">
+                        <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/80 pl-2">
                             {activeThemeInfo.name} · {pageCountLabel}
                         </span>
                         <button className="w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center active-scale" aria-label="Close preview" onClick={() => setShowMobilePreview(false)}>
@@ -1032,12 +1032,12 @@ const GenerationProgress: React.FC<{ progress: CatalogPdfProgress | null; remove
                                 {state === 'waiting' && <span className="w-3 h-3 rounded-full border border-gray-400/70 dark:border-white/25" />}
                             </span>
                             <span className="min-w-0 flex-1">
-                                <span className={`block text-[11px] leading-4 ${STEP_TEXT[state]}`}>
+                                <span className={`block text-[12px] leading-4 ${STEP_TEXT[state]}`}>
                                     <span className="sr-only">{`Step ${i + 1}, ${STEP_SPOKEN[state]}: `}</span>
                                     {step.label}
                                 </span>
                                 {state === 'current' && progress && (
-                                    <span className="block text-[11px] leading-4 text-gray-600 dark:text-gray-400 truncate">{stepDetail(progress)}</span>
+                                    <span className="block text-[12px] leading-4 text-gray-600 dark:text-gray-400 truncate">{stepDetail(progress)}</span>
                                 )}
                             </span>
                         </li>
@@ -1185,7 +1185,7 @@ const ColourPicker: React.FC<{
                 <span className="w-9 h-9 rounded-lg shrink-0 neu-raised-sm" style={{ background: usingTheme ? themeSwatch : hex }} />
                 <span className="flex-1 min-w-0">
                     <span className="block text-xs font-medium text-gray-800 dark:text-gray-200 tabular-nums">{usingTheme ? 'Theme colour' : hex.toUpperCase()}</span>
-                    <span className="block text-[11px] text-gray-600 dark:text-gray-400 font-light">
+                    <span className="block text-[12px] text-gray-600 dark:text-gray-400 font-light">
                         {usingTheme ? 'Drag in the colour area to choose your own' : 'Drag to change; saved when you let go'}
                     </span>
                 </span>
@@ -1193,7 +1193,7 @@ const ColourPicker: React.FC<{
                     type="button"
                     onClick={onThemeColour}
                     aria-pressed={usingTheme}
-                    className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium active-scale ${usingTheme ? 'neu-inset text-gold-700 dark:text-gold-300' : 'neu-raised-sm text-gray-700 dark:text-gray-300'}`}
+                    className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium active-scale ${usingTheme ? 'neu-inset text-gold-700 dark:text-gold-300' : 'neu-raised-sm text-gray-700 dark:text-gray-300'}`}
                 >
                     <span className="w-3.5 h-3.5 rounded-full" style={{ background: themeSwatch }} />
                     <span>Theme colour</span>
@@ -1210,8 +1210,8 @@ const ColourPicker: React.FC<{
 const StudioSection: React.FC<{ title: string; hint?: string; children?: React.ReactNode }> = ({ title, hint, children }) => (
     <section className="neu-card p-4 lg:p-5">
         <div className="mb-3">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-800 dark:text-gray-100">{title}</h3>
-            {hint && <p className="mt-0.5 text-[11px] text-gray-600 dark:text-gray-400 font-light truncate">{hint}</p>}
+            <h3 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-gray-800 dark:text-gray-100">{title}</h3>
+            {hint && <p className="mt-0.5 text-[12px] text-gray-600 dark:text-gray-400 font-light truncate">{hint}</p>}
         </div>
         {children}
     </section>
@@ -1241,7 +1241,7 @@ const MmSlider: React.FC<{
     };
     return (
         <div className="flex items-center gap-2">
-            <label htmlFor={`${id}-range`} className="text-[11px] uppercase tracking-[0.1em] leading-tight text-gray-600 dark:text-gray-400 w-[4.25rem] shrink-0">
+            <label htmlFor={`${id}-range`} className="text-[12px] uppercase tracking-[0.1em] leading-tight text-gray-600 dark:text-gray-400 w-[4.25rem] shrink-0">
                 {label}
             </label>
             <input
@@ -1310,7 +1310,7 @@ const LastPageSection: React.FC<{
                     >
                         <X size={16} />
                     </button>
-                    <span className={`text-[11px] leading-tight text-center ${none ? 'font-semibold text-gold-700 dark:text-gold-300' : 'text-gray-600 dark:text-gray-400'}`}>No last page</span>
+                    <span className={`text-[12px] leading-tight text-center ${none ? 'font-semibold text-gold-700 dark:text-gold-300' : 'text-gray-600 dark:text-gray-400'}`}>No last page</span>
                 </div>
 
                 {designs.map((url, index) => (
@@ -1344,11 +1344,11 @@ const LastPageSection: React.FC<{
                             <span className="sr-only">Add a last page design</span>
                             <input type="file" accept="image/*" className="sr-only" disabled={uploading !== null} onChange={e => onUpload(e, null)} />
                         </label>
-                        <span className="text-[11px] leading-tight text-center text-gray-600 dark:text-gray-400">Add design</span>
+                        <span className="text-[12px] leading-tight text-center text-gray-600 dark:text-gray-400">Add design</span>
                     </div>
                 )}
             </div>
-            <p className="mt-3 text-[11px] text-gray-600 dark:text-gray-400 font-light">
+            <p className="mt-3 text-[12px] text-gray-600 dark:text-gray-400 font-light">
                 {designs.length} of {MAX_END_PAGES} saved · press and hold a design to see it larger
             </p>
         </StudioSection>
@@ -1565,8 +1565,8 @@ const PreviewToolbar: React.FC<{
 }> = ({ themeName, pageCountLabel, page, pageIdx, pageCount, removeBackground, onPrev, onNext }) => (
     <div className="flex items-center justify-between gap-4 px-8 pt-5 pb-3">
         <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-700 dark:text-gray-200">Live preview</p>
-            <p className="text-[11px] text-gray-600 dark:text-gray-400 font-light truncate">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-gray-700 dark:text-gray-200">Live preview</p>
+            <p className="text-[12px] text-gray-600 dark:text-gray-400 font-light truncate">
                 {themeName} · A4 portrait · {pageCountLabel}
                 {page && <> · {describePage(page)}</>}
             </p>

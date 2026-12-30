@@ -48,7 +48,7 @@ export const PhotoAttachments: React.FC<PhotoAttachmentsProps> = ({ urls, onAdd,
 
     // One row: the photos, then two small tiles to add more (camera, or several from the gallery).
     const tile = 'w-16 h-16 shrink-0 rounded-xl';
-    const addTile = `${tile} home-tile border border-dashed border-[var(--neu-line)] flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-[var(--neu-text)] active-scale`;
+    const addTile = `${tile} home-tile border border-dashed border-[var(--neu-line)] flex flex-col items-center justify-center gap-1 text-[12px] font-medium text-[var(--neu-text)] active-scale`;
     return (
         <div>
             <div className="flex gap-2 flex-wrap">

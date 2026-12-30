@@ -48,7 +48,7 @@ export const SalesTrend: React.FC<{ hidden?: boolean; refreshKey?: unknown }> = 
                     );
                 })}
             </svg>
-            <div aria-hidden="true" className="grid grid-cols-12 mt-1 text-[11px] text-center text-[var(--neu-text-dim)]">
+            <div aria-hidden="true" className="grid grid-cols-12 mt-1 text-[12px] text-center text-[var(--neu-text-dim)]">
                 {months.map(m => <span key={m.month}>{monthName(m.month, 'short').slice(0, 3)}</span>)}
             </div>
             <table className="sr-only">

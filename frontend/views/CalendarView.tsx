@@ -57,7 +57,7 @@ function buildMonthGrid(year: number, month: number): CalendarCell[][] {
 type CellSize = 'phone' | 'mini' | 'large';
 const CELL: Record<CellSize, { cls: string; num: string; top: string; size: string; dots: string }> = {
     phone: { cls: 'aspect-square w-full pt-[7px]', num: 'text-[13px]', top: '7px', size: '13px', dots: 'mt-auto mb-[6px]' },
-    mini: { cls: 'h-7 w-full pt-[5px] !rounded-md', num: 'text-[11px]', top: '5px', size: '10px', dots: 'mt-auto mb-[3px] scale-75' },
+    mini: { cls: 'h-7 w-full pt-[5px] !rounded-md', num: 'text-[12px]', top: '5px', size: '10px', dots: 'mt-auto mb-[3px] scale-75' },
     large: { cls: 'aspect-square w-full pt-2.5', num: 'text-[15px]', top: '10px', size: '15px', dots: 'mt-auto mb-2' },
 };
 
@@ -253,7 +253,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ events, onBack, onUp
                 // scroller, where a floating stepper would cover them.
                 floatTools={false}
                 actions={
-                    <Button onClick={goToday} className="text-[11px] uppercase tracking-widest px-3 py-1.5">
+                    <Button onClick={goToday} className="text-[12px] uppercase tracking-widest px-3 py-1.5">
                         Today
                     </Button>
                 }
@@ -274,7 +274,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ events, onBack, onUp
                         {([['Month', false], ['Year', true]] as const).map(([name, year]) => (
                             <button key={name} type="button" aria-pressed={phoneYear === year}
                                 onClick={() => { setZoomFrom(null); setPhoneYear(year); }}
-                                className={`px-3.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider active-scale ${phoneYear === year ? 'neu-raised-sm text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>
+                                className={`px-3.5 py-1 rounded-full text-[12px] font-semibold uppercase tracking-wider active-scale ${phoneYear === year ? 'neu-raised-sm text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>
                                 {name}
                             </button>
                         ))}
@@ -290,7 +290,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ events, onBack, onUp
             </PageHeader>
 
             {/* Legend: events in their own colour, holidays a muted red, today's bar */}
-            <div className="flex items-center gap-4 px-4 pb-2 text-[11px] text-[var(--neu-text-dim)]">
+            <div className="flex items-center gap-4 px-4 pb-2 text-[12px] text-[var(--neu-text-dim)]">
                 <span className="flex items-center gap-1.5"><span className="cal-dot bg-[var(--neu-text-dim)]" />Event</span>
                 <span className="flex items-center gap-1.5"><span className="cal-dot bg-[#b0544a] dark:bg-[#e3958b]" />Holiday</span>
                 <span className="flex items-center gap-1.5"><span className="w-3 h-[2px] rounded-full bg-[var(--neu-gold)]" />Today</span>
@@ -302,7 +302,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ events, onBack, onUp
                     {Array.from({ length: 12 }, (_, m) => (
                         <button key={m} type="button" onClick={() => zoomInto(m)} aria-label={`Open ${MONTHS[m]} ${viewYear}`}
                             className="neu-card p-1.5 text-left active-scale animate-fade-in-up" style={{ animationDelay: `${m * 20}ms` }}>
-                            <p className={`text-[11px] font-semibold uppercase tracking-[0.12em] px-0.5 mb-0.5 ${m === today.getMonth() && viewYear === today.getFullYear() ? 'text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text)]'}`}>
+                            <p className={`text-[12px] font-semibold uppercase tracking-[0.12em] px-0.5 mb-0.5 ${m === today.getMonth() && viewYear === today.getFullYear() ? 'text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text)]'}`}>
                                 {MONTHS[m].slice(0, 3)}
                             </p>
                             {buildMonthGrid(viewYear, m).map(week => (
@@ -315,7 +315,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ events, onBack, onUp
                                         else if (holidayOn(cell.date)) tone = 'text-[#b0544a] dark:text-[#e3958b]';
                                         return (
                                             <span key={dayKey(cell.date)} aria-hidden
-                                                className={`relative text-center text-[11px] leading-[13px] tabular-nums ${tone}`}>
+                                                className={`relative text-center text-[12px] leading-[13px] tabular-nums ${tone}`}>
                                                 {cell.date.getDate()}
                                                 {evs.length > 0 && <span className="absolute left-1/2 -translate-x-1/2 bottom-[-1px] w-[3px] h-[3px] rounded-full" style={{ backgroundColor: eventColor(evs[0]) }} />}
                                             </span>
@@ -332,7 +332,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ events, onBack, onUp
                     style={zoomFrom ? { transformOrigin: zoomFrom } : undefined} {...swipeHandlers}>
                     <div className="grid grid-cols-7 pb-1">
                         {WEEKDAYS.map(day => (
-                            <div key={day} className="text-center text-[11px] font-semibold text-[var(--neu-text-dim)] uppercase tracking-[0.12em] py-1">
+                            <div key={day} className="text-center text-[12px] font-semibold text-[var(--neu-text-dim)] uppercase tracking-[0.12em] py-1">
                                 {day.charAt(0)}
                             </div>
                         ))}
@@ -381,7 +381,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ events, onBack, onUp
                                         aria-label={`Enlarge ${MONTHS[m]} ${viewYear}`}
                                         className="w-full flex items-center justify-between mb-1 px-0.5 cursor-pointer select-none"
                                     >
-                                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text)]">{MONTHS[m]}</p>
+                                        <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text)]">{MONTHS[m]}</p>
                                         <span className="flex items-center gap-1">
                                             {isCurrentMonth && <span className="w-1.5 h-1.5 rounded-full bg-gold-500" title="This month" />}
                                             <ChevronDown
@@ -392,7 +392,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ events, onBack, onUp
                                     </button>
                                     <div className="grid grid-cols-7 gap-x-[2px]">
                                         {WEEKDAYS.map((d, i) => (
-                                            <div key={i} className="text-center text-[11px] font-semibold text-[var(--neu-text-dim)] py-0.5">{d.charAt(0)}</div>
+                                            <div key={i} className="text-center text-[12px] font-semibold text-[var(--neu-text-dim)] py-0.5">{d.charAt(0)}</div>
                                         ))}
                                     </div>
                                     {miniCells.map(week => (
@@ -412,7 +412,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ events, onBack, onUp
                     <h2 className="text-xs font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest">
                         {selectedDay.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
                     </h2>
-                    <span className="text-[11px] text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                    <span className="text-[12px] text-gray-600 dark:text-gray-300 uppercase tracking-wider">
                         {selectedDay.toLocaleDateString('en-IN', { year: 'numeric' })}
                     </span>
                 </div>
@@ -487,7 +487,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ events, onBack, onUp
 
                         <div className="grid grid-cols-7 gap-1">
                             {WEEKDAYS.map(d => (
-                                <div key={d} className="text-center text-[11px] font-semibold text-[var(--neu-text-dim)] uppercase tracking-[0.12em] py-1">{d}</div>
+                                <div key={d} className="text-center text-[12px] font-semibold text-[var(--neu-text-dim)] uppercase tracking-[0.12em] py-1">{d}</div>
                             ))}
                         </div>
                         {buildMonthGrid(viewYear, openMonth).map(week => (

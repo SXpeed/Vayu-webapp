@@ -22,9 +22,9 @@ const StatTile: React.FC<{ icon: React.ReactNode; label: string; onOpen?: () => 
     <Tag type={onOpen ? 'button' : undefined} onClick={onOpen} className={`neu-card p-3 lg:p-4 w-full h-full text-left flex flex-col justify-start ${onOpen ? 'active-scale hover:border-gold-500 transition-colors' : ''}`}>
         <div className="flex items-center gap-2 mb-1.5">
             {icon}
-            <span className="text-[11px] font-medium uppercase tracking-widest text-gray-700 dark:text-gray-300 truncate">{label}</span>
+            <span className="text-[12px] font-medium uppercase tracking-widest text-gray-700 dark:text-gray-300 truncate">{label}</span>
         </div>
-        <p className="text-xl lg:text-2xl font-serif text-gray-900 dark:text-white">{children}</p>
+        <p className="text-2xl lg:text-[32px] leading-tight font-semibold text-gray-900 dark:text-white">{children}</p>
         {footer && <div className="mt-auto pt-1.5 w-full">{footer}</div>}
     </Tag>
     );
@@ -52,19 +52,19 @@ const SalesTile: React.FC<{
             <button type="button" onClick={onOpen} aria-label="Open Sales" className="absolute inset-0 z-[1] w-full h-full rounded-[inherit] cursor-pointer active-scale" />
             <div className="flex items-center gap-2 mb-1.5">
                 <span className="w-7 h-7 rounded-lg flex items-center justify-center home-tint-green"><HandCoins size={14} /></span>
-                <span className="text-[11px] font-medium uppercase tracking-widest text-gray-700 dark:text-gray-300 truncate">Sales</span>
+                <span className="text-[12px] font-medium uppercase tracking-widest text-gray-700 dark:text-gray-300 truncate">Sales</span>
                 <button type="button" onClick={onToggleHidden} aria-pressed={!hidden}
                     aria-label={hidden ? 'Show sales amounts' : 'Hide sales amounts'} title={hidden ? 'Show amounts' : 'Hide amounts'}
                     className="relative z-[2] ml-auto -my-1.5 -mr-1.5 w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-gold-700 dark:hover:text-gold-300 active-scale">
                     {hidden ? <Eye size={16} /> : <EyeOff size={16} />}
                 </button>
             </div>
-            <p className="text-xl lg:text-2xl font-serif tabular-nums text-gray-900 dark:text-white truncate">{figure}</p>
+            <p className="text-2xl lg:text-[32px] leading-tight font-semibold tabular-nums text-gray-900 dark:text-white truncate">{figure}</p>
             <div className="mt-auto pt-1 flex items-center gap-1 -mx-1.5 -mb-1.5">
                 <button type="button" onClick={() => onMonth(shiftMonth(month, -1))} aria-label="Previous month" className={arrow}>
                     <ChevronLeft size={14} />
                 </button>
-                <span className="min-w-0 flex-1 text-center text-[11px] text-gray-600 dark:text-gray-400 truncate" aria-live="polite">
+                <span className="min-w-0 flex-1 text-center text-[12px] text-gray-600 dark:text-gray-400 truncate" aria-live="polite">
                     {new Date(`${month}T00:00:00Z`).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' })}
                 </span>
                 <button type="button" onClick={() => onMonth(shiftMonth(month, 1))} disabled={atCurrent} aria-label="Next month" className={arrow}>
@@ -99,6 +99,16 @@ export const sameCalendarDay = (a: number, b: number): boolean => {
 };
 
 export const fmtShortDate = (d: number): string => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+
+/** Beside a follow-up: solid red once its day has passed, quiet when it is today. */
+export const DueChip: React.FC<{ at: number }> = ({ at }) => {
+    const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / 86_400_000);
+    return (
+        <span className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold tabular-nums ${days > 0 ? 'bg-red-600 text-white' : 'bg-[var(--flow-fill-hi)] text-[var(--neu-text)]'}`}>
+            {days > 0 ? `${days} ${days === 1 ? 'day' : 'days'} late` : 'Today'}
+        </span>
+    );
+};
 const fmtFull = (d: number): string => new Date(d).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 /** " · First venue +2" for the row's second line; empty without locations. */
@@ -111,7 +121,7 @@ const placeLine = (locations: string[] = []): string => {
 /** Everything about one event, shown when its row on Home is opened. */
 export const EventDetails: React.FC<{ ev: CalendarEvent }> = ({ ev }) => {
     const todos = ev.todos || [];
-    const head = 'text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text-dim)] mb-1';
+    const head = 'text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text-dim)] mb-1';
     return (
         <div id={`event-${ev.id}`} className="pl-[4.25rem] pr-3 pb-3 space-y-3 text-[13px] text-[var(--neu-text)] animate-fade-in">
             <div>
@@ -149,13 +159,13 @@ export const EventDetails: React.FC<{ ev: CalendarEvent }> = ({ ev }) => {
                                     {t.done && <Check size={12} />}
                                 </span>
                                 <span className={`flex-1 min-w-0 ${t.done ? 'line-through text-[var(--neu-text-dim)]' : ''}`}>{t.text}</span>
-                                {t.assigneeName && <span className="text-[11px] font-bold text-gold-700 dark:text-gold-300 uppercase tracking-wider shrink-0">{t.assigneeName}</span>}
+                                {t.assigneeName && <span className="text-[12px] font-bold text-gold-700 dark:text-gold-300 uppercase tracking-wider shrink-0">{t.assigneeName}</span>}
                             </li>
                         ))}
                     </ul>
                 </div>
             )}
-            {ev.createdByName && <p className="text-[11px] text-[var(--neu-text-dim)]">Added by {ev.createdByName}</p>}
+            {ev.createdByName && <p className="text-[12px] text-[var(--neu-text-dim)]">Added by {ev.createdByName}</p>}
         </div>
     );
 };
@@ -250,7 +260,7 @@ const DesktopHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, u
                                 <span className="block h-1.5 rounded-full neu-inset overflow-hidden" aria-hidden>
                                     <span className="block h-full rounded-full bg-gold-500" style={{ width: `${artworks.length ? Math.round((availableArtworks / artworks.length) * 100) : 0}%` }} />
                                 </span>
-                                <span className="mt-1.5 block text-[11px] text-gray-600 dark:text-gray-400 truncate">of {artworks.length} pieces</span>
+                                <span className="mt-1.5 block text-[12px] text-gray-600 dark:text-gray-400 truncate">of {artworks.length} pieces</span>
                             </>}>
                             <CountUp value={availableArtworks} />
                         </StatTile>
@@ -259,7 +269,7 @@ const DesktopHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, u
                     {can('inquiries') && (
                         <div className="hidden lg:block">
                             <StatTile icon={<span className="w-7 h-7 rounded-lg flex items-center justify-center home-tint-violet"><Inbox size={14} /></span>} label="Inquiries" onOpen={() => onNavigate('inquiry')}
-                                footer={<span className="block text-[11px] text-gray-600 dark:text-gray-400 truncate">unread{followUpNote}</span>}>
+                                footer={<span className="block text-[12px] text-gray-600 dark:text-gray-400 truncate">unread{followUpNote}</span>}>
                                 <CountUp value={unreadInquiryIds.size} />
                             </StatTile>
                         </div>
@@ -267,7 +277,7 @@ const DesktopHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, u
                     {can('messages') && (
                         <div className="hidden lg:block">
                             <StatTile icon={<span className="w-7 h-7 rounded-lg flex items-center justify-center home-tint-teal"><MessageCircle size={14} /></span>} label="Messages" onOpen={() => onNavigate('messaging')}
-                                footer={<span className="block text-[11px] text-gray-600 dark:text-gray-400 truncate">unread chats</span>}>
+                                footer={<span className="block text-[12px] text-gray-600 dark:text-gray-400 truncate">unread chats</span>}>
                                 <CountUp value={unreadChatTotal} />
                             </StatTile>
                         </div>
@@ -279,7 +289,7 @@ const DesktopHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, u
             <div className="mt-6 lg:mt-8 space-y-8 w-full lg:grid lg:grid-cols-3 lg:gap-x-6 lg:gap-y-8 lg:space-y-0 lg:items-start">
                 {/* Quick access: every screen the dock doesn't hold, all in one view (phones; the desktop sidebar lists them). */}
                 <section className="lg:hidden animate-fade-in-up space-y-3" style={{ animationDelay: '150ms' }}>
-                    <h2 className="text-xs font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest px-3">Quick access</h2>
+                    <h2 className="text-[16px] lg:text-[18px] font-semibold text-[var(--neu-text)] px-3">Quick access</h2>
                     <div className="grid grid-cols-4 gap-2">
                         {QUICK_ACCESS.filter(i => canOpenView(can, i.id)).map(({ id, label, icon: Icon }) => (
                         <button
@@ -288,7 +298,7 @@ const DesktopHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, u
                             className="neu-card min-w-0 h-[68px] px-1 flex flex-col items-center justify-center gap-1.5 hover:border-gold-500 dark:hover:border-gold-500 transition-colors active-scale"
                         >
                             <span className="shrink-0 text-brand-900 dark:text-gold-400"><Icon size={18} /></span>
-                            <span className="min-w-0 max-w-full text-[11px] font-medium text-gray-600 dark:text-gray-300 text-center leading-tight line-clamp-2">{label}</span>
+                            <span className="min-w-0 max-w-full text-[12px] font-medium text-gray-600 dark:text-gray-300 text-center leading-tight line-clamp-2">{label}</span>
                         </button>
                         ))}
                     </div>
@@ -297,7 +307,7 @@ const DesktopHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, u
                 {/* Follow-ups due: clients someone promised to get back to, today or earlier. */}
                 {followUps.length > 0 && onOpenInquiry && (
                     <section className="animate-fade-in-up lg:col-span-2" aria-labelledby="home-followups">
-                        <h2 id="home-followups" className="text-xs font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest mb-3 px-3">Follow-ups due ({followUps.length})</h2>
+                        <h2 id="home-followups" className="text-[16px] lg:text-[18px] font-semibold text-[var(--neu-text)] mb-3 px-1">Follow-ups due ({followUps.length})</h2>
                         <ul className="neu-card px-1 py-1">
                             {followUps.slice(0, 6).map(inq => (
                                 <li key={inq.id} className="border-b border-[var(--neu-line)] last:border-b-0">
@@ -307,6 +317,7 @@ const DesktopHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, u
                                             <span className="block truncate text-[14px] font-medium text-[var(--neu-text)]">{inq.customerName || inq.inquiryNumber}</span>
                                             <span className="block truncate text-[12px] text-[var(--neu-text-dim)]">{inq.inquiryNumber} · due {new Date(inq.followUpAt!).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
                                         </span>
+                                        <DueChip at={inq.followUpAt!} />
                                         <ChevronRight size={16} aria-hidden="true" className="text-[var(--neu-text-dim)]" />
                                     </button>
                                 </li>
@@ -319,19 +330,19 @@ const DesktopHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, u
                 {/* Upcoming Events (calendar) — read here; added and edited in Admin → Events */}
                 {can('calendar') && (
                 <section className="animate-fade-in-up lg:col-span-2" style={{ animationDelay: '120ms' }}>
-                    <div className="flex justify-between items-end mb-3 px-3">
-                        <h2 className="text-xs font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest">Events</h2>
+                    <div className="flex justify-between items-end mb-3 px-1">
+                        <h2 className="text-[16px] lg:text-[18px] font-semibold text-[var(--neu-text)]">Events</h2>
                         <div className="flex items-center gap-2">
                             <button
                                 onClick={() => onNavigate('calendar')}
                                 aria-label="Open full calendar"
                                 title="Open full calendar"
-                                className="text-[11px] font-medium uppercase tracking-wider flex items-center gap-1 px-2 py-2 -my-2 rounded-lg text-gray-700 dark:text-gray-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors active-scale"
+                                className="text-[12px] font-medium uppercase tracking-wider flex items-center gap-1 px-2 py-2 -my-2 rounded-lg text-gray-700 dark:text-gray-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors active-scale"
                             >
                                 <CalendarDays size={12} /> Calendar
                             </button>
                             {canEditEvents && (
-                                <button onClick={() => openAdmin('events')} className="text-[11px] font-medium text-gold-700 dark:text-gold-300 uppercase tracking-wider flex items-center gap-1 px-2 py-2 -my-2 rounded-lg active-scale">
+                                <button onClick={() => openAdmin('events')} className="text-[12px] font-medium text-gold-700 dark:text-gold-300 uppercase tracking-wider flex items-center gap-1 px-2 py-2 -my-2 rounded-lg active-scale">
                                     <Settings2 size={12} /> Manage
                                 </button>
                             )}
@@ -352,7 +363,7 @@ const DesktopHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, u
                                         <button type="button" onClick={() => setOpenEventId(open ? null : ev.id)} aria-expanded={open} aria-controls={`event-${ev.id}`}
                                             className="w-full flex items-center gap-3 px-2 py-2.5 text-left rounded-xl active-scale">
                                             <span className="w-11 shrink-0 text-center">
-                                                <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text-dim)] leading-none">
+                                                <span className="block text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text-dim)] leading-none">
                                                     {MONTHS_SHORT[start.getMonth()]}
                                                 </span>
                                                 <span className="block font-serif text-[22px] leading-tight text-[var(--neu-text)] tabular-nums">{start.getDate()}</span>
@@ -382,11 +393,10 @@ const DesktopHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, u
                             )}
                         </ul>
                     ) : (
-                        <div className="neu-card px-5 py-6 text-center">
-                            <p className="text-[13px] text-[var(--neu-text)]">No upcoming events</p>
-                            <p className="mt-1 text-[12px] text-[var(--neu-text-dim)]">An exhibition, a client visit, a delivery — add it in Admin → Events to plan its tasks.</p>
+                        <div className="neu-card px-4 py-2 min-h-[52px] flex items-center justify-between gap-3">
+                            <p className="text-[13px] text-[var(--neu-text-dim)]">No upcoming events</p>
                             {canEditEvents && (
-                                <button type="button" onClick={() => openAdmin('events')} className="quiet-btn mt-2 !text-[var(--neu-text)] font-medium"><Plus size={14} /> Add event</button>
+                                <button type="button" onClick={() => openAdmin('events')} className="quiet-btn !text-[var(--neu-text)] font-medium"><Plus size={14} /> Add event</button>
                             )}
                         </div>
                     )}
@@ -396,7 +406,7 @@ const DesktopHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembers, u
                 {/* Tasks: across every event, by when they are due */}
                 {can('calendar') && (
                 <section className="animate-fade-in-up lg:col-start-3 lg:row-start-1 lg:row-span-2" style={{ animationDelay: '120ms' }} aria-labelledby="home-tasks">
-                    <h2 id="home-tasks" className="text-xs font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest mb-3 px-3">Tasks</h2>
+                    <h2 id="home-tasks" className="text-[16px] lg:text-[18px] font-semibold text-[var(--neu-text)] mb-3 px-1">Tasks</h2>
                     <TaskBoard
                         events={events}
                         teamMembers={teamMembers}

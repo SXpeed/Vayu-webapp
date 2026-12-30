@@ -282,7 +282,7 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                     <button
                         type="button"
                         onClick={() => setTab('catalogs')}
-                        className={`flex-1 lg:flex-none lg:px-8 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest transition-colors active-scale ${tab === 'catalogs'
+                        className={`flex-1 lg:flex-none lg:px-8 py-2 rounded-full text-[12px] font-bold uppercase tracking-widest transition-colors active-scale ${tab === 'catalogs'
                             ? 'neu-inset text-gold-700 dark:text-gold-300'
                             : 'neu-raised-sm neu-btn text-gray-700 dark:text-gray-300'
                             }`}
@@ -292,7 +292,7 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                     <button
                         type="button"
                         onClick={() => setTab('create')}
-                        className={`flex-1 lg:flex-none lg:px-8 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest transition-colors active-scale ${tab === 'create'
+                        className={`flex-1 lg:flex-none lg:px-8 py-2 rounded-full text-[12px] font-bold uppercase tracking-widest transition-colors active-scale ${tab === 'create'
                             ? 'neu-inset text-gold-700 dark:text-gold-300'
                             : 'neu-raised-sm neu-btn text-gray-700 dark:text-gray-300'
                             }`}
@@ -328,11 +328,11 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                             </div>
                             <div className="flex-1 flex flex-col px-1.5 pt-3 pb-1 min-w-0">
                                 <h3 className="font-serif text-[15px] leading-snug text-[var(--neu-text)] line-clamp-2 min-h-[2.75em]">{catalog.name}</h3>
-                                <p className="mt-1 text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)]">
+                                <p className="mt-1 text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)]">
                                     {catalog.artworkIds.length} {catalog.artworkIds.length === 1 ? 'artwork' : 'artworks'}
                                 </p>
                                 {catalog.description && (
-                                    <p className="mt-1 text-[11px] text-[var(--neu-text-dim)] line-clamp-2">{catalog.description}</p>
+                                    <p className="mt-1 text-[12px] text-[var(--neu-text-dim)] line-clamp-2">{catalog.description}</p>
                                 )}
                                 <div className="mt-auto pt-3">
                                     <button
@@ -340,7 +340,7 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                                         onClick={(e) => { e.stopPropagation(); handleDownloadClick(catalog); }}
                                         disabled={isGeneratingPDF}
                                         title="Open PDF generator"
-                                        className="relative z-[2] neu-raised-sm neu-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300 active-scale disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="relative z-[2] neu-raised-sm neu-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300 active-scale disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         <Download size={14} /> Make PDF
                                     </button>
@@ -379,11 +379,11 @@ export const CatalogsView: React.FC<CatalogsViewProps> = ({ catalogs, artworks, 
                         </div>
                         <div className="flex-1 flex flex-col px-1.5 pt-3 pb-1 min-w-0">
                             <h3 className="font-serif text-[15px] leading-snug text-[var(--neu-text)] line-clamp-2 min-h-[2.75em]">{catalog.name}</h3>
-                            <p className="mt-1 text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)]">
+                            <p className="mt-1 text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)]">
                                 {catalog.source === 'uploaded' ? 'Uploaded' : artworkCount(catalog.artworkIds.length)}
                             </p>
                             {catalog.description && (
-                                <p className="mt-1 text-[11px] text-[var(--neu-text-dim)] line-clamp-2">{catalog.description}</p>
+                                <p className="mt-1 text-[12px] text-[var(--neu-text-dim)] line-clamp-2">{catalog.description}</p>
                             )}
                             <div className="mt-auto pt-3 flex items-center gap-2">
                                 <button
@@ -647,7 +647,7 @@ export const CatalogFormModal: React.FC<CatalogFormModalProps> = ({ initialData,
             <div className="flex-1 overflow-y-auto p-3 pb-[calc(6rem+var(--safe-bottom-ui))] lg:pb-3 no-scrollbar flex flex-col gap-6">
                 <div className="space-y-5 neu-card p-5 lg:p-6 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
                     <div>
-                        <label htmlFor="catalog-name" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Catalog Name *</label>
+                        <label htmlFor="catalog-name" className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider">Catalog Name *</label>
                         <input
                             id="catalog-name"
                             value={name}
@@ -657,7 +657,7 @@ export const CatalogFormModal: React.FC<CatalogFormModalProps> = ({ initialData,
                         />
                     </div>
                     <div>
-                        <label htmlFor="catalog-desc" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wider">Description</label>
+                        <label htmlFor="catalog-desc" className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wider">Description</label>
                         <textarea
                             id="catalog-desc"
                             value={description}
@@ -671,8 +671,8 @@ export const CatalogFormModal: React.FC<CatalogFormModalProps> = ({ initialData,
 
                 <div className="animate-fade-in-up" style={{ animationDelay: '120ms' }}>
                     <div className="flex justify-between items-end mb-3">
-                        <h3 className="font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest text-[11px]">Select Artworks</h3>
-                        <span className="text-[11px] text-gray-700 dark:text-gray-300 uppercase tracking-wider">{selectedArtworks.size} selected</span>
+                        <h3 className="font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest text-[12px]">Select Artworks</h3>
+                        <span className="text-[12px] text-gray-700 dark:text-gray-300 uppercase tracking-wider">{selectedArtworks.size} selected</span>
                     </div>
 
                     <ArtworkPicker artworks={artworks} selected={selectedArtworks} onToggle={toggleArtwork}

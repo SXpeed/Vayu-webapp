@@ -174,7 +174,7 @@ const RosterLegend: React.FC<{
             <strong className={needCover ? 'sr-open-text' : planned ? 'text-green-700 dark:text-green-400' : 'text-[var(--neu-text-dim)]'}>
                 {needCover ? coverNote(needCover) : planned ? 'Every shift is covered' : 'No shifts planned this week'}
             </strong>
-            {manage && needCover > 0 && <button type="button" onClick={onReviewOpen} className="text-[11px] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300 active-scale">Review open shifts</button>}
+            {manage && needCover > 0 && <button type="button" onClick={onReviewOpen} className="text-[12px] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300 active-scale">Review open shifts</button>}
         </div>
         {manage && (
             <span className="inline-flex items-center gap-2 text-[var(--neu-text-dim)]"><Toggle checked={notify} onChange={() => onNotify(!notify)} label="Notify staff when publishing" />Notify staff when publishing</span>

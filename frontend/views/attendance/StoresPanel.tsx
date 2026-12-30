@@ -95,7 +95,7 @@ export const StoresPanel: React.FC<StoresPanelProps> = ({ stores, team, onChange
                 <div className="flex items-center justify-between px-1">
                     <h3 className="neu-label !mb-0">{stores.length} {stores.length === 1 ? 'store' : 'stores'}</h3>
                     {editing === null && (
-                        <button type="button" onClick={openAdd} className="neu-raised-sm neu-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--neu-gold)] active-scale">
+                        <button type="button" onClick={openAdd} className="neu-raised-sm neu-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-[var(--neu-gold)] active-scale">
                             <Plus size={14} /> Add store
                         </button>
                     )}
@@ -115,7 +115,7 @@ export const StoresPanel: React.FC<StoresPanelProps> = ({ stores, team, onChange
                                 </span>
                                 <div className="flex-1 min-w-0">
                                     <p className="text-sm font-medium text-[var(--neu-text)] truncate">{s.name}</p>
-                                    <p className="text-[11px] text-[var(--neu-text-dim)]">
+                                    <p className="text-[12px] text-[var(--neu-text-dim)]">
                                         Check-in zone {s.gpsRadius} m ·{' '}
                                         <a href={`https://maps.google.com/?q=${s.latitude},${s.longitude}`} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted hover:text-[var(--neu-gold)]">
                                             Open in Maps
@@ -125,7 +125,7 @@ export const StoresPanel: React.FC<StoresPanelProps> = ({ stores, team, onChange
                                 <button type="button" onClick={() => openEdit(s)} aria-label={`Edit ${s.name}`} className="neu-icon-btn neu-btn active-scale"><Pencil size={14} /></button>
                                 <button type="button" onClick={() => setDeleteTarget(s)} aria-label={`Delete ${s.name}`} className="neu-icon-btn neu-btn active-scale text-red-600 dark:text-red-400"><Trash2 size={14} /></button>
                             </div>
-                            <p className="mt-3 text-[11px] text-[var(--neu-text-dim)] flex items-start gap-1.5">
+                            <p className="mt-3 text-[12px] text-[var(--neu-text-dim)] flex items-start gap-1.5">
                                 <Users size={12} className="shrink-0 mt-px" />
                                 {people.length ? people.map(u => u.name).join(', ') : 'No one assigned — anyone can check in here'}
                             </p>
@@ -134,7 +134,7 @@ export const StoresPanel: React.FC<StoresPanelProps> = ({ stores, team, onChange
                 })}
 
                 {team.length > 0 && (
-                    <p className="text-[11px] text-[var(--neu-text-dim)] px-1 leading-relaxed">
+                    <p className="text-[12px] text-[var(--neu-text-dim)] px-1 leading-relaxed">
                         {unassignedCount === team.length
                             ? 'Nobody is assigned to a store yet, so anyone can check in at any store. '
                             : `${unassignedCount} of ${team.length} people can check in at any store. `}
@@ -162,7 +162,7 @@ export const StoresPanel: React.FC<StoresPanelProps> = ({ stores, team, onChange
                             <input value={form.latitude} onChange={e => setForm(f => ({ ...f, latitude: e.target.value }))} placeholder="Latitude" aria-label="Latitude" inputMode="decimal" className="neu-field" />
                             <input value={form.longitude} onChange={e => setForm(f => ({ ...f, longitude: e.target.value }))} placeholder="Longitude" aria-label="Longitude" inputMode="decimal" className="neu-field" />
                         </div>
-                        <p className="text-[11px] text-[var(--neu-text-dim)] mt-1.5 flex items-center gap-1">
+                        <p className="text-[12px] text-[var(--neu-text-dim)] mt-1.5 flex items-center gap-1">
                             <MapPin size={12} /> Stand inside the store and tap the button, or paste coordinates from Google Maps.
                         </p>
                     </div>
@@ -170,7 +170,7 @@ export const StoresPanel: React.FC<StoresPanelProps> = ({ stores, team, onChange
                     <div>
                         <label htmlFor="store-radius" className="neu-label">Check-in zone (meters)</label>
                         <input id="store-radius" value={form.gpsRadius} onChange={e => setForm(f => ({ ...f, gpsRadius: e.target.value }))} inputMode="numeric" className="neu-field" />
-                        <p className="text-[11px] text-[var(--neu-text-dim)] mt-1.5">How far from the location people can be. 100–200 m works for most shops; phones are rarely more precise than ±30 m indoors.</p>
+                        <p className="text-[12px] text-[var(--neu-text-dim)] mt-1.5">How far from the location people can be. 100–200 m works for most shops; phones are rarely more precise than ±30 m indoors.</p>
                     </div>
 
                     <div className="flex gap-2">

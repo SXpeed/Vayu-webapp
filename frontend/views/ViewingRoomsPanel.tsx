@@ -166,7 +166,7 @@ const RoomCard: React.FC<{
 }> = ({ room, artworks, onShare, onEdit, onNewPasscode, onToggle, onExtend, onDelete }) => {
     const covers = room.artworkIds.map(id => artworks.find(a => a.id === id)).filter((a): a is Artwork => !!a).slice(0, 4);
     const status = STATUS[room.status];
-    const action = 'neu-pill text-[11px] inline-flex items-center gap-1';
+    const action = 'neu-pill text-[12px] inline-flex items-center gap-1';
     return (
         <Card>
             <div className="flex items-start gap-3">
@@ -177,12 +177,12 @@ const RoomCard: React.FC<{
                         : <div key={a.id} className="w-11 h-11 rounded-lg neu-inset ring-2 ring-[var(--neu-bg)]" />)}
                 </div>
                 <div className="min-w-0 flex-1">
-                    <p className={`text-[11px] font-bold uppercase tracking-widest ${status.cls}`}>{status.label}{room.status !== 'off' ? ` · until ${day(room.expiresAt)}` : ''}</p>
+                    <p className={`text-[12px] font-bold uppercase tracking-widest ${status.cls}`}>{status.label}{room.status !== 'off' ? ` · until ${day(room.expiresAt)}` : ''}</p>
                     <h3 className="font-serif text-gray-900 dark:text-gray-100 break-words">{room.name}</h3>
                     <p className="text-[12px] text-gray-700 dark:text-gray-300">
                         {room.clientName ? `For ${room.clientName} · ` : ''}{room.artworkIds.length} work{room.artworkIds.length === 1 ? '' : 's'} · {room.showPrices ? 'prices shown' : 'price on request'}
                     </p>
-                    <p className="mt-1 text-[11px] text-gray-600 dark:text-gray-400 inline-flex items-center gap-2">
+                    <p className="mt-1 text-[12px] text-gray-600 dark:text-gray-400 inline-flex items-center gap-2">
                         <span className="inline-flex items-center gap-1"><Eye size={12} /> {room.viewCount} view{room.viewCount === 1 ? '' : 's'}</span>
                         <span className="inline-flex items-center gap-1"><MessageCircle size={12} /> {room.inquiryCount} inquir{room.inquiryCount === 1 ? 'y' : 'ies'}</span>
                     </p>
@@ -239,7 +239,7 @@ const ShareCard: React.FC<{ room: StaffRoom; onClose: () => void }> = ({ room, o
                                 <p className="flex-1 neu-inset rounded-xl py-2 text-center text-2xl tracking-[0.4em] font-medium tabular-nums text-gray-900 dark:text-gray-100">{room.passcode}</p>
                                 <Button onClick={() => void copy(room.passcode!, 'Passcode')} icon={<Copy size={14} />} aria-label="Copy passcode" />
                             </div>
-                            <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-400">Shown only now. Send it with the link; if it is lost, make a new one.</p>
+                            <p className="mt-1 text-[12px] text-amber-700 dark:text-amber-400">Shown only now. Send it with the link; if it is lost, make a new one.</p>
                         </div>
                         <div className="flex flex-wrap gap-2">
                             <Button variant="primary" onClick={() => void share()} icon={<Share2 size={16} />}>Share message</Button>
@@ -319,8 +319,8 @@ const RoomForm: React.FC<{ artworks: Artwork[]; initial: StaffRoom | null; onClo
 
                 <div>
                     <div className="flex justify-between items-end mb-3 px-1">
-                        <h3 className="font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest text-[11px]">Choose works</h3>
-                        <span className="text-[11px] text-gray-700 dark:text-gray-300 uppercase tracking-wider">{selected.size} selected</span>
+                        <h3 className="font-bold text-gray-900 dark:text-gray-100 uppercase tracking-widest text-[12px]">Choose works</h3>
+                        <span className="text-[12px] text-gray-700 dark:text-gray-300 uppercase tracking-wider">{selected.size} selected</span>
                     </div>
                     <ArtworkPicker artworks={artworks} selected={selected} onToggle={toggle}
                         onAddMany={ids => setSelected(prev => new Set([...prev, ...ids]))} />

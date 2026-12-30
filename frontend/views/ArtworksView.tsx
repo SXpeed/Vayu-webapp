@@ -274,7 +274,7 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
                                 ) : (
                                     <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-[var(--tile-icon)]">
                                         <ImageIcon size={28} aria-hidden="true" />
-                                        <span className="text-[11px]">{imageCount > 0 ? 'Photo didn’t load' : 'No photo'}</span>
+                                        <span className="text-[12px]">{imageCount > 0 ? 'Photo didn’t load' : 'No photo'}</span>
                                     </div>
                                 )}
                                 <span className={`neu-chip-float top-2 left-2 ${STATUS_TEXT[status.color]}`}>
@@ -296,14 +296,14 @@ export const ArtworksView: React.FC<ArtworksViewProps> = ({ artworks, onAddArtwo
 
                             <div className="flex-1 flex flex-col px-1.5 pt-3 pb-1 min-w-0">
                                 <h3 className="font-serif text-[15px] leading-snug text-[var(--neu-text)] line-clamp-2">{artwork.title}</h3>
-                                {meta && <p className="mt-1 text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)] truncate">{meta}</p>}
-                                {where && <p className="mt-0.5 text-[11px] text-[var(--neu-text-dim)] truncate">{where}</p>}
+                                {meta && <p className="mt-1 text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)] truncate">{meta}</p>}
+                                {where && <p className="mt-0.5 text-[12px] text-[var(--neu-text-dim)] truncate">{where}</p>}
                                 <div className="mt-auto pt-2.5 flex items-baseline justify-between gap-2">
                                     <p className="text-sm font-semibold text-[var(--neu-gold)] whitespace-nowrap">
                                         ₹{artwork.price.toLocaleString('en-IN')}
-                                        {artwork.plusGst && <span className="ml-1 text-[11px] font-medium text-[var(--neu-text-dim)]">+GST</span>}
+                                        {artwork.plusGst && <span className="ml-1 text-[12px] font-medium text-[var(--neu-text-dim)]">+GST</span>}
                                     </p>
-                                    {artwork.dimensions && <p className="text-[11px] text-[var(--neu-text-dim)] truncate min-w-0">{artwork.dimensions}</p>}
+                                    {artwork.dimensions && <p className="text-[12px] text-[var(--neu-text-dim)] truncate min-w-0">{artwork.dimensions}</p>}
                                 </div>
                             </div>
                         </button>
@@ -408,7 +408,7 @@ const ImportPreview: React.FC<{ pending: PendingImport; onCancel: () => void; on
                             </div>
                             <div className="min-w-0">
                                 <p className="text-sm text-[var(--neu-text)] truncate">{it.row.title}</p>
-                                <p className="text-[11px] text-[var(--neu-text-dim)] truncate">
+                                <p className="text-[12px] text-[var(--neu-text-dim)] truncate">
                                     {[it.row.customId, it.isNew ? 'New' : 'Update', it.photos.length > 3 ? `${it.photos.length} photos` : ''].filter(Boolean).join(' · ')}
                                 </p>
                             </div>
@@ -621,7 +621,7 @@ export const ArtworkFormModal: React.FC<ArtworkFormModalProps> = ({ initialData,
                                         <X size={14} />
                                     </button>
                                     {idx === 0 ? (
-                                        <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 bg-black/60 text-white text-[11px] px-2 py-0.5 rounded-full backdrop-blur-sm">
+                                        <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 bg-black/60 text-white text-[12px] px-2 py-0.5 rounded-full backdrop-blur-sm">
                                             <Star size={11} className="fill-current" /> Cover
                                         </span>
                                     ) : (

@@ -62,7 +62,7 @@ export const MediaSheet: React.FC<{
                                     <span className="block text-[13px] text-[var(--neu-text)] truncate">{m.attachment!.name}</span>
                                     {file.progress?.url === m.attachment!.url
                                         ? <DownloadBar progress={file.progress} />
-                                        : <span className="block text-[11px] text-[var(--neu-text-dim)] truncate">{safeExtension(m.attachment!.name).toUpperCase() || 'File'} · {caption(m)}</span>}
+                                        : <span className="block text-[12px] text-[var(--neu-text-dim)] truncate">{safeExtension(m.attachment!.name).toUpperCase() || 'File'} · {caption(m)}</span>}
                                 </span>
                             </button>
                         </li>

@@ -60,7 +60,7 @@ export const DownloadBar: React.FC<{ progress: Download }> = ({ progress: { done
     const total = done <= size ? size : 0;
     return (
     <output className="block">
-        <span className="block text-[11px] text-[var(--neu-text-dim)]">
+        <span className="block text-[12px] text-[var(--neu-text-dim)]">
             Downloading {total ? `${Math.floor((done / total) * 100)}% of ${mb(total)}` : mb(done)}
         </span>
         <span className="block h-1 mt-1 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
@@ -136,10 +136,10 @@ const FileCard: React.FC<{ file: MessageAttachment; onOpen: () => void; progress
             <span className="flex items-center gap-2 p-2">
                 <FileText size={18} className="text-gold-700 dark:text-gold-300 shrink-0" />
                 <span className="min-w-0 flex-1">
-                    <span className="block text-[11px] truncate">{file.name}</span>
+                    <span className="block text-[12px] truncate">{file.name}</span>
                     {progress
                         ? <DownloadBar progress={progress} />
-                        : <span className="block text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)]">{ext || 'File'}</span>}
+                        : <span className="block text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)]">{ext || 'File'}</span>}
                 </span>
             </span>
         </button>
@@ -167,7 +167,7 @@ export const MessageBubble: React.FC<{
 }> = ({ msg, isMe, senderName, replySenderName, onOpenImage, meta, mentionNames = [] }) => {
     const file = useOpenFile();
     const name = !isMe && (
-        <p className="text-[11px] font-bold uppercase tracking-widest mb-1 text-gold-700 dark:text-gold-300">{senderName}</p>
+        <p className="text-[12px] font-bold uppercase tracking-widest mb-1 text-gold-700 dark:text-gold-300">{senderName}</p>
     );
     if (msg.deletedAt) return (
         <div className={`px-3.5 py-2.5 ${isMe ? 'neu-bubble-out' : 'neu-bubble-in'}`}>
@@ -181,7 +181,7 @@ export const MessageBubble: React.FC<{
         {file.viewer}
         {name}
         {msg.forwarded && (
-            <p className="text-[11px] italic text-[var(--neu-text-dim)] mb-1 flex items-center gap-1"><Forward size={12} /> Forwarded</p>
+            <p className="text-[12px] italic text-[var(--neu-text-dim)] mb-1 flex items-center gap-1"><Forward size={12} /> Forwarded</p>
         )}
         {msg.replyTo && (
             <button
@@ -190,8 +190,8 @@ export const MessageBubble: React.FC<{
                 aria-label={`Go to the message from ${replySenderName}`}
                 className="block w-full text-left mb-2 pl-2.5 pr-2 py-1.5 neu-inset rounded-xl border-l-2 border-gold-500 cursor-pointer active-scale"
             >
-                <span className="block text-[11px] font-bold text-gold-700 dark:text-gold-300">{replySenderName}</span>
-                <span className="block text-[11px] line-clamp-1 text-[var(--neu-text-dim)]">{msg.replyTo.text}</span>
+                <span className="block text-[12px] font-bold text-gold-700 dark:text-gold-300">{replySenderName}</span>
+                <span className="block text-[12px] line-clamp-1 text-[var(--neu-text-dim)]">{msg.replyTo.text}</span>
             </button>
         )}
         {msg.attachment && (
@@ -213,13 +213,13 @@ export const MessageBubble: React.FC<{
             {msg.tags.length > 0 && (
                 <div className="flex gap-1 flex-wrap">
                     {msg.tags.map(tag => (
-                        <span key={tag} className={`text-[11px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider ${TAG_COLORS[tag]}`}>{tag}</span>
+                        <span key={tag} className={`text-[12px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider ${TAG_COLORS[tag]}`}>{tag}</span>
                     ))}
                 </div>
             )}
             {msg.editedAt ? (
                 <span className="ml-auto flex items-center gap-1.5">
-                    <span className="text-[11px] italic text-[var(--neu-text-dim)]">Edited</span>{meta}
+                    <span className="text-[12px] italic text-[var(--neu-text-dim)]">Edited</span>{meta}
                 </span>
             ) : meta}
         </div>
@@ -355,7 +355,7 @@ export const ChatComposer: React.FC<{
                             <button
                                 key={tag}
                                 onClick={() => toggleTag(tag)}
-                                className={`text-[11px] px-2.5 py-1 rounded-full font-bold uppercase tracking-wider transition-all active-scale ${selectedTags.has(tag)
+                                className={`text-[12px] px-2.5 py-1 rounded-full font-bold uppercase tracking-wider transition-all active-scale ${selectedTags.has(tag)
                                     ? 'neu-raised-sm neu-btn text-gold-700 dark:text-gold-300'
                                     : TAG_COLORS[tag]
                                     }`}
@@ -378,7 +378,7 @@ export const ChatComposer: React.FC<{
                             key={label}
                             type="button"
                             onClick={() => pick(accept)}
-                            className="flex-1 flex flex-col items-center gap-1 py-2 neu-raised-sm neu-btn rounded-lg text-[11px] text-gray-700 dark:text-gray-200 active-scale"
+                            className="flex-1 flex flex-col items-center gap-1 py-2 neu-raised-sm neu-btn rounded-lg text-[12px] text-gray-700 dark:text-gray-200 active-scale"
                         >
                             <Icon size={18} className="text-gold-700 dark:text-gold-300" />
                             {label}
@@ -393,8 +393,8 @@ export const ChatComposer: React.FC<{
                 {editing && (
                     <div className="flex items-center justify-between gap-2 mb-2 pl-3 pr-2 py-1.5 neu-raised-sm neu-btn rounded-lg border-l-2 border-gold-500 animate-fade-in">
                         <div className="min-w-0">
-                            <p className="text-[11px] font-bold text-gold-700 dark:text-gold-300">Editing message</p>
-                            <p className="text-[11px] text-gray-700 dark:text-gray-300 truncate">{editing.text}</p>
+                            <p className="text-[12px] font-bold text-gold-700 dark:text-gold-300">Editing message</p>
+                            <p className="text-[12px] text-gray-700 dark:text-gray-300 truncate">{editing.text}</p>
                         </div>
                         <button onClick={() => { setText(''); onCancelEdit?.(); }} aria-label="Cancel edit" className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 shrink-0 active-scale">
                             <X size={14} />
@@ -404,8 +404,8 @@ export const ChatComposer: React.FC<{
                 {replyingTo && !editing && (
                     <div className="flex items-center justify-between gap-2 mb-2 pl-3 pr-2 py-1.5 neu-raised-sm neu-btn rounded-lg border-l-2 border-gold-500 animate-fade-in">
                         <div className="min-w-0">
-                            <p className="text-[11px] font-bold text-gold-700 dark:text-gold-300">Replying to {replyingTo.senderName}</p>
-                            <p className="text-[11px] text-gray-700 dark:text-gray-300 truncate">{replyingTo.text}</p>
+                            <p className="text-[12px] font-bold text-gold-700 dark:text-gold-300">Replying to {replyingTo.senderName}</p>
+                            <p className="text-[12px] text-gray-700 dark:text-gray-300 truncate">{replyingTo.text}</p>
                         </div>
                         <button onClick={onCancelReply} aria-label="Cancel reply" className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 shrink-0 active-scale">
                             <X size={14} />
@@ -421,7 +421,7 @@ export const ChatComposer: React.FC<{
                                 ) : (
                                     <div className="w-12 h-12 rounded neu-inset flex flex-col items-center justify-center text-gray-700 dark:text-gray-300 px-1">
                                         <Paperclip size={14} />
-                                        <span className="text-[11px] truncate w-full text-center mt-0.5">{attachment.name}</span>
+                                        <span className="text-[12px] truncate w-full text-center mt-0.5">{attachment.name}</span>
                                     </div>
                                 )}
                                 <button
@@ -462,7 +462,7 @@ export const ChatComposer: React.FC<{
                 {selectedTags.size > 0 && (
                     <div className="flex gap-1 mb-2 flex-wrap">
                         {Array.from(selectedTags).map(tag => (
-                            <span key={tag} className={`text-[11px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider flex items-center gap-1 ${TAG_COLORS[tag]}`}>
+                            <span key={tag} className={`text-[12px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider flex items-center gap-1 ${TAG_COLORS[tag]}`}>
                                 {tag}
                                 <button onClick={() => toggleTag(tag)} aria-label={`Remove tag ${tag}`} className="hover:opacity-70"><X size={12} /></button>
                             </span>

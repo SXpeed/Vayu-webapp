@@ -299,11 +299,11 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                         )}
                         {!onBack && NAV_BY_LABEL.has(title) && (() => {
                             const { icon: Icon, tint } = NAV_BY_LABEL.get(title)!;
-                            return <span aria-hidden className={`w-9 h-9 lg:w-10 lg:h-10 shrink-0 rounded-xl flex items-center justify-center ${tint}`}><Icon size={18} /></span>;
+                            return <span aria-hidden className={`max-[379px]:hidden w-9 h-9 lg:w-10 lg:h-10 shrink-0 rounded-xl flex items-center justify-center ${tint}`}><Icon size={18} /></span>;
                         })()}
                         <div className="min-w-0">
                             {/* The screen's one top heading, for screen readers' "jump to heading". */}
-                            <h1 className="text-[1.2rem] md:text-[1.4rem] lg:text-[1.5rem] font-semibold leading-tight tracking-[-0.01em] text-[var(--neu-text)] truncate">
+                            <h1 className="text-[1.375rem] md:text-[1.625rem] lg:text-[1.875rem] font-semibold leading-tight tracking-[-0.01em] text-[var(--neu-text)] truncate">
                                 {title}
                             </h1>
                             {subtitle && (
@@ -578,7 +578,7 @@ export const SectionTitle: React.FC<{ children?: React.ReactNode; actions?: Reac
     children, actions, className = '',
 }) => (
     <div className={`flex items-center justify-between gap-3 mb-3 ${className}`}>
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-700 dark:text-gray-200">
+        <h3 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-gray-700 dark:text-gray-200">
             {children}
         </h3>
         {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
@@ -613,14 +613,14 @@ export const Field: React.FC<FieldProps> = ({ label, htmlFor, hint, error, help,
                 <label htmlFor={htmlFor} className="neu-label">{label}</label>
                 {help && (
                     <button type="button" onClick={() => setShowHelp(v => !v)} aria-expanded={showHelp} aria-label={`What is ${label.replace(' *', '')}?`}
-                        className="neu-label !mb-0 -mt-1 w-4 h-4 rounded-full neu-inset text-[11px] leading-4 text-center">?</button>
+                        className="neu-label !mb-0 -mt-1 w-4 h-4 rounded-full neu-inset text-[12px] leading-4 text-center">?</button>
                 )}
             </div>
-            {showHelp && <p className="mb-1.5 text-[11px] text-gray-700 dark:text-gray-300 neu-inset rounded-lg px-2 py-1.5">{help}</p>}
+            {showHelp && <p className="mb-1.5 text-[12px] text-gray-700 dark:text-gray-300 neu-inset rounded-lg px-2 py-1.5">{help}</p>}
             {children}
             {error
-                ? <p className="mt-1 text-[11px] text-red-600 dark:text-red-400">{error}</p>
-                : hint && <p className="mt-1 text-[11px] text-gray-600 dark:text-gray-400 font-light">{hint}</p>}
+                ? <p className="mt-1 text-[12px] text-red-600 dark:text-red-400">{error}</p>
+                : hint && <p className="mt-1 text-[12px] text-gray-600 dark:text-gray-400 font-light">{hint}</p>}
         </div>
     );
 };
@@ -693,7 +693,7 @@ export const ToggleRow: React.FC<{
             <div className="min-w-0">
                 <p className="text-sm font-medium truncate">{title}</p>
                 {description && (
-                    <p className="text-[11px] text-gray-600 dark:text-gray-400 font-light">{description}</p>
+                    <p className="text-[12px] text-gray-600 dark:text-gray-400 font-light">{description}</p>
                 )}
             </div>
         </div>

@@ -254,7 +254,7 @@ export function BillingView({ onCollectPayment, sell, onSellStarted }: { readonl
                                                     <span className="text-right shrink-0 min-w-[5.5rem]">
                                                         <span className="block font-semibold text-[14px] text-[var(--neu-text)] tabular-nums">{rupeesText(total)}</span>
                                                         {bal && bal.due > 0 && bal.paid > 0
-                                                            ? <span className="block text-[11px] text-amber-700 dark:text-amber-400">Due {rupeesText(bal.due)}</span>
+                                                            ? <span className="block text-[12px] text-amber-700 dark:text-amber-400">Due {rupeesText(bal.due)}</span>
                                                             : <span className="md:hidden inline-block mt-0.5"><StatusBadge text={st} /></span>}
                                                     </span>
                                                     <ChevronRight size={16} className="hidden md:block text-[var(--neu-text-dim)] shrink-0" aria-hidden />

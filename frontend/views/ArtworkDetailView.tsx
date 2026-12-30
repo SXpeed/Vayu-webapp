@@ -188,7 +188,7 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
                             )}
                             {imageCount > 0 && <PreviewOnlyNote src={shownUrl} />}
                             {imageCount > 1 && (
-                                <span className="absolute top-3 right-3 rounded-full bg-black/45 text-white px-2.5 py-1 text-[11px] font-medium tabular-nums" aria-hidden="true">
+                                <span className="absolute top-3 right-3 rounded-full bg-black/45 text-white px-2.5 py-1 text-[12px] font-medium tabular-nums" aria-hidden="true">
                                     {activeImageIndex + 1} / {imageCount}
                                 </span>
                             )}
@@ -288,7 +288,7 @@ export const ArtworkDetailView: React.FC<ArtworkDetailViewProps> = ({ artwork, o
                     <div className="px-3 pb-2 z-20 flex justify-between items-center" style={{ paddingTop: 'calc(1rem + var(--safe-top))' }}>
                         <div className="w-9"></div>
                         {artwork.imageUrls.length > 1 ? (
-                            <span className="neu-status px-3 py-1 text-[11px] font-medium tracking-widest text-[var(--neu-text-dim)]">
+                            <span className="neu-status px-3 py-1 text-[12px] font-medium tracking-widest text-[var(--neu-text-dim)]">
                                 {activeImageIndex + 1} / {artwork.imageUrls.length}
                             </span>
                         ) : <div />}

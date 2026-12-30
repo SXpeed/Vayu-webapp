@@ -136,7 +136,7 @@ export const TAG_COLORS: Record<string, string> = {
 };
 
 const TagChip: React.FC<{ tag: ContactTag; onRemove?: () => void }> = ({ tag, onRemove }) => (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${TAG_COLORS[tag.color] ?? TAG_COLORS.gray}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium ${TAG_COLORS[tag.color] ?? TAG_COLORS.gray}`}>
         {tag.name}
         {onRemove && (
             <button type="button" onClick={onRemove} aria-label={`Remove tag ${tag.name}`} className="-mr-1 opacity-70 hover:opacity-100">
@@ -340,7 +340,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
             </PageHeader>
 
             <PageBody space="md">
-                <div className="flex items-center gap-2 text-[11px] text-[var(--neu-text-dim)]">
+                <div className="flex items-center gap-2 text-[12px] text-[var(--neu-text-dim)]">
                     <span className="flex-1">{filtered.length} contact{filtered.length === 1 ? '' : 's'}</span>
                     <label className="flex items-center gap-1.5">
                         <span className="sr-only">Sort</span>
@@ -423,7 +423,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                         const selectWord = isSelected ? 'Unselect' : 'Select';
                         return (
                             <React.Fragment key={contact.id}>
-                            {heading && <li aria-hidden className="px-3 pt-2.5 pb-1 text-[11px] font-semibold tracking-[0.14em] text-[var(--neu-gold)]">{heading}</li>}
+                            {heading && <li aria-hidden className="px-3 pt-2.5 pb-1 text-[12px] font-semibold tracking-[0.14em] text-[var(--neu-gold)]">{heading}</li>}
                             <li {...dragPick(contact.id)} className={`relative flex items-center gap-3 min-h-[60px] ${isDesktop ? 'neu-raised rounded-2xl p-3' : 'px-2.5 py-2 border-b border-[var(--neu-line)] last:border-b-0'}`}>
                                 <button
                                     type="button"
@@ -437,7 +437,7 @@ export const ContactsView: React.FC<ContactsViewProps> = ({ contacts, inquiries,
                                 <div className="flex-1 min-w-0 pointer-events-none">
                                     <div className="flex items-baseline gap-2">
                                         <h3 className="flex-1 min-w-0 font-semibold text-[15px] leading-snug text-[var(--neu-text)] truncate">{displayName(contact)}</h3>
-                                        {!!contact.lastInteractionAt && <span className="shrink-0 text-[11px] text-[var(--neu-text-dim)] tabular-nums">{dateText(contact.lastInteractionAt)}</span>}
+                                        {!!contact.lastInteractionAt && <span className="shrink-0 text-[12px] text-[var(--neu-text-dim)] tabular-nums">{dateText(contact.lastInteractionAt)}</span>}
                                     </div>
                                     <p className="text-[12px] text-[var(--neu-text-dim)] truncate tabular-nums">
                                         {[phone, email].filter(Boolean).join(' · ') || SOURCE_LABELS[contact.source]}
@@ -585,7 +585,7 @@ const TagPicker: React.FC<{ tags: ContactTag[]; selected: string[]; onChange: (n
     if (tags.length === 0) return null;
     return (
         <fieldset>
-            <legend className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">Tags</legend>
+            <legend className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">Tags</legend>
             <div className="flex flex-wrap gap-1.5">
                 {tags.map(t => {
                     const on = selected.includes(t.id);
@@ -650,7 +650,7 @@ const ContactDetails: React.FC<{
                 {!!contact.lastInteractionAt && <><dt>Last inquiry</dt><dd>{dateText(contact.lastInteractionAt)}</dd></>}
             </dl>
             <section>
-                <h3 className="text-[11px] font-bold uppercase tracking-widest text-gray-900 dark:text-gray-100 mb-2">Inquiries ({related.length})</h3>
+                <h3 className="text-[12px] font-bold uppercase tracking-widest text-gray-900 dark:text-gray-100 mb-2">Inquiries ({related.length})</h3>
                 {related.length === 0 && <p className="text-[12px] text-[var(--neu-text-dim)]">None yet.</p>}
                 <ul className="space-y-1.5">
                     {related.map(i => (
@@ -659,7 +659,7 @@ const ContactDetails: React.FC<{
                                 className="w-full neu-raised-sm neu-btn rounded-xl px-3 py-2 flex items-center gap-2 text-left text-[13px] text-gray-900 dark:text-gray-100">
                                 <Search size={12} className="shrink-0 text-gold-600 dark:text-gold-400" />
                                 <span className="flex-1 min-w-0 truncate">{i.inquiryNumber} · {i.status}</span>
-                                <span className="shrink-0 text-[11px] text-[var(--neu-text-dim)]">{dateText(i.date)}</span>
+                                <span className="shrink-0 text-[12px] text-[var(--neu-text-dim)]">{dateText(i.date)}</span>
                             </button>
                         </li>
                     ))}
@@ -745,7 +745,7 @@ const ContactSheet: React.FC<{
 
     const listEditor = (field: 'phones' | 'emails', label: string, type: string, placeholder: string) => (
         <fieldset>
-            <legend className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">{label}</legend>
+            <legend className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">{label}</legend>
             <div className="space-y-2">
                 {draft[field].map((value, i) => (
                     <div key={i} className="flex gap-2" /* NOSONAR: rows are edited in place; a value-based key would drop focus while typing */>
@@ -776,13 +776,13 @@ const ContactSheet: React.FC<{
                     {editing ? (
                         <>
                             <div>
-                                <label htmlFor="contact-name" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">Name</label>
+                                <label htmlFor="contact-name" className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">Name</label>
                                 <input id="contact-name" value={draft.name} onChange={e => setDraft(d => ({ ...d, name: e.target.value }))} placeholder="Full name" autoComplete="off" spellCheck={false} className="neu-field" />
                             </div>
                             {listEditor('phones', 'Phone', 'tel', '+91 98765 43210')}
                             {listEditor('emails', 'Email', 'email', 'name@example.com')}
                             <div>
-                                <label htmlFor="contact-notes" className="block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">Notes</label>
+                                <label htmlFor="contact-notes" className="block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider">Notes</label>
                                 <textarea id="contact-notes" value={draft.notes} onChange={e => setDraft(d => ({ ...d, notes: e.target.value }))} rows={3} className="neu-field" />
                             </div>
                             <TagPicker tags={tags} selected={draft.tags} onChange={next => setDraft(d => ({ ...d, tags: next }))} />

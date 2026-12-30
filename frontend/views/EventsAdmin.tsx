@@ -41,7 +41,7 @@ const formOf = (ev: CalendarEvent): Form => ({
     todos: [...(ev.todos || [])],
 });
 
-const label = 'block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider';
+const label = 'block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wider';
 
 /** Admin → Events: every event, upcoming or past, to add, edit, copy or delete. */
 export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, onAddEvent, onUpdateEvent, onDeleteEvent }) => {
@@ -142,7 +142,7 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                 <div className="neu-inset rounded-full p-1 flex shrink-0" role="tablist" aria-label="Which events">
                     {(['upcoming', 'past'] as const).map(t => (
                         <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-                            className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-wider active-scale ${tab === t ? 'neu-raised-sm text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>
+                            className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold uppercase tracking-wider active-scale ${tab === t ? 'neu-raised-sm text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>
                             {t}
                         </button>
                     ))}
@@ -153,7 +153,7 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                     <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search" className="neu-field !pl-8 py-1.5 text-[12px]" />
                 </label>
                 <button type="button" onClick={openAdd}
-                    className="neu-raised-sm neu-btn rounded-full px-3.5 py-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300 active-scale shrink-0">
+                    className="neu-raised-sm neu-btn rounded-full px-3.5 py-1.5 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300 active-scale shrink-0">
                     <Plus size={12} /> Add
                 </button>
             </div>
@@ -231,7 +231,7 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                                 <label htmlFor="event-end-date" className={label}>End Date <span className="normal-case">(optional — multi-day events)</span></label>
                                 <input id="event-end-date" type="datetime-local" value={form.endDateTime} min={form.dateTime || undefined}
                                     onChange={e => setForm(prev => ({ ...prev, endDateTime: e.target.value }))} className="neu-field" aria-invalid={!isEndAfterStart} />
-                                {!isEndAfterStart && <p className="mt-1 text-[11px] text-red-600 dark:text-red-400">The end is before the start.</p>}
+                                {!isEndAfterStart && <p className="mt-1 text-[12px] text-red-600 dark:text-red-400">The end is before the start.</p>}
                             </div>
                             <div>
                                 <label htmlFor="event-notes" className={label}>Notes</label>
@@ -249,20 +249,20 @@ export const EventsAdmin: React.FC<EventsAdminProps> = ({ events, teamMembers, o
                                                 {todo.done && <Check size={12} />}
                                             </button>
                                             <span className={`flex-1 min-w-0 text-xs truncate ${todo.done ? 'text-gray-400 line-through' : 'text-gray-700 dark:text-gray-200'}`}>{todo.text}</span>
-                                            {todo.assigneeName && <span className="text-[11px] font-bold text-gold-700 dark:text-gold-300 uppercase tracking-wider shrink-0">{todo.assigneeName}</span>}
+                                            {todo.assigneeName && <span className="text-[12px] font-bold text-gold-700 dark:text-gold-300 uppercase tracking-wider shrink-0">{todo.assigneeName}</span>}
                                             <button type="button" onClick={() => setForm(prev => ({ ...prev, todos: prev.todos.filter(t => t.id !== todo.id) }))}
                                                 aria-label={`Remove task "${todo.text}"`} className="p-1 text-gray-600 dark:text-gray-300 hover:text-red-500 transition-colors shrink-0">
                                                 <X size={12} />
                                             </button>
                                         </div>
                                     ))}
-                                    {form.todos.length === 0 && <p className="text-[11px] text-gray-600 dark:text-gray-300 font-light">No tasks yet — add one below.</p>}
+                                    {form.todos.length === 0 && <p className="text-[12px] text-gray-600 dark:text-gray-300 font-light">No tasks yet — add one below.</p>}
                                     <div className="flex items-center gap-1.5">
                                         <input id="event-task" value={todoDraft} onChange={e => setTodoDraft(e.target.value)}
                                             onKeyDown={e => { if (e.key === 'Enter') addTodo(); }} placeholder="Add a task..." autoComplete="off"
-                                            className="neu-field flex-1 min-w-0 text-[11px] py-1.5" />
+                                            className="neu-field flex-1 min-w-0 text-[12px] py-1.5" />
                                         <select value={todoAssignee} onChange={e => setTodoAssignee(e.target.value)} aria-label="Assign task to"
-                                            className="neu-field text-[11px] py-1.5 px-2 max-w-[110px] shrink-0">
+                                            className="neu-field text-[12px] py-1.5 px-2 max-w-[110px] shrink-0">
                                             <option value="">Assign</option>
                                             {teamMembers.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
                                         </select>

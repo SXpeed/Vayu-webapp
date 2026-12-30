@@ -17,7 +17,7 @@ const NAV_ITEMS: { id: ViewState; label: string; icon: React.ElementType }[] = [
     { id: 'artworks', label: 'Inventory', icon: Image },
     { id: 'collections', label: 'Collections', icon: Library },
     { id: 'messaging', label: 'Messages', icon: MessageCircle },
-    { id: 'inquiry', label: 'Inquiry', icon: Inbox },
+    { id: 'inquiry', label: 'Inquiries', icon: Inbox },
 ];
 
 /** Neumorphic phone dock: an extruded bar whose single concave well glides to

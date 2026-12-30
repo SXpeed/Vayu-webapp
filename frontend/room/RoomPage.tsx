@@ -134,7 +134,7 @@ const PasscodeForm: React.FC<{ token: string; onOpened: (d: Opened) => void; onG
         <Card padding="lg" className="max-w-sm w-full">
             <form onSubmit={submit} className="text-center">
                 <div className="w-12 h-12 mx-auto mb-4 rounded-full neu-inset flex items-center justify-center text-gold-700 dark:text-gold-300"><Lock size={20} /></div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-gold-700 dark:text-gold-300">A private selection</p>
+                <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-gold-700 dark:text-gold-300">A private selection</p>
                 <h1 className="mt-1 font-serif text-2xl text-gray-900 dark:text-gray-100">Enter your passcode</h1>
                 <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">It came with the link, in the message you received.</p>
                 <label htmlFor="room-passcode" className="sr-only">Passcode</label>
@@ -152,7 +152,7 @@ const PasscodeForm: React.FC<{ token: string; onOpened: (d: Opened) => void; onG
 
 const Availability: React.FC<{ art: RoomArtwork }> = ({ art }) =>
     art.availability === 'available' ? null : (
-        <span className="neu-status text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded-full">
+        <span className="neu-status text-[12px] font-semibold uppercase tracking-[0.12em] text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded-full">
             {art.availability === 'sold' ? 'Sold' : 'Reserved'}
         </span>
     );
@@ -160,7 +160,7 @@ const Availability: React.FC<{ art: RoomArtwork }> = ({ art }) =>
 const Price: React.FC<{ art: RoomArtwork; showPrices: boolean }> = ({ art, showPrices }) => {
     if (art.availability === 'sold') return null;
     if (showPrices && art.price) {
-        return <p className="text-sm font-medium text-gray-900 dark:text-gray-100 tabular-nums">{inr(art.price)}{art.plusGst && <span className="text-[11px] font-light text-gray-600 dark:text-gray-400"> + GST</span>}</p>;
+        return <p className="text-sm font-medium text-gray-900 dark:text-gray-100 tabular-nums">{inr(art.price)}{art.plusGst && <span className="text-[12px] font-light text-gray-600 dark:text-gray-400"> + GST</span>}</p>;
     }
     return <p className="text-sm font-light text-gray-700 dark:text-gray-300">Price on request</p>;
 };
@@ -188,7 +188,7 @@ const Room: React.FC<{ token: string; opened: Opened }> = ({ token, opened }) =>
     return (
         <div className="min-h-dvh pb-32">
             <header className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-6">
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-gold-700 dark:text-gold-300">A private selection{room.clientName ? ` for ${room.clientName}` : ''}</p>
+                <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-gold-700 dark:text-gold-300">A private selection{room.clientName ? ` for ${room.clientName}` : ''}</p>
                 <h1 className="mt-2 font-serif text-3xl sm:text-4xl text-gray-900 dark:text-gray-100 break-words">{room.name}</h1>
                 {room.message && <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-gray-700 dark:text-gray-300 whitespace-pre-line">{room.message}</p>}
                 <p className="mt-4 text-[12px] text-gray-600 dark:text-gray-400">

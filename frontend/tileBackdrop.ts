@@ -16,7 +16,7 @@ export const TILE_BACKDROPS: { value: TileBackdrop; label: string }[] = [
 ];
 
 const KEY = 'vayu_tile_bg';
-const DEFAULT: TileBackdrop = 'blue';
+const DEFAULT: TileBackdrop = 'offwhite';
 
 export function getTileBackdrop(): TileBackdrop {
     try {

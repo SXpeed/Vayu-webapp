@@ -211,7 +211,7 @@ const TileBackdropRow: React.FC = () => {
                 <ImageIcon size={18} className="shrink-0" />
                 <div className="min-w-0">
                     <p className="text-sm font-medium truncate">Product tile background</p>
-                    <p className="text-[11px] text-gray-600 dark:text-gray-400 font-light">{current} · On this device</p>
+                    <p className="text-[12px] text-gray-600 dark:text-gray-400 font-light">{current} · On this device</p>
                 </div>
             </div>
             <div role="radiogroup" aria-label="Product tile background" className="flex gap-2 shrink-0">
@@ -259,7 +259,7 @@ const AppStyleRow: React.FC<{ style: AppStyle; onChange: (next: AppStyle) => voi
                 <Palette size={18} className="shrink-0" />
                 <div className="min-w-0">
                     <p className="text-sm font-medium truncate">App style</p>
-                    <p className="text-[11px] text-gray-600 dark:text-gray-400 font-light">Same layout, different look · On this device</p>
+                    <p className="text-[12px] text-gray-600 dark:text-gray-400 font-light">Same layout, different look · On this device</p>
                 </div>
             </div>
             <fieldset aria-label="App style" className="flex gap-2 shrink-0">
@@ -290,7 +290,7 @@ const UiSizeRow: React.FC = () => {
                 <Type size={18} className="shrink-0" />
                 <div className="min-w-0">
                     <p className="text-sm font-medium truncate">UI Size</p>
-                    <p className="text-[11px] text-gray-600 dark:text-gray-400 font-light">On this device</p>
+                    <p className="text-[12px] text-gray-600 dark:text-gray-400 font-light">On this device</p>
                 </div>
             </div>
             <fieldset aria-label="UI size" className="flex flex-wrap gap-2 min-w-0">

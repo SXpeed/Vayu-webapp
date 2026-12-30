@@ -151,7 +151,7 @@ export const NotificationSheet: React.FC<{ onClose: () => void }> = ({ onClose }
                         const isNew = newKeys.has(key);
                         return (
                             <React.Fragment key={key}>
-                                {heading && <li className="list-none px-2 pt-2 pb-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--neu-text-dim)]">{heading}</li>}
+                                {heading && <li className="list-none px-2 pt-2 pb-1.5 text-[12px] font-medium uppercase tracking-[0.12em] text-[var(--neu-text-dim)]">{heading}</li>}
                                 <li className="group neu-card bell-row-in flex items-start gap-3 p-3 mb-2 transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.035]" style={{ '--i': row++ } as React.CSSProperties}>
                                     <span className="relative w-9 h-9 shrink-0 rounded-full neu-inset flex items-center justify-center text-gold-700 dark:text-gold-300 transition-colors duration-200 group-hover:bg-green-600 group-hover:text-white dark:group-hover:bg-green-500">
                                         <Icon size={16} />
@@ -168,11 +168,11 @@ export const NotificationSheet: React.FC<{ onClose: () => void }> = ({ onClose }
                                     >
                                         <span className="flex items-baseline gap-2">
                                             <span className={`flex-1 min-w-0 truncate text-[14px] text-[var(--neu-text)] ${isNew ? 'font-semibold' : 'font-medium'}`}>{newest.title}</span>
-                                            <span className="shrink-0 text-[11px] text-[var(--neu-text-dim)] tabular-nums">{timeAgo(newest.createdAt)}</span>
+                                            <span className="shrink-0 text-[12px] text-[var(--neu-text-dim)] tabular-nums">{timeAgo(newest.createdAt)}</span>
                                         </span>
                                         <span className="mt-0.5 flex items-center gap-2">
                                             <span className="flex-1 min-w-0 line-clamp-2 text-[12px] text-[var(--neu-text-dim)]">{newest.body}</span>
-                                            {ids.length > 1 && <span className="shrink-0 text-[11px] font-medium text-green-700 dark:text-green-400">{ids.length} new</span>}
+                                            {ids.length > 1 && <span className="shrink-0 text-[12px] font-medium text-green-700 dark:text-green-400">{ids.length} new</span>}
                                         </span>
                                     </button>
                                     <button

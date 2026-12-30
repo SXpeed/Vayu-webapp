@@ -16,7 +16,7 @@ export const MovedNotice: React.FC = () => (
                 <li>Remove this old icon from your home screen.</li>
             </ol>
             <a className="neu-button neu-button-primary w-full" href={APP_ORIGIN}>Open the new app</a>
-            <p className="text-[11px] text-gray-600 dark:text-gray-400 break-all">{APP_ORIGIN.replace('https://', '')}</p>
+            <p className="text-[12px] text-gray-600 dark:text-gray-400 break-all">{APP_ORIGIN.replace('https://', '')}</p>
         </div>
     </div>
 );

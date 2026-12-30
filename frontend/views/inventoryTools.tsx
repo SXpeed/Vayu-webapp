@@ -84,7 +84,7 @@ export function InventorySettingsPanel() {
                 ))}
                 {archived.length > 0 && (
                     <div className="pt-2 space-y-2">
-                        <p className="text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)]">Archived</p>
+                        <p className="text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)]">Archived</p>
                         {archived.map(l => (
                             <div key={l.id} className="flex items-center gap-2 opacity-75">
                                 <span className="flex-1 text-sm text-[var(--neu-text)] truncate">{l.name}</span>
@@ -123,7 +123,7 @@ export function InventorySettingsPanel() {
                 })}
                 {draft.statuses.some(s => s.archived) && (
                     <div className="pt-2 space-y-2">
-                        <p className="text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)]">Archived</p>
+                        <p className="text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)]">Archived</p>
                         {draft.statuses.filter(s => s.archived).map(s => (
                             <div key={s.id} className="flex items-center gap-2 opacity-75">
                                 <span className="flex-1 text-sm text-[var(--neu-text)] truncate">{s.name}</span>
@@ -223,7 +223,7 @@ function HistoryList({ history, name }: Readonly<{ history: StockHistoryEntry[] 
                 <li key={`${h.at}|${h.note}|${JSON.stringify(h.change)}`} className="text-[13px] text-[var(--neu-text)]">
                     <span className="tabular-nums">{Object.entries(h.change).map(([id, n]) => `${n > 0 ? '+' : ''}${n} ${name(id)}`).join(', ')}</span>
                     {h.note && <span className="text-[var(--neu-text-dim)]"> · {h.note}</span>}
-                    <span className="block text-[11px] text-[var(--neu-text-dim)]">{when(h.at)}{h.byName ? ` · ${h.byName}` : ''}</span>
+                    <span className="block text-[12px] text-[var(--neu-text-dim)]">{when(h.at)}{h.byName ? ` · ${h.byName}` : ''}</span>
                 </li>
             ))}
         </ul>
@@ -255,7 +255,7 @@ export function StockPanel({ artwork, onUpdateArtwork }: Readonly<{ artwork: Art
     return (
         <div className="neu-card p-4 lg:p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
-                <h2 className="text-[11px] uppercase tracking-[0.14em] text-[var(--neu-text-dim)]">Stock · {totalOf(stock)}</h2>
+                <h2 className="text-[12px] uppercase tracking-[0.14em] text-[var(--neu-text-dim)]">Stock · {totalOf(stock)}</h2>
                 <IfCan section="inventory">
                     {totalOf(stock) > 0 && <Button icon={<ArrowRightLeft size={14} />} onClick={() => setMoving(true)}>Move</Button>}
                 </IfCan>

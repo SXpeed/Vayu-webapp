@@ -90,7 +90,7 @@ const RoleSelect: React.FC<{ value: string; roles: RoleDef[]; onChange: (v: stri
 const AccountFields: React.FC<{
   platform: boolean; user: AuthUser; email: string; onEmail: (v: string) => void; password: string; onPassword: (v: string) => void;
 }> = ({ platform, user, email, onEmail, password, onPassword }) => {
-  if (platform) return <p className="text-[11px] text-[var(--neu-text-dim)]">{user.email} · they manage their own email and password.</p>;
+  if (platform) return <p className="text-[12px] text-[var(--neu-text-dim)]">{user.email} · they manage their own email and password.</p>;
   return (
     <>
       <div>
@@ -112,7 +112,7 @@ const DeviceSettings: React.FC<{
 }> = ({ user, role, maxDevices, onMaxDevices, onDevicesChanged }) => (
   <>
     {role === ADMIN_ROLE_ID ? (
-      <p className="text-[11px] text-[var(--neu-text-dim)]">Admins can sign in on any number of devices.</p>
+      <p className="text-[12px] text-[var(--neu-text-dim)]">Admins can sign in on any number of devices.</p>
     ) : (
       <div>
         <label htmlFor={`um-edit-devices-${user.id}`} className="neu-label">Max devices signed in</label>
@@ -122,7 +122,7 @@ const DeviceSettings: React.FC<{
             <option key={n} value={String(n)}>{n} {n === 1 ? 'device' : 'devices'}</option>
           ))}
         </select>
-        <p className="text-[11px] text-[var(--neu-text-dim)] mt-1.5 leading-relaxed">
+        <p className="text-[12px] text-[var(--neu-text-dim)] mt-1.5 leading-relaxed">
           Signing in on one more device signs out the one used longest ago.
         </p>
       </div>
@@ -331,7 +331,7 @@ const UserManagementPanel: React.FC<Props> = ({ currentUserId }) => {
                   <div className="neu-inset rounded-2xl p-4 my-1.5 space-y-3">
                     <p className="neu-label !mb-0">Edit {u.name}</p>
                     {editError && (
-                      <p className="text-[11px] text-red-600 dark:text-red-400">{editError}</p>
+                      <p className="text-[12px] text-red-600 dark:text-red-400">{editError}</p>
                     )}
                     <div>
                       <label htmlFor={`um-edit-name-${u.id}`} className="neu-label">Name</label>
@@ -384,21 +384,21 @@ const UserManagementPanel: React.FC<Props> = ({ currentUserId }) => {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-[var(--neu-text)] truncate flex items-center gap-1.5">
                         {u.name}
-                        {u.id === currentUserId && <span className="text-[11px] font-normal text-[var(--neu-text-dim)]">(you)</span>}
+                        {u.id === currentUserId && <span className="text-[12px] font-normal text-[var(--neu-text-dim)]">(you)</span>}
                         {u.notificationsEnabled ? (
                           <span title="Notifications enabled" className="shrink-0 inline-flex"><Bell size={12} className="text-gold-500" aria-hidden="true" /><span className="sr-only">Notifications enabled</span></span>
                         ) : (
                           <span title="Notifications disabled" className="shrink-0 inline-flex"><BellOff size={12} className="text-[var(--neu-text-dim)]" aria-hidden="true" /><span className="sr-only">Notifications disabled</span></span>
                         )}
                       </p>
-                      <p className="text-[11px] text-[var(--neu-text-dim)] truncate">{u.email}</p>
+                      <p className="text-[12px] text-[var(--neu-text-dim)] truncate">{u.email}</p>
                       {u.devices && (
                         <button
                           type="button"
                           onClick={() => setDevicesOpenId(id => (id === u.id ? null : u.id))}
                           aria-expanded={devicesOpenId === u.id}
                           title="Show signed-in devices"
-                          className={`mt-1 inline-flex items-center gap-1 text-[11px] font-medium rounded-full px-2 py-0.5 neu-inset ${
+                          className={`mt-1 inline-flex items-center gap-1 text-[12px] font-medium rounded-full px-2 py-0.5 neu-inset ${
                             u.deviceLimit && u.devices.length >= u.deviceLimit
                               ? 'text-amber-700 dark:text-amber-400'
                               : 'text-[var(--neu-text-dim)]'
@@ -409,7 +409,7 @@ const UserManagementPanel: React.FC<Props> = ({ currentUserId }) => {
                         </button>
                       )}
                     </div>
-                    <span className={`neu-status text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 shrink-0 ${u.role === ADMIN_ROLE_ID ? 'text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>
+                    <span className={`neu-status text-[12px] font-bold uppercase tracking-widest px-2.5 py-1 shrink-0 ${u.role === ADMIN_ROLE_ID ? 'text-gold-700 dark:text-gold-300' : 'text-[var(--neu-text-dim)]'}`}>
                       {roleName(u.role)}
                     </span>
                     <button
@@ -446,7 +446,7 @@ const UserManagementPanel: React.FC<Props> = ({ currentUserId }) => {
           </div>
 
           {addError && (
-            <p className="neu-inset rounded-xl text-[11px] text-red-600 dark:text-red-400 px-3 py-2">{addError}</p>
+            <p className="neu-inset rounded-xl text-[12px] text-red-600 dark:text-red-400 px-3 py-2">{addError}</p>
           )}
 
           <div>

@@ -32,7 +32,7 @@ interface LoginMethods {
 }
 
 const field = 'neu-field';
-const label = 'block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider';
+const label = 'block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider';
 const primary = 'w-full neu-raised-sm neu-btn text-gold-700 dark:text-gold-300 rounded-full py-3 text-sm font-medium tracking-wide active-scale disabled:opacity-50';
 
 function googleErrorText(code: string): string {
@@ -201,7 +201,7 @@ const SignInForm: React.FC<{
             className="w-full h-12 rounded-full neu-raised-sm neu-btn flex items-center justify-center gap-3 text-sm font-medium text-gray-800 dark:text-gray-100 active-scale disabled:opacity-50">
             <GoogleMark /> {busy === 'google' ? 'Opening Google…' : 'Continue with Google'}
           </button>
-          <div className="flex items-center gap-3 text-[11px] text-gray-500 dark:text-gray-400" aria-hidden="true">
+          <div className="flex items-center gap-3 text-[12px] text-gray-500 dark:text-gray-400" aria-hidden="true">
             <span className="h-px flex-1 bg-gray-300/70 dark:bg-white/10" /> or with your email <span className="h-px flex-1 bg-gray-300/70 dark:bg-white/10" />
           </div>
         </>
@@ -288,7 +288,7 @@ const WorkspacePicker: React.FC<{ account: string; workspaces: Workspace[]; erro
     <div className="space-y-5">
       <div className="text-center">
         <h2 className="text-lg font-serif text-gray-800 dark:text-gray-200">Choose a workspace</h2>
-        <p className="mt-1 text-[11px] text-gray-600 dark:text-gray-400 break-all">Signed in as {account}</p>
+        <p className="mt-1 text-[12px] text-gray-600 dark:text-gray-400 break-all">Signed in as {account}</p>
       </div>
       <ErrorNote text={error} />
       <ul className="space-y-3">
@@ -299,7 +299,7 @@ const WorkspacePicker: React.FC<{ account: string; workspaces: Workspace[]; erro
               <span className="w-9 h-9 rounded-xl neu-inset flex items-center justify-center text-gold-600 dark:text-gold-300"><Building2 size={18} /></span>
               <span className="flex-1 min-w-0">
                 <span className="block text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{w.name}</span>
-                <span className="block text-[11px] text-gray-600 dark:text-gray-400 capitalize">{busy === w.id ? 'Opening…' : w.role}</span>
+                <span className="block text-[12px] text-gray-600 dark:text-gray-400 capitalize">{busy === w.id ? 'Opening…' : w.role}</span>
               </span>
               <ChevronRight size={16} className="text-gray-400" />
             </button>
@@ -359,7 +359,7 @@ const FirstRunSetup: React.FC<{ onLogin: (user: AuthUser) => void }> = ({ onLogi
     <form onSubmit={submit} className="space-y-5">
       <div className="text-center">
         <h2 className="text-lg font-serif text-gray-800 dark:text-gray-200">Create Admin Account</h2>
-        <p className="text-[11px] text-gray-600 dark:text-gray-300 mt-1">First-run setup: set your admin credentials</p>
+        <p className="text-[12px] text-gray-600 dark:text-gray-300 mt-1">First-run setup: set your admin credentials</p>
       </div>
       <ErrorNote text={error} />
       <div><label htmlFor="setup-name" className={label}>Full Name</label><input id="setup-name" value={name} onChange={e => setName(e.target.value)} className={field} autoComplete="name" /></div>

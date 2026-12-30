@@ -261,11 +261,11 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
                                                 <span className="truncate">{inquiry.customerName}</span>
                                             </h3>
                                             {/* One line: the date drops its year within this year (it used to wrap onto a line of its own). */}
-                                            <p className="text-[11px] text-gray-700 dark:text-gray-300 tracking-wide mt-0.5 whitespace-nowrap">
+                                            <p className="text-[12px] text-gray-700 dark:text-gray-300 tracking-wide mt-0.5 whitespace-nowrap">
                                                 {inquiry.inquiryNumber} · {shortDay(inquiry.date)}
                                             </p>
                                             {addedBy(inquiry) && (
-                                                <p className="text-[11px] text-gray-700 dark:text-gray-300 mt-0.5 truncate">
+                                                <p className="text-[12px] text-gray-700 dark:text-gray-300 mt-0.5 truncate">
                                                     Added by <span className="font-medium text-gray-700 dark:text-gray-300">{addedBy(inquiry)}</span>
                                                 </p>
                                             )}
@@ -291,7 +291,7 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
                                     {/* Phone & Source & Catalog */}
                                     <div className="flex items-center gap-2 flex-wrap">
                                         {inquiry.customerPhone && (
-                                            <span className="text-[11px] text-gray-700 dark:text-gray-300 flex items-center gap-1">
+                                            <span className="text-[12px] text-gray-700 dark:text-gray-300 flex items-center gap-1">
                                                 <a
                                                     href={telHref(inquiry.customerPhone)}
                                                     className="pointer-events-auto flex items-center gap-1 -my-2 py-2 pr-1 hover:text-gold-600 dark:hover:text-gold-400 active-scale"
@@ -326,7 +326,7 @@ export const InquiryView: React.FC<InquiryViewProps> = ({ inquiries, artworks, o
                                     </div>
                                     {/* Notes Preview */}
                                     {inquiry.notes && (
-                                        <p className="text-[11px] text-gray-700 dark:text-gray-300 line-clamp-2 leading-relaxed font-light">
+                                        <p className="text-[12px] text-gray-700 dark:text-gray-300 line-clamp-2 leading-relaxed font-light">
                                             {inquiry.notes}
                                         </p>
                                     )}
@@ -488,7 +488,7 @@ const InquiryChatModal: React.FC<InquiryChatModalProps> = ({ inquiry, messages, 
                 </div>
                 <div className="flex-1 min-w-0">
                     <h2 className="text-sm font-serif text-gray-900 dark:text-white truncate">{inquiry.customerName}</h2>
-                    <p className="text-[11px] uppercase tracking-widest font-medium text-gray-600 dark:text-gray-300">{inquiry.inquiryNumber} • Inquiry Chat</p>
+                    <p className="text-[12px] uppercase tracking-widest font-medium text-gray-600 dark:text-gray-300">{inquiry.inquiryNumber} • Inquiry Chat</p>
                 </div>
                 </button>
                 <button
@@ -543,7 +543,7 @@ const InquiryChatModal: React.FC<InquiryChatModalProps> = ({ inquiry, messages, 
                                         replySenderName={msg.replyTo ? replySenderName(msg.replyTo) : ''}
                                         onOpenImage={() => msg.attachment && setViewing({ url: msg.attachment.url, name: msg.attachment.name, caption: `${isMe ? 'You' : senderName} · ${chatDayLabel(msg.timestamp)}, ${messageTime(msg.timestamp)}` })}
                                         meta={(
-                                            <span className="flex items-center gap-1 text-[11px] shrink-0 ml-auto text-[var(--neu-text-dim)]">
+                                            <span className="flex items-center gap-1 text-[12px] shrink-0 ml-auto text-[var(--neu-text-dim)]">
                                                 {messageTime(msg.timestamp)}
                                                 {isMe && statusIcon(msg.status)}
                                             </span>
@@ -738,7 +738,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                                 <h2 className="text-[17px] font-semibold leading-tight text-[var(--neu-text)] truncate">{inquiry.customerName}</h2>
                                 <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-[var(--neu-text-dim)] min-w-0">
                                     <span className="truncate">{received.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}, {received.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                                    <span className={`shrink-0 text-[11px] px-1.5 py-px rounded-full font-medium ${SOURCE_COLORS[inquiry.source] ?? UNKNOWN_TAG}`}>{inquiry.source}</span>
+                                    <span className={`shrink-0 text-[12px] px-1.5 py-px rounded-full font-medium ${SOURCE_COLORS[inquiry.source] ?? UNKNOWN_TAG}`}>{inquiry.source}</span>
                                 </p>
                             </div>
                             {inquiry.customerPhone && <a href={telHref(inquiry.customerPhone)} aria-label={`Call ${inquiry.customerPhone}`} className={`${reach} home-tint-green`}><Phone size={16} /></a>}
@@ -755,7 +755,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                                         onClick={() => onUpdateInquiry({ ...inquiry, status: step })}
                                         className="flex flex-col items-center gap-1 disabled:cursor-default active-scale">
                                         <span className={`h-1 w-full rounded-full ${i <= stepAt ? 'bg-gold-500' : 'bg-[var(--neu-line)]'}`} />
-                                        <span className={`text-[11px] ${step === inquiry.status ? 'font-semibold text-[var(--neu-text)]' : 'text-[var(--neu-text-dim)]'}`}>{step}</span>
+                                        <span className={`text-[12px] ${step === inquiry.status ? 'font-semibold text-[var(--neu-text)]' : 'text-[var(--neu-text-dim)]'}`}>{step}</span>
                                     </button>
                                 ))}
                             </div>
@@ -804,7 +804,7 @@ const InquiryDetailModal: React.FC<InquiryDetailModalProps> = ({ inquiry, contac
                                                 <span className="block text-[13.5px] font-medium text-[var(--neu-text)] truncate">{art.title}</span>
                                                 <span className="block text-[12px] text-[var(--neu-text-dim)] tabular-nums">₹{art.price.toLocaleString('en-IN')}</span>
                                             </span>
-                                            <span className={`shrink-0 text-[11px] px-1.5 py-0.5 rounded-full font-medium ${ARTWORK_STATUS_BADGE[art.status]}`}>{art.status}</span>
+                                            <span className={`shrink-0 text-[12px] px-1.5 py-0.5 rounded-full font-medium ${ARTWORK_STATUS_BADGE[art.status]}`}>{art.status}</span>
                                         </button>
                                     </li>
                                 ))}

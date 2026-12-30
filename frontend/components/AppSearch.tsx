@@ -37,7 +37,7 @@ export const AppSearch: React.FC<{ data: SearchData; mayOpen: (view: ViewState) 
                     const Icon = ICON[kind];
                     return (
                         <section key={kind} className="mb-2">
-                            <h2 className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--neu-text-dim)]">{HIT_GROUP[kind]}</h2>
+                            <h2 className="px-3 pt-2 pb-1 text-[12px] font-semibold uppercase tracking-wider text-[var(--neu-text-dim)]">{HIT_GROUP[kind]}</h2>
                             <ul>
                                 {list.map(h => (
                                     <li key={h.id}>

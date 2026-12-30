@@ -82,15 +82,15 @@ export const InvitePanel: React.FC<{ roles: RoleDef[]; RoleSelect: React.FC<{ va
                         </span>
                         <p className="text-xs text-[var(--neu-text-dim)] leading-relaxed">We email them a link. They choose their own password or use Google.</p>
                     </div>
-                    {error && <p className="neu-inset rounded-xl text-[11px] text-red-600 dark:text-red-400 px-3 py-2">{error}</p>}
+                    {error && <p className="neu-inset rounded-xl text-[12px] text-red-600 dark:text-red-400 px-3 py-2">{error}</p>}
                     {manualLink && (
                         <div className="neu-inset rounded-xl px-3 py-2.5 space-y-2">
-                            <p className="text-[11px] text-[var(--neu-text)]">
+                            <p className="text-[12px] text-[var(--neu-text)]">
                                 {manualLink.refused
                                     ? `We couldn't email ${manualLink.email}: the email service refused this address. Send them this link yourself:`
                                     : `Email isn't set up yet, so send ${manualLink.email} this link yourself:`}
                             </p>
-                            <p className="text-[11px] font-mono break-all select-all text-[var(--neu-text-dim)]">{manualLink.link}</p>
+                            <p className="text-[12px] font-mono break-all select-all text-[var(--neu-text-dim)]">{manualLink.link}</p>
                             <Button type="button" onClick={() => copy(manualLink.link)} icon={<Copy size={14} />}>Copy link</Button>
                         </div>
                     )}
@@ -118,7 +118,7 @@ export const InvitePanel: React.FC<{ roles: RoleDef[]; RoleSelect: React.FC<{ va
                                 <div className="flex items-center gap-3 px-2.5 py-3">
                                     <div className="flex-1 min-w-0">
                                         <p className="text-sm text-[var(--neu-text)] truncate">{inv.email}</p>
-                                        <p className="text-[11px] text-[var(--neu-text-dim)]">{roleName(inv.appRole)} · {whenLeft(inv.expiresAt)}</p>
+                                        <p className="text-[12px] text-[var(--neu-text-dim)]">{roleName(inv.appRole)} · {whenLeft(inv.expiresAt)}</p>
                                     </div>
                                     <button type="button" onClick={() => withdraw(inv)} aria-label={`Withdraw the invitation to ${inv.email}`} title="Withdraw"
                                         className="neu-icon-btn neu-btn active-scale">

@@ -54,7 +54,7 @@ const OpenStatus: React.FC<{ openRecord: AttendanceRecord | null; stores: StoreC
         <>
             <div className="flex items-center justify-between gap-3">
                 <h3 className="neu-label !mb-0">Today</h3>
-                <span className={`neu-status px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${openRecord ? 'text-green-700 dark:text-green-400' : 'text-[var(--neu-text-dim)]'}`}>
+                <span className={`neu-status px-2.5 py-1 text-[12px] font-bold uppercase tracking-wider ${openRecord ? 'text-green-700 dark:text-green-400' : 'text-[var(--neu-text-dim)]'}`}>
                     <span className="w-1.5 h-1.5 rounded-full bg-current" />
                     {openRecord ? 'Checked in' : 'Not checked in'}
                 </span>
@@ -93,7 +93,7 @@ const LocationRow: React.FC<{ store: StoreConfig; distance: number | null; insid
                     <span className={`font-semibold ${inside ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                         {fmtDistance(distance)} away · {inside ? 'inside' : 'outside'} the {store.gpsRadius} m zone
                     </span>
-                    <span className="block text-[11px] text-[var(--neu-text-dim)]">
+                    <span className="block text-[12px] text-[var(--neu-text-dim)]">
                         GPS accuracy ±{Math.round(accuracy)} m{gpsTooRough ? ' — too rough, move near a window' : ''}
                     </span>
                 </>
@@ -180,7 +180,7 @@ const CheckInCard: React.FC<{ stores: StoreConfig[]; openRecord: AttendanceRecor
                 {lockedStoreId || stores.length <= 1 ? (
                     <p className="neu-value">
                         {stores.length === 0 ? 'No stores set up yet' : storeName(stores, storeId)}
-                        {!openRecord && assignedStoreId && <span className="text-[11px] text-[var(--neu-text-dim)]"> · your assigned store</span>}
+                        {!openRecord && assignedStoreId && <span className="text-[12px] text-[var(--neu-text-dim)]"> · your assigned store</span>}
                     </p>
                 ) : (
                     <select id="att-store" value={storeId} onChange={e => setSelectedStoreId(e.target.value)} className="neu-field">
@@ -210,7 +210,7 @@ const CheckInCard: React.FC<{ stores: StoreConfig[]; openRecord: AttendanceRecor
                 {checkLabel(working, locating, !!openRecord)}
             </button>
             {stores.length === 0 && (
-                <p className="text-[11px] text-[var(--neu-text-dim)] text-center">
+                <p className="text-[12px] text-[var(--neu-text-dim)] text-center">
                     {canManage ? 'Add a store in the Stores tab first.' : 'Ask an admin to set up your store.'}
                 </p>
             )}
@@ -223,7 +223,7 @@ const MonthCalendar: React.FC<{ year: number; month: number; byDay: Map<number, 
     const todayDate = new Date();
     return (
         <div className="grid grid-cols-7 gap-1 mb-4">
-            {WEEKDAYS.map((d, i) => <div key={i} /* NOSONAR: fixed weekday headings, never reordered */ className="text-center text-[11px] font-semibold text-[var(--neu-text-dim)] py-0.5">{d}</div>)}
+            {WEEKDAYS.map((d, i) => <div key={i} /* NOSONAR: fixed weekday headings, never reordered */ className="text-center text-[12px] font-semibold text-[var(--neu-text-dim)] py-0.5">{d}</div>)}
             {monthGrid(year, month).map((day, i) => {
                 if (!day) return <div key={`pad-${i}`} />; // NOSONAR: blank cells before the 1st; only their position tells them apart
                 const worked = byDay.has(day);
@@ -266,14 +266,14 @@ const RecordList: React.FC<{ loading: boolean; shown: AttendanceRecord[]; select
                             <div className="flex items-center gap-3 px-1 py-2.5">
                                 <div className="flex-1 min-w-0">
                                     <p className="text-[13px] font-medium text-[var(--neu-text)]">{fmtDay(r.checkInAt as number)}</p>
-                                    <p className="text-[11px] text-[var(--neu-text-dim)] truncate flex items-center gap-1">
+                                    <p className="text-[12px] text-[var(--neu-text-dim)] truncate flex items-center gap-1">
                                         <Clock size={12} className="shrink-0" />
                                         {fmtTime(r.checkInAt)} – {r.checkOutAt ? fmtTime(r.checkOutAt) : 'now'} · {storeName(stores, r.storeId)}
                                     </p>
                                 </div>
                                 <div className="text-right shrink-0">
                                     <p className="text-[13px] font-semibold tabular-nums text-[var(--neu-text)]">{fmtWorked(r, now)}</p>
-                                    {flag && <p className={`text-[11px] font-semibold ${FLAG_META[flag].cls}`}>{FLAG_META[flag].label}</p>}
+                                    {flag && <p className={`text-[12px] font-semibold ${FLAG_META[flag].cls}`}>{FLAG_META[flag].label}</p>}
                                 </div>
                             </div>
                         </React.Fragment>
@@ -354,7 +354,7 @@ const MonthHistory: React.FC<{ userId: string; stores: StoreConfig[]; now: numbe
                 ].map(t => (
                     <div key={t.label} className="neu-inset rounded-2xl px-2 py-2.5 text-center">
                         <p className="text-sm font-semibold tabular-nums text-[var(--neu-text)]">{t.value}</p>
-                        <p className="text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)] mt-0.5">{t.label}</p>
+                        <p className="text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)] mt-0.5">{t.label}</p>
                     </div>
                 ))}
             </div>
@@ -364,7 +364,7 @@ const MonthHistory: React.FC<{ userId: string; stores: StoreConfig[]; now: numbe
             <div className="flex items-center justify-between mb-1.5 px-1">
                 <p className="neu-label !mb-0">{selectedDay ? fmtDay(new Date(year, month, selectedDay).getTime()) : 'All this month'}</p>
                 {selectedDay !== null && (
-                    <button type="button" onClick={() => onSelect(null)} className="text-[11px] font-semibold text-[var(--neu-gold)]">Show all</button>
+                    <button type="button" onClick={() => onSelect(null)} className="text-[12px] font-semibold text-[var(--neu-gold)]">Show all</button>
                 )}
             </div>
             <RecordList loading={loadingMonth} shown={shown} selectedDay={selectedDay} stores={stores} now={now} />

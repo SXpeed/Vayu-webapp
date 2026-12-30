@@ -52,13 +52,13 @@ const ThreadRows: React.FC<{ threads: ReplyThread[]; onOpen: (phone: string) => 
                                 {t.rsvp && <Badge className={t.rsvp === 'yes' ? TONE.approved : ''}>{t.rsvp === 'yes' ? 'Coming' : 'Not coming'}</Badge>}
                             </span>
                             <span className={`block text-[13px] truncate ${t.unread ? 'text-gray-900 dark:text-white' : 'text-[var(--neu-text-dim)]'}`}>{t.lastDir === 'out' ? 'You: ' : ''}{shown(t.lastText)}</span>
-                            <span className="block text-[11px] text-[var(--neu-text-dim)] truncate">
+                            <span className="block text-[12px] text-[var(--neu-text-dim)] truncate">
                                 {t.inviteName}{windowNote(t)}
                             </span>
                         </span>
                         <span className="flex flex-col items-end gap-1 shrink-0">
-                            <span className="text-[11px] text-[var(--neu-text-dim)]">{time(t.lastAt)}</span>
-                            {t.unread > 0 && <span className="min-w-5 h-5 px-1.5 rounded-full bg-gold-500 text-[var(--neu-bg-hi)] text-[11px] font-semibold flex items-center justify-center" aria-label={`${t.unread} unread`}>{t.unread}</span>}
+                            <span className="text-[12px] text-[var(--neu-text-dim)]">{time(t.lastAt)}</span>
+                            {t.unread > 0 && <span className="min-w-5 h-5 px-1.5 rounded-full bg-gold-500 text-[var(--neu-bg-hi)] text-[12px] font-semibold flex items-center justify-center" aria-label={`${t.unread} unread`}>{t.unread}</span>}
                         </span>
                     </button>
                 </li>
@@ -180,10 +180,10 @@ const Bubble: React.FC<{ m: ReplyMessage }> = ({ m }) => {
     return (
         <li className={`flex ${ours ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[85%] sm:max-w-[70%] rounded-2xl px-3 py-2 text-[14px] ${ours ? 'bg-gold-500/15 rounded-br-sm text-gray-900 dark:text-white' : 'neu-card rounded-bl-sm'}`}>
-                {(m.dir === 'invite' || m.template) && <p className="mb-1 text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)]">{m.dir === 'invite' ? 'Invite' : 'Template'}{m.template ? ` · ${m.template}` : ''}</p>}
+                {(m.dir === 'invite' || m.template) && <p className="mb-1 text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)]">{m.dir === 'invite' ? 'Invite' : 'Template'}{m.template ? ` · ${m.template}` : ''}</p>}
                 {m.media && <Media media={m.media} caption={time(m.at)} />}
                 {words && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{words}</p>}
-                <p className="mt-1 text-right text-[11px] text-[var(--neu-text-dim)]">{m.byName ? `${m.byName} · ` : ''}{time(m.at)}{m.status ? ` · ${tick(m.status)}` : ''}</p>
+                <p className="mt-1 text-right text-[12px] text-[var(--neu-text-dim)]">{m.byName ? `${m.byName} · ` : ''}{time(m.at)}{m.status ? ` · ${tick(m.status)}` : ''}</p>
             </div>
         </li>
     );

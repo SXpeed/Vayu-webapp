@@ -79,7 +79,7 @@ export const Bubble: React.FC<{ t: Pick<TemplateInput, 'header' | 'headerText' |
                 <HeaderPreview t={t} mediaUrl={mediaUrl} values={values} />
                 <p className="text-[14px] leading-relaxed whitespace-pre-line break-words text-gray-900 dark:text-gray-100"><Formatted text={filledBody(t.body, values, t.samples) || 'Your message'} /></p>
                 {t.footer && <p className="mt-1 text-[12px] text-gray-500">{t.footer}</p>}
-                <p className="mt-1 text-right text-[11px] text-gray-500">10:42 <CheckCheck size={12} className="inline text-sky-500" /></p>
+                <p className="mt-1 text-right text-[12px] text-gray-500">10:42 <CheckCheck size={12} className="inline text-sky-500" /></p>
             </div>
             {t.buttons.map((b, i) => {
                 const Icon = BUTTON_ICON[b.kind];
@@ -119,7 +119,7 @@ export const EmailPreview: React.FC<{ t: Pick<TemplateInput, 'header' | 'headerT
     const button = 'inline-flex items-center px-4 py-2 rounded-lg border text-[13px] font-semibold';
     return (
         <Card className="text-[var(--neu-text)]">
-            <p className="text-[11px] text-[var(--neu-text-dim)] truncate">From: {sender || 'Your gallery'}</p>
+            <p className="text-[12px] text-[var(--neu-text-dim)] truncate">From: {sender || 'Your gallery'}</p>
             <p className="mt-1 font-serif text-[16px] text-gray-900 dark:text-white break-words">{fill(t.headerText) || 'Subject'}</p>
             {s.preheader && <p className="text-[12px] text-[var(--neu-text-dim)] truncate">{s.preheader}</p>}
             <div className="mt-3 pt-3 border-t border-[var(--neu-line)] space-y-3">
@@ -138,8 +138,8 @@ export const EmailPreview: React.FC<{ t: Pick<TemplateInput, 'header' | 'headerT
                     </div>
                 )}
             </div>
-            {s.footer && <p className="mt-4 text-[11px] text-center whitespace-pre-line text-[var(--neu-text-dim)]">{s.footer}</p>}
-            <p className="mt-2 text-[11px] text-center text-[var(--neu-text-dim)]">{sender || 'Your gallery'} · <u>Unsubscribe</u></p>
+            {s.footer && <p className="mt-4 text-[12px] text-center whitespace-pre-line text-[var(--neu-text-dim)]">{s.footer}</p>}
+            <p className="mt-2 text-[12px] text-center text-[var(--neu-text-dim)]">{sender || 'Your gallery'} · <u>Unsubscribe</u></p>
         </Card>
     );
 };
@@ -186,7 +186,7 @@ const previewLine = (t: SocialTemplate) => filledBody(t.body, SAMPLE, t.samples)
 const TemplateTraits: React.FC<{ t: SocialTemplate }> = ({ t }) => {
     const HeaderIcon = MEDIA_ICON[t.header];
     return (
-        <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[var(--neu-text-dim)]">
+        <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-[var(--neu-text-dim)]">
             <span className="inline-flex items-center gap-1"><Languages size={12} aria-hidden />{LANGUAGES[t.language] ?? t.language}</span>
             {t.channel === 'whatsapp' && <span>{CATEGORIES[t.category]}</span>}
             {HeaderIcon && <span className="inline-flex items-center gap-1"><HeaderIcon size={12} aria-hidden />{HEADERS[t.header]}</span>}
@@ -292,7 +292,7 @@ export function Segmented<K extends string>({ value, onChange, options, label }:
                 <button key={o.key} type="button" role="tab" aria-selected={value === o.key} onClick={() => onChange(o.key)}
                     className={`min-w-0 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-[13px] font-medium transition-colors ${value === o.key ? '' : 'text-[var(--neu-text-dim)]'}`}>
                     <o.Icon size={16} className="shrink-0" aria-hidden /><span className="truncate">{o.label}</span>
-                    {!!o.count && <span className="tabular-nums text-[11px] opacity-70">{o.count}</span>}
+                    {!!o.count && <span className="tabular-nums text-[12px] opacity-70">{o.count}</span>}
                 </button>
             ))}
         </div>
@@ -575,7 +575,7 @@ const WhatsappParts: React.FC<{ d: Draft; set: (p: Partial<Draft>) => void; samp
             {MEDIA_HEADERS.has(d.header) && (
                 <Field label={`One sample ${d.header} for Meta’s review (${MEDIA_RULES[d.header]?.words})`}>
                     <MediaPicker kind={d.header} urls={sample} onChange={setSample} onUploadingChange={setUploading} />
-                    <p className="mt-1 text-[11px] text-[var(--neu-text-dim)]">You choose the real one each time you send.</p>
+                    <p className="mt-1 text-[12px] text-[var(--neu-text-dim)]">You choose the real one each time you send.</p>
                 </Field>
             )}
             {d.header === 'location' && <p className="text-[12px] text-[var(--neu-text-dim)]">The place (name, address and map point) is given each time you send.</p>}

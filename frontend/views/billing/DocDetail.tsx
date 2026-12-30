@@ -239,8 +239,8 @@ function DocPreview({ doc, status }: Readonly<{ doc: BillingDoc; status: string 
                     <div key={l.key} className="flex justify-between gap-3">
                         <div className="min-w-0">
                             <p className="font-medium text-sm text-gray-900 dark:text-white">{l.description}</p>
-                            {l.detail && <p className="text-[11px] text-gray-600 dark:text-gray-400 truncate">{l.detail}</p>}
-                            <p className="text-[11px] text-gray-600 dark:text-gray-400">{lineSummary(l, mode, doc.kind === 'challan')}</p>
+                            {l.detail && <p className="text-[12px] text-gray-600 dark:text-gray-400 truncate">{l.detail}</p>}
+                            <p className="text-[12px] text-gray-600 dark:text-gray-400">{lineSummary(l, mode, doc.kind === 'challan')}</p>
                         </div>
                         <p className="font-medium text-sm text-gray-900 dark:text-white shrink-0">{rupeesText(totals.lines[i]?.total ?? 0)}</p>
                     </div>
@@ -289,7 +289,7 @@ function LinkedCard({ docs, onOpen }: Readonly<{ docs: BillingDoc[]; onOpen: (id
         <CardSection title="Linked documents">
             <div className="flex flex-wrap gap-2">
                 {docs.map(d => (
-                    <button key={d.id} type="button" onClick={() => onOpen(d.id)} className="neu-pill text-[11px]">
+                    <button key={d.id} type="button" onClick={() => onOpen(d.id)} className="neu-pill text-[12px]">
                         {KIND_LABEL[d.kind]} {d.number || '(draft)'} · {displayStatus(d, now)}
                     </button>
                 ))}
@@ -359,7 +359,7 @@ export function DocDetail({ doc, onClose, onEdit, onOpen, onSetup, onCollectPaym
             {doc.internalNote && <CardSection title="Internal note"><p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">{doc.internalNote}</p></CardSection>}
             {doc.history.length > 0 && <HistoryCard doc={doc} />}
             {doc.status === 'Draft' && doc.kind !== 'proforma' && (
-                <p className="text-[11px] text-center text-gray-600 dark:text-gray-400">
+                <p className="text-[12px] text-center text-gray-600 dark:text-gray-400">
                     Drafts have no number yet. Issue it to number and lock it. Missing setup? <button type="button" className="underline text-gold-700 dark:text-gold-300" onClick={() => onSetup('business')}>Open billing setup</button>
                 </p>
             )}
@@ -447,7 +447,7 @@ function ReturnModal({ doc, onClose }: Readonly<{ doc: BillingDoc; onClose: () =
                     <label htmlFor={`ret-${l.key}`} className="text-sm text-gray-800 dark:text-gray-200 min-w-0 truncate">{l.description} <span className="text-gray-500">(of {l.qty})</span></label>
                     <div className="flex items-center gap-2 shrink-0">
                         <Input id={`ret-${l.key}`} type="number" min={l.returnedQty ?? 0} max={l.qty} value={back[l.key]} onChange={e => setBack({ ...back, [l.key]: e.target.value })} className="!w-20" />
-                        <button type="button" className="neu-pill text-[11px]" onClick={() => setBack({ ...back, [l.key]: String(l.qty) })}>All</button>
+                        <button type="button" className="neu-pill text-[12px]" onClick={() => setBack({ ...back, [l.key]: String(l.qty) })}>All</button>
                     </div>
                 </div>
             ))}

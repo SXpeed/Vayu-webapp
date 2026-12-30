@@ -85,9 +85,9 @@ export const ShiftCard: React.FC<{ s: StaffShift; d: Derived; data: StaffRosterD
             <span className="text-[12px] truncate max-w-full">
                 {d.storeName(s.storeId)}{open ? ` · ${s.role}` : ''}{nextDay(s) && <span className="opacity-80"> · +1 day</span>}
             </span>
-            {open && <span className="text-[11px] font-bold uppercase tracking-wider">Needs cover</span>}
-            {overlap && <span className="text-[11px] font-bold uppercase tracking-wider sr-bad-text inline-flex items-center gap-1"><AlertTriangle size={12} />Overlap</span>}
-            {onLeave && <span className="text-[11px] font-bold uppercase tracking-wider sr-bad-text inline-flex items-center gap-1"><AlertTriangle size={12} />On leave · reassign</span>}
+            {open && <span className="text-[12px] font-bold uppercase tracking-wider">Needs cover</span>}
+            {overlap && <span className="text-[12px] font-bold uppercase tracking-wider sr-bad-text inline-flex items-center gap-1"><AlertTriangle size={12} />Overlap</span>}
+            {onLeave && <span className="text-[12px] font-bold uppercase tracking-wider sr-bad-text inline-flex items-center gap-1"><AlertTriangle size={12} />On leave · reassign</span>}
         </>
     );
     const cls = `w-full flex flex-col items-start gap-0.5 text-left rounded-xl border px-2.5 py-1.5 text-[12px] leading-tight ${open ? 'sr-open border-[1.5px]' : d.storeClass(s.storeId)} ${overlap || onLeave ? 'sr-conflict' : ''} ${mine ? 'ring-1 ring-gold-500/60' : ''}`;
@@ -103,7 +103,7 @@ export const ShiftCard: React.FC<{ s: StaffShift; d: Derived; data: StaffRosterD
 };
 
 const Avatar: React.FC<{ name: string; open?: boolean; small?: boolean }> = ({ name, open, small }) => (
-    <span aria-hidden="true" className={`${small ? 'w-7 h-7 text-[11px]' : 'w-10 h-10 text-[12px]'} shrink-0 rounded-full neu-raised-sm flex items-center justify-center font-semibold ${open ? 'sr-open-text' : 'text-gold-700 dark:text-gold-300'}`}>
+    <span aria-hidden="true" className={`${small ? 'w-7 h-7 text-[12px]' : 'w-10 h-10 text-[12px]'} shrink-0 rounded-full neu-raised-sm flex items-center justify-center font-semibold ${open ? 'sr-open-text' : 'text-gold-700 dark:text-gold-300'}`}>
         {open ? <AlertTriangle size={small ? 12 : 14} /> : initials(name)}
     </span>
 );
@@ -127,7 +127,7 @@ export const WeekGrid: React.FC<WeekProps & { onMove?: OnMove }> = ({ data, d, d
                             <th scope="col" className="sticky top-0 left-0 z-30 bg-[var(--neu-bg)] text-left px-2 py-2.5 text-[12px] font-semibold border-b border-[var(--neu-line)]">Employee</th>
                             {dates.map(date => (
                                 <th key={date} scope="col" className="sticky top-0 z-20 bg-[var(--neu-bg)] text-left px-2 py-2.5 border-b border-[var(--neu-line)]">
-                                    <span className="block text-[11px] uppercase tracking-[0.14em] text-[var(--neu-text-dim)]">{DOW[weekdayIdx(date)]}{date === today && <span className="normal-case tracking-normal text-[var(--neu-gold)]"> · today</span>}</span>
+                                    <span className="block text-[12px] uppercase tracking-[0.14em] text-[var(--neu-text-dim)]">{DOW[weekdayIdx(date)]}{date === today && <span className="normal-case tracking-normal text-[var(--neu-gold)]"> · today</span>}</span>
                                     <span className={`text-[14px] font-semibold tabular-nums ${date === today ? 'text-[var(--neu-gold)]' : ''}`}>{dm(date)}</span>
                                 </th>
                             ))}
@@ -166,7 +166,7 @@ export const WeekGrid: React.FC<WeekProps & { onMove?: OnMove }> = ({ data, d, d
                                                             ? <button type="button" onClick={() => onEdit(off)} className="sr-off border rounded-xl px-2.5 py-1.5 text-[12px] font-medium text-left active-scale" aria-label={`${p.name}, ${dayLabel(date)}: day off. Edit`}>Day off</button>
                                                             : <span className="sr-off border rounded-xl px-2.5 py-1.5 text-[12px] font-medium">Day off</span>
                                                     )}
-                                                    {pending && <span className="sr-pending border rounded-lg px-2 py-1 text-[11px]" title="Waiting for approval">Leave requested</span>}
+                                                    {pending && <span className="sr-pending border rounded-lg px-2 py-1 text-[12px]" title="Waiting for approval">Leave requested</span>}
                                                     {onNew && !shown.length && !off && !leave && (
                                                         <button type="button" onClick={() => onNew(p.id, date)} aria-label={`Add a shift for ${p.name} on ${dayLabel(date)}`}
                                                             className="flex-1 min-h-[44px] rounded-xl border border-dashed border-transparent hover:border-[var(--neu-line)] focus-visible:border-[var(--neu-line)] text-[var(--neu-text-dim)] opacity-50 hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-70 flex items-center justify-center">
@@ -179,7 +179,7 @@ export const WeekGrid: React.FC<WeekProps & { onMove?: OnMove }> = ({ data, d, d
                                     })}
                                     <td className={`align-top text-right px-3 py-2.5 border-b border-[var(--neu-line)] font-semibold tabular-nums ${over ? 'sr-bad-text' : ''}`}>
                                         {hoursText(paid)} h
-                                        <span className="block text-[11px] font-normal text-[var(--neu-text-dim)]">{over ? 'over 48 h' : 'paid'}</span>
+                                        <span className="block text-[12px] font-normal text-[var(--neu-text-dim)]">{over ? 'over 48 h' : 'paid'}</span>
                                     </td>
                                 </tr>
                             );
@@ -238,8 +238,8 @@ function workTile(a: DayArgs, work: StaffShift[], ring: string, pending: boolean
     return {
         content: (
             <>
-                <span className="text-[11px] font-semibold tabular-nums tracking-tight">{shortRange(s)}</span>
-                <span className="text-[11px] font-semibold tracking-wider opacity-80">{more ? `+${work.length - 1} MORE` : storeTag}</span>
+                <span className="text-[12px] font-semibold tabular-nums tracking-tight">{shortRange(s)}</span>
+                <span className="text-[12px] font-semibold tracking-wider opacity-80">{more ? `+${work.length - 1} MORE` : storeTag}</span>
                 {bad && <span className="sr-only">has a conflict</span>}
             </>
         ),
@@ -259,10 +259,10 @@ function describeDay(a: DayArgs): TileLook {
     const pending = !!employeeId && !!leaveOn(data.leaves, employeeId, date, 'pending');
     const ring = pending ? ' outline outline-1 outline-dashed outline-offset-1 outline-[var(--sr-leave-edge)]' : '';
     if (leave) {
-        return { content: <><Leaf size={12} /><span className="text-[11px] font-semibold mt-0.5">Leave</span></>, cls: 'sr-leave' + ring, label: `${name}, ${dayLabel(date)}: ${leave.type}`, act: work.length ? a.openDay : undefined };
+        return { content: <><Leaf size={12} /><span className="text-[12px] font-semibold mt-0.5">Leave</span></>, cls: 'sr-leave' + ring, label: `${name}, ${dayLabel(date)}: ${leave.type}`, act: work.length ? a.openDay : undefined };
     }
     if (work.length) return workTile(a, work, ring, pending);
-    if (off) return { content: <span className="text-[11px] font-medium">Off</span>, cls: 'sr-off' + ring, label: `${name}, ${dayLabel(date)}: day off`, act: a.onEdit ? () => a.onEdit?.(off) : undefined };
+    if (off) return { content: <span className="text-[12px] font-medium">Off</span>, cls: 'sr-off' + ring, label: `${name}, ${dayLabel(date)}: day off`, act: a.onEdit ? () => a.onEdit?.(off) : undefined };
     if (employeeId && a.onNew) {
         return { content: <Plus size={14} className="opacity-60" />, cls: 'border-dashed border-[var(--neu-line)] text-[var(--neu-text-dim)]' + ring, label: `Add a shift for ${name} on ${dayLabel(date)}`, act: () => a.onNew?.(employeeId, date) };
     }
@@ -296,7 +296,7 @@ export const PhoneWeek: React.FC<WeekProps & { onOpenDay?: (dayIdx: number) => v
                 style={{ top: chrome.collapsed ? 'calc(-1 * var(--page-tools-h, 0px))' : 0 }}>
                 {dates.map(date => (
                     <div key={date} className={`text-center leading-tight ${date === today ? 'text-[var(--neu-gold)]' : 'text-[var(--neu-text-dim)]'}`}>
-                        <span className="block text-[11px] font-semibold uppercase tracking-wider">{DOW[weekdayIdx(date)].slice(0, 2)}</span>
+                        <span className="block text-[12px] font-semibold uppercase tracking-wider">{DOW[weekdayIdx(date)].slice(0, 2)}</span>
                         <span className="block text-[13px] font-semibold tabular-nums">{dayOfMonth(date)}</span>
                     </div>
                 ))}
@@ -304,7 +304,7 @@ export const PhoneWeek: React.FC<WeekProps & { onOpenDay?: (dayIdx: number) => v
 
             {opens.length > 0 && (
                 <div className="rounded-2xl p-2 sr-open-row space-y-1.5">
-                    <p className="px-1 text-[11px] font-semibold sr-open-text flex items-center gap-1.5"><AlertTriangle size={12} />Needs cover · {opens.length}</p>
+                    <p className="px-1 text-[12px] font-semibold sr-open-text flex items-center gap-1.5"><AlertTriangle size={12} />Needs cover · {opens.length}</p>
                     <div className="grid grid-cols-7 gap-1">
                         {dates.map((date, i) => dayTile(null, 'Open shift', date, i))}
                     </div>
@@ -347,15 +347,15 @@ export const DayAgenda: React.FC<WeekProps & { dayIdx: number; onDay: (i: number
                         <button key={dt} type="button" onClick={() => onDay(i)} aria-pressed={i === dayIdx}
                             aria-label={`${dayLabel(dt)}: ${staff} on shift${open ? ', ' + open + ' open' : ''}`}
                             className={`rounded-2xl py-2 flex flex-col items-center leading-tight active-scale ${i === dayIdx ? 'neu-inset text-[var(--neu-gold)]' : 'text-[var(--neu-text-dim)]'}`}>
-                            <span className="text-[11px] font-semibold uppercase">{DOW[i]}</span>
+                            <span className="text-[12px] font-semibold uppercase">{DOW[i]}</span>
                             <span className={`text-[16px] font-semibold tabular-nums ${i === dayIdx ? '' : 'text-[var(--neu-text)]'}`}>{dayOfMonth(dt)}</span>
-                            <span className="text-[11px] tabular-nums">{staff} staff{open ? ` · ${open} open` : ''}</span>
+                            <span className="text-[12px] tabular-nums">{staff} staff{open ? ` · ${open} open` : ''}</span>
                         </button>
                     );
                 })}
             </fieldset>
 
-            <h3 className="px-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text-dim)]">{dayLabel(date)}{date === today ? ' · today' : ''}</h3>
+            <h3 className="px-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--neu-text-dim)]">{dayLabel(date)}{date === today ? ' · today' : ''}</h3>
 
             {opens.length > 0 && (
                 <div className="space-y-2">
@@ -393,7 +393,7 @@ export const DayAgenda: React.FC<WeekProps & { dayIdx: number; onDay: (i: number
                                         {onNew && <button type="button" onClick={() => onNew(p.id, date)} className="neu-button !py-1.5 !px-3 !text-[12px]"><Plus size={14} /> Add shift</button>}
                                     </div>
                                 )}
-                                {pending && <span className="sr-pending border rounded-lg px-2 py-1 text-[11px] inline-block">Leave requested (waiting)</span>}
+                                {pending && <span className="sr-pending border rounded-lg px-2 py-1 text-[12px] inline-block">Leave requested (waiting)</span>}
                             </div>
                         </div>
                     );

@@ -416,7 +416,7 @@ function ItemsSection({ ed }: Readonly<{ ed: Editor }>) {
                         return next;
                     })} />
             ))}
-            {errors.items && <p id="items" tabIndex={-1} className="text-[11px] text-red-600 dark:text-red-400">{errors.items}</p>}
+            {errors.items && <p id="items" tabIndex={-1} className="text-[12px] text-red-600 dark:text-red-400">{errors.items}</p>}
             <div className="flex flex-wrap gap-2 items-center">
                 <Button type="button" onClick={() => addLine()} icon={<Plus size={14} />} className="!py-2 text-xs">Other item</Button>
                 {!isNote && CHARGES.map(c => <Pill key={c} onClick={() => addLine(c, true)}>+ {c}</Pill>)}
@@ -495,7 +495,7 @@ function EInvoiceSection({ ed }: Readonly<{ ed: Editor }>) {
     if (d.kind !== 'tax' && !isNote) return null;
     return (
             <Fold title="E-invoice" icon={<FileCheck2 size={14} />} summary={d.irn ? `IRN ${d.irn.slice(0, 12)}…` : 'Only if your turnover is above ₹5 crore'} open={!!d.irn}>
-                <p className="text-[11px] text-gray-600 dark:text-gray-400">Paste the IRN details from the e-invoice portal.</p>
+                <p className="text-[12px] text-gray-600 dark:text-gray-400">Paste the IRN details from the e-invoice portal.</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <Field label="IRN" htmlFor="ei-irn" className="sm:col-span-2" help={HELP.irn}><Input id="ei-irn" value={d.irn} maxLength={64} onChange={e => set({ irn: e.target.value.trim() })} /></Field>
                     <Field label="Ack No." htmlFor="ei-ack"><Input id="ei-ack" value={d.ackNo} onChange={e => set({ ackNo: e.target.value })} /></Field>
@@ -551,7 +551,7 @@ function EditorFooter({ ed }: Readonly<{ ed: Editor }>) {
                     {busy ? <Loader2 size={14} className="animate-spin" /> : null} {label}
                 </Button>
             </div>
-            {issuable && <p className="text-[11px] text-center text-gray-600 dark:text-gray-400">Issuing gives it the next number and locks it. {!b.online && 'You’re offline: save the draft now and issue it once you’re back online.'}</p>}
+            {issuable && <p className="text-[12px] text-center text-gray-600 dark:text-gray-400">Issuing gives it the next number and locks it. {!b.online && 'You’re offline: save the draft now and issue it once you’re back online.'}</p>}
 
             {existing && (d.kind === 'proforma' || d.status === 'Draft') && (
                 <button type="button" onClick={() => setConfirmDelete(true)} className="neu-button neu-button-danger w-full">
@@ -574,7 +574,7 @@ function LineEditor({ line: l, index, total, taxed, challan, error, onChange, on
     return (
         <div className="rounded-2xl border border-[var(--neu-line)] p-2.5 space-y-2">
             <div className="flex items-start gap-2">
-                <span className="mt-2 w-5 h-5 rounded-full home-tint-gold text-[11px] font-semibold flex items-center justify-center shrink-0">{index + 1}</span>
+                <span className="mt-2 w-5 h-5 rounded-full home-tint-gold text-[12px] font-semibold flex items-center justify-center shrink-0">{index + 1}</span>
                 <div className="flex-1 min-w-0 space-y-2">
                     <Input id={id('desc')} aria-label="Description" value={l.description} onChange={e => onChange({ description: e.target.value })} placeholder="Description" maxLength={200} />
                     <Input aria-label="Details" value={l.detail} onChange={e => onChange({ detail: e.target.value })} placeholder="Details (artist, medium, size…)" maxLength={240} className="!text-xs" />
@@ -588,7 +588,7 @@ function LineEditor({ line: l, index, total, taxed, challan, error, onChange, on
             </div>
             {/* Filled from billing setup; most lines never need these. */}
             <details className="pl-7 group/tax" open={!!error?.includes('HSN')}>
-                <summary className="cursor-pointer select-none list-none text-[11px] text-gray-600 dark:text-gray-400 flex items-center gap-1">
+                <summary className="cursor-pointer select-none list-none text-[12px] text-gray-600 dark:text-gray-400 flex items-center gap-1">
                     Tax details: HSN {l.hsn || '-'} · {l.unit}{taxed ? ` · GST ${l.gstRate}%` : ''}
                     <ChevronDown size={12} className="transition-transform group-open/tax:rotate-180" aria-hidden />
                 </summary>
@@ -602,7 +602,7 @@ function LineEditor({ line: l, index, total, taxed, challan, error, onChange, on
                     </Field>
                 </div>
             </details>
-            {error && <p className="pl-7 text-[11px] text-red-600 dark:text-red-400">{error}</p>}
+            {error && <p className="pl-7 text-[12px] text-red-600 dark:text-red-400">{error}</p>}
             {!l.artworkId && (
                 <div className="pl-7">
                     <PhotoAttachments
@@ -635,7 +635,7 @@ export function TotalsBlock({ totals: t, mode, pos }: Readonly<{ totals: ReturnT
             {(mode === 'inter' || mode === 'zero') && row('IGST', t.igst)}
             {t.roundOff !== 0 && row('Round off', t.roundOff)}
             {row('Total', t.total, true)}
-            <p className="text-[11px] text-gray-600 dark:text-gray-400 text-right italic">{amountInWords(t.total)}</p>
+            <p className="text-[12px] text-gray-600 dark:text-gray-400 text-right italic">{amountInWords(t.total)}</p>
         </div>
     );
 }

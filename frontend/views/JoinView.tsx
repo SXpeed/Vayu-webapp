@@ -22,7 +22,7 @@ interface Invitation {
 }
 
 const field = 'neu-field';
-const label = 'block text-[11px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider';
+const label = 'block text-[12px] font-medium text-gray-700 dark:text-gray-300 mb-1 uppercase tracking-wider';
 const primary = 'w-full neu-raised-sm neu-btn text-gold-700 dark:text-gold-300 rounded-full py-3 text-sm font-medium tracking-wide active-scale disabled:opacity-50';
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
@@ -218,12 +218,12 @@ const CreateAccountToJoin: React.FC<{ invitation: Invitation; token: string; set
         <p className="text-xs text-gray-600 dark:text-gray-400 text-center">Create your account for {invitation.email}</p>
         <div><label htmlFor="join-name" className={label}>Your name</label><input id="join-name" required value={name} onChange={e => setName(e.target.value)} className={field} autoComplete="name" /></div>
         <div><label htmlFor="join-new-password" className={label}>Choose a password</label><PasswordInput id="join-new-password" value={password} onChange={setPassword} autoComplete="new-password" /></div>
-        <p className="text-[11px] text-gray-500 dark:text-gray-400 -mt-1">At least 10 characters.</p>
+        <p className="text-[12px] text-gray-500 dark:text-gray-400 -mt-1">At least 10 characters.</p>
         <button type="submit" disabled={busy} className={primary}>{busy ? 'Creating your account…' : 'Create account and join'}</button>
       </form>
       {google.signIn && google.signUp && (
         <>
-          <div className="flex items-center gap-3 text-[11px] text-gray-500 dark:text-gray-400" aria-hidden="true">
+          <div className="flex items-center gap-3 text-[12px] text-gray-500 dark:text-gray-400" aria-hidden="true">
             <span className="h-px flex-1 bg-gray-300/70 dark:bg-white/10" /> or <span className="h-px flex-1 bg-gray-300/70 dark:bg-white/10" />
           </div>
           <GoogleButton token={token} />

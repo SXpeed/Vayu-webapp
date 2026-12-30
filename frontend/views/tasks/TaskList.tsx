@@ -191,7 +191,7 @@ const PriorityPicker: React.FC<{ value: TaskPriority | ''; onChange: (p: TaskPri
                     aria-checked={value === p}
                     disabled={disabled}
                     onClick={() => onChange(p)}
-                    className={`inline-flex items-center gap-1.5 rounded-full ${compact ? 'px-2 py-1 text-[11px]' : 'px-3 py-1.5 text-[12px]'} transition-colors ${value === p ? 'bg-[var(--neu-bg)] text-[var(--neu-text)] font-medium shadow-sm' : 'text-[var(--neu-text-dim)]'}`}
+                    className={`inline-flex items-center gap-1.5 rounded-full ${compact ? 'px-2 py-1 text-[12px]' : 'px-3 py-1.5 text-[12px]'} transition-colors ${value === p ? 'bg-[var(--neu-bg)] text-[var(--neu-text)] font-medium shadow-sm' : 'text-[var(--neu-text-dim)]'}`}
                 >
                     {p && <span className="task-priority" data-p={p} aria-hidden />}
                     {name}
@@ -229,7 +229,7 @@ const TaskEditor: React.FC<{
     });
 
     const eventDay = dayKeyOf(new Date(item.event.date));
-    const label = 'block text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--neu-text-dim)] mb-1.5';
+    const label = 'block text-[12px] font-medium uppercase tracking-[0.12em] text-[var(--neu-text-dim)] mb-1.5';
     return createPortal(
         <dialog open className="fixed inset-0 z-[90]" aria-modal="true" aria-label="Task">
             <button
@@ -364,7 +364,7 @@ const SectionHeading: React.FC<{ title: string; detail?: string; count?: number;
     <div className="flex items-center gap-2 pt-5 first:pt-1 pb-1">
         <h3 className={`text-[13px] font-semibold ${tone === 'overdue' ? 'task-overdue' : 'text-[var(--neu-text)]'}`}>{title}</h3>
         {detail && <span className="text-[12px] text-[var(--neu-text-dim)]">{detail}</span>}
-        {count !== undefined && <span className="ml-auto min-w-[1.25rem] h-5 px-1.5 rounded-full neu-inset text-[11px] tabular-nums leading-5 text-center text-[var(--neu-text-dim)]">{count}</span>}
+        {count !== undefined && <span className="ml-auto min-w-[1.25rem] h-5 px-1.5 rounded-full neu-inset text-[12px] tabular-nums leading-5 text-center text-[var(--neu-text-dim)]">{count}</span>}
     </div>
 );
 

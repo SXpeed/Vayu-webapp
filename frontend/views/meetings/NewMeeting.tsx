@@ -238,7 +238,7 @@ const TypePicker: React.FC<{ value: MeetingType; onChange: (t: MeetingType) => v
             {MEETING_TYPES.map(t => (
                 <Pill key={t.id} active={value === t.id} onClick={() => { if (!disabled) onChange(t.id); }} className="!h-auto !py-2 flex-col !items-start text-left">
                     <span className="font-medium">{t.label}</span>
-                    <span className="text-[11px] opacity-75">{t.hint}</span>
+                    <span className="text-[12px] opacity-75">{t.hint}</span>
                 </Pill>
             ))}
         </div>
@@ -274,7 +274,7 @@ const RecordPanel: React.FC<{
             <Waiting n={waiting} />
             {recording && livePreviewSupported && (
                 <div className="rounded-xl border border-dashed border-[var(--neu-text-dim)]/40 p-3 text-[13px]">
-                    <p className="mb-1 text-[11px] text-[var(--neu-text-dim)]">Hearing now (rough preview)</p>
+                    <p className="mb-1 text-[12px] text-[var(--neu-text-dim)]">Hearing now (rough preview)</p>
                     <p aria-live="off">{hearing || '…'}</p>
                 </div>
             )}

@@ -14,7 +14,7 @@ import { CountUp } from '../../components/CountUp';
 
 export const sameTag = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
-const chip = 'inline-flex items-center gap-1 rounded-full neu-inset px-2 py-0.5 text-[11px] leading-4 text-[var(--neu-text)]';
+const chip = 'inline-flex items-center gap-1 rounded-full neu-inset px-2 py-0.5 text-[12px] leading-4 text-[var(--neu-text)]';
 
 /** A sale's tags as small chips. */
 export const TagChips: React.FC<{ tags: string[]; className?: string }> = ({ tags, className = 'mt-1 flex flex-wrap gap-1' }) => {
@@ -129,7 +129,7 @@ const PhoneRow: React.FC<{ sale: CombinedSale; onOpen: (s: CombinedSale) => void
             </span>
             <span className="shrink-0 text-right">
                 <span className="block font-semibold tabular-nums text-[var(--neu-gold)]">{rupees(s.amount)}</span>
-                <span className="block text-[11px] tabular-nums text-[var(--neu-text-dim)]">{s.saleNumber}</span>
+                <span className="block text-[12px] tabular-nums text-[var(--neu-text-dim)]">{s.saleNumber}</span>
             </span>
         </button>
         {onEdit && !s.invoiceId && <EditButton sale={s} onEdit={onEdit} />}
@@ -190,7 +190,7 @@ export const SalesList: React.FC<{ sales: CombinedSale[]; phone: boolean; today:
                     <col className="w-12" />
                 </colgroup>
                 <thead>
-                    <tr className="text-left text-[11px] uppercase tracking-widest text-[var(--neu-text-dim)]">
+                    <tr className="text-left text-[12px] uppercase tracking-widest text-[var(--neu-text-dim)]">
                         <th scope="col" className="pl-4 pr-2 py-3 font-semibold">Item</th>
                         <th scope="col" className="px-2 py-3 font-semibold">Buyer</th>
                         <th scope="col" className="px-2 py-3 font-semibold">Payment</th>
@@ -213,16 +213,10 @@ export const SalesList: React.FC<{ sales: CombinedSale[]; phone: boolean; today:
     );
 };
 
-const MODE_COLOR: Record<PaymentMode, string> = {
-    Cash: 'bg-green-500',
-    UPI: 'bg-violet-500',
-    Card: 'bg-sky-500',
-    'Bank transfer': 'bg-amber-500',
-    Cheque: 'bg-rose-400',
-    Other: 'bg-slate-400',
-};
+/** Ink, fading with rank: the key beside it names each one. */
+const MODE_OPACITY = [1, 0.6, 0.42, 0.3, 0.22, 0.15];
 
-/** How the takings split across payment modes: one bar of colours and a key, largest first. */
+/** How the takings split across payment modes: one bar and a key, largest first. */
 const ModeSplit: React.FC<{ summary: SalesSummary }> = ({ summary }) => {
     const rows = (Object.entries(summary.byMode) as [PaymentMode, { count: number; amount: number }][])
         .filter(([, m]) => m.count > 0)
@@ -230,18 +224,18 @@ const ModeSplit: React.FC<{ summary: SalesSummary }> = ({ summary }) => {
     const total = summary.totalAmount;
     return (
         <div className="min-w-0 col-span-2 sm:col-span-3 lg:col-span-1">
-            <span className="flex items-center h-4 text-[11px] font-semibold uppercase tracking-widest text-gray-700 dark:text-gray-300">By payment mode</span>
+            <span className="flex items-center h-4 text-[12px] font-semibold uppercase tracking-widest text-gray-700 dark:text-gray-300">By payment mode</span>
             {rows.length === 0 ? <p className="mt-1.5 text-[12px] text-[var(--neu-text-dim)]">No sales match.</p> : (
                 <>
                     <span className="mt-2 flex h-2 gap-0.5 rounded-full overflow-hidden neu-inset" aria-hidden="true">
-                        {rows.map(([mode, m]) => (
-                            <span key={mode} className={`${MODE_COLOR[mode]} h-full`} style={{ width: `${total > 0 ? Math.max((m.amount / total) * 100, 1.5) : 100 / rows.length}%` }} />
+                        {rows.map(([mode, m], i) => (
+                            <span key={mode} className="bg-[var(--neu-text)] h-full" style={{ opacity: MODE_OPACITY[i], width: `${total > 0 ? Math.max((m.amount / total) * 100, 1.5) : 100 / rows.length}%` }} />
                         ))}
                     </span>
                     <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-x-5 gap-y-1 text-[12px]" aria-label="By payment mode">
-                        {rows.map(([mode, m]) => (
+                        {rows.map(([mode, m], i) => (
                             <li key={mode} className="flex items-center gap-2 min-w-0">
-                                <i className={`w-2 h-2 rounded-full shrink-0 ${MODE_COLOR[mode]}`} aria-hidden="true" />
+                                <i className="w-2 h-2 rounded-full shrink-0 bg-[var(--neu-text)]" style={{ opacity: MODE_OPACITY[i] }} aria-hidden="true" />
                                 <span className="min-w-0 flex-1 truncate text-[var(--neu-text)]">{mode} <span className="text-[var(--neu-text-dim)]">· {m.count}</span></span>
                                 <span className="shrink-0 tabular-nums text-[var(--neu-text)]">{rupees(m.amount)}</span>
                             </li>

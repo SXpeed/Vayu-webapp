@@ -89,7 +89,7 @@ export const ContactSuggest: React.FC<{
                             <User size={14} className="shrink-0 text-gold-600 dark:text-gold-400" />
                             <span className="min-w-0 flex-1">
                                 <span className="block truncate text-[13px] text-[var(--neu-text)]">{c.name || c.phone || c.email}</span>
-                                <span className="block truncate text-[11px] text-[var(--neu-text-dim)]">{[c.phone, c.email].filter(Boolean).join(' · ') || 'No phone or email'}</span>
+                                <span className="block truncate text-[12px] text-[var(--neu-text-dim)]">{[c.phone, c.email].filter(Boolean).join(' · ') || 'No phone or email'}</span>
                             </span>
                         </li>
                     ))}

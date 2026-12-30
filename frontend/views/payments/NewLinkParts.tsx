@@ -136,5 +136,5 @@ export const RefundNote: React.FC<{ link: PaymentLink }> = ({ link }) => {
 
 /** "TEST" on a test-mode link, so it's never mistaken for real money. */
 export const TestBadge: React.FC<{ mode?: 'test' | 'live' }> = ({ mode }) => (mode === 'test'
-    ? <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/70 px-1.5 py-0.5 text-[11px] font-bold tracking-wider text-amber-800 dark:text-amber-300"><FlaskConical size={12} aria-hidden="true" />TEST</span>
+    ? <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/70 px-1.5 py-0.5 text-[12px] font-bold tracking-wider text-amber-800 dark:text-amber-300"><FlaskConical size={12} aria-hidden="true" />TEST</span>
     : null);

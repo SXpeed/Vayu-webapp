@@ -81,7 +81,7 @@ const PendingSection: React.FC<{ pending: PendingSale[]; artworks: Artwork[]; ca
     if (!pending.length) return null;
     return (
         <section className="neu-card p-4 lg:p-5 space-y-2.5" aria-label="Waiting to upload">
-            <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-[var(--neu-text-dim)]"><CloudOff size={14} /> Waiting to upload</h2>
+            <h2 className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-widest text-[var(--neu-text-dim)]"><CloudOff size={14} /> Waiting to upload</h2>
             {pending.map(p => (
                 <div key={p.id} className="flex flex-wrap items-center gap-3 text-[13px]">
                     <ItemThumb sale={{ artworkId: p.input.artworkId, inInventory: true, imageUrl: artworks.find(a => a.id === p.input.artworkId)?.imageUrls[0] ?? p.input.photoUrls?.[0] ?? null }} size="w-9 h-9" />
@@ -210,7 +210,7 @@ const ItemPhotos: React.FC<{ urls: string[]; onAdd: (urls: string[]) => void; on
     <div>
         <span className="neu-label">Photos (optional)</span>
         <PhotoAttachments urls={urls} onAdd={onAdd} onRemove={onRemove} onUploadingChange={onUploading} />
-        <p className="mt-1 text-[11px] text-[var(--neu-text-dim)]">Up to {MAX_PHOTOS}. Photos need a connection to upload.</p>
+        <p className="mt-1 text-[12px] text-[var(--neu-text-dim)]">Up to {MAX_PHOTOS}. Photos need a connection to upload.</p>
     </div>
 );
 
@@ -597,7 +597,7 @@ const TagEditor: React.FC<{ tags: string[]; allTags: string[]; onChange: (tags: 
                     {suggestions.map(t => <Pill key={t} onClick={() => onChange(cleanTags([...tags, t]))} className="!py-1 !text-[12px]">+ {t}</Pill>)}
                 </fieldset>
             )}
-            <p className="mt-1.5 text-[11px] text-[var(--neu-text-dim)]">
+            <p className="mt-1.5 text-[12px] text-[var(--neu-text-dim)]">
                 {carried ? 'Kept from your last sale, for the next sale at the same event. Remove it if this one is different.' : 'Group sales by event or anything else, then see each tag’s takings.'}
             </p>
         </div>

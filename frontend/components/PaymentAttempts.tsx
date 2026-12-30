@@ -29,7 +29,7 @@ export const DetailRow: React.FC<{ label: string; value?: React.ReactNode; copy?
     if (value === undefined || value === null || value === '') return null;
     return (
         <div className="py-1">
-            <dt className="text-[11px] uppercase tracking-wider text-gray-600 dark:text-gray-400">{label}</dt>
+            <dt className="text-[12px] uppercase tracking-wider text-gray-600 dark:text-gray-400">{label}</dt>
             <dd className="mt-0.5 text-[13px] text-gray-900 dark:text-gray-100 min-w-0 flex items-start gap-1.5">
                 <span className="min-w-0 [overflow-wrap:anywhere]">{value}</span>
                 {copy && (
@@ -91,7 +91,7 @@ export const PaymentAttemptCard: React.FC<{ payment: PaymentDetail; who?: string
     return (
         <div className="rounded-xl neu-inset p-3">
             <div className="flex items-baseline justify-between gap-2 mb-1">
-                <span className={`text-[11px] font-semibold uppercase tracking-wider ${status.tone}`}>{status.label}</span>
+                <span className={`text-[12px] font-semibold uppercase tracking-wider ${status.tone}`}>{status.label}</span>
                 <span className="font-serif text-base text-gray-900 dark:text-white">{formatRupees(p.amount)}</span>
             </div>
             <dl>

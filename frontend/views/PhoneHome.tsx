@@ -14,7 +14,7 @@ import { shiftMonth } from '../salesRules';
 import { TaskBoard } from './tasks/TaskList';
 import { CountUp } from '../components/CountUp';
 import {
-    EventDetails, MONTHS_SHORT, QUICK_ACCESS, fmtShortDate, greeting, sameCalendarDay, type HomeViewProps,
+    DueChip, EventDetails, MONTHS_SHORT, QUICK_ACCESS, fmtShortDate, greeting, sameCalendarDay, type HomeViewProps,
 } from './HomeView';
 
 /** Quick actions in this order (the first four show before "All"); the rest follow in menu order. */
@@ -73,7 +73,7 @@ const SalesCard: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
                     {hidden ? <Eye size={16} /> : <EyeOff size={16} />}
                 </button>
             </div>
-            <p className="mt-1.5 text-[22px] font-semibold tabular-nums text-[var(--neu-text)] truncate">{figure}</p>
+            <p className="mt-1 text-[26px] leading-tight font-semibold tabular-nums text-[var(--neu-text)] truncate">{figure}</p>
             <div className="mt-auto pt-2 flex items-end justify-between gap-2 text-gold-600 dark:text-gold-300">
                 {showChange
                     ? <span className={`${CHIP} ${change >= 0 ? 'home-tint-green' : 'home-tint-rose'}`}>{change >= 0 ? '+' : ''}{change}% vs {monthName(shiftMonth(month, -1))}</span>
@@ -235,7 +235,7 @@ export const PhoneHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembe
                 <header className="flex items-center gap-3 animate-fade-in-up">
                     <span aria-hidden className="w-12 h-12 shrink-0 rounded-2xl neu-accent flex items-center justify-center"><Wind size={20} /></span>
                     <div className="min-w-0 flex-1">
-                        <h1 className="font-semibold text-[20px] leading-tight text-[var(--neu-text)] truncate">{greeting(userProfile.name).replace(/^Good \w+/, 'Hi')}</h1>
+                        <h1 className="font-semibold text-[24px] leading-tight text-[var(--neu-text)] truncate">{greeting(userProfile.name).replace(/^Good \w+/, 'Hi')}</h1>
                         <p className="text-[13px] text-[var(--neu-text-dim)] truncate">
                             {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
                         </p>
@@ -262,7 +262,7 @@ export const PhoneHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembe
                                 <span>Available</span>
                                 <span className={`${CHIP} home-tint-green`}>{availablePct}%</span>
                             </span>
-                            <span className="mt-1.5 text-[22px] font-semibold tabular-nums text-[var(--neu-text)]">
+                            <span className="mt-1 text-[26px] leading-tight font-semibold tabular-nums text-[var(--neu-text)]">
                                 <CountUp value={available} />{' '}<span className="text-[14px] font-normal text-[var(--neu-text-dim)]">/ {artworks.length}</span>
                             </span>
                             <span className="mt-auto w-full block h-1.5 rounded-full neu-inset overflow-hidden" aria-hidden>
@@ -291,6 +291,7 @@ export const PhoneHome: React.FC<HomeViewProps> = ({ artworks, events, teamMembe
                                             <span className="block truncate text-[14px] font-medium text-[var(--neu-text)]">{inq.customerName || inq.inquiryNumber}</span>
                                             <span className="block truncate text-[12px] text-[var(--neu-text-dim)]">{inq.inquiryNumber} · due {fmtShortDate(inq.followUpAt!)}</span>
                                         </span>
+                                        <DueChip at={inq.followUpAt!} />
                                         <ChevronRight size={16} aria-hidden className="text-[var(--neu-text-dim)]" />
                                     </button>
                                 </li>

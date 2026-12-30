@@ -175,7 +175,7 @@ export const DayView: React.FC<DayViewProps> = ({ team: everyone, stores, scope,
                     <span className="block font-serif text-[17px] text-[var(--neu-text)] leading-tight truncate">
                         {new Date(day).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'long' })}
                     </span>
-                    <span className="block text-[11px] text-[var(--neu-text-dim)]">{isToday ? 'Today' : new Date(day).getFullYear()} · tap to pick a day</span>
+                    <span className="block text-[12px] text-[var(--neu-text-dim)]">{isToday ? 'Today' : new Date(day).getFullYear()} · tap to pick a day</span>
                     <input
                         type="date"
                         value={toDateInput(day)}
@@ -187,7 +187,7 @@ export const DayView: React.FC<DayViewProps> = ({ team: everyone, stores, scope,
                 </label>
                 <button type="button" onClick={() => go(1)} disabled={isToday} aria-label="Next day" className="neu-icon-btn neu-btn active-scale disabled:opacity-30"><ChevronRight size={16} /></button>
                 {!isToday && (
-                    <button type="button" onClick={() => onDayChange(today)} className="neu-raised-sm neu-btn rounded-full h-10 px-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--neu-gold)] active-scale">Today</button>
+                    <button type="button" onClick={() => onDayChange(today)} className="neu-raised-sm neu-btn rounded-full h-10 px-3 text-[12px] font-semibold uppercase tracking-wider text-[var(--neu-gold)] active-scale">Today</button>
                 )}
                 <button type="button" onClick={exportDay} disabled={loading} aria-label="Export this day" title="Export this day" className="neu-icon-btn neu-btn active-scale text-[var(--neu-gold)] disabled:opacity-40">
                     <Download size={16} />
@@ -207,7 +207,7 @@ export const DayView: React.FC<DayViewProps> = ({ team: everyone, stores, scope,
             {/* Forgotten check-outs */}
             {!loading && attention.length > 0 && (
                 <section className="neu-card px-1.5 py-1">
-                    <p className="px-2.5 pt-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-red-600 dark:text-red-400 flex items-center gap-1.5">
+                    <p className="px-2.5 pt-2.5 pb-1 text-[12px] font-semibold uppercase tracking-wider text-red-600 dark:text-red-400 flex items-center gap-1.5">
                         <TriangleAlert size={12} /> Never checked out — set their check-out time
                     </p>
                     {attention.map((r, i) => (
@@ -220,7 +220,7 @@ export const DayView: React.FC<DayViewProps> = ({ team: everyone, stores, scope,
                                         <span className="text-[var(--neu-text-dim)]"> · in {fmtDay(r.checkInAt as number)}, {fmtTime(r.checkInAt)} · {storeName(stores, r.storeId)}</span>
                                     </p>
                                     {closing?.id !== r.id && (
-                                        <button type="button" onClick={() => startClose(r)} className="neu-raised-sm neu-btn rounded-full px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--neu-gold)] active-scale shrink-0">Close</button>
+                                        <button type="button" onClick={() => startClose(r)} className="neu-raised-sm neu-btn rounded-full px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-wider text-[var(--neu-gold)] active-scale shrink-0">Close</button>
                                     )}
                                 </div>
                                 {closing?.id === r.id && (
@@ -267,14 +267,14 @@ export const DayView: React.FC<DayViewProps> = ({ team: everyone, stores, scope,
                                         <div className="flex items-center gap-3 px-2.5 py-2.5">
                                             <div className="flex-1 min-w-0">
                                                 <p className="text-[13px] font-medium text-[var(--neu-text)] truncate">{r.name}</p>
-                                                <p className="text-[11px] text-[var(--neu-text-dim)] truncate tabular-nums">
+                                                <p className="text-[12px] text-[var(--neu-text-dim)] truncate tabular-nums">
                                                     {first
                                                         ? `${fmtTime(first.checkInAt)} – ${outText(last) ?? '…'} · ${storeName(stores, last.storeId)}`
                                                         : 'No check-in'}
                                                 </p>
                                             </div>
                                             <div className="text-right shrink-0">
-                                                <p className={`text-[11px] font-semibold ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</p>
+                                                <p className={`text-[12px] font-semibold ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</p>
                                                 {hoursCell(r) && <p className={`text-[12px] font-semibold tabular-nums ${hoursCls(r)}`}>{hoursCell(r)}</p>}
                                             </div>
                                         </div>
@@ -287,7 +287,7 @@ export const DayView: React.FC<DayViewProps> = ({ team: everyone, stores, scope,
                         {/* Desktop: a table */}
                         <table className="hidden md:table w-full text-[13px]">
                             <thead>
-                                <tr className="text-left text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)]">
+                                <tr className="text-left text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)]">
                                     <th className="font-semibold px-2.5 py-2">Name</th>
                                     <th className="font-semibold px-2.5 py-2">Status</th>
                                     <th className="font-semibold px-2.5 py-2">In</th>

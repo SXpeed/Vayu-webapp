@@ -121,7 +121,7 @@ export const ReactionChips: React.FC<{ reactions?: Record<string, string>; curre
             className={`-mt-2 relative z-[1] flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[13px] leading-none neu-raised-sm active-scale ${isMe ? 'mr-3 self-end' : 'ml-3 self-start'} ${mine ? 'ring-1 ring-gold-500/60' : ''}`}
         >
             {groups.slice(0, 3).map(g => <span key={g.emoji}>{g.emoji}</span>)}
-            {total > 1 && <span className="ml-0.5 text-[11px] font-medium text-[var(--neu-text-dim)] tabular-nums">{total}</span>}
+            {total > 1 && <span className="ml-0.5 text-[12px] font-medium text-[var(--neu-text-dim)] tabular-nums">{total}</span>}
         </button>
     );
 };
@@ -294,7 +294,7 @@ export const ReactionsSheet: React.FC<{
                             <Avatar name={resolveName(userId)} />
                             <span className="min-w-0 flex-1 text-left">
                                 <span className="block text-[14px] text-[var(--neu-text)] truncate">{name}</span>
-                                {mine && <span className="block text-[11px] text-[var(--neu-text-dim)]">Tap to remove</span>}
+                                {mine && <span className="block text-[12px] text-[var(--neu-text-dim)]">Tap to remove</span>}
                             </span>
                             <span className="text-[22px] leading-none">{emoji}</span>
                         </>
@@ -358,7 +358,7 @@ export const MessageInfoSheet: React.FC<{
     const others = othersOf(participantIds, msg.senderId);
     const read = others.filter(id => msg.readBy?.[id]).sort((a, b) => (msg.readBy![b] ?? 0) - (msg.readBy![a] ?? 0));
     const waiting = others.filter(id => !msg.readBy?.[id]);
-    const heading = 'text-[11px] font-semibold uppercase tracking-widest text-[var(--neu-text-dim)] mb-2';
+    const heading = 'text-[12px] font-semibold uppercase tracking-widest text-[var(--neu-text-dim)] mb-2';
     return (
         <Sheet title="Message info" onClose={onClose}>
             <p className="text-[13px] text-[var(--neu-text)] neu-inset rounded-2xl px-3.5 py-2.5 mb-4 line-clamp-3">{msg.text || msg.attachment?.name || ''}</p>

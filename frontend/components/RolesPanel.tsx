@@ -138,7 +138,7 @@ export const RolesPanel: React.FC = () => {
             <section className="space-y-3">
                 <div className="flex items-center justify-between px-1">
                     <h3 className="neu-label !mb-0">{roles.length} roles</h3>
-                    <button type="button" onClick={startNew} className="neu-raised-sm neu-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--neu-gold)] active-scale">
+                    <button type="button" onClick={startNew} className="neu-raised-sm neu-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-[var(--neu-gold)] active-scale">
                         <Plus size={14} /> New role
                     </button>
                 </div>
@@ -161,19 +161,19 @@ export const RolesPanel: React.FC = () => {
                                     <span className="flex-1 min-w-0">
                                         <span className="flex items-center gap-1.5 text-sm font-medium text-[var(--neu-text)]">
                                             <span className="truncate">{r.name}</span>
-                                            {r.builtIn && <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--neu-text-dim)]">Built-in</span>}
+                                            {r.builtIn && <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--neu-text-dim)]">Built-in</span>}
                                         </span>
-                                        <span className="block text-[11px] text-[var(--neu-text-dim)] truncate">
+                                        <span className="block text-[12px] text-[var(--neu-text-dim)] truncate">
                                             {r.id === ADMIN_ROLE_ID ? 'Everything, plus users, roles and the archive' : summarize(r.permissions)}
                                         </span>
                                     </span>
-                                    <span className="text-[11px] text-[var(--neu-text-dim)] shrink-0">{count} {count === 1 ? 'person' : 'people'}</span>
+                                    <span className="text-[12px] text-[var(--neu-text-dim)] shrink-0">{count} {count === 1 ? 'person' : 'people'}</span>
                                 </button>
                             </React.Fragment>
                         );
                     })}
                 </div>
-                <p className="text-[11px] text-[var(--neu-text-dim)] px-1 leading-relaxed">
+                <p className="text-[12px] text-[var(--neu-text-dim)] px-1 leading-relaxed">
                     Give people a role in the Users tab. The server enforces roles, so a hidden section's data can't be fetched either. Changes take effect within about 15 seconds; menus update the next time someone opens the app.
                 </p>
             </section>
@@ -205,7 +205,7 @@ export const RolesPanel: React.FC = () => {
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="neu-label !mb-0 mr-1">Set all</span>
                             {([['edit', 'Full access'], ['view', 'View only'], ['none', 'Nothing']] as const).map(([lvl, label]) => (
-                                <button key={lvl} type="button" onClick={() => setDraft(fill(lvl))} className="neu-raised-sm neu-btn rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--neu-text)] active-scale">
+                                <button key={lvl} type="button" onClick={() => setDraft(fill(lvl))} className="neu-raised-sm neu-btn rounded-full px-3 py-1.5 text-[12px] font-semibold uppercase tracking-wider text-[var(--neu-text)] active-scale">
                                     {label}
                                 </button>
                             ))}
@@ -221,7 +221,7 @@ export const RolesPanel: React.FC = () => {
                                 <div key={section.id} className="sm:flex sm:items-center sm:gap-3">
                                     <div className="flex-1 min-w-0 mb-1.5 sm:mb-0">
                                         <p className="text-[13px] font-medium text-[var(--neu-text)]">{section.label}</p>
-                                        <p className="text-[11px] text-[var(--neu-text-dim)]">{section.description}</p>
+                                        <p className="text-[12px] text-[var(--neu-text-dim)]">{section.description}</p>
                                     </div>
                                     <div role="radiogroup" aria-label={`${section.label} access`} className="flex gap-1.5 sm:w-[252px] shrink-0">
                                         {LEVELS.map(level => {
@@ -237,7 +237,7 @@ export const RolesPanel: React.FC = () => {
                                                     aria-checked={on}
                                                     disabled={isAdminRole}
                                                     onClick={() => setDraft(d => ({ ...d, [section.id]: level }))}
-                                                    className={`flex-1 rounded-full py-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors disabled:cursor-default ${levelButtonClass(on, level)}`}
+                                                    className={`flex-1 rounded-full py-1.5 text-[12px] font-bold uppercase tracking-wider transition-colors disabled:cursor-default ${levelButtonClass(on, level)}`}
                                                 >
                                                     {label}
                                                 </button>
@@ -263,7 +263,7 @@ export const RolesPanel: React.FC = () => {
                         </div>
                     )}
                     {selected && !selected.builtIn && (memberCount.get(selected.id) || 0) > 0 && (
-                        <p className="text-[11px] text-[var(--neu-text-dim)]">
+                        <p className="text-[12px] text-[var(--neu-text-dim)]">
                             To delete this role, first move its {memberCount.get(selected.id)} {memberCount.get(selected.id) === 1 ? 'person' : 'people'} to another role in the Users tab.
                         </p>
                     )}

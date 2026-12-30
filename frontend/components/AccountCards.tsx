@@ -27,7 +27,7 @@ export const WorkspaceCard: React.FC = () => {
                 <span className="w-10 h-10 rounded-xl neu-inset flex items-center justify-center text-gold-600 dark:text-gold-300 shrink-0"><Building2 size={18} /></span>
                 <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{workspace.name}</p>
-                    <p className="text-[11px] text-gray-600 dark:text-gray-400 capitalize">{workspace.role}</p>
+                    <p className="text-[12px] text-gray-600 dark:text-gray-400 capitalize">{workspace.role}</p>
                 </div>
                 <Button onClick={switchWorkspace} icon={<ArrowLeftRight size={14} />}>Switch</Button>
             </div>
@@ -70,7 +70,7 @@ export const PasswordCard: React.FC = () => {
                 <p className="text-xs text-gray-600 dark:text-gray-400">The same password works on the website and in the app.</p>
             ) : (
                 <form onSubmit={save} className="space-y-3">
-                    {error && <p role="alert" className="neu-inset rounded-xl text-[11px] text-red-600 dark:text-red-400 px-3 py-2">{error}</p>}
+                    {error && <p role="alert" className="neu-inset rounded-xl text-[12px] text-red-600 dark:text-red-400 px-3 py-2">{error}</p>}
                     <Field label="Current password" htmlFor="pw-current">
                         <Input id="pw-current" type="password" autoComplete="current-password" value={current} onChange={e => setCurrent(e.target.value)} />
                     </Field>
@@ -166,7 +166,7 @@ export const TwoFactorCard: React.FC = () => {
         toast.success('Two-step sign-in is on');
     };
 
-    const errorNote = error && <p role="alert" className="neu-inset rounded-xl text-[11px] text-red-600 dark:text-red-400 px-3 py-2">{error}</p>;
+    const errorNote = error && <p role="alert" className="neu-inset rounded-xl text-[12px] text-red-600 dark:text-red-400 px-3 py-2">{error}</p>;
     let body: React.ReactNode;
     if (codes) {
         body = (
@@ -278,11 +278,11 @@ export const EmailCard: React.FC = () => {
                 <div className="space-y-2">
                     <p className="text-sm text-gray-900 dark:text-gray-100 break-all">{email}</p>
                     <p className="text-xs text-gray-600 dark:text-gray-400">You sign in with this address, on the website and in the app.</p>
-                    {sent && <output className="block neu-inset rounded-xl text-[11px] text-gray-700 dark:text-gray-300 px-3 py-2">{sent}</output>}
+                    {sent && <output className="block neu-inset rounded-xl text-[12px] text-gray-700 dark:text-gray-300 px-3 py-2">{sent}</output>}
                 </div>
             ) : (
                 <form onSubmit={save} className="space-y-3">
-                    {error && <p role="alert" className="neu-inset rounded-xl text-[11px] text-red-600 dark:text-red-400 px-3 py-2">{error}</p>}
+                    {error && <p role="alert" className="neu-inset rounded-xl text-[12px] text-red-600 dark:text-red-400 px-3 py-2">{error}</p>}
                     <Field label="New email" htmlFor="em-new" hint="We send a link to confirm it. Your password stays the same.">
                         <Input id="em-new" type="email" autoComplete="off" value={next} onChange={e => setNext(e.target.value)} />
                     </Field>

@@ -130,7 +130,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         >
                             <Search size={15} className="shrink-0" />
                             <span className="flex-1 text-left">Search</span>
-                            <kbd className="text-[11px] font-sans tracking-wider px-1.5 py-0.5 rounded-md bg-black/[0.05] dark:bg-white/[0.08]">Ctrl K</kbd>
+                            <kbd className="text-[12px] font-sans tracking-wider px-1.5 py-0.5 rounded-md bg-black/[0.05] dark:bg-white/[0.08]">Ctrl K</kbd>
                         </button>
                     )}
                 </div>
@@ -144,7 +144,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         <div key={group.title || 'start'}>
                             {collapsed
                                 ? gi > 0 && <div className="h-px w-7 mx-auto mb-2.5 bg-[var(--neu-line)]" />
-                                : group.title && <p className="px-2 mb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--neu-text-dim)]">{group.title}</p>}
+                                : group.title && <p className="px-2 mb-1 text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--neu-text-dim)]">{group.title}</p>}
                             <div className="space-y-0.5">
                                 {group.items.map(item => renderRow({
                                     key: item.id,
@@ -182,7 +182,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         {!collapsed && (
                             <span className="min-w-0 flex-1">
                                 <span className="block text-[13px] font-medium leading-[1.35] truncate text-[var(--neu-text)]">{userName || 'Profile'}</span>
-                                {userName && <span className="block text-[11px] leading-[1.35] text-[var(--neu-text-dim)]">View profile</span>}
+                                {userName && <span className="block text-[12px] leading-[1.35] text-[var(--neu-text-dim)]">View profile</span>}
                             </span>
                         )}
                     </button>

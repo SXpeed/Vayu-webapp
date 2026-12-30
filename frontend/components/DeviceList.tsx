@@ -44,7 +44,7 @@ export const DeviceList: React.FC<{
     busyId?: string | null;
 }> = ({ devices, emptyText = 'No devices.', onSignOut, busyId }) => {
     if (!devices) return null;
-    if (devices.length === 0) return <p className="text-[11px] text-[var(--neu-text-dim)]">{emptyText}</p>;
+    if (devices.length === 0) return <p className="text-[12px] text-[var(--neu-text-dim)]">{emptyText}</p>;
     return (
         <ul className="space-y-2">
             {devices.map((d, i) => (
@@ -55,9 +55,9 @@ export const DeviceList: React.FC<{
                     <span className="flex-1 min-w-0">
                         <span className="block text-[13px] text-[var(--neu-text)] truncate">
                             {d.label}
-                            {d.current && <span className="ml-1.5 text-[11px] font-semibold uppercase tracking-wider text-green-600 dark:text-green-400">This device</span>}
+                            {d.current && <span className="ml-1.5 text-[12px] font-semibold uppercase tracking-wider text-green-600 dark:text-green-400">This device</span>}
                         </span>
-                        <span className="block text-[11px] text-[var(--neu-text-dim)]">
+                        <span className="block text-[12px] text-[var(--neu-text-dim)]">
                             {d.current ? 'In use now' : `Last used ${timeAgo(d.lastUsedAt)}`}
                         </span>
                     </span>
@@ -67,7 +67,7 @@ export const DeviceList: React.FC<{
                             onClick={() => onSignOut(d)}
                             disabled={busyId != null}
                             aria-label={`Sign out ${d.label}`}
-                            className="neu-btn active-scale shrink-0 inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold text-red-600 dark:text-red-400 disabled:opacity-50"
+                            className="neu-btn active-scale shrink-0 inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-semibold text-red-600 dark:text-red-400 disabled:opacity-50"
                         >
                             <LogOut size={12} aria-hidden="true" />
                             {busyId === d.id ? 'Signing out…' : 'Sign out'}

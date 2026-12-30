@@ -441,7 +441,7 @@ export const AssistantView: React.FC<{ onBack?: () => void; artworks: Artwork[];
                         {!chats.length && <p className="text-[13px] text-[var(--neu-text-dim)] px-2 pt-2">Your chats will show here.</p>}
                         {groups.map(([label, list]) => (
                             <section key={label}>
-                                <h3 className="px-2 pb-1 text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)]">{label}</h3>
+                                <h3 className="px-2 pb-1 text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)]">{label}</h3>
                                 <ul className="space-y-0.5">
                                     {list.map(c => (
                                         <li key={c.id} className={`group flex items-center rounded-xl ${c.id === chatId ? 'bg-black/5 dark:bg-white/10' : 'hover:bg-black/5 dark:hover:bg-white/5'}`}>
@@ -585,7 +585,7 @@ export const AssistantView: React.FC<{ onBack?: () => void; artworks: Artwork[];
                                 </form>
                             )}
                         </div>
-                        <p className="max-w-3xl mx-auto mt-1.5 text-center text-[11px] text-[var(--neu-text-dim)]">
+                        <p className="max-w-3xl mx-auto mt-1.5 text-center text-[12px] text-[var(--neu-text-dim)]">
                             <span className="hidden sm:inline">It only reads what your role can see. </span>AI can make mistakes: check important numbers.
                         </p>
                     </div>

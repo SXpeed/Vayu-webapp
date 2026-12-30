@@ -32,12 +32,12 @@ export const ArtworkTile: React.FC<{ art: Artwork; onOpen: () => void; index?: n
                 <span className="w-full h-full flex items-center justify-center tile-backdrop-icon"><ImageIcon size={20} /></span>
             )}
             {status.id !== 'Available' && (
-                <span className={`neu-chip-float top-1 left-1 !text-[11px] !px-1.5 ${STATUS_TEXT[status.color]}`}>{status.name}</span>
+                <span className={`neu-chip-float top-1 left-1 !text-[12px] !px-1.5 ${STATUS_TEXT[status.color]}`}>{status.name}</span>
             )}
         </span>
-        <span className="mt-1 block px-0.5 font-serif text-[12px] leading-tight truncate text-[var(--neu-text)]">{art.title}</span>
-        <span className="block px-0.5 text-[11px] uppercase tracking-wider truncate text-[var(--neu-text-dim)]">{art.customId || art.medium || status.name}</span>
-        <span className="block px-0.5 mt-0.5 text-[11px] font-semibold truncate text-[var(--neu-gold)]">
+        <span className="mt-1 block px-0.5 font-serif text-[13px] leading-tight truncate text-[var(--neu-text)]">{art.title}</span>
+        <span className="block px-0.5 text-[12px] uppercase tracking-wider truncate text-[var(--neu-text-dim)]">{art.customId || art.medium || status.name}</span>
+        <span className="block px-0.5 mt-0.5 text-[12px] font-semibold truncate text-[var(--neu-gold)]">
             ₹{art.price.toLocaleString('en-IN')}{art.plusGst ? ' + GST' : ''}
         </span>
     </button>

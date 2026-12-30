@@ -63,7 +63,7 @@ function ImagePick({ label, value, onChange }: Readonly<{ label: string; value: 
             <span className="neu-label">{label}</span>
             <div className="flex items-center gap-3">
                 <div className="w-20 h-14 rounded-lg neu-inset flex items-center justify-center overflow-hidden bg-white">
-                    {value ? <img src={value} alt={label} className="max-w-full max-h-full object-contain" /> : <span className="text-[11px] text-gray-500">None</span>}
+                    {value ? <img src={value} alt={label} className="max-w-full max-h-full object-contain" /> : <span className="text-[12px] text-gray-500">None</span>}
                 </div>
                 <label htmlFor={id} className="neu-button !py-2 text-xs cursor-pointer">Choose image</label>
                 <input id={id} type="file" accept="image/*" className="sr-only" onChange={async e => {
@@ -137,7 +137,7 @@ export function SettingsSheet({ initialSection, onClose }: Readonly<{ initialSec
                 })}
             </div>
 
-            <p className="text-[11px] text-gray-600 dark:text-gray-400 -mt-2">
+            <p className="text-[12px] text-gray-600 dark:text-gray-400 -mt-2">
                 {at < ESSENTIAL ? `Step ${at + 1} of ${ESSENTIAL}` : 'Optional: change only if it applies to you.'}
             </p>
 
@@ -256,7 +256,7 @@ export function SettingsSheet({ initialSection, onClose }: Readonly<{ initialSec
                                     <Input id={`ser-start-${kind}`} type="number" min={1} value={s.series[kind].start}
                                         onChange={e => set({ series: { ...s.series, [kind]: { ...s.series[kind], start: Math.max(1, Math.floor(Number(e.target.value) || 1)) } } })} />
                                 </Field>
-                                <span className="text-[11px] text-gray-500 pb-3">e.g. continuing from Tally</span>
+                                <span className="text-[12px] text-gray-500 pb-3">e.g. continuing from Tally</span>
                             </div>
                         );
                     })}
@@ -334,7 +334,7 @@ export function SettingsSheet({ initialSection, onClose }: Readonly<{ initialSec
             {next && at < ESSENTIAL - 1
                 ? <Button variant="primary" block onClick={() => go(next.id)}>Next: {next.label}</Button>
                 : <Button variant="primary" block onClick={close} disabled={saving}>Done</Button>}
-            {at === ESSENTIAL - 1 && <p className="text-[11px] text-center text-gray-600 dark:text-gray-400 -mt-2">That’s everything needed. Stores, tax defaults, printing and Tally are optional: open them from the tabs above.</p>}
+            {at === ESSENTIAL - 1 && <p className="text-[12px] text-center text-gray-600 dark:text-gray-400 -mt-2">That’s everything needed. Stores, tax defaults, printing and Tally are optional: open them from the tabs above.</p>}
         </Sheet>
     );
 }

@@ -196,9 +196,9 @@ export function ActivityLogView({ onBack, embedded = false }: ActivityLogViewPro
                                                     <p className="text-[13px] leading-snug text-[var(--neu-text)] min-w-0">
                                                         <span className="font-semibold">{log.userName}</span>
                                                         {' '}<span className={`font-medium ${color}`}>{log.action}</span>
-                                                        {' '}<span className="text-[11px] uppercase tracking-wider text-[var(--neu-text-dim)]">{log.entity}</span>
+                                                        {' '}<span className="text-[12px] uppercase tracking-wider text-[var(--neu-text-dim)]">{log.entity}</span>
                                                     </p>
-                                                    <span className="text-[11px] text-[var(--neu-text-dim)] tabular-nums shrink-0">{formatTime(log.timestamp)}</span>
+                                                    <span className="text-[12px] text-[var(--neu-text-dim)] tabular-nums shrink-0">{formatTime(log.timestamp)}</span>
                                                 </div>
                                                 {log.details && (
                                                     <p className="text-xs text-[var(--neu-text-dim)] mt-1 break-words leading-relaxed">{log.details}</p>

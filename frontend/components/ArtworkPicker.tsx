@@ -71,7 +71,7 @@ export const ArtworkPicker: React.FC<ArtworkPickerProps> = ({
                 ))}
                 {onAddMany && (
                     <button type="button" onClick={() => onAddMany(notYetChosen)} disabled={notYetChosen.length === 0}
-                        className="ml-auto shrink-0 pl-2 text-[11px] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300 disabled:opacity-40 active-scale">
+                        className="ml-auto shrink-0 pl-2 text-[12px] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300 disabled:opacity-40 active-scale">
                         Add all shown
                     </button>
                 )}
@@ -102,8 +102,8 @@ export const ArtworkPicker: React.FC<ArtworkPickerProps> = ({
                                                 {on && <Check size={12} className="text-white" />}
                                             </span>
                                         </span>
-                                        <span className="mt-1 block px-0.5 text-[11px] leading-tight truncate text-[var(--neu-text)]">{art.title}</span>
-                                        <span className="block px-0.5 text-[11px] uppercase tracking-wider truncate text-[var(--neu-text-dim)]">{line}</span>
+                                        <span className="mt-1 block px-0.5 text-[12px] leading-tight truncate text-[var(--neu-text)]">{art.title}</span>
+                                        <span className="block px-0.5 text-[12px] uppercase tracking-wider truncate text-[var(--neu-text-dim)]">{line}</span>
                                     </button>
                                     {onInfo && (
                                         <button type="button" onClick={() => onInfo(art)} aria-label={`Details of ${art.title}`} title="Details"

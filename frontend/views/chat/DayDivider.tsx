@@ -20,7 +20,7 @@ export function chatDayLabel(ms: number, now = Date.now()): string {
 
 export const DayDivider: React.FC<{ ms: number }> = ({ ms }) => (
     <div className="flex justify-center py-1">
-        <span className="neu-inset rounded-full px-3 py-1 text-[11px] font-semibold text-[var(--neu-text-dim)]">{chatDayLabel(ms)}</span>
+        <span className="neu-inset rounded-full px-3 py-1 text-[12px] font-semibold text-[var(--neu-text-dim)]">{chatDayLabel(ms)}</span>
     </div>
 );
 

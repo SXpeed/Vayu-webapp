@@ -219,7 +219,7 @@ export const CountBadge: React.FC<{ count: number; className?: string }> = ({ co
     return (
         <span
             aria-label={`${count} unread`}
-            className={`min-w-[1.25rem] h-[1.25rem] px-1 rounded-full unread-glow text-[11px] font-semibold leading-none tabular-nums flex items-center justify-center ${className}`}
+            className={`min-w-[1.25rem] h-[1.25rem] px-1 rounded-full unread-glow text-[12px] font-semibold leading-none tabular-nums flex items-center justify-center ${className}`}
         >
             {text}
         </span>

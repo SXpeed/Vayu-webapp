@@ -136,8 +136,8 @@ export function ReportsView({ docs, onOpen }: Readonly<{ docs: BillingDoc[]; onO
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-1 text-center">
                         {recv.buckets.map(x => (
                             <div key={x.label} className="neu-inset rounded-lg p-1.5">
-                                <p className="text-[11px] text-gray-600 dark:text-gray-400">{x.label}</p>
-                                <p className="text-[11px] font-medium text-gray-900 dark:text-white truncate">{rupeesText(x.amount)}</p>
+                                <p className="text-[12px] text-gray-600 dark:text-gray-400">{x.label}</p>
+                                <p className="text-[12px] font-medium text-gray-900 dark:text-white truncate">{rupeesText(x.amount)}</p>
                             </div>
                         ))}
                     </div>

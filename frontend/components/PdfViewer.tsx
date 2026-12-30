@@ -84,7 +84,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({ url, data: given, name, on
                     <button type="button" onClick={onClose} className={iconBtn} aria-label="Close PDF"><X size={20} /></button>
                     <div className="flex-1 min-w-0">
                         <p className="truncate text-sm font-medium">{name}</p>
-                        {total > 0 && <p className="text-[11px] text-white/60">{total} {total === 1 ? 'page' : 'pages'}</p>}
+                        {total > 0 && <p className="text-[12px] text-white/60">{total} {total === 1 ? 'page' : 'pages'}</p>}
                     </div>
                     <button type="button" onClick={() => setZoom(zoom - 1)} disabled={zoom === 0} className={iconBtn} aria-label="Zoom out"><ZoomOut size={18} /></button>
                     <button type="button" onClick={() => setZoom(zoom + 1)} disabled={zoom === ZOOMS.length - 1} className={iconBtn} aria-label="Zoom in"><ZoomIn size={18} /></button>

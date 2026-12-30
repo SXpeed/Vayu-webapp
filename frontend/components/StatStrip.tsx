@@ -22,7 +22,7 @@ const StatCell: React.FC<{ stat: Stat }> = ({ stat }) => (
             {stat.Icon && <stat.Icon size={14} className="text-gold-500 shrink-0" aria-hidden="true" />}
             <span className="text-[12px] font-medium text-[var(--neu-text-dim)] truncate">{stat.label}</span>
         </div>
-        <p className={`mt-0.5 text-lg lg:text-[1.5rem] leading-tight font-semibold tabular-nums truncate ${stat.alert ? 'sr-bad-text' : 'text-gray-900 dark:text-white'}`}>{stat.value}</p>
+        <p className={`mt-0.5 text-xl lg:text-[1.75rem] leading-tight font-semibold tabular-nums truncate ${stat.alert ? 'sr-bad-text' : 'text-gray-900 dark:text-white'}`}>{stat.value}</p>
         {stat.sub != null && stat.sub !== '' && <p className="mt-0.5 text-[12px] text-[var(--neu-text-dim)] truncate">{stat.sub}</p>}
     </div>
 );

@@ -513,7 +513,7 @@ export const PaymentsView: React.FC<{ invoices?: Invoice[]; contacts?: readonly 
                                                 </span>
                                                 <span className="text-right shrink-0">
                                                     <span className="block font-semibold text-[14px] tabular-nums text-[var(--neu-text)]">{formatRupees(link.amount)}</span>
-                                                    <Badge className={`!text-[11px] ${STATUS_STYLES[link.status] || STATUS_STYLES.expired}`}>{STATUS_LABELS[link.status] || link.status}</Badge>
+                                                    <Badge className={`!text-[12px] ${STATUS_STYLES[link.status] || STATUS_STYLES.expired}`}>{STATUS_LABELS[link.status] || link.status}</Badge>
                                                 </span>
                                             </button>
                                             {expanded && (
@@ -652,10 +652,10 @@ const PaymentDetailsPanel: React.FC<{ link: PaymentLink; onUpdated: (link: Payme
     return (
         <div className="mt-3 pt-3 border-t border-gray-200/70 dark:border-white/10 space-y-3">
             <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] text-gray-600 dark:text-gray-400 min-w-0">
+                <p className="text-[12px] text-gray-600 dark:text-gray-400 min-w-0">
                     {checking ? 'Checking with Razorpay…' : note}
                 </p>
-                <Button onClick={() => void recheck(true)} disabled={checking} icon={checking ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} className="shrink-0 text-[11px] uppercase tracking-wider">
+                <Button onClick={() => void recheck(true)} disabled={checking} icon={checking ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} className="shrink-0 text-[12px] uppercase tracking-wider">
                     Recheck
                 </Button>
             </div>

@@ -72,8 +72,8 @@ export const MyDevicesCard: React.FC = () => {
     return (
         <Card padding="lg" className="animate-fade-in-up space-y-3">
             <SectionTitle>Signed-in devices</SectionTitle>
-            {failed && <p className="text-[11px] text-[var(--neu-text-dim)]">Couldn't load your devices right now.</p>}
-            {!failed && !data && <p className="text-[11px] text-[var(--neu-text-dim)]">Loading…</p>}
+            {failed && <p className="text-[12px] text-[var(--neu-text-dim)]">Couldn't load your devices right now.</p>}
+            {!failed && !data && <p className="text-[12px] text-[var(--neu-text-dim)]">Loading…</p>}
             {data && (
                 <>
                     <p className="text-xs text-[var(--neu-text-dim)] leading-relaxed">
