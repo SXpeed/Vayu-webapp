@@ -78,9 +78,9 @@ export function spoken(md: string): string[] {
     }).flatMap(l => l.replace(/([.!?])\s+/g, '$1\n').split('\n')).map(s => s.trim()).filter(Boolean);
 }
 
-/** The artworks an answer names by their code, in brackets ("Monsoon (A-102)") or in a table, in that order.
+/** The artworks an answer names by their code, in brackets ("Monsoon (A-102)"), after a colon ("Code: A-102") or in a table, in that order.
  *  A code that is only a number is left out: it would match any count in the answer. */
 export function artworksIn<A extends { customId: string }>(md: string, byCode: ReadonlyMap<string, A>): A[] {
-    const named = md.split(/[()|,;]/).map(s => byCode.get(s.replaceAll(/[*`]/g, '').trim().toLowerCase()));
+    const named = md.split(/[()|,;:\n]/).map(s => byCode.get(s.replaceAll(/[*`]/g, '').trim().toLowerCase()));
     return [...new Set(named)].filter((a): a is A => !!a && /\D/.test(a.customId));
 }

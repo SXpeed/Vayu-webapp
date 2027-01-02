@@ -59,6 +59,8 @@ section, and cost prices are never sent.
 - **Photos:** up to 4 with a question (button, paste or drop), made smaller on the device first. "Which of our
   artworks is this?" sends the AI small photos of the inventory to compare: 40 at a time, 80 a question. In a
   larger gallery, naming the artist or medium narrows the search. The saved chat keeps a small copy of each photo.
+- **Showing artworks:** "show me Dawn" puts its photo under the answer; a tap opens the piece. Up to 12 an answer.
+  Pieces with no Inventory ID work too. A piece the answer names by its Inventory ID is also shown.
 - **Excel sheets:** sales, sales totals, inventory, contacts, inquiries, bills, attendance, payment links and
   tasks, or any table it writes itself. The saved chat keeps only what was asked for, so each download is made
   fresh from today's data, for what that person may see. Up to 10,000 rows (`services/xlsx.ts`, no package).

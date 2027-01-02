@@ -16,8 +16,8 @@ const PHOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+/]{1,80000}={0,2}$/; // the s
 
 type Handler = (ctx: Ctx) => Promise<Response>;
 type Row = Record<string, unknown>;
-/** A question and its answer, with the photos asked about (small copies) and the Excel sheets made. */
-export interface Turn { q: string; a: string; photos?: string[]; sheets?: SheetCard[] }
+/** A question and its answer, with the photos asked about (small copies) the Excel sheets made, and the ids of the artworks shown. */
+export interface Turn { q: string; a: string; photos?: string[]; sheets?: SheetCard[]; artworks?: string[] }
 
 function ensureTable(db: D1Database): Promise<void> {
     return runSetupOnce(db, 'assistantChatsTable', async () => {
@@ -51,7 +51,8 @@ export function parseChat(raw: unknown): { title: string; turns: Turn[] } | { pr
         if (typeof r.q !== 'string' || typeof r.a !== 'string' || !r.q.trim()) return { problem: 'That chat is not in the right shape.' };
         const photos = (Array.isArray(r.photos) ? r.photos : []).filter((p): p is string => typeof p === 'string' && PHOTO.test(p)).slice(0, MAX_PHOTOS);
         const sheets = (Array.isArray(r.sheets) ? r.sheets : []).slice(0, 10).map(parseCard);
-        turns.push({ q: r.q.slice(0, 4000), a: r.a.slice(0, 20_000), ...(photos.length ? { photos } : {}), ...(sheets.length ? { sheets } : {}) });
+        const artworks = (Array.isArray(r.artworks) ? r.artworks : []).filter((x): x is string => typeof x === 'string' && x.length <= 100).slice(0, 12);
+        turns.push({ q: r.q.slice(0, 4000), a: r.a.slice(0, 20_000), ...(photos.length ? { photos } : {}), ...(sheets.length ? { sheets } : {}), ...(artworks.length ? { artworks } : {}) });
     }
     const title = (typeof b.title === 'string' && b.title.trim() ? b.title : turns[0].q).trim().slice(0, 100);
     return { title, turns };

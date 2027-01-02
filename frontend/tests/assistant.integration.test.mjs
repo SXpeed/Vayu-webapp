@@ -39,7 +39,7 @@ async function api(token, path, { method = 'GET', body, raw, type } = {}) {
     // A streamed answer: JSON lines of steps, words and problems.
     if ((res.headers.get('Content-Type') ?? '').includes('ndjson')) {
         const lines = text.split('\n').filter(Boolean).map(l => JSON.parse(l));
-        json = { answer: lines.map(l => l.text ?? '').join(''), steps: lines.flatMap(l => l.step ?? []), sheets: lines.flatMap(l => l.sheet ?? []), error: lines.find(l => l.error)?.error };
+        json = { answer: lines.map(l => l.text ?? '').join(''), steps: lines.flatMap(l => l.step ?? []), sheets: lines.flatMap(l => l.sheet ?? []), artworks: lines.flatMap(l => l.artworks ?? []), error: lines.find(l => l.error)?.error };
     }
     return { status: res.status, body: withSessionToken(json, res), text };
 }
@@ -128,7 +128,7 @@ test('lookups follow the role, and the answer uses what they found', async () =>
     chats.length = 0;
     const all = await api(owner, '/assistant/ask', { method: 'POST', body: { question: 'Raza?' } });
     assert.equal(all.status, 200, all.text);
-    assert.equal(chats[0].tools.length, 18);
+    assert.equal(chats[0].tools.length, 19);
     assert.match(all.body.answer, /\| \{"artworks":\[\]\}$/);
 });
 
@@ -144,7 +144,7 @@ test('a service that ignores streaming still answers', async () => {
 test('saved chats are private, and can be cleared', async () => {
     const photo = `data:image/jpeg;base64,${PNG}`;
     const sheet = { title: 'Sales', count: 3, columns: ['Date'], preview: [['1 Dec 2026']], recipe: { title: 'Sales', source: 'sales' } };
-    const turns = [{ q: 'Sales this month?', a: '**₹1,20,000** from 3 sales', photos: [photo], sheets: [sheet] }];
+    const turns = [{ q: 'Sales this month?', a: '**₹1,20,000** from 3 sales', photos: [photo], sheets: [sheet], artworks: ['art_dawn'] }];
     assert.equal((await api(reader, '/assistant/chats/chat_a', { method: 'PUT', body: { turns } })).status, 200);
     assert.equal((await api(reader, '/assistant/chats/chat_b', { method: 'PUT', body: { title: 'Stock', turns } })).status, 200);
     assert.equal((await api(reader, '/assistant/chats/chat_c', { method: 'PUT', body: { turns: [] } })).status, 400);
@@ -301,6 +301,18 @@ test('the AI can look at the artworks\' own photos', async () => {
     const shown = last.messages.at(-1);
     assert.equal(shown.role, 'user');
     assert.deepEqual(shown.content.slice(1), [{ type: 'text', text: 'Photo 1' }, { type: 'image_url', image_url: { url: `data:image/png;base64,${PNG}` } }]);
+
+    // Shown to the person: by code, or by id for a piece without one; one with no photo is said to have none.
+    assert.equal((await art('art_plain', { title: 'Plain', customId: '', artist: 'Raza', imageUrls: [url] })).status, 201);
+    const listed = await askFor(owner, [['find_artworks', { query: 'Plain' }]]);
+    assert.equal(toolReplies(listed.last)[0].artworks[0].id, 'art_plain');
+    const show = await askFor(owner, [['show_artworks', { artworks: ['a-102', 'art_plain', 'A-103'] }]]);
+    assert.deepEqual(show.artworks.sort(), ['art_dawn', 'art_plain']);
+    assert.deepEqual(toolReplies(show.last)[0].haveNoPhoto, ['Dusk']);
+    assert.match(show.last.messages[0].content, /call show_artworks/);
+    const refused = await askFor(reader, [['show_artworks', { artworks: ['A-102'] }]]);
+    assert.deepEqual(refused.artworks, []);
+    assert.doesNotMatch(refused.last.messages[0].content, /show_artworks/);
 });
 
 test("a thinking model gets its thoughts back with the lookups' answers", async () => {

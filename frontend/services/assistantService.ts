@@ -3,10 +3,10 @@ import { apiBase } from './workspace';
 import type { Asked } from './meetingService';
 import type { Recipe, SheetCard, SheetData } from '../sheetRules';
 
-/** A question and its answer, with its photos (data URLs) and the Excel sheets made for it. */
-export interface AskTurn extends Asked { photos?: string[]; sheets?: SheetCard[] }
-/** One step of an answer being made: a lookup, some words, an Excel sheet, or a problem. */
-export type AskEvent = { step: string } | { text: string } | { sheet: SheetCard } | { error: string };
+/** A question and its answer, with its photos (data URLs) the Excel sheets made for it and the ids of the artworks shown. */
+export interface AskTurn extends Asked { photos?: string[]; sheets?: SheetCard[]; artworks?: string[] }
+/** One step of an answer being made: a lookup, some words, an Excel sheet, artworks to show, or a problem. */
+export type AskEvent = { step: string } | { text: string } | { sheet: SheetCard } | { artworks: string[] } | { error: string };
 export interface ChatSummary { id: string; title: string; updatedAt: number }
 export interface Chat extends ChatSummary { turns: AskTurn[] }
 

@@ -57,10 +57,10 @@ type With = Pick<Turn, 'photos' | 'heard'>;
 
 /** The answered turns as the server takes them, with only the newest `room` photos. */
 function carry(turns: Turn[], room: number, copy: (p: Photo) => string): AskTurn[] {
-    return turns.filter(t => t.a).reverse().map(({ q, a, photos = [], sheets }) => {
+    return turns.filter(t => t.a).reverse().map(({ q, a, photos = [], sheets, artworks }) => {
         const kept = photos.slice(0, Math.max(0, room));
         room -= kept.length;
-        return { q, a, photos: kept.map(copy), sheets };
+        return { q, a, photos: kept.map(copy), sheets, artworks };
     }).reverse();
 }
 
@@ -238,6 +238,7 @@ export const AssistantView: React.FC<{ onBack?: () => void; artworks: Artwork[];
     };
     const { openGallery, inputs } = usePhotoCapture(files => { void addPhotos(files); }, { multiple: true });
     const byCode = useMemo(() => new Map(artworks.map(a => [a.customId.trim().toLowerCase(), a])), [artworks]);
+    const byId = useMemo(() => new Map(artworks.map(a => [a.id, a])), [artworks]);
 
     /** Voice chat (back and forth), not one spoken question. */
     const [talking, setTalking] = useState(false);
@@ -277,6 +278,7 @@ export const AssistantView: React.FC<{ onBack?: () => void; artworks: Artwork[];
                 if ('text' in e) patch(x => ({ a: x.a + e.text }));
                 else if ('step' in e) patch(x => ({ steps: [...(x.steps ?? []), e.step] }));
                 else if ('sheet' in e) patch(x => ({ sheets: [...(x.sheets ?? []), e.sheet] }));
+                else if ('artworks' in e) patch(x => ({ artworks: [...(x.artworks ?? []), ...e.artworks] }));
                 else patch({ error: e.error });
             }, stop.signal);
             if (stop.signal.aborted) patch({ stopped: true });
@@ -486,7 +488,8 @@ export const AssistantView: React.FC<{ onBack?: () => void; artworks: Artwork[];
                             )}
                             {!opening && turns.map((t, i) => {
                                 const live = busy && i === last;
-                                const named = live ? [] : artworksIn(t.a, byCode).slice(0, MAX_TILES);
+                                // The ones the AI chose to show first, then any others it named.
+                                const named = live ? [] : [...new Set([...(t.artworks ?? []).flatMap(id => byId.get(id) ?? []), ...artworksIn(t.a, byCode)])].slice(0, MAX_TILES);
                                 return (
                                     <div key={`${i}-${t.q}`} className="space-y-2.5">
                                         <Question turn={t} canEdit={!busy} onAsk={q => { void run(i, q, { photos: t.photos }); }} onView={setViewing} />
@@ -501,7 +504,7 @@ export const AssistantView: React.FC<{ onBack?: () => void; artworks: Artwork[];
                                                 )}
                                                 {t.a && <Markdown text={t.a} />}
                                                 {t.sheets?.map((s, j) => <SheetCard key={j} card={s} />)}
-                                                {named.length > 0 && <div className={ARTWORK_TILE_GRID}>{named.map((a, j) => <ArtworkTile key={a.id} art={a} index={j} onOpen={() => onArtworkClick(a)} />)}</div>}
+                                                {named.length > 0 && <div className={named.length > 1 ? ARTWORK_TILE_GRID : 'max-w-72'}>{named.map((a, j) => <ArtworkTile key={a.id} art={a} index={j} onOpen={() => onArtworkClick(a)} />)}</div>}
                                                 {t.stopped && <p className="text-[12px] text-[var(--neu-text-dim)]">Stopped.</p>}
                                                 {t.error && <p role="alert" className="text-[13px] text-red-600 dark:text-red-400">{t.error}</p>}
                                                 {!live && (t.a || t.error) && (

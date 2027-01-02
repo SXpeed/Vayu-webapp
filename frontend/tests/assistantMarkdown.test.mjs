@@ -46,5 +46,6 @@ test('the artworks an answer names by code, in order and once each', () => {
     const found = md => m.artworksIn(md, byCode).map(a => a.customId);
     assert.deepEqual(found('Two match: Monsoon (`VA_7`) and **Dawn** (a-102, Raza). Dawn (A-102) is sold.'), ['VA_7', 'A-102']);
     assert.deepEqual(found('| Code | Pieces |\n|---|---|\n| **A-102** | 12 |'), ['A-102']); // 12 is a count, not the artwork 12
+    assert.deepEqual(found('**Dawn**\n- **Code:** A-102\n- **Pieces:** 12\n- Artist: Raza'), ['A-102']); // a details answer
     assert.deepEqual(found('Nothing here about A-102x (or others)'), []);
 });
